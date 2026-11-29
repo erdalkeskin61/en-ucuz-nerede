@@ -22,7 +22,7 @@
  */
 import { fetchPage } from '../scraper.js';
 import { kargoCikar } from '../kargo.js';
-import { dominantColor, sameColor, magazaAdiMarkaMi, gercekMarkaBul, fiyatCikar, paraBirimiNormalize } from '../util.js';
+import { dominantColor, extractColors, sameColor, magazaAdiMarkaMi, gercekMarkaBul, fiyatCikar, paraBirimiNormalize } from '../util.js';
 import { miktarCikar } from '../birimFiyat.js';
 
 /** Marka adını başlığa yalnızca başlıkta geçmiyorsa ve mağaza kendi adını
@@ -117,9 +117,11 @@ export function guvenliJsonAyristir(metin, hataMesaji) {
   throw new Error(`${hataMesaji} (Gelen veri: ${ornek}…)${ayrinti}`);
 }
 
-/** Varyant başlığından renk ve net ağırlığı (gram) çıkarır. */
+/** Varyant başlığı + option değerlerinden renk ve net ağırlığı (gram) çıkarır. */
 function varyantBilgisi(v) {
-  const baslik = String(v?.title || '');
+  const parcalar = [v?.title, v?.option1, v?.option2, v?.option3]
+    .filter(x => x && !/^default\s+title$/i.test(String(x).trim()));
+  const baslik = parcalar.join(' ');
   const m = miktarCikar(baslik);
   return {
     renk: dominantColor(baslik),
@@ -151,13 +153,15 @@ export function enIyiVaryant(variants, kaynak = null) {
     const vb = varyantBilgisi(v);
     let puan = 0;
     let kanit = false;
+    let kesinKimlik = false;
+    let renkCakisma = false;
 
     // Barkod / SKU birebir → kesin kanıt, tartışmasız.
     if (kaynakBarkod && v.barcode && String(v.barcode).trim() === kaynakBarkod) {
-      puan += 100; kanit = true;
+      puan += 100; kanit = true; kesinKimlik = true;
     }
     if (kaynakSku && v.sku && String(v.sku).trim().toUpperCase() === kaynakSku) {
-      puan += 100; kanit = true;
+      puan += 100; kanit = true; kesinKimlik = true;
     }
 
     // Net ağırlık: iki tarafta da okunabiliyorsa belirleyici.
@@ -170,17 +174,26 @@ export function enIyiVaryant(variants, kaynak = null) {
     // Renk: yalnızca iki tarafta da okunabiliyorsa.
     if (kaynakRenk && vb.renk) {
       if (sameColor(kaynakRenk, vb.renk)) { puan += 8; kanit = true; }
-      else puan -= 12;
+      else { puan -= 12; renkCakisma = true; }
     }
 
     // Stokta olan tercih edilir (ama kanıtın önüne geçmez).
     if (v.available !== false) puan += 1;
 
-    if (puan > enIyiPuan) { enIyiPuan = puan; enIyi = { ...v, _kanit: kanit, _puan: puan }; }
+    if (puan > enIyiPuan) {
+      enIyiPuan = puan;
+      enIyi = {
+        ...v,
+        _kanit: kanit && (kesinKimlik || (!renkCakisma && puan > 0)),
+        _puan: puan,
+        _renkCakisma: renkCakisma,
+      };
+    }
   }
 
   // Hiçbir kanıt yoksa (renk/ağırlık okunamadı): stokta olan ilk varyant.
-  if (!enIyi?._kanit) {
+  // Renk çakışsa da gramaj tercihini koru (_kanit=false → stokta-ilk olarak işaretlenir).
+  if (!enIyi || (!enIyi._kanit && !enIyi._renkCakisma)) {
     return liste.find(v => v.available !== false) || liste[0];
   }
   return enIyi;
@@ -191,16 +204,48 @@ const TERIM_ESANLAMLILARI = {
 };
 
 /**
- * `/products.json` yedeğinde çok dilli ürün eşleşmesi (başlık, tip, marka, etiket).
- * `filament` gibi sorgular JP (`フィラメント`) / FR (`bobine`) kataloglarını da kapsar.
+ * `/products.json` yedeğinde çok dilli ürün ve varyant/renk eşleşmesi (başlık, tip, marka, etiket, varyantlar).
+ * `filament` gibi sorgular JP (`フィラメント`) / FR (`bobine`) kataloglarını, `turuncu` ise `Vibrant Orange` varyantını da kapsar.
  */
 function shopifyUrunSorguyaUyar(p, kelimeler) {
   if (!kelimeler.length) return true;
-  const bas = `${p.vendor || ''} ${p.title || ''} ${p.product_type || ''} ${(p.tags || []).join(' ')}`.toLowerCase();
+  const varyantMetni = Array.isArray(p.variants)
+    ? p.variants.map(v => `${v?.title || ''} ${v?.option1 || ''} ${v?.option2 || ''} ${v?.option3 || ''}`).join(' ')
+    : '';
+  const bas = `${p.vendor || ''} ${p.title || ''} ${p.product_type || ''} ${(p.tags || []).join(' ')} ${varyantMetni}`.toLowerCase();
+  const basRenkler = extractColors(bas);
   return kelimeler.every(w => {
     const alternatifler = TERIM_ESANLAMLILARI[w];
-    return alternatifler ? alternatifler.some(t => bas.includes(t)) : bas.includes(w);
+    if (alternatifler ? alternatifler.some(t => bas.includes(t)) : bas.includes(w)) return true;
+    if (basRenkler.length) {
+      const wRenk = extractColors(w);
+      if (wRenk.length && basRenkler.some(br => wRenk.some(wr => sameColor(wr, br)))) return true;
+    }
+    return false;
   });
+}
+
+/** Seçilen Shopify varyantının kendi görselini döndürür; yoksa ana ürün görseline düşer. */
+function shopifyVaryantGorseli(js, v) {
+  const raw = (src) => {
+    if (!src) return null;
+    const s = typeof src === 'string' ? src : (src.src || src.url || null);
+    if (!s) return null;
+    return s.startsWith('//') ? 'https:' + s : s;
+  };
+  if (v) {
+    const direkt = raw(v.featured_image) || raw(v.featured_media?.preview_image);
+    if (direkt) return direkt;
+    const imgs = Array.isArray(js?.images) ? js.images : [];
+    const eslesen = imgs.find(img =>
+      img && typeof img === 'object'
+      && ((v.image_id && img.id === v.image_id)
+        || (v.id && Array.isArray(img.variant_ids) && img.variant_ids.includes(v.id)))
+    );
+    const eslesenUrl = raw(eslesen);
+    if (eslesenUrl) return eslesenUrl;
+  }
+  return raw(js?.images?.[0]) || raw(js?.featured_image) || null;
 }
 
 export function shopifySite(cfg) {
@@ -270,10 +315,13 @@ export function shopifySite(cfg) {
       const pJson = guvenliJsonAyristir(rp.body, 'Shopify products.json yanıtı JSON değil.');
       const tumu = Array.isArray(pJson?.products) ? pJson.products : [];
       const kelimeler = String(query || '').toLowerCase().split(/\s+/).filter(w => w.length >= 2);
+      const sorguRenk = dominantColor(query);
       return tumu
         .filter(p => shopifyUrunSorguyaUyar(p, kelimeler))
         .map(p => {
-          const v0 = (p.variants || []).find(v => v.available !== false) || p.variants?.[0] || {};
+          const v0 = sorguRenk
+            ? (enIyiVaryant(p.variants, { title: query, color: sorguRenk }) || {})
+            : ((p.variants || []).find(v => v.available !== false) || p.variants?.[0] || {});
           return {
             title: markaliBaslik(p.vendor, p.title, this.id, this.name),
             url: base + '/products/' + p.handle,
@@ -370,7 +418,7 @@ export function shopifySite(cfg) {
         currency: fiyatKodu,
         inStock: v.available !== false,
         seller: null,
-        image: (js.images && js.images[0]) ? (typeof js.images[0] === 'string' ? js.images[0] : js.images[0]?.src || null) : null,
+        image: shopifyVaryantGorseli(js, v),
         campaigns: [],
         shipping: kargoCikar(kargoHtml, this.id, { currency: fiyatKodu }),
         // Teşhis/şeffaflık: hangi varyantın neden seçildiği.

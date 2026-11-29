@@ -9,7 +9,7 @@ import { adapterById, adaptersByMarket, taramaAdaptersByMarket, marketSiteIds, n
 import { katalogUrunleriAra } from './katalogSync.js';
 import {
   titleSimilarity, modelSerisiCakismasi, hatCakismasi, kapasiteCakismasi,
-  extractColors, brandAyni, toLowerTr, parcaMi, kritikVaryantCakismasi,
+  extractColors, sameColor, brandAyni, toLowerTr, parcaMi, kritikVaryantCakismasi,
 } from './util.js';
 
 // Bellek içi hızlı önbellek (aynı arama tekrarlanırsa 0 ms)
@@ -95,9 +95,17 @@ export function sorguPuanla(urunBaslik, sorgu) {
   const kelimeler = s.split(/\s+/).filter(w => w.length >= 2);
   if (!kelimeler.length) return 0;
   
+  const bRenkler = extractColors(urunBaslik);
   let eslesenKelime = 0;
   for (const k of kelimeler) {
-    if (b.includes(k)) eslesenKelime++;
+    if (b.includes(k)) {
+      eslesenKelime++;
+    } else if (bRenkler.length) {
+      const kRenk = extractColors(k);
+      if (kRenk.length && bRenkler.some(br => kRenk.some(kr => sameColor(kr, br)))) {
+        eslesenKelime++;
+      }
+    }
   }
   const kelimeOrani = eslesenKelime / kelimeler.length;
   const benzerlik = titleSimilarity(urunBaslik, sorgu);
@@ -122,8 +130,9 @@ export function sorguPuanla(urunBaslik, sorgu) {
  */
 const MARKA_GENEL = new Set([
   'filament', 'yazici', 'yazıcı', 'printer', 'baski', 'baskı', 'set', 'paket',
-  'adet', 'combo', 'model', 'seri', 'renk', 'pla', 'petg', 'abs', 'tpu', 'asa',
-  'pa', 'pc', 'resin', 'reçine', 'recine', '3d', 'yeni', 'orijinal', 'original',
+  'adet', 'combo', 'model', 'seri', 'renk', 'pla', 'pla+', 'epla', 'xpla', 'hpla',
+  'petg', 'abs', 'tpu', 'asa', 'pa', 'pc', 'resin', 'reçine', 'recine', '3d',
+  'yeni', 'orijinal', 'original',
 ]);
 
 function katla(s) {
@@ -186,11 +195,11 @@ export function kaynakEslesirMi(sorgu, aday) {
     if (!ortak) return false;
   }
 
-  // 2) MARKA: adayın marka alanı sorgunun markasıyla çelişiyorsa farklı ürün.
+  // 2) MARKA: adayın marka alanı (yoksa başlık tahmini) sorgunun markasıyla çelişiyorsa farklı ürün.
   //    İstisna: sorgunun markası aday başlığında geçiyorsa (satıcı adı marka
   //    alanına yazılmış olabilir) veya markalar birbirini kapsıyorsa kabul.
   const qb = muhtemelMarka(sorgu);
-  const cb = aday?.brand ? String(aday.brand) : null;
+  const cb = aday?.brand ? String(aday.brand) : muhtemelMarka(baslik);
   if (qb && cb && !brandAyni(qb, cb)) {
     const qf = katla(qb);
     const cf = katla(cb);

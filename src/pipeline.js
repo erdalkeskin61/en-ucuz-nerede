@@ -23,7 +23,7 @@ import {
 } from './pricing.js';
 import { getFiyatAnalizi } from './store.js';
 import { urunIcinKampanyalar } from './kuponlar.js';
-import { matchProducts, sameColor, titleSimilarity, titleTokens, countTokenOverlap, kritikVaryantCakismasi, toLowerTr, normalizeModelCode, normalizeBarcode, brandAyni, brandWords, extractColors, dominantColor, magazaAdiMarkaMi, gercekMarkaBul } from './util.js';
+import { matchProducts, sameColor, titleSimilarity, titleTokens, countTokenOverlap, kritikVaryantCakismasi, hatCakismasi, toLowerTr, normalizeModelCode, normalizeBarcode, brandAyni, brandWords, extractColors, dominantColor, magazaAdiMarkaMi, gercekMarkaBul } from './util.js';
 import { afiliyeLink, afiliyeAyarlari } from './afiliye.js';
 import { birimFiyat, birimSirala, birimFiyatHesapla } from './birimFiyat.js';
 import {
@@ -210,7 +210,14 @@ function rankCandidates(candidates, src) {
       // renkli varyantların önüne geçer — eşleşen renk önce incelenir.
       const adayRenk = c.color || dominantColor(c.title || '');
       if (src.color && adayRenk) {
-        score -= sameColor(src.color, adayRenk) === false ? 0.15 : 0;
+        const renkEsles = sameColor(src.color, adayRenk);
+        if (renkEsles === false) score -= 0.15;
+        else if (renkEsles === true) score += 0.08;
+      }
+      // Hat/varyant çelişkisi (ör. düz PLA ↔ PLA+ / PLA Matte / PLA Silk):
+      // gerçek eşleşme maxCandidates=3 kotası dışında kalmasın diye alta atılır.
+      if (!normalizeBarcode(c.barcode) && (hatCakismasi(src.title, c.title) || kritikVaryantCakismasi(src.title, c.title))) {
+        score -= 0.45;
       }
       return { ...c, score };
     })
@@ -298,7 +305,13 @@ async function findOnSite(adapter, src, queries, onProgress, maxCandidates = con
       if (kayit) {
         const para = String(kayit.paraBirimi || beklenenPara).toUpperCase();
         // Farklı para birimindeki fiyat karıştırılırsa kıyas bozulur → sayfayı oku.
-        if (kayit.fiyat != null && para === beklenenPara) {
+        // Ayrıca Shopify kataloğunda renksiz ana ürün kaydı varsa ve kaynak rengi
+        // biliniyorsa doğru renk varyantını (?variant=...) çözmek için sayfayı oku.
+        const shopifyVaryantGerekli = kayit.kaynakTur === 'shopify'
+          && !!src.color
+          && !dominantColor(kayit.baslik || '')
+          && !String(kayit.urunUrl || '').includes('variant=');
+        if (kayit.fiyat != null && para === beklenenPara && !shopifyVaryantGerekli) {
           const product = katalogUrunuOlustur(kayit, adapter);
           const match = matchProducts(src, product);
           if (match) {

@@ -212,6 +212,10 @@ kontrol('teklif filtresi Creality Ender PLA Gri için Siyah/Rainbow ilanı eler'
   && !teklifKategoriyeUygunMu(teklif('Creality Ender PLA+ Filament Rainbow 1.75mm 1kg', 650), { id: 1, ad: 'Creality Ender PLA Gri 1kg', kategori: 'filament' }));
 kontrol('teklif filtresi Bambu Lab P1S tek gövde için P1S Combo eler',
   !teklifKategoriyeUygunMu(teklif('Bambu Lab P1S Combo 3D Yazıcı', 32900), { id: 7, ad: 'Bambu Lab P1S 3D Yazıcı', kategori: 'yazici' }));
+kontrol('kaynakEslesirMi brand:null olsa da başlıktaki farklı markayı eler (Anycubic ≠ Sunlu)',
+  !kaynakEslesirMi('Anycubic PLA Filament 1.75 Mm Turuncu', aday('Sunlu PLA Filament Turuncu – 1 kg 1.75 mm', null)));
+kontrol('sorguPuanla çapraz dil renk eşanlamlılarını tanır (Turuncu ≡ Vibrant Orange)',
+  sorguPuanla('Anycubic PLA Turuncu', 'Anycubic PLA Vibrant Orange') >= 0.35);
 
 console.log(`SORGU-ESLESME ${gecen}/${toplam}`);
 process.exit(gecen === toplam ? 0 : 1);

@@ -28,7 +28,7 @@ import path from 'node:path';
 import {
   jsonSarmalamasiCoz, htmlEntityCoz, tarayiciJsonGovdesi,
 } from '../src/tarayici.js';
-import { guvenliJsonAyristir, shopifySite } from '../src/sites/plt-shopify.js';
+import { guvenliJsonAyristir, shopifySite, enIyiVaryant } from '../src/sites/plt-shopify.js';
 import { sorguGrubu } from '../src/healthPulse.js';
 import { adapterById } from '../src/sites/index.js';
 import { getAdapterHealthLatest, closeDatabase } from '../src/store.js';
@@ -302,6 +302,87 @@ try {
     Array.isArray(jpSonuc) && jpSonuc.length === 2 && jpUsdSonuc.length === 2, `${jpSonuc?.length}/${jpUsdSonuc?.length}`);
   kontrol('JPY mağazada Japonca フィラメント + product_type eşleşir',
     jpSonuc.some(u => /MetalFill PLAフィラメント/.test(u.title)) && jpSonuc.some(u => /PLA Plus 10KG/.test(u.title)));
+
+  // Çok varyantlı TR Shopify mağazasında Vibrant Orange (Turuncu) vs Purple Opulence (Mor) + varyant görseli
+  const dreamHost = testHost('store.3dream.example');
+  const DREAM_URUN = {
+    id: 880011,
+    title: 'Anycubic PLA Filament 1.75 Mm',
+    vendor: 'Anycubic',
+    handle: 'anycubic-pla-filament-1-75-mm-1',
+    product_type: 'Filament',
+    tags: ['PLA'],
+    variants: [
+      {
+        id: 41974889676882,
+        title: 'Purple Opulence / 1 kg',
+        option1: 'Purple Opulence',
+        option2: '1 kg',
+        price: 69580,
+        available: true,
+        sku: 'ANY260106-01',
+        featured_image: { src: '//cdn.shopify.example/purple.png' },
+      },
+      {
+        id: 42511652323410,
+        title: 'Vibrant Orange / 1 kg',
+        option1: 'Vibrant Orange',
+        option2: '1 kg',
+        price: 69580,
+        available: true,
+        sku: 'ANY260106-02',
+        featured_image: { src: '//cdn.shopify.example/orange.jpg' },
+      },
+    ],
+    images: [{ src: '//cdn.shopify.example/purple.png' }, { src: '//cdn.shopify.example/orange.jpg' }],
+  };
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (u.includes('/search/suggest.json')) {
+      return new Response(JSON.stringify({ resources: { results: { products: [] } } }), {
+        status: 200, headers: { 'content-type': 'application/json' },
+      });
+    }
+    if (u.includes('/products.json')) {
+      return new Response(JSON.stringify({
+        products: [{
+          ...DREAM_URUN,
+          variants: DREAM_URUN.variants.map(v => ({ ...v, price: '695.80' })),
+        }],
+      }), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    if (u.includes('/products/anycubic-pla-filament-1-75-mm-1.js')) {
+      return new Response(JSON.stringify(DREAM_URUN), {
+        status: 200, headers: { 'content-type': 'application/json' },
+      });
+    }
+    return new Response('{}', { status: 404 });
+  };
+  const dreamSite = shopifySite({ id: '3dream_test', name: '3Dream Test', hosts: [dreamHost], base: 'https://' + dreamHost });
+  const turuncuArama = await dreamSite.searchProducts('Anycubic PLA Turuncu', { spend: 0 });
+  kontrol('TR "Turuncu" sorgusu /products.json içinden "Vibrant Orange" varyantlı ürünü bulur',
+    Array.isArray(turuncuArama) && turuncuArama.length === 1 && turuncuArama[0].price === 695.8,
+    JSON.stringify(turuncuArama));
+  const turuncuUrun = await dreamSite.getProduct(`https://${dreamHost}/products/anycubic-pla-filament-1-75-mm-1`, { spend: 0 }, {
+    kaynak: { title: 'Anycubic PLA Filament 1.75 Mm Turuncu', color: 'turuncu' },
+  });
+  kontrol('Vibrant Orange varyantı seçilir (Mor değil)', turuncuUrun.varyant?.id === 42511652323410 && turuncuUrun.color === 'turuncu',
+    JSON.stringify({ v: turuncuUrun.varyant, c: turuncuUrun.color }));
+  kontrol('varyant seçimi ?variant= URL ve ANY260106-02 SKU taşır',
+    turuncuUrun.url.includes('?variant=42511652323410') && turuncuUrun.modelCode === 'ANY260106-02',
+    turuncuUrun.url);
+  kontrol('seçilen varyantın turuncu görseli döner (images[0] mor değil)',
+    turuncuUrun.image === 'https://cdn.shopify.example/orange.jpg',
+    String(turuncuUrun.image));
+
+  // Renk çelişirken yalnızca 1 kg tutuyor diye sahte kaynak-eşleşmesi (_kanit=true) üretilmemeli
+  const tekMor1kg = enIyiVaryant([
+    { id: 1, title: 'Red / 3 kg', available: true },
+    { id: 2, title: 'Purple Opulence / 1 kg', available: true },
+  ], { title: 'Anycubic PLA Filament Turuncu 1 kg', color: 'turuncu' });
+  kontrol('renk çelişirken gramaj eşleşse de 1 kg tercih edilir ama _kanit=false kalır',
+    tekMor1kg?.id === 2 && tekMor1kg?._kanit === false,
+    JSON.stringify(tekMor1kg));
 } finally {
   globalThis.fetch = gercekFetch;
 }
