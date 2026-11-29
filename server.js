@@ -223,6 +223,45 @@ app.use((req, res, next) => {
   next();
 });
 
+// 🔍 Teknik SEO katmanı: kanonik 301 yönlendirmeler + API/widget X-Robots-Tag
+app.use((req, res, next) => {
+  // 1) API, widget ve afiliye yönlendiriciler arama motoru dizinine girmemeli.
+  if (
+    req.path.startsWith('/api/')
+    || req.path === '/widget'
+    || req.path === '/widget.html'
+    || req.path === '/widget/git'
+    || req.path === '/yonlendir'
+  ) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  }
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+
+  // 2) www. → kök alan adı 301 (çift indekslemeyi önler)
+  const hamHost = String(req.get('x-forwarded-host') || req.get('host') || '').split(',')[0].trim().toLowerCase();
+  if (hamHost.startsWith('www.')) {
+    const proto = (req.get('x-forwarded-proto') || req.protocol || 'https').split(',')[0].trim();
+    const hedefHost = hamHost.slice(4);
+    if (hedefHost) {
+      return res.redirect(301, `${proto}://${hedefHost}${req.originalUrl}`);
+    }
+  }
+
+  // 3) /index.html → / ve kök dışı sondaki '/' → temiz kanonik yol (301)
+  if (!req.path.startsWith('/api/') && !req.path.startsWith('/admin')) {
+    const qIdx = req.originalUrl.indexOf('?');
+    const qs = qIdx >= 0 ? req.originalUrl.slice(qIdx) : '';
+    if (req.path === '/index.html') {
+      return res.redirect(301, '/' + qs);
+    }
+    if (req.path.length > 1 && req.path.endsWith('/')) {
+      const temiz = req.path.replace(/\/+$/, '');
+      if (temiz) return res.redirect(301, temiz + qs);
+    }
+  }
+  return next();
+});
+
 // Sağlık ve eklenti kontrol ucu (erişim kısıtından muaf)
 app.get('/api/ping', (req, res) => {
   res.json({ ok: true, app: 'en-ucuz-nerede', siteler: adapters.length, authGerekli: Boolean(config.erisimAnahtari), adminGerekli: Boolean(config.adminAnahtari), pool: getDnsCacheStats() });
@@ -929,16 +968,15 @@ app.get(['/rehber/:slug', '/karsilastir/:slug'], (req, res) => {
  * İkisi de boşsa hiçbir şey değiştirilmez: statik dosya olduğu gibi sunulur.
  */
 function statikHtmlSun(req, res, next, dosyaAdi, { anaSayfa = false, canonicalEkle = true } = {}) {
-  const acik = String(process.env.PUBLIC_URL || '').trim().replace(/\/+$/, '');
+  const tamKok = yayinKoku(req);
   const ga4Snip = ga4HeadSnip();
-  if (!acik && !ga4Snip) return next();
+  if (!canonicalEkle && !ga4Snip) return next();
 
   const dosya = path.join(__dirname, 'public', dosyaAdi);
   fs.readFile(dosya, 'utf8', (err, html) => {
     if (err) return next();
     let cikti = html;
-    if (acik && canonicalEkle) {
-      const tamKok = yayinKoku(req);
+    if (canonicalEkle && tamKok) {
       cikti = cikti.replace(/content="\/og-gorsel\.png"/g, `content="${tamKok}/og-gorsel.png"`);
       if (anaSayfa) {
         const anaAlternates = [

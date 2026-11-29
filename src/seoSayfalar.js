@@ -947,7 +947,19 @@ export function sitemapKayitlari() {
     { yol: '/slicer.html', oncelik: '0.7', siklik: 'weekly', lastmod: bugun },
   ];
   for (const kat of SEO_KATEGORILER) {
-    kayitlar.push({ yol: `/kategori/${kat.slug}`, oncelik: '0.85', siklik: 'daily', lastmod: bugun });
+    kayitlar.push({
+      yol: `/kategori/${kat.slug}`,
+      oncelik: '0.85',
+      siklik: 'daily',
+      lastmod: bugun,
+      alternates: {
+        tr: kategoriYoluGetir(kat.slug, 'tr'),
+        en: kategoriYoluGetir(kat.slug, 'en'),
+        fr: kategoriYoluGetir(kat.slug, 'fr'),
+        ja: kategoriYoluGetir(kat.slug, 'ja'),
+        'x-default': kategoriYoluGetir(kat.slug, 'en'),
+      },
+    });
   }
   for (const u of seoUrunListesi()) {
     if (!urunIndekslenebilirMi(u)) continue;
@@ -982,6 +994,8 @@ export const FOOTER_HUB_HTML = `
             <li><a href="/karsilastir/ender-3-v3-ke-vs-elegoo-neptune-4-pro">Ender 3 V3 KE vs Neptune 4 Pro</a></li>
             <li><a href="/karsilastir/creality-k1-max-vs-bambu-lab-p1s">Creality K1 Max vs P1S</a></li>
             <li><a href="/rehber/en-ucuz-pla-filament">En Ucuz PLA Filamentler</a></li>
+            <li><a href="/rehber/blog">Türkiye 3D Baskı Blogu</a></li>
+            <li><a href="/piyasa-endeksi">Canlı Piyasa Fiyat Endeksi</a></li>
             <li><a href="/rehber">Tüm 3D Rehberler</a></li>
           </ul>
         </div>
@@ -1015,23 +1029,26 @@ export function footerHubHtml(dil = 'tr') {
     en: {
       kat: 'Categories', rehber: 'Guides & Versus', arac: 'Tools', kurumsal: 'Trust & Legal',
       k3d: '3D Printers', kpla: 'PLA & PLA+ Filament', kpetg: 'PETG, TPU & ABS', kyedek: 'Spare Parts & Nozzles', krecine: 'UV Resin & Dryers', ktum: 'Full Product Catalog',
-      g1: 'Bambu Lab P1S vs Creality K1C', g2: 'A1 Mini vs Ender 3 V3 KE', g3: 'Ender 3 V3 KE vs Neptune 4 Pro', g4: 'Best Budget 3D Printers', g5: 'Cheapest PLA Filaments', gtum: 'All 3D Buying Guides',
-      a1: 'Live Price Comparison', a2: '3D Print Cost Calculator', a3: 'Smart Basket & Shipping', a4: 'Cura & Slicer Plugin', a5: 'Price Alerts',
+      g1: 'Bambu Lab P1S vs Creality K1C', g2: 'A1 Mini vs Ender 3 V3 KE', g3: 'Ender 3 V3 KE vs Neptune 4 Pro', g4: 'Best Budget 3D Printers', g5: 'Cheapest PLA Filaments', gblog: 'US 3D Printing Blog', gendeks: 'Live Regional Price Index', gtum: 'All 3D Buying Guides',
+      a1: 'Live Price Comparison', a2: '3D Print Cost Calculator', a3: 'Smart Basket & Shipping', a4: 'Cura & Slicer Plugin', aembed: 'Embed Live Price Widget', a5: 'Price Alerts',
       hakkimizda: 'About & Methodology', hakYol: '/en/about', gizlilik: 'Privacy & Affiliate Disclosure', gizYol: '/en/privacy', iletisim: 'Contact & Partnerships', iltYol: '/en/contact',
+      blogYol: '/en/guides/blog', endeksYol: '/en/market-index', embedYol: '/en/embed',
     },
     fr: {
       kat: 'Catégories', rehber: 'Guides & Duels', arac: 'Outils', kurumsal: 'Informations & Légal',
       k3d: 'Imprimantes 3D', kpla: 'Filaments PLA & PLA+', kpetg: 'PETG, TPU & ABS', kyedek: 'Pièces détachées & Buses', krecine: 'Résines UV & Séchoirs', ktum: 'Catalogue complet',
-      g1: 'Bambu Lab P1S vs Creality K1C', g2: 'A1 Mini vs Ender 3 V3 KE', g3: 'Ender 3 V3 KE vs Neptune 4 Pro', g4: 'Meilleures imprimantes 3D', g5: 'Filaments PLA pas chers', gtum: 'Tous les guides 3D',
-      a1: 'Comparateur de prix en direct', a2: 'Calculateur de coût STL', a3: 'Panier intelligent & port', a4: 'Extension Cura & Slicer', a5: 'Alertes de prix',
+      g1: 'Bambu Lab P1S vs Creality K1C', g2: 'A1 Mini vs Ender 3 V3 KE', g3: 'Ender 3 V3 KE vs Neptune 4 Pro', g4: 'Meilleures imprimantes 3D', g5: 'Filaments PLA pas chers', gblog: 'Blog Impression 3D France/UE', gendeks: 'Indice Mondial des Prix', gtum: 'Tous les guides 3D',
+      a1: 'Comparateur de prix en direct', a2: 'Calculateur de coût STL', a3: 'Panier intelligent & port', a4: 'Extension Cura & Slicer', aembed: 'Widget Prix Intégrable', a5: 'Alertes de prix',
       hakkimizda: 'À propos & Méthodologie', hakYol: '/fr/a-propos', gizlilik: 'Confidentialité & Affiliation', gizYol: '/fr/confidentialite', iletisim: 'Contact & Partenariats', iltYol: '/fr/contact',
+      blogYol: '/fr/guides/blog', endeksYol: '/en/market-index', embedYol: '/fr/embed',
     },
     ja: {
       kat: 'カテゴリー', rehber: 'ガイド＆徹底比較', arac: 'ツール', kurumsal: '運営・規約',
       k3d: '3Dプリンター価格', kpla: 'PLA・PLA+ フィラメント', kpetg: 'PETG・TPU・ABS', kyedek: '交換パーツ・ノズル', krecine: 'UVレジン・乾燥機', ktum: '全製品カタログ',
-      g1: 'Bambu Lab P1S vs Creality K1C', g2: 'A1 Mini vs Ender 3 V3 KE', g3: 'Ender 3 V3 KE vs Neptune 4 Pro', g4: '初心者向けおすすめ3Dプリンター', g5: '最安PLAフィラメント', gtum: '3Dプリントガイド一覧',
-      a1: 'リアルタイム価格比較', a2: '3Dプリント原価計算', a3: 'スマートカート＆送料最適化', a4: 'Cura・スライサー連携', a5: '価格アラート',
+      g1: 'Bambu Lab P1S vs Creality K1C', g2: 'A1 Mini vs Ender 3 V3 KE', g3: 'Ender 3 V3 KE vs Neptune 4 Pro', g4: '初心者向けおすすめ3Dプリンター', g5: '最安PLAフィラメント', gblog: '日本3Dプリント技術ブログ', gendeks: '地域別価格インデックス', gtum: '3Dプリントガイド一覧',
+      a1: 'リアルタイム価格比較', a2: '3Dプリント原価計算', a3: 'スマートカート＆送料最適化', a4: 'Cura・スライサー連携', aembed: '埋め込み価格ウィジェット', a5: '価格アラート',
       hakkimizda: '運営情報・比較基準', hakYol: '/ja/about', gizlilik: 'プライバシー・開示表記', gizYol: '/ja/privacy', iletisim: 'お問い合わせ', iltYol: '/ja/contact',
+      blogYol: '/ja/guides/blog', endeksYol: '/en/market-index', embedYol: '/ja/embed',
     },
   }[kod];
   return `
@@ -1055,6 +1072,8 @@ export function footerHubHtml(dil = 'tr') {
             <li><a href="${yol.rehber}#vs-v3ke-n4pro">${etiket.g3}</a></li>
             <li><a href="${yol.rehber}#guide-printers">${etiket.g4}</a></li>
             <li><a href="${yol.rehber}#guide-pla">${etiket.g5}</a></li>
+            <li><a href="${etiket.blogYol}">${etiket.gblog}</a></li>
+            <li><a href="${etiket.endeksYol}">${etiket.gendeks}</a></li>
             <li><a href="${yol.rehber}">${etiket.gtum}</a></li>
           </ul>
         </div>
@@ -1065,6 +1084,7 @@ export function footerHubHtml(dil = 'tr') {
             <li><a href="${yol.maliyet}">${etiket.a2}</a></li>
             <li><a href="${yol.sepet}">${etiket.a3}</a></li>
             <li><a href="${yol.slicer}">${etiket.a4}</a></li>
+            <li><a href="${etiket.embedYol}">${etiket.aembed}</a></li>
             <li><a href="${yol.ayarlar}">${etiket.a5}</a></li>
           </ul>
         </div>
@@ -1119,6 +1139,7 @@ export function sayfaIskeleti({ title, description, canonicalUrl, ogImage, ogTyp
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="Takeads-verification" content="25d0f656-5702-44e2-87df-5677a9773117">
   <title>${safeTitle}</title>
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="description" content="${safeDesc}" />
   <link rel="canonical" href="${safeUrl}" />
   <meta name="theme-color" content="#1E40AF" />
@@ -1128,7 +1149,10 @@ export function sayfaIskeleti({ title, description, canonicalUrl, ogImage, ogTyp
   <meta property="og:title" content="${safeTitle}" />
   <meta property="og:description" content="${safeDesc}" />
   <meta property="og:url" content="${safeUrl}" />
-  <meta property="og:image" content="${safeImg}" />${birlesikExtraMeta ? '\n  ' + birlesikExtraMeta : ''}
+  <meta property="og:image" content="${safeImg}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="${safeTitle}" />${birlesikExtraMeta ? '\n  ' + birlesikExtraMeta : ''}
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${safeTitle}" />
   <meta name="twitter:description" content="${safeDesc}" />
@@ -1881,16 +1905,28 @@ export function urunSayfasiHtml(urun, tabanUrl, tumUrunler = [], opts = {}) {
   if (urun.enUcuzFiyat > 0) {
     const gecerlilikTarihi = new Date((urun.sonTs || Date.now()) + 7 * 86400000).toISOString().slice(0, 10);
     const stokluTeklifler = (urun.teklifler || []).filter(t => t.stokta && Number(t.fiyat) > 0);
-    const altTeklifler = stokluTeklifler.slice(0, 12).map(t => ({
-      '@type': 'Offer',
-      priceCurrency: paraBirimiNormalize(t.paraBirimi || paraBirimi),
-      price: Number(t.fiyat).toFixed(paraBirimi === 'JPY' ? 0 : 2),
-      priceValidUntil: gecerlilikTarihi,
-      availability: 'https://schema.org/InStock',
-      itemCondition: 'https://schema.org/NewCondition',
-      seller: { '@type': 'Organization', name: t.site },
-      url: t.url || `${tabanUrl}${urunYol}`,
-    }));
+    const ulkeKodu = dil === 'tr' ? 'TR' : (dil === 'fr' ? 'FR' : (dil === 'ja' ? 'JP' : 'US'));
+    const altTeklifler = stokluTeklifler.slice(0, 12).map(t => {
+      const teklifPara = paraBirimiNormalize(t.paraBirimi || paraBirimi);
+      const ucretsizKargoMu = t.kargo === 'Ücretsiz Kargo';
+      return {
+        '@type': 'Offer',
+        priceCurrency: teklifPara,
+        price: Number(t.fiyat).toFixed(teklifPara === 'JPY' ? 0 : 2),
+        priceValidUntil: gecerlilikTarihi,
+        availability: 'https://schema.org/InStock',
+        itemCondition: 'https://schema.org/NewCondition',
+        seller: { '@type': 'Organization', name: t.site },
+        url: t.url || `${tabanUrl}${urunYol}`,
+        ...(ucretsizKargoMu ? {
+          shippingDetails: {
+            '@type': 'OfferShippingDetails',
+            shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: teklifPara },
+            shippingDestination: { '@type': 'DefinedRegion', addressCountry: ulkeKodu },
+          },
+        } : {}),
+      };
+    });
     const barkodTemiz = /^\d{8,14}$/.test(String(urun.barkod || '').trim())
       ? String(urun.barkod).trim()
       : null;
@@ -1912,6 +1948,7 @@ export function urunSayfasiHtml(urun, tabanUrl, tumUrunler = [], opts = {}) {
         lowPrice: Number(urun.enUcuzFiyat).toFixed(paraBirimi === 'JPY' ? 0 : 2),
         ...(urun.enPahaliFiyat > 0 ? { highPrice: Number(urun.enPahaliFiyat).toFixed(paraBirimi === 'JPY' ? 0 : 2) } : {}),
         offerCount: Math.max(1, urun.stokluSayisi || stokluTeklifler.length),
+        priceValidUntil: gecerlilikTarihi,
         availability: 'https://schema.org/InStock',
         url: `${tabanUrl}${urunYol}`,
         ...(altTeklifler.length ? { offers: altTeklifler } : {}),
@@ -2230,13 +2267,35 @@ export function katalogDiziniHtml(tumUrunler, tabanUrl) {
     canonicalUrl,
     ogImage: `${tabanUrl}/og-gorsel.png`,
     dilYolHaritasi: GLOBAL_KATALOG_YOLLARI,
-    jsonLdList: [{
-      '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      name: title,
-      description,
-      url: canonicalUrl,
-    }],
+    jsonLdList: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: title,
+        description,
+        url: canonicalUrl,
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: `${tabanUrl}/` },
+          { '@type': 'ListItem', position: 2, name: 'Ürün Kataloğu', item: canonicalUrl },
+        ],
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: title,
+        numberOfItems: SEO_KATEGORILER.length,
+        itemListElement: SEO_KATEGORILER.map((kat, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: kat.ad,
+          url: `${tabanUrl}/kategori/${kat.slug}`,
+        })),
+      },
+    ],
     govdeHtml: `
       <nav class="seo-yol"><a href="/">Ana Sayfa</a> › <span>Ürün Kataloğu</span></nav>
       <section class="hero seo-hero">
@@ -2449,13 +2508,35 @@ export function globalKatalogDiziniHtml(dil = 'en', tumUrunler = [], tabanUrl = 
     ogImage: `${tabanUrl}/og-gorsel.png`,
     dil: kod,
     dilYolHaritasi: GLOBAL_KATALOG_YOLLARI,
-    jsonLdList: [{
-      '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      name: tKat.title,
-      description: tKat.desc,
-      url: canonicalUrl,
-    }],
+    jsonLdList: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: tKat.title,
+        description: tKat.desc,
+        url: canonicalUrl,
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: tKat.yolAna, item: `${tabanUrl}${nav.ana}` },
+          { '@type': 'ListItem', position: 2, name: tKat.yolKatalog, item: canonicalUrl },
+        ],
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: tKat.title,
+        numberOfItems: SEO_KATEGORILER.length,
+        itemListElement: SEO_KATEGORILER.map((kat, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: tKat.kategoriler[kat.slug]?.ad || kat.ad,
+          url: `${tabanUrl}${kategoriYoluGetir(kat.slug, kod)}`,
+        })),
+      },
+    ],
     govdeHtml: `
       <nav class="seo-yol"><a href="${nav.ana}">${htmlKacis(tKat.yolAna)}</a> › <span>${htmlKacis(tKat.yolKatalog)}</span></nav>
       <section class="hero seo-hero">
@@ -2532,13 +2613,36 @@ export function globalKategoriSayfasiHtml(dil = 'en', kat, tumUrunler = [], taba
     ogImage: `${tabanUrl}/og-gorsel.png`,
     dil: kod,
     dilYolHaritasi,
-    jsonLdList: [{
-      '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      name: katAd,
-      description: katAciklama,
-      url: canonicalUrl,
-    }],
+    jsonLdList: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: katAd,
+        description: katAciklama,
+        url: canonicalUrl,
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: tKat.yolAna, item: `${tabanUrl}${nav.ana}` },
+          { '@type': 'ListItem', position: 2, name: tKat.yolKatalog, item: `${tabanUrl}${nav.katalog}` },
+          { '@type': 'ListItem', position: 3, name: katAd, item: canonicalUrl },
+        ],
+      },
+      ...(eslesen.length ? [{
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: katAd,
+        numberOfItems: Math.min(eslesen.length, 30),
+        itemListElement: eslesen.slice(0, 30).map((u, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: u.ad,
+          url: `${tabanUrl}${u.yol}`,
+        })),
+      }] : []),
+    ],
     govdeHtml: `
       <nav class="seo-yol">
         <a href="${nav.ana}">${htmlKacis(tKat.yolAna)}</a> › <a href="${nav.katalog}">${htmlKacis(tKat.yolKatalog)}</a> › <span>${htmlKacis(katAd)}</span>

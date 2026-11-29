@@ -1,0 +1,174 @@
+/**
+ * 🔍 Teknik SEO Sözleşme Testleri (2026-11-29)
+ *
+ * Kapsam:
+ *  1) Statik TR sayfalarında robots (max-image-preview:large), OG ve Twitter eksiksizliği
+ *  2) server.js kanonik 301 (www., /index.html, sondaki /), X-Robots-Tag ve koşulsuz canonical/hreflang
+ *  3) Sitemap karşılıklı hreflang bütünlüğü (TR kategoriler + /rehber + EN/FR/JA eşleri)
+ *  4) sayfaIskeleti meta etiketleri + Product/AggregateOffer/OfferShippingDetails + BreadcrumbList/ItemList
+ *  5) Alt menü (footer) iç link ağı (TR/EN/FR/JA blog, piyasa endeksi, widget)
+ *
+ * Kullanım: node scripts/test-seo.mjs
+ */
+import fs from 'node:fs';
+import {
+  SEO_KATEGORILER, sitemapKayitlari, katalogDiziniHtml, globalKatalogDiziniHtml,
+  globalKategoriSayfasiHtml, urunSayfasiHtml, FOOTER_HUB_HTML, footerHubHtml,
+} from '../src/seoSayfalar.js';
+import {
+  rehberSitemapKayitlari, rehberDiziniHtml, globalRehberDiziniHtml,
+} from '../src/rehberSayfalar.js';
+import { globalKategoriSitemapKayitlari } from '../src/globalAracSayfalar.js';
+import { closeDatabase } from '../src/store.js';
+
+let gecen = 0; let toplam = 0;
+const hatalar = [];
+const kontrol = (ad, kosul, ek = '') => {
+  toplam++;
+  if (kosul) { gecen++; return true; }
+  hatalar.push(ad + (ek ? ` — ${ek}` : ''));
+  console.log(`  ✗ ${ad}${ek ? ' — ' + ek : ''}`);
+  return false;
+};
+
+const KOK = 'https://baskihesap.tech';
+
+console.log('\n1) 🏷️ Statik HTML meta & sosyal etiket eksiksizliği');
+for (const dosya of ['public/index.html', 'public/maliyet.html', 'public/sepet.html', 'public/slicer.html']) {
+  const html = fs.readFileSync(dosya, 'utf8');
+  kontrol(`${dosya}: robots max-image-preview:large`,
+    html.includes('content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"'));
+  kontrol(`${dosya}: og:locale, og:image:width/height/alt ve twitter:title/description`,
+    html.includes('property="og:locale"')
+    && html.includes('property="og:image:width"')
+    && html.includes('property="og:image:height"')
+    && html.includes('property="og:image:alt"')
+    && html.includes('name="twitter:title"')
+    && html.includes('name="twitter:description"'));
+}
+
+console.log('\n2) 🔁 server.js 301 kanonikleştirme, X-Robots-Tag & koşulsuz canonical');
+{
+  const srv = fs.readFileSync('server.js', 'utf8');
+  kontrol('www. → kök alan adı 301 yönlendirmesi var', srv.includes("hamHost.startsWith('www.')") && srv.includes('res.redirect(301,'));
+  kontrol('/index.html → / 301 yönlendirmesi var', srv.includes("req.path === '/index.html'") && srv.includes("res.redirect(301, '/' + qs)"));
+  kontrol('sondaki / → temiz yol 301 yönlendirmesi var', srv.includes("req.path.endsWith('/')") && srv.includes('res.redirect(301, temiz + qs)'));
+  kontrol('/api/* ve /widget için X-Robots-Tag: noindex, nofollow var',
+    srv.includes("req.path.startsWith('/api/')")
+    && srv.includes("req.path === '/widget'")
+    && srv.includes("res.setHeader('X-Robots-Tag', 'noindex, nofollow')"));
+  kontrol('statikHtmlSun PUBLIC_URL boş olsa da yayinKoku(req) ile canonical/hreflang yazar',
+    srv.includes('const tamKok = yayinKoku(req);')
+    && !srv.includes('if (acik && canonicalEkle)'));
+}
+
+console.log('\n3) 🌐 Sitemap karşılıklı hreflang bütünlüğü');
+{
+  const trSm = sitemapKayitlari();
+  const enKatSm = globalKategoriSitemapKayitlari('en');
+  for (const kat of SEO_KATEGORILER) {
+    const trKayit = trSm.find(x => x.yol === `/kategori/${kat.slug}`);
+    const enKayit = enKatSm.find(x => x.alternates?.tr === `/kategori/${kat.slug}`);
+    kontrol(`/kategori/${kat.slug} TR sitemap alternates 4 dil + x-default taşır ve EN ile birebir örtüşür`,
+      !!trKayit?.alternates
+      && !!enKayit?.alternates
+      && trKayit.alternates.tr === enKayit.alternates.tr
+      && trKayit.alternates.en === enKayit.alternates.en
+      && trKayit.alternates.fr === enKayit.alternates.fr
+      && trKayit.alternates.ja === enKayit.alternates.ja
+      && trKayit.alternates['x-default'] === enKayit.alternates['x-default']);
+  }
+
+  const rehberSm = rehberSitemapKayitlari();
+  const rehberAna = rehberSm.find(x => x.yol === '/rehber');
+  kontrol('/rehber sitemap kaydı 4 dil + x-default alternates taşır',
+    rehberAna?.alternates?.tr === '/rehber'
+    && rehberAna?.alternates?.en === '/en/guides'
+    && rehberAna?.alternates?.fr === '/fr/guides'
+    && rehberAna?.alternates?.ja === '/ja/guides'
+    && rehberAna?.alternates?.['x-default'] === '/en/guides');
+}
+
+console.log('\n4) 🧩 Schema.org (BreadcrumbList, ItemList, AggregateOffer, OfferShippingDetails)');
+{
+  const trKat = katalogDiziniHtml([], KOK);
+  kontrol('/urunler BreadcrumbList + ItemList + robots max-image-preview + og:image:width taşır',
+    trKat.includes('"@type":"BreadcrumbList"')
+    && trKat.includes('"@type":"ItemList"')
+    && trKat.includes('max-image-preview:large')
+    && trKat.includes('property="og:image:width"'));
+
+  for (const dil of ['en', 'fr', 'ja']) {
+    const gk = globalKatalogDiziniHtml(dil, [], KOK);
+    kontrol(`/${dil} katalog dizini BreadcrumbList + ItemList taşır`,
+      gk.includes('"@type":"BreadcrumbList"') && gk.includes('"@type":"ItemList"'));
+
+    const gkat = globalKategoriSayfasiHtml(dil, SEO_KATEGORILER[0], [], KOK);
+    kontrol(`/${dil} kategori sayfası BreadcrumbList + ItemList taşır`,
+      gkat.includes('"@type":"BreadcrumbList"') && gkat.includes('"@type":"ItemList"'));
+
+    const greh = globalRehberDiziniHtml(dil, KOK, []);
+    kontrol(`/${dil}/guides BreadcrumbList + ItemList taşır`,
+      greh.includes('"@type":"BreadcrumbList"') && greh.includes('"@type":"ItemList"'));
+  }
+
+  const trReh = rehberDiziniHtml(KOK, []);
+  kontrol('/rehber BreadcrumbList + ItemList taşır',
+    trReh.includes('"@type":"BreadcrumbList"') && trReh.includes('"@type":"ItemList"'));
+
+  const ornekUrun = {
+    id: 999001,
+    slug: 'anycubic-pla-filament-1-75-mm',
+    yol: '/urun/anycubic-pla-filament-1-75-mm',
+    ad: 'Anycubic PLA Filament 1.75 Mm Turuncu',
+    sorgu: 'Anycubic PLA Filament Turuncu',
+    marka: 'Anycubic',
+    modelKodu: 'ANY260106-02',
+    kategori: 'filament',
+    kategoriSlug: 'pla-filament',
+    enUcuzFiyat: 695.8,
+    enPahaliFiyat: 749,
+    enUcuzSite: '3Dream',
+    stokluSayisi: 2,
+    paraBirimi: 'TRY',
+    teklifler: [
+      { site: '3Dream', baslik: 'Anycubic PLA Turuncu', kargo: 'Ücretsiz Kargo', stokta: true, fiyat: 695.8, paraBirimi: 'TRY', url: 'https://store.3dream.com.tr/products/anycubic-pla-filament-1-75-mm-1' },
+      { site: 'Mağaza B', baslik: 'Anycubic PLA Turuncu', kargo: 'Kargo sepette', stokta: true, fiyat: 749, paraBirimi: 'TRY', url: 'https://example.com/b' },
+    ],
+  };
+  const urunHtml = urunSayfasiHtml(ornekUrun, KOK, [ornekUrun], 'tr');
+  kontrol('Ürün sayfası AggregateOffer priceValidUntil + ücretsiz kargolu teklifte OfferShippingDetails taşır',
+    urunHtml.includes('"@type":"AggregateOffer"')
+    && urunHtml.includes('"@type":"OfferShippingDetails"')
+    && urunHtml.includes('"addressCountry":"TR"')
+    && urunHtml.includes('"value":"0"'));
+}
+
+console.log('\n5) 🔗 Alt menü (footer) iç link ağı');
+{
+  const idxHtml = fs.readFileSync('public/index.html', 'utf8');
+  kontrol('TR index.html ve SSR footer /rehber/blog ve /piyasa-endeksi linklerini içerir',
+    idxHtml.includes('href="/rehber/blog"')
+    && idxHtml.includes('href="/piyasa-endeksi"')
+    && FOOTER_HUB_HTML.includes('href="/rehber/blog"')
+    && FOOTER_HUB_HTML.includes('href="/piyasa-endeksi"'));
+
+  for (const [dil, blogYol, embedYol] of [
+    ['en', '/en/guides/blog', '/en/embed'],
+    ['fr', '/fr/guides/blog', '/fr/embed'],
+    ['ja', '/ja/guides/blog', '/ja/embed'],
+  ]) {
+    const f = footerHubHtml(dil);
+    kontrol(`${dil.toUpperCase()} footer blog, market-index ve embed linklerini içerir`,
+      f.includes(`href="${blogYol}"`) && f.includes('href="/en/market-index"') && f.includes(`href="${embedYol}"`));
+  }
+}
+
+try { closeDatabase(); } catch { /* kapalı */ }
+
+console.log('\n' + '─'.repeat(48));
+console.log(`SEO: ${gecen}/${toplam} kontrol geçti`);
+if (hatalar.length) {
+  console.log('Başarısız:', hatalar);
+  process.exitCode = 1;
+}

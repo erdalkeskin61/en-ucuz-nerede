@@ -1173,7 +1173,13 @@ export const REHBER_SAYFALARI = [
 export function rehberSitemapKayitlari() {
   const bugun = new Date().toISOString().slice(0, 10);
   return [
-    { yol: '/rehber', oncelik: '0.85', siklik: 'weekly', lastmod: bugun },
+    {
+      yol: '/rehber',
+      oncelik: '0.85',
+      siklik: 'weekly',
+      lastmod: bugun,
+      alternates: { ...GLOBAL_REHBER_YOLLARI, 'x-default': GLOBAL_REHBER_YOLLARI.en },
+    },
     ...REHBER_SAYFALARI.map(r => ({
       yol: r.yol,
       oncelik: '0.85',
@@ -1228,13 +1234,35 @@ export function rehberDiziniHtml(tabanUrl, tumUrunler = []) {
     ogImage: `${tabanUrl}/og-gorsel.png`,
     aktifNav: 'rehber',
     dilYolHaritasi: GLOBAL_REHBER_YOLLARI,
-    jsonLdList: [{
-      '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      name: title,
-      description,
-      url: canonicalUrl,
-    }],
+    jsonLdList: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: title,
+        description,
+        url: canonicalUrl,
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: `${tabanUrl}/` },
+          { '@type': 'ListItem', position: 2, name: 'Rehber & Karşılaştırmalar', item: canonicalUrl },
+        ],
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: title,
+        numberOfItems: REHBER_SAYFALARI.length,
+        itemListElement: REHBER_SAYFALARI.map((r, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: r.baslik,
+          url: `${tabanUrl}${r.yol}`,
+        })),
+      },
+    ],
     govdeHtml: `
       <nav class="seo-yol"><a href="/">Ana Sayfa</a> › <span>Rehber &amp; Karşılaştırmalar</span></nav>
       ${heroAlani({
@@ -1786,13 +1814,35 @@ export function globalRehberDiziniHtml(dil = 'en', tabanUrl = '', tumUrunler = [
     aktifNav: 'rehber',
     dil: kod,
     dilYolHaritasi: GLOBAL_REHBER_YOLLARI,
-    jsonLdList: [{
-      '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      name: k.title,
-      description: k.desc,
-      url: canonicalUrl,
-    }],
+    jsonLdList: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: k.title,
+        description: k.desc,
+        url: canonicalUrl,
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: k.yolAna, item: `${tabanUrl}${onEk}` },
+          { '@type': 'ListItem', position: 2, name: k.yolAd, item: canonicalUrl },
+        ],
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: k.title,
+        numberOfItems: k.kartlar.length,
+        itemListElement: k.kartlar.map((g, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: g.baslik,
+          url: `${tabanUrl}${g.detayYolu || `${GLOBAL_REHBER_YOLLARI[kod]}#${g.id}`}`,
+        })),
+      },
+    ],
     govdeHtml: `
       <nav class="seo-yol"><a href="${onEk}">${htmlKacis(k.yolAna)}</a> › <span>${htmlKacis(k.yolAd)}</span></nav>
       <section class="hero seo-hero">
