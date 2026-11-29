@@ -59,10 +59,17 @@ def _cikti_utf8():
 # ----------------------------------------------------------------------
 # Ayarlar
 # ----------------------------------------------------------------------
-API_TABAN_DEFAULT = os.environ.get("BASKIHESAP_API", "https://baskihesap.tech").rstrip("/")
+API_TABAN_DEFAULT = (
+    os.environ.get("BASKIHESAP_API")
+    or os.environ.get("ENUCUZ_API")
+    or "https://baskihesap.tech"
+).rstrip("/")
+API_MARKET_DEFAULT = os.environ.get("BASKIHESAP_MARKET", "").strip().lower() or None
 API_YOL = "/api/embed/oner"
 ZAMAN_ASIMI = 1.5          # saniye (spec)
 SON_SATIR_SAYISI = 200     # G-Code'un sonu taranır
+ILK_BAYT_SAYISI = 16384    # Cura / Creality başlık meta yorumları için ilk 16 KB
+METRE_GRAM = 2.98          # 1,75 mm PLA yaklaşık 2,98 g/m
 
 # Slicer'a göre kaynak etiketi
 KAYNAK_ETIKETI = {
@@ -113,69 +120,82 @@ def _renk_adi(hex_kod):
     return en_yakin if en_mesafe <= 3 * (40 ** 2) else None
 
 
-def _coklu_sayi_topla(metin):
-    """'120.5, 45.2' ya da '340.5' satırındaki tüm pozitif sayıları toplar."""
+def _coklu_sayi_listesi(metin):
+    """'120.5, 45.2' ya da '340.5' satırındaki tüm sayıları liste olarak döndürür."""
     parcalar = re.findall(r"[\d]+(?:[.,][\d]+)?", str(metin or ""))
     degerler = [_sayi(p) for p in parcalar]
-    degerler = [v for v in degerler if v and v > 0]
+    return [v for v in degerler if v is not None and v >= 0]
+
+
+def _coklu_sayi_topla(metin):
+    """'120.5, 45.2' ya da '340.5' satırındaki tüm pozitif sayıları toplar."""
+    degerler = [v for v in _coklu_sayi_listesi(metin) if v > 0]
     return round(sum(degerler), 2) if degerler else None
 
 
 def _baski_suresi_dk(metin):
-    """'estimated printing time ... = 2h 15m 10s' veya '1d 3h 20m' satırını dakikaya çevirir."""
+    """'estimated printing time ... = 2h 15m 10s' veya Cura ';TIME:3600' satırını dakikaya çevirir."""
     m = re.search(
         r";\s*estimated printing time[^:=\r\n]*[:=]\s*([^\r\n]+)",
         metin,
         re.IGNORECASE,
     )
-    if not m:
-        return None
-    s = m.group(1)
-    gun = re.search(r"(\d+)\s*(?:d|g)", s, re.IGNORECASE)
-    saat = re.search(r"(\d+)\s*(?:h|s\b)", s, re.IGNORECASE)
-    dk = re.search(r"(\d+)\s*m\b", s, re.IGNORECASE)
-    sn = re.search(r"(\d+)\s*s\b", s, re.IGNORECASE)
-    toplam = (
-        (int(gun.group(1)) * 1440 if gun else 0)
-        + (int(saat.group(1)) * 60 if saat else 0)
-        + (int(dk.group(1)) if dk else 0)
-        + (round(int(sn.group(1)) / 60.0) if sn else 0)
-    )
-    return toplam if toplam > 0 else None
+    if m:
+        s = m.group(1)
+        gun = re.search(r"(\d+)\s*(?:d|g)", s, re.IGNORECASE)
+        saat = re.search(r"(\d+)\s*(?:h|s\b)", s, re.IGNORECASE)
+        dk = re.search(r"(\d+)\s*m\b", s, re.IGNORECASE)
+        sn = re.search(r"(\d+)\s*s\b", s, re.IGNORECASE)
+        toplam = (
+            (int(gun.group(1)) * 1440 if gun else 0)
+            + (int(saat.group(1)) * 60 if saat else 0)
+            + (int(dk.group(1)) if dk else 0)
+            + (round(int(sn.group(1)) / 60.0) if sn else 0)
+        )
+        if toplam > 0:
+            return toplam
+    ct = re.search(r";\s*TIME:\s*(\d+)", metin, re.IGNORECASE)
+    if ct and int(ct.group(1)) > 0:
+        return max(1, round(int(ct.group(1)) / 60.0))
+    return None
 
 
 def gcode_meta_ayikla(dosya_yolu):
     """
-    G-Code dosyasının son 200 satırından filament meta verisini çıkarır.
+    G-Code dosyasının başlık (ilk 16 KB) ve son 200 satırından meta veriyi çıkarır.
 
     Desteklenen biçimler:
       ; filament used [g] = 340.5         (Prusa/Bambu/Orca tek veya AMS virgüllü)
       ; total filament used [g] = 340
       ; total filament weight [g] : 185.4
       ; filament used [mm] = 1025.5       (gram yoksa mm → g)
+      ;Filament used: 12.34m              (UltiMaker Cura başlık biçimi)
       ; filament_type = PLA               (veya PLA;PETG)
-      ; filament_colour = #000000
-      ; estimated printing time ... = 2h 15m
-
-    @returns {{gramaj:float|None, malzeme:str, renk:str|None, sureDk:int|None, kaynak:str}}
+      ; filament_colour = #000000;#FFFFFF
+      ; estimated printing time ... / ;TIME:
     """
     sonuc = {"gramaj": None, "malzeme": "PLA", "renk": None, "sureDk": None, "kaynak": "prusa"}
 
     try:
         with open(dosya_yolu, "r", encoding="utf-8", errors="replace") as f:
+            bas_metin = f.read(ILK_BAYT_SAYISI)
+            f.seek(0)
             satirlar = f.readlines()[-SON_SATIR_SAYISI:]
     except OSError:
         return sonuc
 
-    metin = "".join(satirlar)
+    metin = bas_metin + "\n" + "".join(satirlar)
+    ham_gramlar = []
 
     # --- Gramaj (gram) — AMS / çok renkli virgüllü listeleri de destekler ---
     for desen in (
-        r";\s*total filament (?:used|weight) \[g\]\s*[:=]\s*([^\r\n]+)",
         r";\s*filament used \[g\]\s*[:=]\s*([^\r\n]+)",
+        r";\s*total filament (?:used|weight) \[g\]\s*[:=]\s*([^\r\n]+)",
         r";\s*filament_used_g\s*[:=]\s*([^\r\n]+)",
     ):
         for m in re.finditer(desen, metin, re.IGNORECASE):
+            if "total filament" not in desen and not ham_gramlar:
+                ham_gramlar = _coklu_sayi_listesi(m.group(1))
             deger = _coklu_sayi_topla(m.group(1))
             if deger and deger > 0:
                 if sonuc["gramaj"] is None or deger > sonuc["gramaj"]:
@@ -186,22 +206,39 @@ def gcode_meta_ayikla(dosya_yolu):
         for m in re.finditer(r";\s*filament used \[mm\]\s*[:=]\s*([^\r\n]+)", metin, re.IGNORECASE):
             mm = _coklu_sayi_topla(m.group(1))
             if mm and mm > 0:
-                g = mm / 1000.0 * 2.98
+                g = mm / 1000.0 * METRE_GRAM
                 if sonuc["gramaj"] is None or g > sonuc["gramaj"]:
                     sonuc["gramaj"] = round(g, 2)
 
-    # --- Malzeme (AMS çoklu "PLA;PETG" → ilk geçerli malzeme) ---
-    m = re.search(r";\s*filament_type\s*=\s*([^\r\n]+)", metin, re.IGNORECASE)
-    if m:
-        ilk = re.split(r"[;,\s]+", m.group(1).strip())[0]
-        temiz = re.sub(r"[^A-Za-z0-9+\-]", "", ilk).upper()
-        if temiz:
-            sonuc["malzeme"] = temiz
+    # --- UltiMaker Cura (;Filament used: 12.34m) ---
+    if sonuc["gramaj"] is None:
+        cm = re.search(r";\s*Filament used:\s*([\d.,]+)\s*m\b", metin, re.IGNORECASE)
+        if cm:
+            mtr = _sayi(cm.group(1))
+            if mtr and mtr > 0:
+                sonuc["gramaj"] = round(mtr * METRE_GRAM, 2)
 
-    # --- Renk ---
-    m = re.search(r";\s*filament_colou?r\s*=\s*(#[0-9A-Fa-f]{6})", metin, re.IGNORECASE)
-    if m:
-        sonuc["renk"] = _renk_adi(m.group(1))
+    # --- Malzeme & Renk (baskın / en ağır AMS ekstrüderi) ---
+    baskin_idx = 0
+    if len(ham_gramlar) > 1:
+        baskin_idx = max(range(len(ham_gramlar)), key=lambda i: ham_gramlar[i])
+
+    m_mat = re.search(r";\s*filament_type\s*=\s*([^\r\n]+)", metin, re.IGNORECASE)
+    if m_mat:
+        tipler = [
+            re.sub(r"[^A-Za-z0-9+\-]", "", p.strip()).upper()
+            for p in re.split(r"[;,]+", m_mat.group(1).strip())
+        ]
+        tipler = [t for t in tipler if t]
+        if tipler:
+            sonuc["malzeme"] = tipler[baskin_idx] if baskin_idx < len(tipler) else tipler[0]
+
+    m_clr = re.search(r";\s*filament_colou?r\s*=\s*([^\r\n]+)", metin, re.IGNORECASE)
+    if m_clr:
+        hexler = re.findall(r"#[0-9A-Fa-f]{6}", m_clr.group(1))
+        if hexler:
+            secilen_hex = hexler[baskin_idx] if baskin_idx < len(hexler) else hexler[0]
+            sonuc["renk"] = _renk_adi(secilen_hex)
 
     # --- Tahmini baskı süresi (dakika) ---
     sonuc["sureDk"] = _baski_suresi_dk(metin)
@@ -212,6 +249,8 @@ def gcode_meta_ayikla(dosya_yolu):
         sonuc["kaynak"] = "bambu"
     elif "orca" in alt:
         sonuc["kaynak"] = "orca"
+    elif "cura" in alt or ";filament used:" in alt or ";flavor:" in alt:
+        sonuc["kaynak"] = "cura"
     elif "prusa" in alt:
         sonuc["kaynak"] = "prusa"
 
@@ -314,7 +353,7 @@ def bildirim_goster(baslik, govde, link=None):
 # ----------------------------------------------------------------------
 # API sorgusu
 # ----------------------------------------------------------------------
-def api_sorgula(malzeme, gramaj, renk=None, kaynak="orca", taban=None, sure_dk=None):
+def api_sorgula(malzeme, gramaj, renk=None, kaynak="orca", taban=None, sure_dk=None, market=None):
     """API'yi sorgular. Hata/zaman aşımında None döner."""
     taban = (taban or API_TABAN_DEFAULT).rstrip("/")
     parametreler = "malzeme=%s&gramaj=%s&kaynak=%s" % (
@@ -324,6 +363,9 @@ def api_sorgula(malzeme, gramaj, renk=None, kaynak="orca", taban=None, sure_dk=N
         parametreler += "&renk=" + _url_kodla(renk)
     if sure_dk:
         parametreler += "&sureDk=" + _url_kodla(sure_dk)
+    etkin_market = market or API_MARKET_DEFAULT
+    if etkin_market:
+        parametreler += "&market=" + _url_kodla(etkin_market)
     url = "%s%s?%s" % (taban, API_YOL, parametreler)
 
     try:
@@ -361,6 +403,7 @@ def bildirimi_ayri_baslat(meta, taban):
         "renk": meta.get("renk"),
         "sureDk": meta.get("sureDk"),
         "kaynak": meta.get("kaynak"),
+        "market": meta.get("market") or API_MARKET_DEFAULT,
         "taban": taban,
     }, ensure_ascii=False)
 
@@ -409,7 +452,8 @@ def ana(argv):
         if not gramaj:
             return 0
         veri = api_sorgula(malzeme, gramaj, istek.get("renk"),
-                           istek.get("kaynak") or "orca", istek.get("taban"), istek.get("sureDk"))
+                           istek.get("kaynak") or "orca", istek.get("taban"),
+                           istek.get("sureDk"), istek.get("market"))
         if not veri or veri.get("status") != "success" or not veri.get("enUcuz"):
             return 0
         en_ucuz = veri["enUcuz"]
@@ -425,9 +469,14 @@ def ana(argv):
 
     # 2) Kurulum testi
     if len(argv) >= 2 and argv[1] == "--test":
+        market_arg = API_MARKET_DEFAULT
+        if "--market" in argv:
+            idx = argv.index("--market")
+            if idx + 1 < len(argv):
+                market_arg = argv[idx + 1]
         print("Baskı Hesap — Slicer eklentisi kurulum testi")
         print("API:", API_TABAN_DEFAULT + API_YOL)
-        veri = api_sorgula("PLA", 340, None, "test")
+        veri = api_sorgula("PLA", 340, None, "test", None, None, market_arg)
         if not veri:
             print("SONUÇ: API'ye ulaşılamadı (internet/bağlantı kontrolü).")
             return 1
@@ -436,15 +485,27 @@ def ana(argv):
         print("Bildirim:", "gösterildi" if ok else "gösterilemedi (sorun değil)")
         return 0
 
-    # 3) Slicer modu: G-Code yolu verilir
+    # 3) Slicer modu: G-Code yolu verilir (opsiyonel --market us|fr|jp|tr)
     if len(argv) < 2:
         return 0
 
-    dosya = argv[1]
-    if not os.path.isfile(dosya):
+    market_arg = API_MARKET_DEFAULT
+    dosya = None
+    i = 1
+    while i < len(argv):
+        if argv[i] == "--market" and i + 1 < len(argv):
+            market_arg = argv[i + 1]
+            i += 2
+            continue
+        if not argv[i].startswith("-") and dosya is None:
+            dosya = argv[i]
+        i += 1
+    if not dosya or not os.path.isfile(dosya):
         return 0  # slicer bazen geçici dosya vermez → sessiz çık
 
     meta = gcode_meta_ayikla(dosya)
+    if market_arg:
+        meta["market"] = market_arg
     if not meta.get("gramaj"):
         return 0  # gramaj yoksa sorgu anlamsız
 

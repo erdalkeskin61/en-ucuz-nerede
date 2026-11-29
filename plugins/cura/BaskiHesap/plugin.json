@@ -1,7 +1,7 @@
 {
   "name": "Baskı Hesap - Filament Maliyet Radarı",
   "description": "Dilimleme bittiğinde harcanacak filamenti ve en ucuz stoklu makarayı gösterir. Tek tıkla satın alma bağlantısı açar.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Baskı Hesap",
   "website": "https://baskihesap.tech/slicer.html",
   "localized_name": "Baskı Hesap",

@@ -525,6 +525,49 @@ bolum('10) 🌍 Bölgesel katalog (US/FR/JP) slicer & maliyet beslemesi');
 }
 
 /* ------------------------------------------------------------------ */
+bolum('11) ⚡ Çoklu AMS G-Code, Cura başlığı & elektrik / sepet tahminleri');
+{
+  const sureli = slicerOneri({
+    malzeme: 'PLA', gramaj: 200, sureDk: 240, tabanUrl: 'https://baskihesap.tech',
+  });
+  kontrol('slicerOneri sureDk verilince elektrikTahmini + toplamBaskiMaliyeti + sepetUrl üretir',
+    sureli.status === 'success'
+    && Number(sureli.elektrikTahmini) > 0
+    && Number(sureli.toplamBaskiMaliyeti) > Number(sureli.enUcuz.parcaBasiMaliyet)
+    && String(sureli.sepetUrl || '').startsWith('https://baskihesap.tech/sepet.html?ekle='),
+    JSON.stringify({ el: sureli.elektrikTahmini, top: sureli.toplamBaskiMaliyeti, sep: sureli.sepetUrl }));
+
+  const suresiz = slicerOneri({ malzeme: 'PLA', gramaj: 200 });
+  kontrol('slicerOneri sureDk yoksa elektrikTahmini uydurmaz (null)',
+    suresiz.elektrikTahmini === null && suresiz.toplamBaskiMaliyeti === null);
+
+  // Python post-processor: Cura başlığı (;Filament used: + ;TIME:) + çoklu AMS baskın slot testi
+  const curaGcode = path.join(gecici, 'cura_test.gcode');
+  fs.writeFileSync(curaGcode, ';FLAVOR:Marlin\n;TIME:7200\n;Filament used: 20.0m\nG28\n' + 'G1 X10 Y10\n'.repeat(250), 'utf8');
+  const amsGcode = path.join(gecici, 'ams_test.gcode');
+  fs.writeFileSync(amsGcode, '; header: Bambu Studio\n; filament used [g] = 20.0, 95.5\n; filament_type = PETG;PLA\n; filament_colour = #FFFFFF;#FFA500\n', 'utf8');
+
+  const pyMetaJson = execFileSync(PY, ['-c',
+    `import importlib.util,json;s=importlib.util.spec_from_file_location("m",${JSON.stringify(SLICER_PY)});m=importlib.util.module_from_spec(s);s.loader.exec_module(m);`
+    + `print(json.dumps({"cura":m.gcode_meta_ayikla(${JSON.stringify(curaGcode)}),"ams":m.gcode_meta_ayikla(${JSON.stringify(amsGcode)})}))`,
+  ], { encoding: 'utf8', timeout: 15000 });
+  const pyMeta = JSON.parse(pyMetaJson);
+  kontrol('en_ucuz_slicer.py dosya başındaki Cura ;Filament used: m ve ;TIME: meta verisini okur',
+    Math.abs(pyMeta.cura.gramaj - 59.6) <= 0.1 && pyMeta.cura.sureDk === 120 && pyMeta.cura.kaynak === 'cura',
+    JSON.stringify(pyMeta.cura));
+  kontrol('en_ucuz_slicer.py çoklu AMS G-Code’da toplam gram + baskın malzeme/rengi (Turuncu PLA) seçer',
+    Math.abs(pyMeta.ams.gramaj - 115.5) <= 0.1 && pyMeta.ams.malzeme === 'PLA' && pyMeta.ams.renk === 'Turuncu',
+    JSON.stringify(pyMeta.ams));
+
+  // Cura ve indirilen dosya birebir senkron
+  kontrol('public/indir/en_ucuz_slicer.py ve tools/slicer-hook/en_ucuz_slicer.py senkron',
+    fs.readFileSync('public/indir/en_ucuz_slicer.py', 'utf8') === fs.readFileSync(SLICER_PY, 'utf8'));
+  kontrol('slicer.html ve slicer.js hazır senaryo + çoklu AMS + renk çipleri içerir',
+    html.includes('id="slSenaryolar"') && html.includes('id="slRenkCipleri"') && html.includes('id="slCokluOzet"')
+    && js.includes('cokluSlotSorgula') && js.includes('elektrikTahmini'));
+}
+
+/* ------------------------------------------------------------------ */
 fs.rmSync(gecici, { recursive: true, force: true });
 
 console.log('\n' + '─'.repeat(46));

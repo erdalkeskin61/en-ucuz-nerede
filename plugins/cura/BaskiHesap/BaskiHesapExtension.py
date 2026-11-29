@@ -29,6 +29,7 @@ from UM.Message import Message
 
 # Test / kendi sunucunuz için ortam değişkeniyle geçersiz kılınabilir.
 API_TABAN = os.environ.get("BASKIHESAP_API", "https://baskihesap.tech").rstrip("/")
+API_MARKET = os.environ.get("BASKIHESAP_MARKET", "").strip().lower() or None
 API_YOL = "/api/embed/oner"
 ZAMAN_ASIMI = 1.5  # saniye — dilimlemeyi kilitlememeli
 
@@ -67,23 +68,19 @@ def malzeme_adi(ham):
     return MALZEME_ESLEME.get(ilk, "PLA")
 
 
-def gramaj_hesapla(print_information, malzeme_index=0):
-    """
-    Cura'dan gramajı okur.
-
-    Sıra: materialWeights (gram) → materialAmounts (metre) × yoğunluk.
-    Hiçbiri yoksa None döner — UYDURMA değer üretilmez.
-    """
+def gramaj_listesi_hesapla(print_information):
+    """Tüm ekstrüderler için pozitif gramaj listesi döndürür."""
+    gramajlar = []
     for okuma in (
         lambda: print_information.getMaterialWeights(),
         lambda: print_information.materialWeights,
     ):
         try:
             degerler = okuma()
-            if degerler is not None and len(degerler) > malzeme_index:
-                g = float(degerler[malzeme_index])
-                if g > 0:
-                    return round(g, 2)
+            if degerler is not None:
+                gramajlar = [round(float(x), 2) if float(x) > 0 else 0.0 for x in degerler]
+                if any(g > 0 for g in gramajlar):
+                    return gramajlar
         except Exception:
             pass
 
@@ -93,12 +90,25 @@ def gramaj_hesapla(print_information, malzeme_index=0):
     ):
         try:
             degerler = okuma()
-            if degerler is not None and len(degerler) > malzeme_index:
-                metre = float(degerler[malzeme_index])
-                if metre > 0:
-                    return round(metre * METRE_GRAM, 2)
+            if degerler is not None:
+                gramajlar = [round(float(x) * METRE_GRAM, 2) if float(x) > 0 else 0.0 for x in degerler]
+                if any(g > 0 for g in gramajlar):
+                    return gramajlar
         except Exception:
             pass
+    return []
+
+
+def gramaj_hesapla(print_information, malzeme_index=0):
+    """
+    Cura'dan gramajı okur (tek veya çoklu ekstrüder).
+
+    Sıra: materialWeights (gram) → materialAmounts (metre) × yoğunluk.
+    Hiçbiri yoksa None döner — UYDURMA değer üretilmez.
+    """
+    liste = gramaj_listesi_hesapla(print_information)
+    if liste and malzeme_index < len(liste) and liste[malzeme_index] > 0:
+        return liste[malzeme_index]
     return None
 
 
@@ -117,16 +127,37 @@ def malzeme_listesi(print_information):
     return []
 
 
-def api_sorgula(malzeme, gramaj, kaynak="cura"):
+def baski_suresi_dk(print_information):
+    """Cura tahmini baskı süresini dakika cinsinden okur (bilinmiyorsa None)."""
+    try:
+        t = getattr(print_information, "currentPrintTime", None)
+        if t is None and hasattr(print_information, "getCurrentPrintTime"):
+            t = print_information.getCurrentPrintTime()
+        if t is None:
+            return None
+        sn = float(t.totalSeconds()) if hasattr(t, "totalSeconds") else float(t)
+        if sn > 0:
+            return max(1, round(sn / 60.0))
+    except Exception:
+        pass
+    return None
+
+
+def api_sorgula(malzeme, gramaj, kaynak="cura", sure_dk=None, market=None):
     """
     API'yi sorgular. Hata/ zaman aşımında None döner — asla exception fırlatmaz.
     """
     try:
-        parametreler = urllib.parse.urlencode({
+        parametre_haritasi = {
             "malzeme": malzeme,
             "gramaj": gramaj,
             "kaynak": kaynak,
-        })
+        }
+        if sure_dk:
+            parametre_haritasi["sureDk"] = int(sure_dk)
+        if market or API_MARKET:
+            parametre_haritasi["market"] = market or API_MARKET
+        parametreler = urllib.parse.urlencode(parametre_haritasi)
         url = "%s%s?%s" % (API_TABAN, API_YOL, parametreler)
         istek = urllib.request.Request(
             url, headers={"User-Agent": "BaskiHesap-Cura/1.0"},
@@ -223,11 +254,15 @@ class BaskiHesapExtension(Extension):
             if uygulama is None:
                 return
             bilgi = uygulama.getPrintInformation()
-            gramaj = gramaj_hesapla(bilgi)
-            if not gramaj or gramaj <= 0:
+            gramajlar = gramaj_listesi_hesapla(bilgi)
+            toplam_g = round(sum(g for g in gramajlar if g > 0), 2)
+            if not toplam_g or toplam_g <= 0:
                 return  # dilimlenmiş bir şey yok
+            baskin_idx = max(range(len(gramajlar)), key=lambda i: gramajlar[i])
             adlar = malzeme_listesi(bilgi)
-            malzeme = malzeme_adi(adlar[0] if adlar else "PLA")
+            secilen_ad = adlar[baskin_idx] if baskin_idx < len(adlar) else (adlar[0] if adlar else "PLA")
+            malzeme = malzeme_adi(secilen_ad)
+            sure_dk = baski_suresi_dk(bilgi)
         except Exception as hata:
             Logger.log("w", "[BaskiHesap] Dilimleme verisi okunamadı: %s", hata)
             return
@@ -235,12 +270,12 @@ class BaskiHesapExtension(Extension):
         # Ağ isteği AYRI thread'de — Cura arayüzü donmaz.
         threading.Thread(
             target=self._sorgula_ve_goster,
-            args=(malzeme, gramaj),
+            args=(malzeme, toplam_g, sure_dk),
             daemon=True,
         ).start()
 
-    def _sorgula_ve_goster(self, malzeme, gramaj):
-        veri = api_sorgula(malzeme, gramaj)
+    def _sorgula_ve_goster(self, malzeme, gramaj, sure_dk=None):
+        veri = api_sorgula(malzeme, gramaj, sure_dk=sure_dk)
         if not veri:
             return
         try:

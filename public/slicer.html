@@ -76,7 +76,7 @@
         <span class="hero-rozet">Cura · Bambu Studio · OrcaSlicer · PrusaSlicer</span>
         <h1>Dilimleme bittiği anda<br><b>en ucuz filamenti</b> göster</h1>
         <p>Web sitesine gitmeye gerek yok. Slice tuşuna bastığında harcanacak gramajı
-          okur, 68 mağazadaki stoklu en ucuz makarayı bulur ve tek tıkla satın alma
+          okur, 79 mağazadaki stoklu en ucuz makarayı bulur ve tek tıkla satın alma
           bağlantısı verir.</p>
         <div class="hero-istatistik">
           <span>&lt; 50 ms API</span>
@@ -89,8 +89,10 @@
     <section class="sl-canli" aria-labelledby="slCanliBaslik">
       <div class="sl-canli-ust">
         <h2 id="slCanliBaslik">Canlı örnek &amp; anında G-Code analizi</h2>
-        <span class="sl-canli-etiket">68 mağaza · gerçek veri</span>
+        <span class="sl-canli-etiket">79 mağaza · gerçek veri</span>
       </div>
+
+      <div class="sl-hizli-senaryolar" id="slSenaryolar" aria-label="Hazır baskı senaryoları"></div>
 
       <div class="sl-drop" id="slDropAlani" tabindex="0" role="button" aria-label="G-Code dosyasını sürükleyip bırakın veya seçin">
         <input type="file" id="slGcodeInput" accept=".gcode,.gco,.g,.txt" hidden />
@@ -112,6 +114,8 @@
             <option value="ABS">ABS</option>
             <option value="TPU">TPU</option>
             <option value="ASA">ASA</option>
+            <option value="PA">PA (Naylon)</option>
+            <option value="PC">PC</option>
           </select>
         </label>
         <label>
@@ -123,9 +127,11 @@
           <input type="text" id="slRenk" value="Siyah" maxlength="30" placeholder="Siyah" />
         </label>
       </div>
+      <div class="sl-renk-cipleri" id="slRenkCipleri" aria-label="Hızlı renk seçimi"></div>
       <div class="sl-canli-sonuc" id="slSonuc" aria-live="polite">
         <span class="sl-bekle">Sorgulanıyor…</span>
       </div>
+      <div class="sl-coklu-ozet" id="slCokluOzet" hidden></div>
       <div class="sl-json-bar" id="slJsonBar" hidden>
         <button type="button" class="sl-mini-btn" id="slJsonToggle">{ } API JSON çıktısını göster</button>
       </div>
@@ -215,7 +221,7 @@ pyinstaller --onefile --noconsole en_ucuz_slicer.py</pre>
         <div class="sl-akis-adim">
           <span class="sl-akis-no">3</span>
           <b>API sorgular</b>
-          <span>68 mağazadaki stoklu en ucuz makara, 1,5 sn zaman aşımıyla.</span>
+          <span>79 mağazadaki stoklu en ucuz makara, 1,5 sn zaman aşımıyla.</span>
         </div>
         <div class="sl-akis-adim">
           <span class="sl-akis-no">4</span>

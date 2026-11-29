@@ -77,16 +77,17 @@ export function malzemeNormalize(ham) {
 
 /** Renk niyetini normalize eder; eşleşme esnek (siyah ↔ black). */
 const RENK_ESLEME = {
-  siyah: ['siyah', 'black'],
-  beyaz: ['beyaz', 'white', 'kemik'],
+  siyah: ['siyah', 'black', 'karbon'],
+  beyaz: ['beyaz', 'white', 'kemik', 'ivory'],
   gri: ['gri', 'grey', 'gray', 'gumus', 'silver', 'antrasit', 'acik gri', 'koyu gri'],
-  kirmizi: ['kirmizi', 'red'],
-  mavi: ['mavi', 'blue', 'lacivert', 'navy'],
-  yesil: ['yesil', 'green', 'nane'],
+  kirmizi: ['kirmizi', 'red', 'crimson'],
+  mavi: ['mavi', 'blue', 'lacivert', 'navy', 'cyan', 'sky'],
+  yesil: ['yesil', 'green', 'nane', 'mint'],
   sari: ['sari', 'yellow'],
-  turuncu: ['turuncu', 'orange'],
-  mor: ['mor', 'purple', 'lila'],
-  pembe: ['pembe', 'pink'],
+  turuncu: ['turuncu', 'orange', 'vibrant orange', 'peach'],
+  mor: ['mor', 'purple', 'violet', 'lila', 'lavender'],
+  pembe: ['pembe', 'pink', 'magenta', 'rose'],
+  kahverengi: ['kahverengi', 'brown', 'wood', 'ahsap', 'bronze', 'bronz'],
   bej: ['bej', 'beige', 'krem', 'cream', 'ten', 'latte'],
   altin: ['altin', 'gold'],
   seffaf: ['seffaf', 'transparan', 'clear', 'natural', 'naturel'],
@@ -204,7 +205,8 @@ export function slicerFilamentBul(opts = {}) {
     });
   }
 
-  if (!adaylar.length) {
+  const renkTamBulundu = renkler ? adaylar.some(a => a.renkUyum === true) : true;
+  if (!adaylar.length || (renkler && !renkTamBulundu)) {
     const beslemeAdaylari = beslemeFilamentAdaylari({ market: hedefMarket, gorulen });
     for (const item of beslemeAdaylari) {
       const aile = malzemeAilesi(item.ad);
@@ -368,6 +370,19 @@ export function slicerOneri(girdi = {}) {
     ? '/en/cost-calculator'
     : (market === 'fr' ? '/fr/calculateur-cout' : (market === 'jp' ? '/ja/cost-calculator' : '/maliyet.html'));
   const maliyetUrl = `${taban || ''}${maliyetYol}?${maliyetParam.toString()}`;
+  const sepetYol = market === 'us'
+    ? '/en/basket'
+    : (market === 'fr' ? '/fr/panier' : (market === 'jp' ? '/ja/basket' : '/sepet.html'));
+  const sepetUrl = `${taban || ''}${sepetYol}?ekle=${encodeURIComponent(u.ad)}`;
+
+  // Baskı süresi (sureDk) biliniyorsa gerçek bölgesel tarife üzerinden tahmini elektrik payı (~120 W)
+  const KWH_VARSAYILAN = { tr: 3.1, us: 0.16, fr: 0.25, jp: 31 };
+  const elektrikTahmini = sureDk
+    ? yuvarla((sureDk / 60) * 0.12 * (KWH_VARSAYILAN[market] || 3.1), 2)
+    : null;
+  const toplamBaskiMaliyeti = elektrikTahmini != null
+    ? yuvarla(enUcuz.parcaBasiMaliyet + elektrikTahmini, 2)
+    : null;
 
   const renkNotu = renk
     ? (bulunan.renkBulundu ? `${renk} ` : `${renk} (muadil renk) `)
@@ -391,6 +406,9 @@ export function slicerOneri(girdi = {}) {
     enUcuz,
     enIyiAlternatifler,
     maliyetUrl,
+    sepetUrl,
+    elektrikTahmini,
+    toplamBaskiMaliyeti,
     alternatifSayisi: bulunan.alternatifler || 0,
     alternatifMagazaSayisi: bulunan.alternatifMagazalar || 0,
     bildirimMetni,

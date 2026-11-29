@@ -1,8 +1,9 @@
 /**
- * 🧩 Slicer eklentisi tanıtım sayfası — canlı API örneği (2026-11-06)
+ * 🧩 Slicer eklentisi tanıtım sayfası & G-Code analizörü (2026-11-29)
  *
- * Sayfa tamamen statiktir; yalnızca "canlı örnek" kutusu
- * `/api/embed/oner` ucunu çağırır (gerçek veri, uydurma fiyat yok).
+ * Tekil & çok renkli (AMS / CFS / ACE Pro) G-Code meta verilerini yerel olarak
+ * ayrıştırır, hazır senaryolar & hızlı renk seçimi sunar ve `/api/embed/oner`
+ * üzerinden gerçek stoklu makara + elektrik tahmini + akıllı sepet bağlantısı gösterir.
  */
 (() => {
   'use strict';
@@ -18,6 +19,9 @@
   const dropAlani = $('slDropAlani');
   const gcodeInput = $('slGcodeInput');
   const gcodeOzet = $('slGcodeOzet');
+  const senaryoAlan = $('slSenaryolar');
+  const renkCipAlan = $('slRenkCipleri');
+  const cokluOzet = $('slCokluOzet');
   if (!malzeme || !sonuc) return;
 
   const ORTAM = (typeof window !== 'undefined' && window.BASKI_HESAP_ORTAM) || {};
@@ -34,9 +38,10 @@
       parcaEtiket: 'parça', git: 'Git ↗', magazaFallback: 'Mağaza',
       enUcuzRozet: 'En ucuz stokta',
       parcaBasi: 'Parça başı hammadde:',
+      elektrikEk: (el, top) => `Elektrik ~${el} · Tahmini baskı toplamı: <b>${top}</b>`,
       makaradan: (gr, adet) => `${gr} g makaradan <b>${adet}</b> adet`,
       stokVar: 'stokta', stokYok: 'tükendi',
-      magazayaGit: 'Mağazaya Git →', tumMagazalar: 'Tüm mağazalar', maliyetHesap: 'Maliyet + kâr hesapla',
+      magazayaGit: 'Mağazaya Git →', tumMagazalar: 'Tüm mağazalar', maliyetHesap: 'Maliyet + kâr hesapla', akilliSepet: 'Akıllı Sepet',
       altMagazaSayi: (ms, m, u) => (m > 0
         ? `${ms} ms · ${m} alternatif mağaza`
         : (u > 0 ? `${ms} ms · ${u} diğer seçenek` : `${ms} ms`)),
@@ -48,6 +53,31 @@
       gcodeHata: 'G-Code dosyası okunamadı.',
       jsonGoster: '{ } API JSON çıktısını göster', jsonGizle: '{ } JSON çıktısını gizle',
       kopyala: 'Kopyala', kopyalandi: '✓ Kopyalandı',
+      cokluBaslik: 'Çok Renkli / Çoklu Makara Dağılımı',
+      cokluToplam: 'Toplam Malzeme:',
+      tumuRenk: 'Tümü',
+      senaryolar: [
+        { id: 'pla340', ad: 'PLA · 340 g Siyah', malzeme: 'PLA', gramaj: 340, renk: 'Siyah', sureDk: 260 },
+        { id: 'ams4', ad: '4 Renkli AMS · 185 g PLA', malzeme: 'PLA', gramaj: 185, renk: 'Siyah', sureDk: 220,
+          slotlar: [
+            { slot: 1, malzeme: 'PLA', gramaj: 80, renk: 'Siyah', hex: '#111827' },
+            { slot: 2, malzeme: 'PLA', gramaj: 45, renk: 'Beyaz', hex: '#F8FAFC' },
+            { slot: 3, malzeme: 'PLA', gramaj: 35, renk: 'Turuncu', hex: '#F97316' },
+            { slot: 4, malzeme: 'PLA', gramaj: 25, renk: 'Mavi', hex: '#2563EB' },
+          ] },
+        { id: 'petg260', ad: 'PETG · 260 g', malzeme: 'PETG', gramaj: 260, renk: 'Siyah', sureDk: 250 },
+        { id: 'tpu110', ad: 'TPU Esnek · 110 g', malzeme: 'TPU', gramaj: 110, renk: 'Siyah', sureDk: 190 },
+      ],
+      renkCipleri: [
+        { etiket: 'Tümü', deger: '', hex: null },
+        { etiket: 'Siyah', deger: 'Siyah', hex: '#111827' },
+        { etiket: 'Beyaz', deger: 'Beyaz', hex: '#F8FAFC' },
+        { etiket: 'Gri', deger: 'Gri', hex: '#94A3B8' },
+        { etiket: 'Turuncu', deger: 'Turuncu', hex: '#F97316' },
+        { etiket: 'Kırmızı', deger: 'Kırmızı', hex: '#DC2626' },
+        { etiket: 'Mavi', deger: 'Mavi', hex: '#2563EB' },
+        { etiket: 'Yeşil', deger: 'Yeşil', hex: '#16A34A' },
+      ],
     },
     en: {
       gecersizGramaj: 'Enter a valid filament weight.',
@@ -56,9 +86,10 @@
       parcaEtiket: 'part', git: 'Go ↗', magazaFallback: 'Store',
       enUcuzRozet: 'Cheapest in stock',
       parcaBasi: 'Material cost per part:',
+      elektrikEk: (el, top) => `Power ~${el} · Est. print total: <b>${top}</b>`,
       makaradan: (gr, adet) => `<b>${adet}</b> parts per ${gr} g spool`,
       stokVar: 'in stock', stokYok: 'out of stock',
-      magazayaGit: 'Visit Store →', tumMagazalar: 'All stores', maliyetHesap: 'Cost & profit calc',
+      magazayaGit: 'Visit Store →', tumMagazalar: 'All stores', maliyetHesap: 'Cost & profit calc', akilliSepet: 'Smart Basket',
       altMagazaSayi: (ms, m, u) => (m > 0
         ? `${ms} ms · ${m} alternative ${m === 1 ? 'store' : 'stores'}`
         : (u > 0 ? `${ms} ms · ${u} other ${u === 1 ? 'option' : 'options'}` : `${ms} ms`)),
@@ -70,6 +101,31 @@
       gcodeHata: 'Could not read G-Code file.',
       jsonGoster: '{ } Show API JSON output', jsonGizle: '{ } Hide API JSON output',
       kopyala: 'Copy', kopyalandi: '✓ Copied',
+      cokluBaslik: 'Multi-Color / Multi-Spool Breakdown',
+      cokluToplam: 'Combined Material:',
+      tumuRenk: 'Any',
+      senaryolar: [
+        { id: 'pla340', ad: 'PLA · 340 g Black', malzeme: 'PLA', gramaj: 340, renk: 'Black', sureDk: 260 },
+        { id: 'ams4', ad: '4-Color AMS · 185 g PLA', malzeme: 'PLA', gramaj: 185, renk: 'Black', sureDk: 220,
+          slotlar: [
+            { slot: 1, malzeme: 'PLA', gramaj: 80, renk: 'Black', hex: '#111827' },
+            { slot: 2, malzeme: 'PLA', gramaj: 45, renk: 'White', hex: '#F8FAFC' },
+            { slot: 3, malzeme: 'PLA', gramaj: 35, renk: 'Orange', hex: '#F97316' },
+            { slot: 4, malzeme: 'PLA', gramaj: 25, renk: 'Blue', hex: '#2563EB' },
+          ] },
+        { id: 'petg260', ad: 'PETG · 260 g', malzeme: 'PETG', gramaj: 260, renk: 'Black', sureDk: 250 },
+        { id: 'tpu110', ad: 'TPU Flex · 110 g', malzeme: 'TPU', gramaj: 110, renk: 'Black', sureDk: 190 },
+      ],
+      renkCipleri: [
+        { etiket: 'Any', deger: '', hex: null },
+        { etiket: 'Black', deger: 'Black', hex: '#111827' },
+        { etiket: 'White', deger: 'White', hex: '#F8FAFC' },
+        { etiket: 'Grey', deger: 'Grey', hex: '#94A3B8' },
+        { etiket: 'Orange', deger: 'Orange', hex: '#F97316' },
+        { etiket: 'Red', deger: 'Red', hex: '#DC2626' },
+        { etiket: 'Blue', deger: 'Blue', hex: '#2563EB' },
+        { etiket: 'Green', deger: 'Green', hex: '#16A34A' },
+      ],
     },
     fr: {
       gecersizGramaj: 'Veuillez saisir un poids valide.',
@@ -78,9 +134,10 @@
       parcaEtiket: 'pièce', git: 'Voir ↗', magazaFallback: 'Boutique',
       enUcuzRozet: 'Moins cher en stock',
       parcaBasi: 'Coût matière par pièce :',
+      elektrikEk: (el, top) => `Élec. ~${el} · Total est. impression : <b>${top}</b>`,
       makaradan: (gr, adet) => `<b>${adet}</b> pièces par bobine de ${gr} g`,
       stokVar: 'en stock', stokYok: 'rupture',
-      magazayaGit: 'Voir l’offre →', tumMagazalar: 'Toutes les boutiques', maliyetHesap: 'Calculateur coût + marge',
+      magazayaGit: 'Voir l’offre →', tumMagazalar: 'Toutes les boutiques', maliyetHesap: 'Calculateur coût + marge', akilliSepet: 'Panier Intelligent',
       altMagazaSayi: (ms, m, u) => (m > 0
         ? `${ms} ms · ${m} ${m === 1 ? 'autre boutique' : 'autres boutiques'}`
         : (u > 0 ? `${ms} ms · ${u} ${u === 1 ? 'autre option' : 'autres options'}` : `${ms} ms`)),
@@ -92,6 +149,30 @@
       gcodeHata: 'Impossible de lire le fichier G-Code.',
       jsonGoster: '{ } Afficher la réponse JSON', jsonGizle: '{ } Masquer la réponse JSON',
       kopyala: 'Copier', kopyalandi: '✓ Copié',
+      cokluBaslik: 'Répartition Multicouleur / Multi-Bobines',
+      cokluToplam: 'Total Matière :',
+      tumuRenk: 'Toutes',
+      senaryolar: [
+        { id: 'pla340', ad: 'PLA · 340 g Noir', malzeme: 'PLA', gramaj: 340, renk: 'Black', sureDk: 260 },
+        { id: 'ams4', ad: 'AMS 4 Couleurs · 185 g PLA', malzeme: 'PLA', gramaj: 185, renk: 'Black', sureDk: 220,
+          slotlar: [
+            { slot: 1, malzeme: 'PLA', gramaj: 80, renk: 'Black', hex: '#111827' },
+            { slot: 2, malzeme: 'PLA', gramaj: 45, renk: 'White', hex: '#F8FAFC' },
+            { slot: 3, malzeme: 'PLA', gramaj: 35, renk: 'Orange', hex: '#F97316' },
+            { slot: 4, malzeme: 'PLA', gramaj: 25, renk: 'Blue', hex: '#2563EB' },
+          ] },
+        { id: 'petg260', ad: 'PETG · 260 g', malzeme: 'PETG', gramaj: 260, renk: 'Black', sureDk: 250 },
+        { id: 'tpu110', ad: 'TPU Flex · 110 g', malzeme: 'TPU', gramaj: 110, renk: 'Black', sureDk: 190 },
+      ],
+      renkCipleri: [
+        { etiket: 'Toutes', deger: '', hex: null },
+        { etiket: 'Black', deger: 'Black', hex: '#111827' },
+        { etiket: 'White', deger: 'White', hex: '#F8FAFC' },
+        { etiket: 'Grey', deger: 'Grey', hex: '#94A3B8' },
+        { etiket: 'Orange', deger: 'Orange', hex: '#F97316' },
+        { etiket: 'Red', deger: 'Red', hex: '#DC2626' },
+        { etiket: 'Blue', deger: 'Blue', hex: '#2563EB' },
+      ],
     },
     ja: {
       gecersizGramaj: '有効な重量(g)を入力してください。',
@@ -100,9 +181,10 @@
       parcaEtiket: '1個あたり', git: '開く ↗', magazaFallback: 'ストア',
       enUcuzRozet: '在庫あり最安値',
       parcaBasi: '1個あたりの材料費:',
+      elektrikEk: (el, top) => `電気代目安 ~${el} · 造形合計目安: <b>${top}</b>`,
       makaradan: (gr, adet) => `${gr} g スプールから <b>${adet}</b> 個出力可能`,
       stokVar: '在庫あり', stokYok: '在庫切れ',
-      magazayaGit: 'ショップへ →', tumMagazalar: '全ストアを見る', maliyetHesap: '原価＋利益を計算',
+      magazayaGit: 'ショップへ →', tumMagazalar: '全ストアを見る', maliyetHesap: '原価＋利益を計算', akilliSepet: 'まとめ買い最適化',
       altMagazaSayi: (ms, m, u) => (m > 0
         ? `${ms} ms · 他 ${m} 店舗`
         : (u > 0 ? `${ms} ms · 他 ${u} 件の候補` : `${ms} ms`)),
@@ -114,10 +196,36 @@
       gcodeHata: 'G-Codeファイルを読み込めませんでした。',
       jsonGoster: '{ } API JSON出力を表示', jsonGizle: '{ } API JSON出力を隠す',
       kopyala: 'コピー', kopyalandi: '✓ コピー済み',
+      cokluBaslik: 'マルチカラー・複数スプール内訳',
+      cokluToplam: '材料費合計:',
+      tumuRenk: '指定なし',
+      senaryolar: [
+        { id: 'pla340', ad: 'PLA · 340 g 黒', malzeme: 'PLA', gramaj: 340, renk: 'Black', sureDk: 260 },
+        { id: 'ams4', ad: '4色AMS · 185 g PLA', malzeme: 'PLA', gramaj: 185, renk: 'Black', sureDk: 220,
+          slotlar: [
+            { slot: 1, malzeme: 'PLA', gramaj: 80, renk: 'Black', hex: '#111827' },
+            { slot: 2, malzeme: 'PLA', gramaj: 45, renk: 'White', hex: '#F8FAFC' },
+            { slot: 3, malzeme: 'PLA', gramaj: 35, renk: 'Orange', hex: '#F97316' },
+            { slot: 4, malzeme: 'PLA', gramaj: 25, renk: 'Blue', hex: '#2563EB' },
+          ] },
+        { id: 'petg260', ad: 'PETG · 260 g', malzeme: 'PETG', gramaj: 260, renk: 'Black', sureDk: 250 },
+        { id: 'tpu110', ad: 'TPU 軟質 · 110 g', malzeme: 'TPU', gramaj: 110, renk: 'Black', sureDk: 190 },
+      ],
+      renkCipleri: [
+        { etiket: '指定なし', deger: '', hex: null },
+        { etiket: 'Black', deger: 'Black', hex: '#111827' },
+        { etiket: 'White', deger: 'White', hex: '#F8FAFC' },
+        { etiket: 'Grey', deger: 'Grey', hex: '#94A3B8' },
+        { etiket: 'Orange', deger: 'Orange', hex: '#F97316' },
+        { etiket: 'Red', deger: 'Red', hex: '#DC2626' },
+        { etiket: 'Blue', deger: 'Blue', hex: '#2563EB' },
+      ],
     },
   }[ORTAM_DIL] || {};
 
   let aktifSureDk = null;
+  let aktifSlotlar = null;
+  let aktifSenaryoId = null;
 
   const tl = (n) => Number(n || 0).toLocaleString('tr-TR', {
     minimumFractionDigits: 2, maximumFractionDigits: 2,
@@ -154,51 +262,88 @@
   }
 
   function gcodeMetinAyr(metin) {
+    const sayiListesi = (str) => (String(str || '').match(/\d+(?:[.,]\d+)?/g) || [])
+      .map((x) => parseFloat(x.replace(',', '.')))
+      .filter((n) => Number.isFinite(n) && n >= 0);
     const sayiTopla = (str) => {
-      const nums = (String(str || '').match(/\d+(?:[.,]\d+)?/g) || [])
-        .map((x) => parseFloat(x.replace(',', '.')))
-        .filter((n) => Number.isFinite(n) && n > 0);
+      const nums = sayiListesi(str).filter((n) => n > 0);
       return nums.length ? Math.round(nums.reduce((a, b) => a + b, 0) * 100) / 100 : null;
     };
+
+    let slicerAdi = null;
+    if (/BambuStudio|Bambu Studio/i.test(metin)) slicerAdi = 'Bambu Studio';
+    else if (/OrcaSlicer/i.test(metin)) slicerAdi = 'OrcaSlicer';
+    else if (/PrusaSlicer/i.test(metin)) slicerAdi = 'PrusaSlicer';
+    else if (/Creality[\s_-]*Print/i.test(metin)) slicerAdi = 'Creality Print';
+    else if (/Cura_SteamEngine|UltiMaker Cura|;\s*Filament used:|;\s*FLAVOR:/i.test(metin)) slicerAdi = 'UltiMaker Cura';
+
+    let hamGramListesi = [];
     let g = null;
     for (const re of [
-      /;\s*total filament (?:used|weight) \[g\]\s*[:=]\s*([^\r\n]+)/gi,
       /;\s*filament used \[g\]\s*[:=]\s*([^\r\n]+)/gi,
+      /;\s*total filament (?:used|weight) \[g\]\s*[:=]\s*([^\r\n]+)/gi,
       /;\s*filament_used_g\s*[:=]\s*([^\r\n]+)/gi,
     ]) {
       for (const m of metin.matchAll(re)) {
+        const l = sayiListesi(m[1]);
         const v = sayiTopla(m[1]);
+        if (/filament used \[g\]|filament_used_g/i.test(re.source) && l.length >= 1 && !hamGramListesi.length) {
+          hamGramListesi = l;
+        }
         if (v && (g == null || v > g)) g = v;
       }
     }
-    if (g == null) {
-      for (const m of metin.matchAll(/;\s*filament used \[mm\]\s*[:=]\s*([^\r\n]+)/gi)) {
-        const mm = sayiTopla(m[1]);
-        if (mm) {
-          const calc = Math.round((mm / 1000) * 2.98 * 100) / 100;
-          if (g == null || calc > g) g = calc;
-        }
+
+    let metre = null;
+    for (const m of metin.matchAll(/;\s*filament used \[mm\]\s*[:=]\s*([^\r\n]+)/gi)) {
+      const mm = sayiTopla(m[1]);
+      if (mm) {
+        metre = Math.round((mm / 1000) * 100) / 100;
+        if (g == null) g = Math.round(metre * 2.98 * 100) / 100;
       }
     }
-    // Cura ;Filament used: 12.34m (başta bulunur)
-    if (g == null) {
+    if (metre == null) {
       const cm = metin.match(/;\s*Filament used:\s*([\d.,]+)\s*m\b/i);
       if (cm) {
         const mtr = parseFloat(cm[1].replace(',', '.'));
-        if (Number.isFinite(mtr) && mtr > 0) g = Math.round(mtr * 2.98 * 100) / 100;
+        if (Number.isFinite(mtr) && mtr > 0) {
+          metre = Math.round(mtr * 100) / 100;
+          if (g == null) g = Math.round(mtr * 2.98 * 100) / 100;
+        }
       }
     }
 
-    let mat = '';
-    const mm = metin.match(/;\s*filament_type\s*=\s*([^\r\n]+)/i);
-    if (mm) {
-      const ilk = mm[1].trim().split(/[;,\s]+/)[0].replace(/[^A-Za-z0-9+\-]/g, '').toUpperCase();
-      if (ilk) mat = ilk;
+    const mmMat = metin.match(/;\s*filament_type\s*=\s*([^\r\n]+)/i);
+    const matListesi = mmMat
+      ? mmMat[1].trim().split(/[;,]+/).map(s => s.trim().replace(/[^A-Za-z0-9+\-]/g, '').toUpperCase()).filter(Boolean)
+      : [];
+
+    const rmRenk = metin.match(/;\s*filament_colou?r\s*=\s*([^\r\n]+)/i);
+    const hexListesi = rmRenk ? (rmRenk[1].match(/#[0-9a-f]{6}/gi) || []) : [];
+
+    // Çoklu ekstrüder / AMS slotlarını birleştir
+    const slotlar = [];
+    if (hamGramListesi.length > 1) {
+      hamGramListesi.forEach((sg, idx) => {
+        if (sg > 0.1) {
+          const hex = hexListesi[idx] || null;
+          slotlar.push({
+            slot: idx + 1,
+            gramaj: Math.round(sg * 100) / 100,
+            malzeme: matListesi[idx] || matListesi[0] || 'PLA',
+            hex,
+            renk: hex ? gcodeHexRenk(hex) : '',
+          });
+        }
+      });
     }
 
-    let clr = '';
-    const rm = metin.match(/;\s*filament_colou?r\s*=\s*(#[0-9a-f]{6})/i);
-    if (rm) clr = gcodeHexRenk(rm[1]);
+    // Baskın slot: en fazla gram harcanan malzeme ve rengi
+    const baskin = slotlar.length
+      ? [...slotlar].sort((a, b) => b.gramaj - a.gramaj)[0]
+      : null;
+    const mat = (baskin && baskin.malzeme) || matListesi[0] || '';
+    const clr = (baskin && baskin.renk) || (hexListesi[0] ? gcodeHexRenk(hexListesi[0]) : '');
 
     let sureDk = null;
     const tm = metin.match(/;\s*estimated printing time[^:=\r\n]*[:=]\s*([^\r\n]+)/i);
@@ -214,7 +359,138 @@
       if (ct && Number(ct[1]) > 0) sureDk = Math.round(Number(ct[1]) / 60);
     }
 
-    return { gramaj: g, malzeme: mat, renk: clr, sureDk };
+    const katmanM = metin.match(/;\s*layer_height\s*[:=]\s*([\d.,]+)/i);
+    const nozulM = metin.match(/;\s*nozzle_diameter\s*[:=]\s*([\d.,]+)/i);
+
+    return {
+      gramaj: g,
+      malzeme: mat,
+      renk: clr,
+      sureDk,
+      slicerAdi,
+      metre,
+      katmanMm: katmanM ? katmanM[1].replace(',', '.') : null,
+      nozulMm: nozulM ? nozulM[1].replace(',', '.') : null,
+      slotlar,
+    };
+  }
+
+  function senaryoButonlariniCiz() {
+    if (!senaryoAlan || !Array.isArray(SL_SZ.senaryolar)) return;
+    senaryoAlan.innerHTML = SL_SZ.senaryolar.map((s) =>
+      `<button type="button" class="sl-senaryo-btn${aktifSenaryoId === s.id ? ' etkin' : ''}" data-senaryo="${kac(s.id)}">${kac(s.ad)}</button>`
+    ).join('');
+    senaryoAlan.querySelectorAll('.sl-senaryo-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const s = SL_SZ.senaryolar.find((x) => x.id === btn.dataset.senaryo);
+        if (!s) return;
+        aktifSenaryoId = s.id;
+        if (malzeme) malzeme.value = s.malzeme;
+        if (gramaj) gramaj.value = String(s.gramaj);
+        if (renk) renk.value = s.renk || '';
+        aktifSureDk = s.sureDk || null;
+        aktifSlotlar = Array.isArray(s.slotlar) ? s.slotlar : null;
+        senaryoButonlariniCiz();
+        renkCipleriniCiz();
+        if (aktifSlotlar && gcodeOzet) {
+          gcodeOzetiGoster({
+            dosyaAdi: s.ad,
+            slicerAdi: 'AMS / Multi-Color',
+            gramaj: s.gramaj,
+            malzeme: s.malzeme,
+            renk: s.renk,
+            sureDk: s.sureDk,
+            slotlar: aktifSlotlar,
+          });
+        } else if (gcodeOzet) {
+          gcodeOzet.hidden = true;
+        }
+        sorgula();
+      });
+    });
+  }
+
+  function renkCipleriniCiz() {
+    if (!renkCipAlan || !Array.isArray(SL_SZ.renkCipleri)) return;
+    const mevcut = String(renk?.value || '').trim().toLowerCase();
+    renkCipAlan.innerHTML = SL_SZ.renkCipleri.map((c) => {
+      const etkin = c.deger.toLowerCase() === mevcut;
+      const nokta = c.hex ? `<span class="sl-renk-nokta" style="background:${c.hex}"></span>` : '';
+      return `<button type="button" class="sl-renk-cip${etkin ? ' etkin' : ''}" data-renk="${kac(c.deger)}">${nokta}${kac(c.etiket)}</button>`;
+    }).join('');
+    renkCipAlan.querySelectorAll('.sl-renk-cip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        aktifSenaryoId = null;
+        aktifSlotlar = null;
+        if (renk) renk.value = btn.dataset.renk || '';
+        senaryoButonlariniCiz();
+        renkCipleriniCiz();
+        sorgula();
+      });
+    });
+  }
+
+  function gcodeOzetiGoster({ dosyaAdi, slicerAdi, gramaj: gr, malzeme: mat, renk: clr, sureDk, katmanMm, nozulMm, metre, slotlar }) {
+    if (!gcodeOzet) return;
+    gcodeOzet.hidden = false;
+    gcodeOzet.className = 'sl-gcode-ozet';
+    const sureTxt = sureDk ? ` · ⏱️ ${Math.floor(sureDk / 60)} sa ${sureDk % 60} dk` : '';
+    const bas = SL_SZ.gcodeOkundu(dosyaAdi, gr, clr ? clr + ' ' : '', mat || 'PLA', sureTxt);
+    const metaParcalari = [
+      slicerAdi ? `<span class="sl-slot-cip">🧩 ${kac(slicerAdi)}</span>` : '',
+      katmanMm ? `<span class="sl-slot-cip">📐 ${kac(katmanMm)} mm</span>` : '',
+      nozulMm ? `<span class="sl-slot-cip">🕳️ ${kac(nozulMm)} mm</span>` : '',
+      metre ? `<span class="sl-slot-cip">🧵 ${kac(metre)} m</span>` : '',
+    ];
+    if (Array.isArray(slotlar) && slotlar.length > 1) {
+      for (const sl of slotlar) {
+        const nokta = sl.hex ? `<span class="sl-renk-nokta" style="background:${kac(sl.hex)}"></span>` : '';
+        metaParcalari.push(`<span class="sl-slot-cip">${nokta}T${sl.slot}: ${sl.gramaj}g ${kac(sl.malzeme)}</span>`);
+      }
+    }
+    gcodeOzet.innerHTML = `<div>${kac(bas)}</div>`
+      + (metaParcalari.filter(Boolean).length ? `<div class="sl-gcode-meta">${metaParcalari.join('')}</div>` : '');
+  }
+
+  async function cokluSlotSorgula(slotlar, istekId) {
+    if (!cokluOzet) return;
+    if (!Array.isArray(slotlar) || slotlar.length < 2) {
+      cokluOzet.hidden = true;
+      cokluOzet.innerHTML = '';
+      return;
+    }
+    try {
+      const yanitlar = await Promise.all(slotlar.map(async (sl) => {
+        const qs = new URLSearchParams({ malzeme: sl.malzeme || 'PLA', gramaj: String(sl.gramaj), kaynak: 'web-ams' });
+        if (sl.renk) qs.set('renk', sl.renk);
+        if (ORTAM_MARKET !== 'tr') qs.set('market', ORTAM_MARKET);
+        const r = await fetch('/api/embed/oner?' + qs.toString());
+        const d = await r.json();
+        return { sl, d };
+      }));
+      if (istekId !== istekNo) return;
+      let toplamMaliyet = 0;
+      const satirlar = yanitlar.map(({ sl, d }) => {
+        const u = d?.status === 'success' ? d.enUcuz : null;
+        if (u && Number(u.parcaBasiMaliyet) > 0) toplamMaliyet += Number(u.parcaBasiMaliyet);
+        const nokta = sl.hex ? `<span class="sl-renk-nokta" style="background:${kac(sl.hex)}"></span>` : '';
+        return `<div class="sl-coklu-satir">
+          <span class="sl-coklu-slot-etiket">${nokta}Slot ${sl.slot} · ${sl.gramaj} g ${kac(sl.malzeme)}</span>
+          <span class="sl-coklu-urun">${u ? `${kac(u.magaza)} · ${kac(u.urunAdi)}` : kac(SL_SZ.uygunYok)}</span>
+          <span class="sl-coklu-tutar">${u ? kac(fPara(u.parcaBasiMaliyet)) : '—'}</span>
+          ${u ? `<a class="sl-alt-link" href="${kac(u.yonlendirmeLinki || u.hamLink)}" target="_blank" rel="noopener sponsored">${SL_SZ.git}</a>` : ''}
+        </div>`;
+      }).join('');
+      cokluOzet.hidden = false;
+      cokluOzet.innerHTML = `
+        <div class="sl-coklu-ust">
+          <span class="sl-coklu-baslik">🎨 ${kac(SL_SZ.cokluBaslik)} (${slotlar.length})</span>
+          <span class="sl-coklu-toplam">${kac(SL_SZ.cokluToplam)} ${kac(fPara(toplamMaliyet))}</span>
+        </div>
+        ${satirlar}`;
+    } catch {
+      cokluOzet.hidden = true;
+    }
   }
 
   let istekNo = 0;
@@ -223,6 +499,7 @@
     const g = Number(gramaj?.value);
     if (!Number.isFinite(g) || g <= 0) {
       sonuc.innerHTML = `<span class="sl-hata">${kac(SL_SZ.gecersizGramaj)}</span>`;
+      if (cokluOzet) cokluOzet.hidden = true;
       return;
     }
 
@@ -244,7 +521,7 @@
       const res = await fetch('/api/embed/oner?' + qs.toString());
       const ms = Math.round(performance.now() - t0);
       const v = await res.json();
-      if (benim !== istekNo) return; // daha yeni bir istek var
+      if (benim !== istekNo) return;
 
       if (v.status === 'success' && v.enUcuz) {
         const u = v.enUcuz;
@@ -263,6 +540,10 @@
             </div>
           </div>` : '';
 
+        const elektrikSatir = (v.elektrikTahmini != null && v.toplamBaskiMaliyeti != null)
+          ? `<span class="sl-sonuc-detay">⚡ ${SL_SZ.elektrikEk(kac(fPara(v.elektrikTahmini)), kac(fPara(v.toplamBaskiMaliyeti)))}</span>`
+          : '';
+
         sonuc.innerHTML = `
           <div class="sl-sonuc-kart">
             <div class="sl-sonuc-sol">
@@ -275,6 +556,7 @@
                 · ${SL_SZ.makaradan(u.makaraGram || 1000, u.makaradanCikanAdet)}
                 · ${u.stok ? SL_SZ.stokVar : SL_SZ.stokYok}
               </span>
+              ${elektrikSatir}
             </div>
             <div class="sl-sonuc-aksiyonlar">
               <a class="sl-sonuc-btn" href="${kac(u.yonlendirmeLinki || u.hamLink)}"
@@ -282,6 +564,7 @@
               <div class="sl-sonuc-alt-btnler">
                 ${u.karsilastirmaUrl ? `<a class="sl-mini-link" href="${kac(u.karsilastirmaUrl)}">${SL_SZ.tumMagazalar}</a>` : ''}
                 ${v.maliyetUrl ? `<a class="sl-mini-link" href="${kac(v.maliyetUrl)}">${SL_SZ.maliyetHesap}</a>` : ''}
+                ${v.sepetUrl ? `<a class="sl-mini-link" href="${kac(v.sepetUrl)}">${SL_SZ.akilliSepet}</a>` : ''}
               </div>
             </div>
           </div>
@@ -301,6 +584,7 @@
       }
       if (jsonKutu) jsonKutu.textContent = JSON.stringify(v, null, 2);
       if (jsonBar) jsonBar.hidden = false;
+      cokluSlotSorgula(aktifSlotlar, benim);
     } catch (e) {
       if (benim !== istekNo) return;
       sonuc.innerHTML = `<span class="sl-hata">${SL_SZ.sorguHata(kac(String(e?.message || e)))}</span>`;
@@ -310,9 +594,8 @@
   async function gcodeDosyaOku(file) {
     if (!file) return;
     try {
-      // Büyük G-Code dosyalarında bile tüm dosyayı değil yalnızca ilk 8 KB + son 32 KB okunur
-      const bas = await file.slice(0, 8192).text();
-      const son = file.size > 8192 ? await file.slice(Math.max(0, file.size - 32768)).text() : '';
+      const bas = await file.slice(0, 16384).text();
+      const son = file.size > 16384 ? await file.slice(Math.max(0, file.size - 65536)).text() : '';
       const meta = gcodeMetinAyr(bas + '\n' + son);
       if (!meta.gramaj) {
         if (gcodeOzet) {
@@ -322,6 +605,8 @@
         }
         return;
       }
+      aktifSenaryoId = null;
+      aktifSlotlar = meta.slotlar && meta.slotlar.length > 1 ? meta.slotlar : null;
       if (gramaj) gramaj.value = String(Math.round(meta.gramaj));
       if (meta.malzeme && malzeme) {
         const eslesen = [...malzeme.options].find((o) => o.value.toUpperCase() === meta.malzeme
@@ -330,14 +615,9 @@
       }
       if (renk) renk.value = meta.renk || '';
       aktifSureDk = meta.sureDk || null;
-      if (gcodeOzet) {
-        gcodeOzet.hidden = false;
-        gcodeOzet.className = 'sl-gcode-ozet';
-        const sureTxt = meta.sureDk
-          ? ` · ⏱️ ${Math.floor(meta.sureDk / 60)} sa ${meta.sureDk % 60} dk`
-          : '';
-        gcodeOzet.textContent = SL_SZ.gcodeOkundu(file.name, meta.gramaj, meta.renk ? meta.renk + ' ' : '', meta.malzeme || 'PLA', sureTxt);
-      }
+      senaryoButonlariniCiz();
+      renkCipleriniCiz();
+      gcodeOzetiGoster({ dosyaAdi: file.name, ...meta });
       sorgula();
     } catch {
       if (gcodeOzet) {
@@ -374,7 +654,6 @@
     });
   }
 
-  // Tüm kod bloklarına tek tıkla "Kopyala" düğmesi ekle
   document.querySelectorAll('pre.sl-kod').forEach((pre) => {
     const sar = document.createElement('div');
     sar.className = 'sl-kod-sar';
@@ -394,10 +673,19 @@
     sar.appendChild(btn);
   });
 
-  malzeme.addEventListener('change', sorgula);
-  gramaj.addEventListener('change', sorgula);
-  renk.addEventListener('change', sorgula);
+  const manuelDegisiklik = () => {
+    aktifSenaryoId = null;
+    aktifSlotlar = null;
+    senaryoButonlariniCiz();
+    renkCipleriniCiz();
+    sorgula();
+  };
+  malzeme.addEventListener('change', manuelDegisiklik);
+  gramaj.addEventListener('change', manuelDegisiklik);
+  renk.addEventListener('input', () => renkCipleriniCiz());
+  renk.addEventListener('change', manuelDegisiklik);
 
-  // İlk yüklemede gerçek veriyi göster
+  senaryoButonlariniCiz();
+  renkCipleriniCiz();
   sorgula();
 })();
