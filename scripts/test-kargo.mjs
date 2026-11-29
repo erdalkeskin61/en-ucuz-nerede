@@ -61,6 +61,7 @@ const BEKLENEN = {
   filetto3d: { fee: 89, freeOver: 1500 },
   '3eksen': { fee: 167, freeOver: null, sabitUcret: true },
   bilgitoptan: { fee: 100, freeOver: 1500 },
+  egcteknoloji: { fee: 139.99, freeOver: 2500 },
 };
 for (const [site, b] of Object.entries(BEKLENEN)) {
   const k = SITE_KARGO_VARSAYILANLARI[site];

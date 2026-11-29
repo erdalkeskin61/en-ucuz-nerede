@@ -386,6 +386,12 @@ export const SITE_KARGO_VARSAYILANLARI = {
     applies: true,
     note: 'Kargo 100 TL · 1.500 TL ve üzeri ücretsiz',
   },
+  'egcteknoloji': {
+    fee: 139.99,
+    freeOver: 2500,
+    applies: true,
+    note: 'Kargo 139,99 TL · 2.500 TL ve üzeri ücretsiz',
+  },
 };
 
 /**

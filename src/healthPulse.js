@@ -78,8 +78,8 @@ export function sorguGrubu(siteId) {
     'urhanshop',
     // 2026-11-13: Yeni eklenen 3D / filament mağazaları
     'kirpilab', '3dteknobiz', 'makerpazar', 'efilament', 'zzrobot3d', 'sermenkreatif', 'metatechtr', 'rfturkiye',
-    // 2026-11-29: Yeni eklenen 8 Türkiye mağazası
-    'turbexa3d', 'robomil', '3dream', 'flexis3d', 'hobimekatronik', 'filetto3d', '3eksen', 'bilgitoptan',
+    // 2026-11-29: Yeni eklenen Türkiye mağazaları
+    'turbexa3d', 'robomil', '3dream', 'flexis3d', 'hobimekatronik', 'filetto3d', '3eksen', 'bilgitoptan', 'egcteknoloji',
     // 2026-11-23: Global (US / FR / EU / JP) 3D yazıcı & filament mağazaları
     ...GLOBAL_MAGAZA_TANIMLARI.map(m => m.id),
     'creality_us', 'creality_fr', 'creality_eu', 'creality_jp',

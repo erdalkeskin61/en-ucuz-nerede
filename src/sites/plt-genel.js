@@ -127,9 +127,11 @@ export function genelSite(cfg) {
       }
 
       const ldOffer = Array.isArray(ld?.offers) ? ld.offers[0] : ld?.offers;
-      const stokYok = ldOffer?.availability
-        ? !/InStock/i.test(ldOffer.availability)
-        : /tükendi|stokta yok|out-of-stock|sold-out|stoklarımızda yok/i.test(html);
+      const stokYok = typeof cfg.stokYok === 'function'
+        ? Boolean(cfg.stokYok(html))
+        : (ldOffer?.availability
+          ? !/InStock/i.test(ldOffer.availability)
+          : /tükendi|stokta yok|out-of-stock|sold-out|stoklarımızda yok/i.test(html));
 
       return {
         site: this.id,

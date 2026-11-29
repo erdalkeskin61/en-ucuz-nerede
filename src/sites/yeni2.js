@@ -424,7 +424,26 @@ export const yeniSiteler2 = [
     kdvDahil: true,
   }),
 
-  // ---- Yeni Eklenen 8 Türkiye Mağazası + Kargo Kuralları (2026-11-29) ----
+  // ---- Yeni Eklenen Türkiye Mağazaları + Kargo Kuralları (2026-11-29) ----
+  genelSite({
+    id: 'egcteknoloji', name: 'EGC Teknoloji',
+    hosts: ['egcteknoloji.com', 'www.egcteknoloji.com'], base: 'https://www.egcteknoloji.com',
+    aramaYolu: '/Catalog?q=',
+    urunHaric: /^\/(Catalog|sepet|hesabim|hakkimizda|iletisim|kargo|blog|assets|storefront-v2|fonts|lib|3d-yazici-tarayici|3d-yazici-parcalari|arac-gerec|diger|elektronik|filament|hizmetler|lazer-gravur-kesim|mekanik|recine)/i,
+    kart: {
+      baglanti: /class="product-card__media-link"\s+href="(\/[^"?#]+)"/i,
+      baslik: /aria-label="([^"]{3,200})"/i,
+      fiyat: /class="price-block__current">\s*([\d.,]+)/i,
+      pencere: 2600,
+    },
+    urun: {
+      fiyat: [/data-product-price[^>]*>\s*([\d.,]+)/i, /class="price-block__current"[^>]*>\s*([\d.,]+)/i],
+      baslik: [/<h1[^>]*id="product-title"[^>]*>([\s\S]{3,200}?)<\/h1>/i, /<h1[^>]*>([\s\S]{3,200}?)<\/h1>/i],
+      marka: [/class="product-info__brand"[^>]*>([^<]{2,60})</i],
+      modelKodu: [/data-product-sku>([^<]{2,50})</i],
+    },
+    stokYok: (html) => /class="product-stock-line\s+is-unavailable"/i.test(html),
+  }),
   shopifySite({
     id: '3dream', name: '3Dream',
     hosts: ['store.3dream.com.tr'], base: 'https://store.3dream.com.tr',
