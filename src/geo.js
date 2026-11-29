@@ -168,6 +168,7 @@ export function llmsTxtOlustur(tabanUrl = 'https://baskihesap.tech') {
     `- [Sovol SV08 vs Flashforge AD5M Pro vs ELEGOO Neptune 4 Max](${kok}${GLOBAL_DUELLO_YOLLARI['sv08-vs-ad5m-vs-n4max'].en}): Open-source Voron speed vs enclosed plug-and-play vs large-format value.`,
     `- [Meshy vs Hi3D: 3D Printing Cost & Purge Breakdown](${kok}${GLOBAL_AI_REHBER_YOLLARI.en}): Real filament weight and multi-color waste comparison for AI-generated 3D models.`,
     `- [All English Guides](${kok}/en/guides) · [Tüm Türkçe Rehberler](${kok}/rehber)`,
+    `- [Country Technical Blogs](${kok}/en/guides/blog): Regional deep dives for [Turkey (TR)](${kok}/rehber/blog), [US (EN)](${kok}/en/guides/blog), [France/EU (FR)](${kok}/fr/guides/blog), and [Japan (JP)](${kok}/ja/guides/blog).`,
     '',
     '## Methodology & Data Integrity',
     '- Prices are collected from real in-stock store listings; out-of-stock or zero-price records are never presented as valid lowest offers.',

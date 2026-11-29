@@ -21,6 +21,7 @@ import { formatPara, formatTL, parcaMi } from './util.js';
 import { aiModelPartnerLinkleri } from './afiliye.js';
 import { GLOBAL_AI_REHBER_YOLLARI, GLOBAL_MALIYET_YOLLARI } from './globalAracSayfalar.js';
 import { GLOBAL_DUELLO_YOLLARI, globalDuelloSitemapKayitlari } from './globalDuelloRehberleri.js';
+import { rehberBlogBolumuHtml } from './rehberBlog.js';
 
 function urunBul(tumUrunler, regex) {
   const comboIstendi = /combo/i.test(regex.source);
@@ -1247,6 +1248,7 @@ export function rehberDiziniHtml(tabanUrl, tumUrunler = []) {
         ],
       })}
       <div class="rehber-izgara">${kartlar}</div>
+      ${rehberBlogBolumuHtml('tr')}
       ${altAraclarCubugu()}`,
   });
 }
@@ -1806,6 +1808,7 @@ export function globalRehberDiziniHtml(dil = 'en', tabanUrl = '', tumUrunler = [
         </div>
       </section>
       <div class="rehber-izgara">${kartlarHtml}</div>
+      ${rehberBlogBolumuHtml(kod)}
       <section class="seo-rehber-kart" aria-label="${htmlKacis(k.aracBaslik)}">
         <div class="seo-rehber-ust">
           <div>

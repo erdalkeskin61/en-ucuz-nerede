@@ -66,6 +66,7 @@ import {
   rehberSitemapKayitlari, rehberDiziniHtml, rehberSayfasiBul,
   globalRehberDiziniHtml, globalAi3dRehberiHtml, globalRehberSitemapKayitlari,
 } from './src/rehberSayfalar.js';
+import { blogDiziniHtml, blogYazisiHtml, blogSitemapKayitlari } from './src/rehberBlog.js';
 import { GLOBAL_DUELLO_TUM_YOLLAR, globalDuelloBul } from './src/globalDuelloRehberleri.js';
 import { aiModelPartnerLinkleri } from './src/afiliye.js';
 import {
@@ -645,8 +646,8 @@ app.get('/sitemap-:dil.xml', (req, res, next) => {
   try {
     const taban = yayinKoku(req);
     const sayfalar = dil === 'tr'
-      ? [...sitemapKayitlari(), ...rehberSitemapKayitlari(), ...guvenSayfaSitemapKayitlari('tr'), ...geoSitemapKayitlari('tr')]
-      : [...globalAracSitemapKayitlari(dil), ...globalEmbedSitemapKayitlari(dil), ...globalRehberSitemapKayitlari(dil), ...globalKategoriSitemapKayitlari(dil), ...guvenSayfaSitemapKayitlari(dil), ...geoSitemapKayitlari(dil)];
+      ? [...sitemapKayitlari(), ...rehberSitemapKayitlari(), ...blogSitemapKayitlari('tr'), ...guvenSayfaSitemapKayitlari('tr'), ...geoSitemapKayitlari('tr')]
+      : [...globalAracSitemapKayitlari(dil), ...globalEmbedSitemapKayitlari(dil), ...globalRehberSitemapKayitlari(dil), ...blogSitemapKayitlari(dil), ...globalKategoriSitemapKayitlari(dil), ...guvenSayfaSitemapKayitlari(dil), ...geoSitemapKayitlari(dil)];
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=1800');
     res.send(sitemapUrlSetXml(taban, sayfalar));
@@ -675,6 +676,7 @@ function tumIndexNowYollari() {
     ...globalAracSitemapKayitlari(),
     ...globalEmbedSitemapKayitlari(),
     ...globalRehberSitemapKayitlari(),
+    ...blogSitemapKayitlari(),
     ...globalKategoriSitemapKayitlari(),
     ...guvenSayfaSitemapKayitlari(),
     ...geoSitemapKayitlari(),
@@ -757,6 +759,33 @@ app.get(['/en/guides', '/fr/guides', '/ja/guides'], (req, res) => {
     res.send(globalRehberDiziniHtml(dil, yayinKoku(req), tumUrunler));
   } catch (e) {
     res.status(500).type('text/plain').send('Guides index generation failed');
+  }
+});
+
+app.get(['/en/guides/blog', '/fr/guides/blog', '/ja/guides/blog'], (req, res) => {
+  try {
+    const dil = req.path.startsWith('/fr') ? 'fr' : (req.path.startsWith('/ja') ? 'ja' : 'en');
+    const market = dil === 'fr' ? 'fr' : (dil === 'ja' ? 'jp' : 'us');
+    const tumUrunler = seoUrunListesi({ market });
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=120');
+    res.send(blogDiziniHtml(dil, yayinKoku(req), tumUrunler));
+  } catch (e) {
+    res.status(500).type('text/plain').send('Blog index generation failed');
+  }
+});
+
+app.get(['/en/guides/blog/:slug', '/fr/guides/blog/:slug', '/ja/guides/blog/:slug'], (req, res) => {
+  try {
+    const dil = req.path.startsWith('/fr') ? 'fr' : (req.path.startsWith('/ja') ? 'ja' : 'en');
+    const market = dil === 'fr' ? 'fr' : (dil === 'ja' ? 'jp' : 'us');
+    const html = blogYazisiHtml(dil, req.params.slug, yayinKoku(req), seoUrunListesi({ market }));
+    if (!html) return res.status(404).type('text/plain').send('Blog article not found');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=120');
+    res.send(html);
+  } catch (e) {
+    res.status(500).type('text/plain').send('Blog article generation failed');
   }
 });
 
@@ -850,6 +879,29 @@ app.get('/rehber', (req, res) => {
     res.send(rehberDiziniHtml(yayinKoku(req), tumUrunler));
   } catch (e) {
     res.status(500).type('text/plain').send('Rehber dizini üretilemedi');
+  }
+});
+
+app.get('/rehber/blog', (req, res) => {
+  try {
+    const tumUrunler = seoUrunListesi({ market: 'tr' });
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=120');
+    res.send(blogDiziniHtml('tr', yayinKoku(req), tumUrunler));
+  } catch (e) {
+    res.status(500).type('text/plain').send('Blog dizini üretilemedi');
+  }
+});
+
+app.get('/rehber/blog/:slug', (req, res) => {
+  try {
+    const html = blogYazisiHtml('tr', req.params.slug, yayinKoku(req), seoUrunListesi({ market: 'tr' }));
+    if (!html) return res.status(404).type('text/plain').send('Blog yazısı bulunamadı');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=120');
+    res.send(html);
+  } catch (e) {
+    res.status(500).type('text/plain').send('Blog yazısı üretilemedi');
   }
 });
 
