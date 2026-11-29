@@ -337,6 +337,55 @@ export const SITE_KARGO_VARSAYILANLARI = {
     applies: true,
     note: 'Kargo 99.90 TL · 2.000 TL ve üzeri ücretsiz',
   },
+  // ---- 2026-11-29 (kullanıcı bildirimi) ----
+  'turbexa3d': {
+    fee: 238,
+    freeOver: 2500,
+    applies: true,
+    note: 'Kargo 238 TL · 2.500 TL ve üzeri ücretsiz',
+  },
+  'robomil': {
+    fee: 129,
+    freeOver: 2500,
+    applies: true,
+    note: 'Kargo 129 TL · 2.500 TL ve üzeri ücretsiz',
+  },
+  '3dream': {
+    fee: 0,
+    freeOver: null,
+    applies: false,
+    note: 'Tüm siparişlerde ücretsiz kargo',
+  },
+  'flexis3d': {
+    fee: 99.99,
+    freeOver: 2000,
+    applies: true,
+    note: 'Kargo 99,99 TL · 2.000 TL ve üzeri ücretsiz',
+  },
+  'hobimekatronik': {
+    fee: 120,
+    freeOver: 1500,
+    applies: true,
+    note: 'Kargo 120 TL · 1.500 TL ve üzeri ücretsiz',
+  },
+  'filetto3d': {
+    fee: 89,
+    freeOver: 1500,
+    applies: true,
+    note: 'Kargo 89 TL · 1.500 TL ve üzeri ücretsiz',
+  },
+  '3eksen': {
+    fee: 167,
+    freeOver: null,
+    applies: true,
+    note: 'Kargo 167 TL (sabit)',
+  },
+  'bilgitoptan': {
+    fee: 100,
+    freeOver: 1500,
+    applies: true,
+    note: 'Kargo 100 TL · 1.500 TL ve üzeri ücretsiz',
+  },
 };
 
 /**
@@ -418,6 +467,9 @@ export function kargoCikar(html, siteId = null, opts = {}) {
 
   // 4) SİTE KURALI ÖNCELİĞİ
   if (siteDef) {
+    if (siteDef.fee === 0 && siteDef.applies === false) {
+      return { ...siteDef };
+    }
     if (fee != null) {
       if (freeOver == null) freeOver = siteDef.freeOver;
       return {

@@ -52,6 +52,15 @@ const BEKLENEN = {
   // 2026-11-27 kullanıcı bildirimi
   filamentvakti: { fee: 149, freeOver: 3500 },
   filamenthane: { fee: 99.9, freeOver: 2000 },
+  // 2026-11-29 kullanıcı bildirimi (8 mağaza)
+  turbexa3d: { fee: 238, freeOver: 2500 },
+  robomil: { fee: 129, freeOver: 2500 },
+  '3dream': { fee: 0, freeOver: null, bedava: true },
+  flexis3d: { fee: 99.99, freeOver: 2000 },
+  hobimekatronik: { fee: 120, freeOver: 1500 },
+  filetto3d: { fee: 89, freeOver: 1500 },
+  '3eksen': { fee: 167, freeOver: null, sabitUcret: true },
+  bilgitoptan: { fee: 100, freeOver: 1500 },
 };
 for (const [site, b] of Object.entries(BEKLENEN)) {
   const k = SITE_KARGO_VARSAYILANLARI[site];
@@ -88,14 +97,16 @@ for (const [site, b] of Object.entries(BEKLENEN)) {
   kontrol(`${site}: kargo "uygulanır" işaretli`, p.kargo?.uygulanir === true);
 }
 
-// ---- 4) Eşik üstü: kargo eklenmiyor mu? ----
+// ---- 4) Eşik üstü: kargo eklenmiyor mu? (sabit ücretli mağazalarda ücret sürer) ----
 const UST = 3500;
-for (const [site] of Object.entries(BEKLENEN)) {
+for (const [site, b] of Object.entries(BEKLENEN)) {
   const p = computePricing({
     siteName: site, sellingPrice: UST, listPrice: null,
     shipping: SITE_KARGO_VARSAYILANLARI[site], campaigns: [], classifiedCampaigns: [],
   });
-  kontrol(`${site}: ${UST} TL ürün → kargo yok`, Math.abs(p.toplam - UST) < 0.02, `bulunan ${p.toplam}`);
+  const beklenen = b.sabitUcret ? UST + b.fee : UST;
+  kontrol(`${site}: ${UST} TL ürün → ${b.sabitUcret ? 'sabit kargo ' + b.fee + ' TL' : 'kargo yok'}`,
+    Math.abs(p.toplam - beklenen) < 0.02, `bulunan ${p.toplam}`);
 }
 
 // ---- 5) Tam eşik: "ve üzeri" ise ücretsiz; "üzeri" (esikHaric) ise ücretli ----

@@ -19,6 +19,102 @@ import { ideasoftKlasikSite } from './plt-ideasoft-klasik.js';
 import { shopifySite } from './plt-shopify.js';
 import { prestashopSite } from './plt-prestashop.js';
 import { tsoftSite } from './plt-tsoft.js';
+import { wooSite } from './plt-woocommerce.js';
+import { fetchPage } from '../scraper.js';
+import { kargoCikar } from '../kargo.js';
+import { dominantColor, decodeEntities, parseNum, absUrl } from '../util.js';
+import { extractSelfHealingPrice, extractSelfHealingImage, extractSelfHealingBrand } from '../selfHealingParser.js';
+
+/** EN biçimli sayıları ("2,669.08" / "895.79") güvenle çözer, TR biçimine düşer. */
+function enSayi(ham) {
+  const s = String(ham || '').replace(/[^\d.,]/g, '').trim();
+  if (!s) return null;
+  if (/^\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?$/.test(s) || /^\d+\.\d{1,2}$/.test(s)) {
+    const n = Number(s.replace(/,/g, ''));
+    return Number.isFinite(n) && n > 0 ? n : null;
+  }
+  return parseNum(s);
+}
+
+/** `index.php?pagename=search&q=` altyapısını kullanan Türk e-ticaret siteleri (Turbexa3D, Robomil). */
+function kobiV3Site({ id, name, hosts, base }) {
+  return {
+    id,
+    name,
+    hosts,
+    isProductUrl(url) {
+      const p = url.pathname;
+      if (/^\/(index\.php|arama|sepet|account|giris|kayit|hizmet|hakkimizda|iletisim|blog|odeme)/i.test(p)) return false;
+      return /^\/[a-z0-9-]+-[a-z0-9]+/i.test(p) && p.length > 10;
+    },
+    searchUrl(q) {
+      return `${base}/index.php?pagename=search&q=${encodeURIComponent(q)}`;
+    },
+    async searchProducts(query, ctx) {
+      const r = await fetchPage(this.searchUrl(query), { site: this.id, purpose: 'arama' });
+      ctx.spend += r.requestsSpent;
+      const html = r.body || '';
+      const gorulen = new Map();
+      const bloklar = html.split(/<div class="col-12 urun\b/i).slice(1);
+      for (const ham of bloklar) {
+        const b = ham.slice(0, 2800);
+        const linkM = b.match(/<a[^>]+href="([^"]+)"[^>]*class="[^"]*urun-title[^"]*"[^>]*>([\s\S]{3,200}?)<\/a>/i)
+          || b.match(/class="[^"]*urun-title[^"]*"[^>]*href="([^"]+)"[^>]*>([\s\S]{3,200}?)<\/a>/i);
+        if (!linkM) continue;
+        const url = absUrl(base, linkM[1]);
+        if (gorulen.has(url)) continue;
+        const title = decodeEntities(linkM[2].replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+        if (!title || title.length < 4) continue;
+        const fiyatM = b.match(/class="[^"]*urun-fiyat\b[^"]*"[^>]*>[\s\S]{0,80}?([\d.,]+)/i);
+        const markaM = b.match(/class="[^"]*urunler-brands-name[^"]*"[^>]*>([^<]{2,50})</i);
+        gorulen.set(url, {
+          title,
+          url,
+          price: fiyatM ? enSayi(fiyatM[1]) : null,
+          brand: markaM ? decodeEntities(markaM[1]).trim() : null,
+        });
+      }
+      return [...gorulen.values()].slice(0, 30);
+    },
+    async getProduct(url, ctx, opts = {}) {
+      const r = await fetchPage(url, { site: this.id, purpose: 'urun', fresh: !!opts.fresh });
+      ctx.spend += r.requestsSpent;
+      const html = r.body || '';
+      const h1 = html.match(/<h1[^>]*>([\s\S]{3,220}?)<\/h1>/i)?.[1]
+        || html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']{3,200})["']/i)?.[1] || '';
+      const title = decodeEntities(h1.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+      const alan = html.match(/id="fiyat_alani"[\s\S]{0,600}/i)?.[0] || '';
+      const hamFiyat = alan.match(/class="[^"]*urun-detay-fiyat2[^"]*"[^>]*>[\s\S]{0,80}?([\d.,]+)/i)?.[1]
+        || alan.match(/class="[^"]*urun-detay-fiyat1[^"]*"[^>]*>[\s\S]{0,80}?([\d.,]+)/i)?.[1];
+      const sellingPrice = hamFiyat ? enSayi(hamFiyat) : (extractSelfHealingPrice(html)?.price || null);
+      if (!title || !(sellingPrice > 0)) return null;
+      const listHam = alan.match(/class="[^"]*urun-detay-fiyat1[^"]*"[^>]*>[\s\S]{0,80}?([\d.,]+)/i)?.[1];
+      const listPrice = listHam ? enSayi(listHam) : null;
+      const formBlok = html.match(/<form[^>]+id="orderForms"[\s\S]{0,2000}?<\/form>/i)?.[0] || html.slice(0, 8000);
+      const inStock = /value="Sepete Ekle"|Sepete Ekle/i.test(formBlok) && !/Stokta Yok|Tükendi/i.test(formBlok);
+      const image = absUrl(base, html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1] || extractSelfHealingImage(html) || '') || null;
+      const brand = extractSelfHealingBrand(html) || null;
+      return {
+        site: this.id,
+        siteName: this.name,
+        url,
+        title,
+        brand,
+        modelCode: null,
+        barcode: null,
+        color: dominantColor(title),
+        listPrice: listPrice && listPrice > sellingPrice ? listPrice : null,
+        sellingPrice,
+        currency: 'TRY',
+        inStock,
+        seller: null,
+        image,
+        campaigns: [],
+        shipping: kargoCikar(html, this.id),
+      };
+    },
+  };
+}
 
 export const yeniSiteler2 = [
   // ---- Yeni Eklenen Siteler (2026-10-26) ----
@@ -327,4 +423,110 @@ export const yeniSiteler2 = [
     tema: 'baslik',
     kdvDahil: true,
   }),
+
+  // ---- Yeni Eklenen 8 Türkiye Mağazası + Kargo Kuralları (2026-11-29) ----
+  shopifySite({
+    id: '3dream', name: '3Dream',
+    hosts: ['store.3dream.com.tr'], base: 'https://store.3dream.com.tr',
+  }),
+  ticimaxSite({
+    id: 'hobimekatronik', name: 'Hobi Mekatronik',
+    hosts: ['hobimekatronik.com', 'www.hobimekatronik.com'], base: 'https://www.hobimekatronik.com',
+    aramaYolu: '/Arama?kelime=',
+  }),
+  ikasSite({
+    id: 'filetto3d', name: 'Filetto3D',
+    hosts: ['filetto3d.com', 'www.filetto3d.com'], base: 'https://filetto3d.com',
+    render: true,
+  }),
+  ideasoftKlasikSite({
+    id: '3eksen', name: '3Eksen',
+    hosts: ['3eksen.com', 'www.3eksen.com'], base: 'https://www.3eksen.com',
+  }),
+  wooSite({
+    id: 'bilgitoptan', name: 'Bilgi Toptan',
+    hosts: ['bilgitoptan.com', 'www.bilgitoptan.com'], base: 'https://bilgitoptan.com',
+    market: 'tr', currency: 'TRY',
+  }),
+  kobiV3Site({
+    id: 'turbexa3d', name: 'Turbexa3D',
+    hosts: ['turbexa3d.com', 'www.turbexa3d.com'], base: 'https://www.turbexa3d.com',
+  }),
+  kobiV3Site({
+    id: 'robomil', name: 'Robomil',
+    hosts: ['robomil.com.tr', 'www.robomil.com.tr'], base: 'https://www.robomil.com.tr',
+  }),
+  {
+    id: 'flexis3d',
+    name: 'Flexis3D',
+    hosts: ['flexis3d.com', 'www.flexis3d.com'],
+    isProductUrl(url) {
+      const p = url.pathname;
+      if (/^\/(ara|sepet|hesabim|hakkimizda|iletisim|kargo|blog|upload|assets|fdm-3d-yazicilar|sla-3d-yazicilar|dlp-3d-yazicilar|3d-yazicilar|filamentler)/i.test(p)) return false;
+      return /^\/[a-z0-9-]+$/i.test(p) && p.length > 6;
+    },
+    searchUrl(q) {
+      return `https://flexis3d.com/ara?kelime=${encodeURIComponent(q)}`;
+    },
+    async searchProducts(query, ctx) {
+      const r = await fetchPage('https://flexis3d.com/ara', {
+        site: this.id,
+        purpose: 'arama',
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `kelime=${encodeURIComponent(query)}`,
+      });
+      ctx.spend += r.requestsSpent;
+      const html = r.body || '';
+      const gorulen = new Map();
+      const blokRe = /<div class="box urun"[\s\S]{0,2400}?<\/button>/gi;
+      let m;
+      while ((m = blokRe.exec(html))) {
+        const b = m[0];
+        const linkM = b.match(/<a[^>]+href="(https?:\/\/flexis3d\.com\/[^"]+|\/[^"]+)"[^>]*class="title"[^>]*>([\s\S]{3,200}?)<\/a>/i)
+          || b.match(/<a[^>]+class="title"[^>]*href="(https?:\/\/flexis3d\.com\/[^"]+|\/[^"]+)"[^>]*>([\s\S]{3,200}?)<\/a>/i);
+        if (!linkM) continue;
+        const url = absUrl('https://flexis3d.com', linkM[1]);
+        if (gorulen.has(url)) continue;
+        const title = decodeEntities(linkM[2].replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+        const fiyatM = b.match(/<span class="price">\s*([\d.,]+)\s*(?:TL|₺)/i);
+        if (!title) continue;
+        gorulen.set(url, { title, url, price: fiyatM ? parseNum(fiyatM[1]) : null });
+      }
+      return [...gorulen.values()].slice(0, 30);
+    },
+    async getProduct(url, ctx, opts = {}) {
+      const r = await fetchPage(url, { site: this.id, purpose: 'urun', fresh: !!opts.fresh });
+      ctx.spend += r.requestsSpent;
+      const html = r.body || '';
+      const h1 = html.match(/<h1[^>]*>([\s\S]{3,220}?)<\/h1>/i)?.[1] || '';
+      const title = decodeEntities(h1.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+      const blok = html.match(/<div class="sepetle">[\s\S]{0,900}/i)?.[0] || '';
+      const sellingHam = blok.match(/<div class="fiyat">[\s\S]{0,220}?<b>\s*([\d.,]+)\s*(?:TL|₺)/i)?.[1];
+      const sellingPrice = sellingHam ? parseNum(sellingHam) : (extractSelfHealingPrice(html)?.price || null);
+      if (!title || !(sellingPrice > 0)) return null;
+      const listHam = blok.match(/<span class="oldprice">\s*([\d.,]+)\s*(?:TL|₺)/i)?.[1];
+      const listPrice = listHam ? parseNum(listHam) : null;
+      const inStock = /id="pbasket"[^>]*>[\s\S]{0,120}?Sepete/i.test(blok) && !/Tükendi|Stokta Yok/i.test(blok);
+      const image = absUrl('https://flexis3d.com', html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1] || extractSelfHealingImage(html) || '') || null;
+      return {
+        site: this.id,
+        siteName: this.name,
+        url,
+        title,
+        brand: extractSelfHealingBrand(html) || null,
+        modelCode: null,
+        barcode: null,
+        color: dominantColor(title),
+        listPrice: listPrice && listPrice > sellingPrice ? listPrice : null,
+        sellingPrice,
+        currency: 'TRY',
+        inStock,
+        seller: null,
+        image,
+        campaigns: [],
+        shipping: kargoCikar(html, this.id),
+      };
+    },
+  },
 ];
