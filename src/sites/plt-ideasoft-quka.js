@@ -21,7 +21,7 @@ export function ideasoftQukaSite(cfg) {
       const p = url.pathname;
       if (/^\/(arama|sepet|kategori|marka|sayfa|uyelik|iletisim|kampanya|blog|odeme|kargo|iade|siparis|tumu|sss|gizlilik|kvkk|hakkimizda|magaza|firsat|indirim|destek|filament|pla|petg)/i.test(p)) return false;
       if (/\.(aspx|html?|php|css|js|jpg|png|webp)$/i.test(p)) return false;
-      const parca = p.split('/').filter(Boolean);
+      const parca = p.replace(/-\/-/g, '-').split('/').filter(Boolean);
       return parca.length === 1 && p.length > 10;
     },
 
@@ -49,7 +49,9 @@ export function ideasoftQukaSite(cfg) {
       // fiyat ve marka: aynı kart içinde (kart = c-p-i-link ... </a> arası)
       const sonuclar = [...gorulen.values()];
       for (const k of sonuclar) {
-        const i = html.indexOf('"' + k.url.replace(base, '') + '"');
+        let i = html.indexOf('"' + k.url + '"');
+        if (i < 0) i = html.indexOf('"' + k.url.replace(base, '') + '"');
+        if (i < 0) continue;
         const kartBlok = html.slice(i, i + 3000);
         const fiyatM = kartBlok.match(/class="sale-price[^"]*">\s*₺?\s*([\d.,]+)/);
         if (fiyatM) k.price = parseNum(fiyatM[1]);

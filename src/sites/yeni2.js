@@ -16,6 +16,7 @@ import { ikasSite } from './plt-ikas.js';
 import { ticimaxSite } from './plt-ticimax.js';
 import { filamentVaktiSite } from './plt-filamentvakti.js';
 import { ideasoftKlasikSite } from './plt-ideasoft-klasik.js';
+import { ideasoftQukaSite } from './plt-ideasoft-quka.js';
 import { shopifySite } from './plt-shopify.js';
 import { prestashopSite } from './plt-prestashop.js';
 import { tsoftSite } from './plt-tsoft.js';
@@ -462,6 +463,10 @@ export const yeniSiteler2 = [
     id: 'polimer3d', name: 'Polimer 3D',
     hosts: ['polimer3d.com', 'www.polimer3d.com'], base: 'https://polimer3d.com',
     render: true,
+  }),
+  ideasoftQukaSite({
+    id: 'bizimhangar', name: 'BizimHangar',
+    hosts: ['bizimhangar.com', 'www.bizimhangar.com'], base: 'https://www.bizimhangar.com',
   }),
   ideasoftKlasikSite({
     id: '3eksen', name: '3Eksen',
