@@ -458,6 +458,11 @@ export const yeniSiteler2 = [
     hosts: ['filetto3d.com', 'www.filetto3d.com'], base: 'https://filetto3d.com',
     render: true,
   }),
+  ikasSite({
+    id: 'polimer3d', name: 'Polimer 3D',
+    hosts: ['polimer3d.com', 'www.polimer3d.com'], base: 'https://polimer3d.com',
+    render: true,
+  }),
   ideasoftKlasikSite({
     id: '3eksen', name: '3Eksen',
     hosts: ['3eksen.com', 'www.3eksen.com'], base: 'https://www.3eksen.com',
