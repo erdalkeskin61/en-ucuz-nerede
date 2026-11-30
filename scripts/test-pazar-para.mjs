@@ -1370,7 +1370,8 @@ console.log('\n30) 🛒 Resmî eBay Browse API adaptörü & çoklu para birimi i
     const snapFrLink = afiliyeLink('snapmaker_fr', 'https://eu.snapmaker.com/fr/products/snapmaker-artisan');
     const snapEuLink = afiliyeLink('snapmaker_eu', 'https://eu.snapmaker.com/products/snapmaker-artisan');
     const hgUsLink = afiliyeLink('heygears_us', 'https://store.heygears.com/products/ultracraft-reflex-rs-3d-printer');
-    kontrol('Varsayılan Impact ortaklıkları (Flashforge, Sovol 3D, Creality Official, ELEGOO, Snapmaker, HeyGears) ?u= ile çalışır',
+    const longerUsLink = afiliyeLink('longer_us', 'https://www.longer3d.com/products/lk5-pro-fdm-3d-printer');
+    kontrol('Varsayılan Impact ortaklıkları (Flashforge, Sovol 3D, Creality Official, ELEGOO, Snapmaker, HeyGears, Longer) ?u= ile çalışır',
       ffLink.startsWith('https://flashforge.sjv.io/c/8295867/3092803/38200?u=')
       && sovolLink.startsWith('https://sovol3d.sjv.io/c/8295867/3963679/55332?u=')
       && crealityLink.startsWith('https://crealityofficialstore.sjv.io/c/8295867/2050362/25652?u=')
@@ -1380,8 +1381,9 @@ console.log('\n30) 🛒 Resmî eBay Browse API adaptörü & çoklu para birimi i
       && snapUsLink.startsWith('https://snapmaker.sjv.io/c/8295867/1346054/16240?u=')
       && snapFrLink.startsWith('https://snapmaker.sjv.io/c/8295867/1346054/16240?u=')
       && snapEuLink.startsWith('https://snapmaker.sjv.io/c/8295867/1346054/16240?u=')
-      && hgUsLink.startsWith('https://heygears.pxf.io/c/8295867/3929807/53995?u='),
-      JSON.stringify({ ffLink, sovolLink, crealityLink, elegooUsLink, elegooEuLink, elegooJpLink, snapUsLink, hgUsLink }));
+      && hgUsLink.startsWith('https://heygears.pxf.io/c/8295867/3929807/53995?u=')
+      && longerUsLink.startsWith('https://longertechnologyhongkonglimited.pxf.io/c/8295867/3898580/52934?u='),
+      JSON.stringify({ ffLink, sovolLink, crealityLink, elegooUsLink, elegooEuLink, elegooJpLink, snapUsLink, hgUsLink, longerUsLink }));
 
     const { createHash } = await import('node:crypto');
     const cCode = 'challenge_123';
@@ -1556,6 +1558,10 @@ console.log('\n32) 🗿 Örnek STL test butonları & Meshy vs Hi3D baskı maliye
   if (eskiMeshy === undefined) delete process.env.IMPACT_MESHY_URL; else process.env.IMPACT_MESHY_URL = eskiMeshy;
   kontrol('aiModelPartnerLinkleri IMPACT_MESHY_URL tanımlandığında afiliye=true ve güvenli URL döndürür',
     partnerLink.meshyAfiliye === true && partnerLink.meshyUrl === 'https://meshy.sjv.io/test123');
+  const varsayilanMeshy = aiModelPartnerLinkleri();
+  kontrol('aiModelPartnerLinkleri varsayılan onaylı Meshy Impact takip linkini döndürür',
+    varsayilanMeshy.meshyAfiliye === true
+    && varsayilanMeshy.meshyUrl === 'https://meshy.sjv.io/c/8295867/3948820/54581');
 
   const trAiRehber = bulRehber('/rehber/meshy-vs-hi3d-3d-baski-maliyeti');
   const trAiHtml = trAiRehber?.olustur([

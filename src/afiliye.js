@@ -45,6 +45,7 @@ export const SITE_AGLARI = {
   snapmaker_fr: 'impact',
   snapmaker_eu: 'impact',
   heygears_us: 'impact',
+  longer_us: 'impact',
 };
 
 /**
@@ -170,6 +171,7 @@ const VARSAYILAN_SITE_SABLONLARI = Object.freeze({
   snapmaker_fr: 'https://snapmaker.sjv.io/c/8295867/1346054/16240?u={url}',
   snapmaker_eu: 'https://snapmaker.sjv.io/c/8295867/1346054/16240?u={url}',
   heygears_us: 'https://heygears.pxf.io/c/8295867/3929807/53995?u={url}',
+  longer_us: 'https://longertechnologyhongkonglimited.pxf.io/c/8295867/3898580/52934?u={url}',
 });
 
 /** Kayıtlı ayarları varsayılanlarla birleştirir (eksik alanlar bozulmasın). */
@@ -593,10 +595,12 @@ export function tiklaOzet(gunSayisi = 30) {
   return { gunSayisi: gunler.length, toplamTiklama: tumu, siteler: toplam };
 }
 
+const DEFAULT_IMPACT_MESHY_URL = 'https://meshy.sjv.io/c/8295867/3948820/54581';
+
 /**
  * Meshy & Hi3D 3D model üretim araçları için ortak link çözümleyici.
- * `IMPACT_MESHY_URL` / `IMPACT_HI3D_URL` tanımlanırsa takip linkine döner;
- * tanımlı değilse temiz doğrudan ürün URL'lerini verir.
+ * `IMPACT_MESHY_URL` / `IMPACT_HI3D_URL` tanımlanırsa üzerine yazar;
+ * Meshy için onaylı Impact takip linki varsayılan olarak aktiftir.
  */
 export function aiModelPartnerLinkleri() {
   const guvenliUrl = (ham, varsayilan) => {
@@ -608,7 +612,7 @@ export function aiModelPartnerLinkleri() {
     const s = String(ham || '').trim().replace(/\s+/g, ' ').slice(0, 80);
     return s || null;
   };
-  const meshy = guvenliUrl(process.env.IMPACT_MESHY_URL, 'https://www.meshy.ai');
+  const meshy = guvenliUrl(process.env.IMPACT_MESHY_URL || DEFAULT_IMPACT_MESHY_URL, 'https://www.meshy.ai');
   const hi3d = guvenliUrl(process.env.IMPACT_HI3D_URL, 'https://www.hi3d.ai');
   return {
     meshyUrl: meshy.url,

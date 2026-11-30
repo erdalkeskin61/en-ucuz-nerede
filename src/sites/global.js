@@ -50,6 +50,7 @@ export const GLOBAL_MAGAZA_TANIMLARI = Object.freeze([
   { id: '3dprintingusa', name: '3DPrintingUSA', market: 'us', currency: 'USD', tur: 'shopify', base: 'https://3dprintingusa.com' },
   { id: 'filabot_us', name: 'Filabot', market: 'us', currency: 'USD', tur: 'shopify', base: 'https://www.filabot.com' },
   { id: 'sovol_us', name: 'Sovol 3D', market: 'us', currency: 'USD', tur: 'shopify', base: 'https://www.sovol3d.com' },
+  { id: 'longer_us', name: 'Longer (US)', market: 'us', currency: 'USD', tur: 'shopify', base: 'https://www.longer3d.com' },
   { id: 'biqu_us', name: 'BIQU / BigTreeTech', market: 'us', currency: 'USD', tur: 'shopify', base: 'https://biqu.equipment' },
   { id: 'protopasta', name: 'Proto-pasta', market: 'us', currency: 'USD', tur: 'shopify', base: 'https://www.proto-pasta.com' },
   { id: 'coex3d', name: 'COEX 3D', market: 'us', currency: 'USD', tur: 'shopify', base: 'https://coex3d.com' },
