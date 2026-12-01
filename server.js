@@ -3893,6 +3893,19 @@ app.listen(config.port, config.host, () => {
   }
 });
 
+// ---- Süreç düzeyi hata koruması (Playwright/CDP vb. geçici arka plan reddi) ----
+// `playwright-extra` stealth eklentileri arka planda `cdpSession.send` çağırırken
+// sayfa/bağlam kapandığında yakalanmamış Promise reddi fırlatabilir (`Target page,
+// context or browser has been closed`); bunun tüm web sunucusunu çökertmesini önle.
+process.on('unhandledRejection', (neden) => {
+  const msg = String(neden?.message || neden || 'bilinmeyen reddedilme');
+  if (/Target (?:page, context or browser|closed)|has been closed|Session closed|Protocol error/i.test(msg)) {
+    console.warn('[process] geçici tarayıcı/CDP reddi yakalandı (sunucu korunuyor):', msg.slice(0, 180));
+    return;
+  }
+  console.error('[process] yakalanmamış Promise reddi (unhandledRejection):', neden?.stack || msg);
+});
+
 // ---- Temiz kapanış: SQLite/WAL bağlantısını düzgün kapat ----
 // Windows'ta açık kalan WAL dosyası sonraki açılışta kilit sorunlarına yol açabilir.
 let kapaniyor = false;
