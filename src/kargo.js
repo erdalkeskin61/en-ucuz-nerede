@@ -398,6 +398,12 @@ export const SITE_KARGO_VARSAYILANLARI = {
     applies: true,
     note: 'Kargo 150 TL · 2.500 TL ve üzeri ücretsiz',
   },
+  'polimer3d': {
+    fee: 140,
+    freeOver: 2000,
+    applies: true,
+    note: 'Kargo 140 TL · 2.000 TL ve üzeri ücretsiz',
+  },
 };
 
 /**
