@@ -475,7 +475,7 @@ function beslemeUrunleriniTopla(kullanilanSluglar, afiliyeAyar, market = 'tr') {
   try {
     const db = dbBaglantisi();
     rows = db.prepare(`
-      SELECT siteId, urunUrl, baslik, marka, fiyat, paraBirimi, stokta, gorselUrl, guncellemeTs
+      SELECT siteId, urunUrl, baslik, marka, fiyat, paraBirimi, stokta, gorselUrl, guncellemeTs, kaynakTur
       FROM katalog_urunleri
       WHERE fiyat >= ? AND stokta = 1 AND length(baslik) >= 8
       ORDER BY guncellemeTs DESC
@@ -484,6 +484,7 @@ function beslemeUrunleriniTopla(kullanilanSluglar, afiliyeAyar, market = 'tr') {
     return [];
   }
 
+  const outletUrlRe = /(?:^|[-_/])(?:outlet|teshir|teşhir|ikinci-el|refurbished|open-box|kusurlu)(?:$|[-_/\d])/i;
   const gruplar = new Map();
   for (const r of rows) {
     const a = r.siteId ? adapterById(r.siteId) : null;
@@ -492,7 +493,9 @@ function beslemeUrunleriniTopla(kullanilanSluglar, afiliyeAyar, market = 'tr') {
     if (r.paraBirimi && paraBirimiNormalize(r.paraBirimi) !== beklenenPara) continue;
     const ad = String(r.baslik || '').trim();
     if (/hediye\s*çeki|gift\s*card|carte\s*cadeau|shipping\s*insurance|safeguard\s*your\s*purchase|kargo\s*fark|test\s*ürün|numune|broşür|etiket\s*rulo/i.test(ad)
-      || YAZICI_DISI_URUN_RE.test(ad)) continue;
+      || YAZICI_DISI_URUN_RE.test(ad)
+      || /\b(?:outlet|teşhir|teshir|ikinci\s*el|refurbished|renewed|open[\s-]?box|kusurlu|arızalı|hasarlı)\b/i.test(ad)
+      || outletUrlRe.test(String(r.urunUrl || ''))) continue;
     const slug = slugYap(ad);
     if (slug.length < 6 || kullanilanSluglar.has(slug)) continue;
 
@@ -540,6 +543,8 @@ function beslemeUrunleriniTopla(kullanilanSluglar, afiliyeAyar, market = 'tr') {
         urunFiyati,
         stokta: true,
         kargo,
+        kaynakTur: r.kaynakTur || null,
+        guncellemeTs: Number(r.guncellemeTs) || null,
         url: guvenliAfiliyeUrl(r.siteId, r.urunUrl, afiliyeAyar),
       });
     }
@@ -2677,6 +2682,10 @@ export function globalKategoriSayfasiHtml(dil = 'en', kat, tumUrunler = [], taba
 }
 
 const VITRIN_TOPTAN_RE = /\bmoq\s*:|pre-?sale|bundle\s+sale|\((?:eu|uk|ca|au|jp|us)\s+only\)/i;
+const VITRIN_OUTLET_RE = /\b(?:outlet|teşhir|teshir|ikinci\s*el|2\.?\s*el|refurbished|renewed|open[\s-]?box|kusurlu|arızalı|arizali|hasarlı|hasarli|reconditioned)\b/i;
+const VITRIN_OUTLET_URL_RE = /(?:^|[-_/])(?:outlet|teshir|teşhir|ikinci-el|refurbished|open-box|kusurlu)(?:$|[-_/\d])/i;
+const VITRIN_SAMPLE_RE = /\b(?:sample|numune|deneme)\b/i;
+const VITRIN_BAYAT_SAYFA_MS = 48 * 3600000;
 
 function vitrinBaslikTemizle(ad) {
   return String(ad || '')
@@ -2720,15 +2729,29 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
   const minYaziciFiyat = etkinMarket === 'jp' ? 10000 : (etkinMarket === 'tr' ? 2500 : 80);
   const minFilamentKg = etkinMarket === 'jp' ? 600 : (etkinMarket === 'tr' ? 150 : 5);
 
+  const simdi = Date.now();
   const kartlar = [];
   let guncelleme = 0;
 
+  const teklifUygunMu = (t) => {
+    if (!t || !t.stokta || !(Number(t.fiyat) > 0)) return false;
+    if (VITRIN_OUTLET_RE.test(String(t.baslik || '')) || VITRIN_OUTLET_URL_RE.test(String(t.url || ''))) return false;
+    if (t.kaynakTur === 'sayfa' && Number(t.guncellemeTs) > 0 && (simdi - Number(t.guncellemeTs)) > VITRIN_BAYAT_SAYFA_MS) {
+      return false;
+    }
+    return true;
+  };
+
   for (const u of liste) {
-    const fiyat = Number(u?.enUcuzFiyat);
-    const url = u?.enUcuzUrl;
+    const uygunTeklifler = Array.isArray(u.teklifler) ? u.teklifler.filter(teklifUygunMu) : null;
+    if (uygunTeklifler && uygunTeklifler.length === 0) continue;
+
+    const enIyiTeklif = uygunTeklifler?.[0] || null;
+    const fiyat = Number(enIyiTeklif?.fiyat ?? u?.enUcuzFiyat);
+    const url = enIyiTeklif?.url || u?.enUcuzUrl;
     if (!Number.isFinite(fiyat) || fiyat <= 0 || !url) continue;
     const ad = vitrinBaslikTemizle(u.ad);
-    if (!ad || VITRIN_TOPTAN_RE.test(ad)) continue;
+    if (!ad || VITRIN_TOPTAN_RE.test(ad) || VITRIN_OUTLET_RE.test(ad) || VITRIN_OUTLET_URL_RE.test(String(url))) continue;
 
     const kat = (u.kategori === 'yazici' || u.kategoriSlug === '3d-yazici')
       ? 'yazici'
@@ -2740,13 +2763,16 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
     if (kat === 'filament') {
       const bf = birimFiyatHesapla(ad, fiyat);
       if (bf?.makaraGram > 3500) continue;
+      if ((bf?.makaraGram > 0 && bf.makaraGram < 250) || VITRIN_SAMPLE_RE.test(ad)) continue;
       if (bf?.birimFiyat > 0 && bf.birimFiyat < minFilamentKg) continue;
       if (bf?.birimFiyat > 0) {
         birimMetni = `${formatPara(bf.birimFiyat, paraBirimi, sz.para.yerel)} / ${bf.birim === 'L' ? 'L' : 'kg'}`;
       }
     }
 
-    const enPahali = Number(u.enPahaliFiyat);
+    const enPahali = uygunTeklifler?.length > 1
+      ? Number(uygunTeklifler[uygunTeklifler.length - 1]?.fiyat)
+      : Number(u.enPahaliFiyat);
     const tasarruf = (Number.isFinite(enPahali) && enPahali > fiyat)
       ? Math.round((enPahali - fiyat) * 100) / 100
       : 0;
@@ -2756,9 +2782,8 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
     if (hamYuzde > 80) continue;
     const indirimYuzde = (hamYuzde > 0 && hamYuzde <= 60) ? hamYuzde : 0;
 
-    const enIyiTeklif = Array.isArray(u.teklifler) ? u.teklifler.find(t => t.stokta && t.fiyat > 0) || u.teklifler[0] : null;
     const kargo = vitrinKargoYerellestir(enIyiTeklif?.kargo, dil, paraBirimi, sz.para.yerel);
-    const ts = Number(u.sonTs) || Date.now();
+    const ts = Number(enIyiTeklif?.guncellemeTs || u.sonTs) || simdi;
     if (ts > guncelleme) guncelleme = ts;
 
     kartlar.push({
@@ -2766,7 +2791,7 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
       ad,
       kategori: kat,
       ikon: urunIkonu({ kategori: kat, ad }) || '📦',
-      site: u.enUcuzSite || enIyiTeklif?.site || null,
+      site: enIyiTeklif?.site || u.enUcuzSite || null,
       siteId: enIyiTeklif?.siteId || null,
       market: etkinMarket,
       paraBirimi,

@@ -968,21 +968,70 @@ app.get(['/rehber/:slug', '/karsilastir/:slug'], (req, res) => {
  *   2) GA_MEASUREMENT_ID tanımlıysa </head> öncesine Google Analytics 4 (gtag.js) ekler.
  * İkisi de boşsa hiçbir şey değiştirilmez: statik dosya olduğu gibi sunulur.
  */
-/** TR canlı borsa verisini radar + katalog havuzundan tekilleştirerek toplar. */
+const VITRIN_OUTLET_RE = /\b(?:outlet|teşhir|teshir|ikinci\s*el|2\.?\s*el|refurbished|renewed|open[\s-]?box|kusurlu|arızalı|arizali|hasarlı|hasarli|reconditioned)\b/i;
+const VITRIN_OUTLET_URL_RE = /(?:^|[-_/])(?:outlet|teshir|teşhir|ikinci-el|refurbished|open-box|kusurlu)(?:$|[-_/\d])/i;
+const VITRIN_SAMPLE_RE = /\b(?:sample|numune|deneme)\b/i;
+const VITRIN_BAYAT_RADAR_MS = 72 * 3600000;
+
+function vitrinUrlAnahtar(url) {
+  try {
+    const u = new URL(String(url || ''));
+    for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'ref']) {
+      u.searchParams.delete(k);
+    }
+    return `${u.origin}${u.pathname}`.replace(/\/+$/, '').toLowerCase() + (u.search ? u.search : '');
+  } catch {
+    return String(url || '').split('#')[0].replace(/\/+$/, '').toLowerCase();
+  }
+}
+
+function vitrinHamUrl(url) {
+  try {
+    const u = new URL(String(url || ''));
+    for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
+      u.searchParams.delete(k);
+    }
+    return u.toString();
+  } catch {
+    return String(url || '');
+  }
+}
+
+function vitrinOgeUygunMu(k, { simdi = Date.now(), bayatEsikMs = VITRIN_BAYAT_RADAR_MS } = {}) {
+  if (!k || k.stokta !== true || !(Number(k.fiyat) > 0) || !k.url) return false;
+  const ad = String(k.ad || '');
+  const url = String(k.url || '');
+  if (VITRIN_OUTLET_RE.test(ad) || VITRIN_OUTLET_URL_RE.test(url)) return false;
+  if (k.kategori === 'filament' && VITRIN_SAMPLE_RE.test(ad)) return false;
+  if (bayatEsikMs > 0 && Number(k.ts) > 0 && (simdi - Number(k.ts)) > bayatEsikMs) return false;
+  return true;
+}
+
+/** TR canlı borsa verisini radar + katalog havuzundan tekilleştirerek toplar (yalnızca stoklu). */
 function trVitrinVerisiGetir({ limit = 24, kategori = null } = {}) {
-  const radarVeri = vitrinVerisi({ limit: Math.min(limit, 24), market: 'tr' });
+  const simdi = Date.now();
+  const radarVeri = vitrinVerisi({ limit: 48, market: 'tr' });
   const katVeri = globalVitrinVerisi({ limit: 48, market: 'tr', kategori, markaSiniri: 2 });
-  const goruldu = new Set();
+  const gorulduAd = new Set();
+  const gorulduUrl = new Set();
   const birlesik = [];
-  const ekleTekil = (k) => {
-    if (!k || (kategori && k.kategori !== kategori)) return;
+  const ekleTekil = (k, bayatEsikMs) => {
+    if (!vitrinOgeUygunMu(k, { simdi, bayatEsikMs })) return;
+    if (kategori && k.kategori !== kategori) return;
     const anahtar = String(k.ad || '').toLowerCase().replace(/[^a-z0-9çğıöşü]+/g, ' ').trim();
-    if (!anahtar || goruldu.has(anahtar)) return;
-    goruldu.add(anahtar);
+    const urlAnahtar = vitrinUrlAnahtar(k.url);
+    if (!anahtar || gorulduAd.has(anahtar) || (urlAnahtar && gorulduUrl.has(urlAnahtar))) return;
+    gorulduAd.add(anahtar);
+    if (urlAnahtar) gorulduUrl.add(urlAnahtar);
     birlesik.push(k);
   };
-  for (const k of (radarVeri?.urunler || [])) ekleTekil(k);
-  for (const k of (katVeri?.urunler || [])) ekleTekil(k);
+  for (const k of (radarVeri?.urunler || [])) ekleTekil(k, VITRIN_BAYAT_RADAR_MS);
+  for (const k of (katVeri?.urunler || [])) ekleTekil(k, 48 * 3600000);
+  // Taze havuz boş kalırsa yaş sınırını gevşet (yine de yalnızca stokta === true)
+  if (birlesik.length < Math.min(limit, 6)) {
+    for (const k of (radarVeri?.urunler || [])) ekleTekil(k, 0);
+    for (const k of (katVeri?.urunler || [])) ekleTekil(k, 0);
+  }
   return birlesik.length
     ? vitrinKotadanSec(birlesik, {
         limit,
@@ -992,9 +1041,120 @@ function trVitrinVerisiGetir({ limit = 24, kategori = null } = {}) {
         market: 'tr',
         paraBirimi: 'TRY',
         guncelleme: Math.max(Date.parse(radarVeri?.guncelleme || '') || 0, Date.parse(katVeri?.guncelleme || '') || 0),
-        toplam: Math.max(Number(radarVeri?.toplam || 0), Number(katVeri?.toplam || 0)),
+        toplam: birlesik.length,
       })
-    : radarVeri;
+    : { ok: true, market: 'tr', paraBirimi: 'TRY', guncelleme: new Date(simdi).toISOString(), toplam: 0, gosterilen: 0, urunler: [], dagilim: { filament: 0, yazici: 0, genel: 0 } };
+}
+
+const _sonVitrinDogrulama = new Map();
+const _vitrinDogrulamaIsler = new Map();
+const VITRIN_DOGRULA_ARALIK_MS = 5 * 60 * 1000;
+
+/**
+ * Canlı vitrindeki en üst ürünleri mağazalarından `fresh: true` ile doğrular;
+ * stokta olmayan veya fiyatı değişen kayıtları anında DB (`katalog_urunleri` + `radar_durum`)
+ * üzerine işler.
+ */
+async function vitrinCanliDogrula({ market = 'tr', kategori = null, limit = 16, zorla = false } = {}) {
+  if (process.env.VITRIN_DOGRULA === '0') return { atlandi: true, guncellenen: 0 };
+  const etkinMarket = normalizeMarket(market);
+  const anahtar = `${etkinMarket}:${kategori || 'hepsi'}`;
+  if (_vitrinDogrulamaIsler.has(anahtar)) return _vitrinDogrulamaIsler.get(anahtar);
+  const son = _sonVitrinDogrulama.get(anahtar) || 0;
+  if (!zorla && (Date.now() - son) < VITRIN_DOGRULA_ARALIK_MS) {
+    return { atlandi: true, guncellenen: 0 };
+  }
+
+  const is = (async () => {
+    const t0 = Date.now();
+    let guncellenen = 0;
+    let tukenen = 0;
+    try {
+      const ham = etkinMarket === 'tr'
+        ? trVitrinVerisiGetir({ limit: Math.max(limit, 24), kategori })
+        : globalVitrinVerisi({ limit: Math.max(limit, 24), market: etkinMarket, kategori, markaSiniri: 2 });
+      const adaylar = (ham?.urunler || [])
+        .filter(u => u && u.siteId && u.url && (zorla || (Date.now() - (Number(u.ts) || 0)) > 15 * 60 * 1000))
+        .slice(0, Math.max(1, Math.min(20, Number(limit) || 16)));
+      if (!adaylar.length) {
+        _sonVitrinDogrulama.set(anahtar, Date.now());
+        return { atlandi: false, denenen: 0, guncellenen: 0, tukenen: 0 };
+      }
+
+      const db = store.dbBaglantisi();
+      const katGuncelle = db.prepare(
+        'UPDATE katalog_urunleri SET stokta = ?, fiyat = COALESCE(?, fiyat), guncellemeTs = ? WHERE siteId = ? AND (urunUrl = ? OR urunUrl = ?)',
+      );
+      const radarBulById = db.prepare('SELECT anahtar, veri FROM radar_durum WHERE katalog_id = ?');
+      const radarBulBySite = db.prepare('SELECT anahtar, veri FROM radar_durum WHERE site_id = ?');
+      const radarGuncelle = db.prepare(
+        'UPDATE radar_durum SET stokta = ?, fiyat = COALESCE(?, fiyat), ts = ?, veri = ? WHERE anahtar = ?',
+      );
+
+      const dbIslen = (u, yeniStok, yeniFiyat) => {
+        const ts = Date.now();
+        const hamUrl = vitrinHamUrl(u.url);
+        const resKat = katGuncelle.run(yeniStok ? 1 : 0, yeniFiyat, ts, u.siteId, hamUrl, u.url);
+        if (Number(resKat?.changes || 0) > 0) guncellenen++;
+
+        const adayRadar = Number.isFinite(Number(u.id))
+          ? radarBulById.all(Number(u.id))
+          : radarBulBySite.all(u.siteId);
+        const hedefAnahtarUrl = vitrinUrlAnahtar(u.url);
+        for (const r of adayRadar) {
+          let d = null;
+          try { d = JSON.parse(r.veri); } catch { continue; }
+          if (!d) continue;
+          const rUrl = vitrinUrlAnahtar(d.url || d.enIyi?.url || '');
+          if (!Number.isFinite(Number(u.id)) && (!rUrl || rUrl !== hedefAnahtarUrl)) continue;
+          d.stokta = Boolean(yeniStok);
+          if (yeniFiyat != null) d.fiyat = yeniFiyat;
+          if (d.enIyi && typeof d.enIyi === 'object') {
+            d.enIyi.stokta = Boolean(yeniStok);
+            if (yeniFiyat != null) d.enIyi.fiyat = yeniFiyat;
+          }
+          radarGuncelle.run(yeniStok ? 1 : 0, yeniFiyat, ts, JSON.stringify(d), r.anahtar);
+          guncellenen++;
+        }
+      };
+
+      let imlec = 0;
+      const isci = async () => {
+        while (imlec < adaylar.length) {
+          const u = adaylar[imlec++];
+          const adpt = adapterById(u.siteId);
+          if (!adpt || typeof adpt.getProduct !== 'function') continue;
+          const hamUrl = vitrinHamUrl(u.url);
+          try {
+            const p = await adpt.getProduct(hamUrl, { spend: 0 }, { fresh: true });
+            const yeniStok = p?.inStock !== false;
+            const rawFiyat = Number(p?.sellingPrice ?? p?.price);
+            const yeniFiyat = Number.isFinite(rawFiyat) && rawFiyat > 0 ? Math.round(rawFiyat * 100) / 100 : null;
+            if (!yeniStok) tukenen++;
+            dbIslen(u, yeniStok, yeniFiyat);
+          } catch (err) {
+            const msg = String(err?.message || err || '');
+            if (/\b(?:404|410)\b/.test(msg)) {
+              tukenen++;
+              dbIslen(u, false, null);
+            }
+          }
+        }
+      };
+
+      await Promise.all(Array.from({ length: Math.min(4, adaylar.length) }, () => isci()));
+      if (guncellenen > 0) seoOnbelleginiTemizle();
+      _sonVitrinDogrulama.set(anahtar, Date.now());
+      return { atlandi: false, denenen: adaylar.length, guncellenen, tukenen, sureMs: Date.now() - t0 };
+    } catch (e) {
+      return { atlandi: false, guncellenen, hata: String(e?.message || e).slice(0, 120) };
+    } finally {
+      _vitrinDogrulamaIsler.delete(anahtar);
+    }
+  })();
+
+  _vitrinDogrulamaIsler.set(anahtar, is);
+  return is;
 }
 
 /** `/borsa` sayfasına benzersiz H1, SSR ürün önizlemesi ve Schema.org CollectionPage/ItemList ekler. */
@@ -3272,19 +3432,38 @@ app.post('/api/ebay/account-deletion', (_req, res) => {
   res.status(200).json({ ok: true });
 });
 
-app.get('/api/vitrin', (req, res) => {
+app.get('/api/vitrin', async (req, res) => {
   try {
     const limit = Math.max(1, Math.min(48, Number(req.query.limit) || 24));
     const market = normalizeMarket(req.query.market || 'tr');
     const rawKat = String(req.query.kategori || '').toLowerCase();
     const kategori = ['filament', 'yazici', 'genel'].includes(rawKat) ? rawKat : null;
+    const dogrulaIstendi = req.query.dogrula === '1' || req.query.dogrula === 'true';
+
+    if (dogrulaIstendi) {
+      await Promise.race([
+        vitrinCanliDogrula({ market, kategori, limit: Math.min(limit, 16), zorla: true }),
+        new Promise(r => setTimeout(r, 8500)),
+      ]);
+    }
+
     let veri;
     if (market !== 'tr') {
       veri = globalVitrinVerisi({ limit, market, kategori, markaSiniri: 2 });
     } else {
       veri = trVitrinVerisiGetir({ limit, kategori });
     }
-    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
+
+    // Arka planda bayat (2 saatten eski) vitrin kartlarını sessizce doğrula
+    const enEskiTs = (veri?.urunler || []).reduce((m, u) => {
+      const ts = Number(u?.ts) || 0;
+      return ts > 0 && (m === 0 || ts < m) ? ts : m;
+    }, 0);
+    if (!dogrulaIstendi && enEskiTs > 0 && (Date.now() - enEskiTs) > 2 * 3600000) {
+      vitrinCanliDogrula({ market, kategori, limit: Math.min(limit, 16) }).catch(() => {});
+    }
+
+    res.set('Cache-Control', dogrulaIstendi ? 'no-store' : 'public, max-age=60, stale-while-revalidate=120');
     res.json(veri);
   } catch (e) {
     res.status(500).json({ ok: false, hata: String(e.message || e) });
@@ -4022,6 +4201,18 @@ app.listen(config.port, config.host, () => {
     hasatZamanlayiciBaslat();
   } catch (e) {
     console.warn('[hasat] zamanlayıcı başlatılamadı:', String(e.message || e).slice(0, 120));
+  }
+  // 🛡️ Borsa canlı stok/fiyat doğrulayıcı: açılıştan 35 sn sonra ve 2 saatte bir
+  // vitrinin en üst sırasındaki yazıcı/filament kalemlerini mağazadan canlı kontrol eder.
+  if (process.env.VITRIN_DOGRULA !== '0') {
+    const vitrinDogrulaTur = async () => {
+      try {
+        await vitrinCanliDogrula({ market: 'tr', kategori: 'yazici', limit: 16 });
+        await vitrinCanliDogrula({ market: 'tr', kategori: 'filament', limit: 16 });
+      } catch { /* yoksay */ }
+    };
+    setTimeout(vitrinDogrulaTur, 35000).unref?.();
+    setInterval(vitrinDogrulaTur, 2 * 60 * 60 * 1000).unref?.();
   }
   // 🔍 Öneri motorunu ısıt: ilk tuş vuruşunda disk/DB gecikmesi olmasın.
   try { onerileriGetir(''); } catch { /* yoksay */ }

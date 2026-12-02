@@ -512,7 +512,8 @@ const AKSESUAR_KELIMELERI = [
   'accessory', 'accessories', 'upgrade kit', 'uptime kit', 'cartridge kit', 'conversion kit',
   'buildtak', 'water pump', 'servo', 'air quality monitor', 'air purifier', 'purifier',
   'sidepanel', 'side panel', 'print bed', 'infinity bed', 'whole platform', 'laminator',
-  'rotary attachment', 'printer stand',
+  'rotary attachment', 'printer stand', 'hot bed', 'riser base', 'riser', 'light bar',
+  'pfa film', 'pfa films', 'fep film', 'nfep', 'components', 'led bar', 'air assist',
   // Fransızca yedek parça / aksesuar terimleri
   'buse', 'buses', 'plateau', 'plateau pei', 'plateau magnetique', 'plaque pei', 'lit chauffant',
   'tete d impression', 'tete impression', 'corps de chauffe', 'bloc chauffant', 'thermistance',

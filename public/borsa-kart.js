@@ -846,13 +846,16 @@
     kartCiz();
   }
 
-  async function veriyiYukle() {
+  async function veriyiYukle({ dogrula = false } = {}) {
     const pazarKod = el('bkPazar').value;
     const p = pazarAyar(pazarKod);
     el('bkAltUrl').value = p.varsayilanUrl;
-    el('bkDurum').textContent = 'Canlı borsa verisi çekiliyor…';
+    el('bkDurum').textContent = dogrula
+      ? 'Mağazalardan canlı stok & fiyat doğrulanıyor…'
+      : 'Canlı borsa verisi çekiliyor…';
     try {
-      const res = await fetch(`/api/vitrin?limit=48&market=${encodeURIComponent(p.market)}`);
+      const qs = `/api/vitrin?limit=48&market=${encodeURIComponent(p.market)}${dogrula ? '&dogrula=1' : ''}`;
+      const res = await fetch(qs);
       const veri = await res.json();
       if (!res.ok || !veri.ok) throw new Error(veri.hata || `HTTP ${res.status}`);
       vitrinVeri = veri;
@@ -875,8 +878,8 @@
       el(id)?.addEventListener('change', kartCiz);
     });
 
-    el('bkPazar')?.addEventListener('change', veriyiYukle);
-    el('bkVeriYenileBtn')?.addEventListener('click', veriyiYukle);
+    el('bkPazar')?.addEventListener('change', () => veriyiYukle({ dogrula: false }));
+    el('bkVeriYenileBtn')?.addEventListener('click', () => veriyiYukle({ dogrula: true }));
 
     el('bkIndirBtn')?.addEventListener('click', () => {
       const canvas = el('bkCanvas');

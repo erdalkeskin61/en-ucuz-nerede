@@ -151,6 +151,43 @@ export function hasatAdaylari(opts = {}) {
   }
 }
 
+/**
+ * Daha önce `kaynakTur = 'sayfa'` ile hasat edilmiş ancak uzun süredir
+ * yeniden doğrulanmamış (stok/fiyat bayatlamış) satırları seçer.
+ *
+ * @param {{limit?:number, saatEsik?:number, siteler?:string[]}} [opts]
+ * @returns {Array<{siteId:string, urunUrl:string, baslik:string, temizBaslik:string, yenile:boolean}>}
+ */
+export function bayatHasatAdaylari(opts = {}) {
+  const limit = Math.max(1, Math.min(500, Number(opts.limit) || 80));
+  const saatEsik = Math.max(1, Number(opts.saatEsik) || 24);
+  const sinirTs = Date.now() - saatEsik * 3600000;
+  try {
+    const db = dbBaglantisi();
+    let sql = `
+      SELECT siteId, urunUrl, baslik, temizBaslik
+      FROM katalog_urunleri
+      WHERE kaynakTur = 'sayfa' AND fiyat IS NOT NULL AND guncellemeTs < ?
+    `;
+    const args = [sinirTs];
+    if (Array.isArray(opts.siteler) && opts.siteler.length) {
+      sql += ` AND siteId IN (${opts.siteler.map(() => '?').join(',')})`;
+      args.push(...opts.siteler);
+    }
+    sql += ' ORDER BY (stokta = 1) DESC, guncellemeTs ASC LIMIT ?';
+    args.push(limit);
+    return db.prepare(sql).all(...args).map(s => ({
+      siteId: s.siteId,
+      urunUrl: s.urunUrl,
+      baslik: s.baslik,
+      temizBaslik: s.temizBaslik,
+      yenile: true,
+    }));
+  } catch {
+    return [];
+  }
+}
+
 /* ================================================================== */
 /* Tek sayfa okuma                                                    */
 /* ================================================================== */
@@ -172,6 +209,49 @@ function jsonLdFiyat(html) {
   return null;
 }
 
+/** JSON-LD Product stok durumunu (1=stokta, 0=tükendi, null=belirsiz) döndürür. */
+function jsonLdStok(html) {
+  let gorulenStok = null;
+  for (const m of String(html || '').matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+    try {
+      const j = JSON.parse(m[1]);
+      const liste = Array.isArray(j) ? j : (Array.isArray(j?.['@graph']) ? j['@graph'] : [j]);
+      for (const x of liste) {
+        if (!x || x['@type'] !== 'Product') continue;
+        const teklifler = Array.isArray(x.offers) ? x.offers : (x.offers ? [x.offers] : []);
+        for (const off of teklifler) {
+          const av = String(off?.availability || '');
+          if (!av) continue;
+          if (/InStock|OnlineOnly|LimitedAvailability/i.test(av)) return 1;
+          if (/OutOfStock|SoldOut|Discontinued/i.test(av)) gorulenStok = 0;
+        }
+      }
+    } catch { /* sonraki blok */ }
+  }
+  return gorulenStok;
+}
+
+/** Sayfa HTML gövdesinden genel stok dışı sinyali çıkarır (0=tükendi, 1=muhtemel stoklu). */
+function domStokDurumu(html) {
+  const ld = jsonLdStok(html);
+  if (ld !== null) return ld;
+  const temiz = String(html || '')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<nav[\s\S]*?<\/nav>/gi, ' ')
+    .replace(/<header[\s\S]*?<\/header>/gi, ' ')
+    .replace(/<footer[\s\S]*?<\/footer>/gi, ' ');
+  if (/\b(?:tükendi|stokta\s*yok|gelince\s*haber\s*ver|satış\s*dışı|temin\s*edilememektedir|out\s*of\s*stock|sold\s*out|currently\s*unavailable)\b/i.test(temiz)
+    && !/\b(?:sepete\s*ekle|hemen\s*al|add\s*to\s*cart)\b/i.test(temiz)) {
+    return 0;
+  }
+  if (/stock-out|out-of-stock|product-out-of-stock|no-stock|sold-out/i.test(temiz)
+    && !/class="[^"]*add-to-cart[^"]*"/i.test(temiz)) {
+    return 0;
+  }
+  return 1;
+}
+
 /** Sayfa başlığından `<title>`/`h1`/JSON-LD name çıkarır (doğrulama için). */
 function sayfaBasligi(html) {
   const h1 = String(html || '').match(/<h1[^>]*>([\s\S]{1,300}?)<\/h1>/i)?.[1];
@@ -190,18 +270,20 @@ async function tekSayfaHasat(aday) {
     baslik: aday.baslik,
     durum: 'hata',
     fiyat: null,
+    stokta: 1,
     not: '',
   };
   try {
     const r = await fetchPage(aday.urunUrl, {
       site: aday.siteId,
       purpose: 'urun',
-      // Sitemap'ten gelen ürün sayfaları sabit; 6 saatlik önbellek yeter.
-      fresh: false,
+      // İlk keşifte 6 saatlik önbellek yeter; bayat yenilemede canlı çek.
+      fresh: Boolean(aday.yenile),
     });
 
     if (!r || r.status === 404 || r.status === 410) {
       kayit.durum = 'yok';
+      kayit.stokta = 0;
       kayit.not = `HTTP ${r?.status ?? '?'}`;
       return kayit;
     }
@@ -221,9 +303,25 @@ async function tekSayfaHasat(aday) {
       return kayit;
     }
 
-    // Fiyat: JSON-LD → 5 kademeli self-healing kaskadı
-    let fiyat = jsonLdFiyat(html);
-    let kademe = fiyat != null ? 'json-ld' : null;
+    // Mağaza adaptörü varsa önce adaptörün gerçek stok ve fiyat bilgisini kullan (cache hit).
+    let adaptorFiyat = null;
+    let stokDurum = null;
+    try {
+      const a = adapterById(aday.siteId);
+      if (a && typeof a.getProduct === 'function') {
+        const u = await a.getProduct(aday.urunUrl, { spend: 0 }, { fresh: false });
+        if (u && typeof u.inStock === 'boolean') stokDurum = u.inStock ? 1 : 0;
+        const sf = Number(u?.sellingPrice ?? u?.price);
+        if (Number.isFinite(sf) && sf > 0) adaptorFiyat = sf;
+      }
+    } catch { /* adaptör yakalayamazsa genel kaskada düş */ }
+
+    if (stokDurum === null) stokDurum = domStokDurumu(html);
+    kayit.stokta = stokDurum === 0 ? 0 : 1;
+
+    // Fiyat: Adaptör → JSON-LD → 5 kademeli self-healing kaskadı
+    let fiyat = adaptorFiyat ?? jsonLdFiyat(html);
+    let kademe = adaptorFiyat != null ? 'adaptor' : (fiyat != null ? 'json-ld' : null);
     if (fiyat == null) {
       const sh = extractSelfHealingPrice(html, null, aday.siteId);
       if (sh?.fiyat != null) { fiyat = sh.fiyat; kademe = sh.kademe; }
@@ -243,7 +341,7 @@ async function tekSayfaHasat(aday) {
 
     kayit.durum = 'fiyat';
     kayit.fiyat = Math.round(fiyat * 100) / 100;
-    kayit.not = String(kademe || '');
+    kayit.not = `${String(kademe || '')}${kayit.stokta ? '' : ' · stokta-yok'}`.trim();
     return kayit;
   } catch (e) {
     kayit.durum = 'hata';
@@ -277,13 +375,22 @@ function fiyatiYaz(kayit) {
   try {
     const r = dbBaglantisi().prepare(`
       UPDATE katalog_urunleri
-      SET fiyat = ?, stokta = 1, kaynakTur = 'sayfa', guncellemeTs = ?
+      SET fiyat = ?, stokta = ?, kaynakTur = 'sayfa', guncellemeTs = ?
       WHERE siteId = ? AND urunUrl = ?
-    `).run(kayit.fiyat, Date.now(), kayit.siteId, kayit.urunUrl);
+    `).run(kayit.fiyat, kayit.stokta ? 1 : 0, Date.now(), kayit.siteId, kayit.urunUrl);
     return Number(r?.changes || 0);
   } catch {
     return 0;
   }
+}
+
+function yokStokDusur(kayit) {
+  try {
+    dbBaglantisi().prepare(`
+      UPDATE katalog_urunleri SET stokta = 0, guncellemeTs = ?
+      WHERE siteId = ? AND urunUrl = ?
+    `).run(Date.now(), kayit.siteId, kayit.urunUrl);
+  } catch { /* yoksay */ }
 }
 
 /* ================================================================== */
@@ -304,7 +411,22 @@ export function fiyatHasadiniCalistir(opts = {}) {
 
   devamEdiyor = (async () => {
     const t0 = Date.now();
-    const adaylar = hasatAdaylari({ limit: opts.limit, siteler: opts.siteler });
+    const yeniAdaylar = hasatAdaylari({ limit: opts.limit, siteler: opts.siteler });
+    const bayatKota = opts.siteler?.length
+      ? 0
+      : Math.min(80, Math.max(20, Math.floor((Number(opts.limit) || HASAT_MAKS) * 0.25)));
+    const bayatAdaylar = bayatKota > 0
+      ? bayatHasatAdaylari({ limit: bayatKota, saatEsik: 24 })
+      : [];
+    // Bayat sayfa fiyatlarını önce tazele (stok/fiyat doğruluğu), sonra yeni adaylara geç
+    const gorulenUrl = new Set();
+    const adaylar = [];
+    for (const a of [...bayatAdaylar, ...yeniAdaylar]) {
+      const k = `${a.siteId}|${a.urunUrl}`;
+      if (gorulenUrl.has(k)) continue;
+      gorulenUrl.add(k);
+      adaylar.push(a);
+    }
     const rapor = {
       kaynak: opts.kaynak || 'manuel',
       aday: adaylar.length,
@@ -344,6 +466,8 @@ export function fiyatHasadiniCalistir(opts = {}) {
           if (rapor.ornek.length < 12) {
             rapor.ornek.push({ site: aday.siteId, ad: aday.baslik.slice(0, 50), fiyat: sonuc.fiyat });
           }
+        } else if (sonuc.durum === 'yok' && sonuc.stokta === 0) {
+          yokStokDusur(sonuc);
         }
         deftereYaz(sonuc);
         if (typeof opts.onProgress === 'function') {
