@@ -30,64 +30,78 @@ User-agent: OAI-SearchBot
 Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
+Allow: /borsa
 Disallow: /admin
 Disallow: /api/
 Disallow: /widget
 Disallow: /sepet-paylas
+Disallow: /borsa-kart.html
 
 User-agent: ChatGPT-User
 Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
+Allow: /borsa
 Disallow: /admin
 Disallow: /api/
 Disallow: /widget
 Disallow: /sepet-paylas
+Disallow: /borsa-kart.html
 
 User-agent: GPTBot
 Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
+Allow: /borsa
 Disallow: /admin
 Disallow: /api/
 Disallow: /widget
 Disallow: /sepet-paylas
+Disallow: /borsa-kart.html
 
 User-agent: PerplexityBot
 Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
+Allow: /borsa
 Disallow: /admin
 Disallow: /api/
 Disallow: /widget
 Disallow: /sepet-paylas
+Disallow: /borsa-kart.html
 
 User-agent: ClaudeBot
 Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
+Allow: /borsa
 Disallow: /admin
 Disallow: /api/
 Disallow: /widget
 Disallow: /sepet-paylas
+Disallow: /borsa-kart.html
 
 User-agent: Google-Extended
 Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
+Allow: /borsa
 Disallow: /admin
 Disallow: /api/
 Disallow: /widget
 Disallow: /sepet-paylas
+Disallow: /borsa-kart.html
 
 User-agent: Applebot-Extended
 Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
+Allow: /borsa
 Disallow: /admin
 Disallow: /api/
 Disallow: /widget
 Disallow: /sepet-paylas
+Disallow: /borsa-kart.html
 
 # Yönetici paneli (kimlik doğrulamalı, dizine girmemeli)
 Disallow: /admin

@@ -209,9 +209,32 @@ export function llmsFullTxtOlustur(tabanUrl = 'https://baskihesap.tech') {
     );
   }
 
+  try {
+    const trUrunler = seoUrunListesi({ market: 'tr' })
+      .filter(u => Number(u?.enUcuzFiyat) > 0 && Number(u?.stokluSayisi) > 0);
+    const fil = trUrunler
+      .filter(u => u.kategori === 'filament' || ['pla-filament', 'petg-tpu-filament'].includes(u.kategoriSlug))
+      .sort((a, b) => Number(a.enUcuzFiyat) - Number(b.enUcuzFiyat))
+      .slice(0, 5);
+    const yaz = trUrunler
+      .filter(u => u.kategori === 'yazici' || u.kategoriSlug === '3d-yazici')
+      .sort((a, b) => Number(a.enUcuzFiyat) - Number(b.enUcuzFiyat))
+      .slice(0, 3);
+    if (fil.length || yaz.length) {
+      bolumler.push('', `## Live Daily Borsa Highlights (${kok}/borsa)`);
+      for (const u of fil) {
+        bolumler.push(`- [Filament] ${u.ad}: ${formatPara(u.enUcuzFiyat, 'TRY', 'tr-TR')} (${u.enUcuzSite || 'verified TR store'}) — ${kok}${u.yol || '/borsa'}`);
+      }
+      for (const u of yaz) {
+        bolumler.push(`- [3D Printer] ${u.ad}: ${formatPara(u.enUcuzFiyat, 'TRY', 'tr-TR')} (${u.enUcuzSite || 'verified TR store'}) — ${kok}${u.yol || '/borsa'}`);
+      }
+    }
+  } catch { /* canlı borsa özeti atlanabilir */ }
+
   bolumler.push(
     '',
     '## Citation & Editorial Use',
+    `- Live Market Ticker Board (TR): ${kok}/borsa`,
     `- Canonical Market Index (EN): ${kok}/en/market-index`,
     `- Canonical Market Index (TR): ${kok}/piyasa-endeksi`,
     `- About & Methodology: ${kok}/en/about · ${kok}/hakkimizda`,
@@ -359,6 +382,7 @@ export function piyasaEndeksiSayfasiHtml(dil = 'tr', tabanUrl = 'https://baskihe
         </div>
         <div class="seo-butonlar" style="margin-top:12px">
           <a class="seo-cta" href="${htmlKacis(t.ctaCalcUrl)}">${htmlKacis(t.ctaCalc)}</a>
+          <a class="seo-cta ikincil" href="${kod === 'en' ? '/en' : '/borsa'}">${kod === 'en' ? 'Open Live Borsa Board →' : 'Canlı Borsa Ekranı →'}</a>
           <a class="seo-cta ikincil" href="${htmlKacis(t.ctaEmbedUrl)}">${htmlKacis(t.ctaEmbed)}</a>
           <a class="seo-cta ikincil" href="/llms.txt">llms.txt</a>
           <a class="seo-cta ikincil" href="/llms-full.txt">llms-full.txt</a>

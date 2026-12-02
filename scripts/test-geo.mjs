@@ -109,6 +109,21 @@ kontrol('rehberSayfalar Answer-First (.geo-ozet) + speakable',
 kontrol('seoSayfalar ürün detay tek cümlelik fiyat özeti (.geo-ozet)',
   seoSrc.includes('class="geo-ozet"') && seoSrc.includes('geoTekCumle'));
 
+bolum('6) 📊 Canlı Borsa (/borsa) GEO — Answer-First, Dataset & AI Bot Kuralları');
+kontrol('llms.txt ve llms-full.txt /borsa atıfını ve canlı öne çıkanları içerir',
+  llms.includes('https://baskihesap.tech/borsa')
+  && llmsFull.includes('Live Market Ticker Board (TR): https://baskihesap.tech/borsa'));
+kontrol('/piyasa-endeksi TR sayfası /borsa canlı ekranına bağlanır',
+  piyasaEndeksiSayfasiHtml('tr', 'https://baskihesap.tech').includes('href="/borsa"'));
+kontrol('robots.txt tüm AI bot blokları /borsa izinli ve /borsa-kart.html engelli tutar',
+  (robots.match(/Allow: \/borsa/g) || []).length >= 8
+  && (robots.match(/Disallow: \/borsa-kart\.html/g) || []).length >= 8);
+kontrol('server.js /borsa için Answer-First (.geo-ozet), SpeakableSpecification, Dataset ve FAQPage üretir',
+  srv.includes('class="geo-ozet"')
+  && srv.includes('SpeakableSpecification')
+  && srv.includes("'@type': 'Dataset'")
+  && srv.includes("'@type': 'FAQPage'"));
+
 console.log('\n' + '─'.repeat(46));
 console.log(`Sonuç: ${gecen}/${toplam} kontrol geçti`);
 if (hatalar.length) {

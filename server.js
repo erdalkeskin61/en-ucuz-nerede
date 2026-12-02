@@ -1000,11 +1000,23 @@ function trVitrinVerisiGetir({ limit = 24, kategori = null } = {}) {
 /** `/borsa` sayfasına benzersiz H1, SSR ürün önizlemesi ve Schema.org CollectionPage/ItemList ekler. */
 function borsaSsrHazirla(html, tamKok) {
   const kok = String(tamKok || 'https://baskihesap.tech').replace(/\/+$/, '');
+  const bugun = new Date().toISOString().slice(0, 10);
   const ssrEsc = (s) => String(s ?? '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   let veri = { urunler: [], toplam: 0 };
-  try { veri = trVitrinVerisiGetir({ limit: 12 }) || veri; } catch { /* boş liste ile devam */ }
-  const urunler = (veri.urunler || []).slice(0, 12);
+  try { veri = trVitrinVerisiGetir({ limit: 24 }) || veri; } catch { /* boş liste ile devam */ }
+  const tum = veri.urunler || [];
+  const urunler = tum.slice(0, 12);
+  const fmtTl = (v) => `₺${Number(v).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const enUcuzFil = tum.filter(u => u.kategori === 'filament' && Number(u.fiyat) > 0)
+    .sort((a, b) => Number(a.fiyat) - Number(b.fiyat))[0] || null;
+  const enUcuzYaz = tum.filter(u => u.kategori === 'yazici' && Number(u.fiyat) > 0)
+    .sort((a, b) => Number(a.fiyat) - Number(b.fiyat))[0] || null;
+  const takipSayi = Number(veri.toplam || urunler.length || 0);
+  const geoOzet = `${bugun} itibarıyla Baskı Hesap Canlı Borsası ${takipSayi} stoklu ürünü izlemektedir`
+    + (enUcuzFil ? `; bugün en düşük 1 kg filament ${enUcuzFil.ad} (${fmtTl(enUcuzFil.fiyat)} — ${enUcuzFil.site})` : '')
+    + (enUcuzYaz ? `, en uygun 3D yazıcı ise ${enUcuzYaz.ad} (${fmtTl(enUcuzYaz.fiyat)} — ${enUcuzYaz.site})` : '')
+    + '. Tüm fiyatlar canlı stok ve kargo kurallarıyla güncellenir.';
 
   const ld = {
     '@context': 'https://schema.org',
@@ -1015,8 +1027,47 @@ function borsaSsrHazirla(html, tamKok) {
         description: 'Türkiye 3D baskı mağazalarında stoklu en ucuz filament, reçine ve 3D yazıcıların kargo dahil canlı borsa ekranı.',
         url: `${kok}/borsa`,
         inLanguage: 'tr',
+        dateModified: bugun,
+        speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '.geo-ozet'] },
         isPartOf: { '@type': 'WebSite', name: 'Baskı Hesap', url: `${kok}/` },
-        numberOfItems: Number(veri.toplam || urunler.length || 0),
+        numberOfItems: takipSayi,
+      },
+      {
+        '@type': 'Dataset',
+        name: 'Türkiye Canlı 3D Filament & Yazıcı Borsa Veri Seti',
+        description: 'Stoklu Türkiye 3D baskı mağazalarından anlık birim fiyat (₺/kg), kargo eşiği ve fiyat değişimi izleme veri seti.',
+        url: `${kok}/borsa`,
+        inLanguage: 'tr',
+        dateModified: bugun,
+        temporalCoverage: `2026/${bugun}`,
+        measurementTechnique: 'Automated multi-retailer in-stock scraping with shipping threshold normalization and per-kg unit price calculation.',
+        variableMeasured: ['In-stock 3D Filament Price (TRY/kg)', '3D Printer Lowest In-Stock Price (TRY)', 'Store-to-store Price Spread (%)'],
+        creator: { '@type': 'Organization', name: 'Baskı Hesap', url: `${kok}/` },
+        distribution: [
+          { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: `${kok}/api/vitrin?limit=48&market=tr` },
+          { '@type': 'DataDownload', encodingFormat: 'text/markdown', contentUrl: `${kok}/llms-full.txt` },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: 'Canlı Filament ve 3D Yazıcı Borsası fiyatları nasıl güncellenir?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Otonom radar ve katalog senkronu mağazaların stoklu ürün sayfalarından gerçek fiyatları ve kargo koşullarını çekerek borsa ekranını her saat günceller; stokta olmayan veya sahte indirimli kayıtlar en ucuz gösterilmez.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'Bugün Türkiye mağazalarında en ucuz filament ve 3D yazıcılar nasıl karşılaştırılır?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: geoOzet,
+            },
+          },
+        ],
       },
       {
         '@type': 'BreadcrumbList',
@@ -1051,9 +1102,7 @@ function borsaSsrHazirla(html, tamKok) {
   const ldJson = JSON.stringify(ld).replace(/</g, '\\u003c');
 
   const ssrKartlar = urunler.map((u) => {
-    const fiyatStr = Number.isFinite(Number(u.fiyat))
-      ? `₺${Number(u.fiyat).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-      : '—';
+    const fiyatStr = Number.isFinite(Number(u.fiyat)) ? fmtTl(u.fiyat) : '—';
     const href = ssrEsc(u.url || '/borsa');
     return `<a class="vitrin-kart" href="${href}" target="_blank" rel="noopener sponsored">`
       + `<div class="vitrin-kart-ust"><span class="vitrin-site">${ssrEsc(u.site || 'Mağaza')}</span>`
@@ -1078,6 +1127,10 @@ function borsaSsrHazirla(html, tamKok) {
     .replace('<h2 id="vitrinBaslik" class="bolum-baslik">', '<h1 id="vitrinBaslik" class="bolum-baslik">')
     .replace('Canlı Filament &amp; 3D Yazıcı Borsası\n          </h2>', 'Canlı Filament &amp; 3D Yazıcı Borsası\n          </h1>')
     .replace('Canlı Filament &amp; 3D Yazıcı Borsası\r\n          </h2>', 'Canlı Filament &amp; 3D Yazıcı Borsası\r\n          </h1>')
+    .replace(
+      '<div id="vitrinCipleri"',
+      `<div class="geo-ozet" style="margin:0 0 12px;padding:10px 14px;border-radius:10px;border:1px solid var(--cizgi);font-size:13.5px;line-height:1.55"><b>Canlı Piyasa Özeti:</b> ${ssrEsc(geoOzet)} <a href="/piyasa-endeksi">Fiyat Endeksi →</a></div>\n      <div id="vitrinCipleri"`,
+    )
     .replace('</head>', `  <script type="application/ld+json">${ldJson}</script>\n</head>`);
 
   if (ssrKartlar) {
