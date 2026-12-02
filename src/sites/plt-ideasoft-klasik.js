@@ -11,8 +11,30 @@ import { fetchPage } from '../scraper.js';
 import { kargoCikar } from '../kargo.js';
 import { dominantColor, decodeEntities, parseNum, absUrl } from '../util.js';
 
+function kartlariCoz(html, base) {
+  const gorulen = new Map();
+  const re = /<div class="showcase-title">\s*<a[^>]+href="(\/urun\/[^"]+)"[^>]*title="([^"]{5,200})"/gi;
+  let m;
+  while ((m = re.exec(html))) {
+    const url = absUrl(base, m[1]);
+    gorulen.set(url, { title: decodeEntities(m[2]).trim(), url });
+  }
+
+  // fiyatlar: kart başlığı ile aynı kart içindeki showcase-price-new değeri
+  // (biçim değişkendir: "102.000,00 TL", "<span>₺125</span>", "560,29 ₺" gibi)
+  const fiyatKonumlari = [...html.matchAll(/<div class="showcase-title">[\s\S]{0,1200}?showcase-price-new">\s*(?:<span[^>]*>)?\s*₺?\s*([\d.,]+)/gi)];
+  const sonuclar = [...gorulen.values()];
+  for (const k of sonuclar) {
+    const konum = html.indexOf('"' + k.title + '"');
+    const uygun = fiyatKonumlari.find(x => x.index > konum - 600 && x.index < konum + 2500);
+    if (uygun) k.price = parseNum(uygun[1]);
+  }
+  return sonuclar.slice(0, 30);
+}
+
 export function ideasoftKlasikSite(cfg) {
-  const { id, name, hosts, base } = cfg;
+  const { id, name, hosts, base, aramaYolu } = cfg;
+  const yol = aramaYolu || '/tumu-c-0?k=';
   return {
     id,
     name,
@@ -23,33 +45,23 @@ export function ideasoftKlasikSite(cfg) {
     },
 
     searchUrl(q) {
-      return base + '/tumu-c-0?k=' + encodeURIComponent(q);
+      return base + yol + encodeURIComponent(q);
     },
 
     async searchProducts(query, ctx) {
       const r = await fetchPage(this.searchUrl(query), { site: this.id, purpose: 'arama' });
       ctx.spend += r.requestsSpent;
-      const html = r.body;
-      const gorulen = new Map();
-
-      // showcase-title başlık bağlantıları
-      const re = /<div class="showcase-title">\s*<a[^>]+href="(\/urun\/[^"]+)"[^>]*title="([^"]{5,200})"/gi;
-      let m;
-      while ((m = re.exec(html))) {
-        const url = absUrl(base, m[1]);
-        gorulen.set(url, { title: decodeEntities(m[2]).trim(), url });
+      let sonuclar = kartlariCoz(r.body, base);
+      // IdeaSoft /arama/ "1kg" vs "1 kg" farkında sıfır sonuç verebilir; birim ekini atıp 1 kez dene.
+      if (!sonuclar.length && yol.startsWith('/arama')) {
+        const sade = String(query || '').replace(/\b\d+(?:[.,]\d+)?\s*(?:kg|gr|g|mm)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+        if (sade && sade.length >= 4 && sade !== String(query || '').trim()) {
+          const r2 = await fetchPage(this.searchUrl(sade), { site: this.id, purpose: 'arama' });
+          ctx.spend += r2.requestsSpent;
+          sonuclar = kartlariCoz(r2.body, base);
+        }
       }
-
-      // fiyatlar: kart başlığı ile aynı kart içindeki showcase-price-new değeri
-      // (biçim değişkendir: "102.000,00 TL", "<span>₺125</span>" gibi)
-      const fiyatKonumlari = [...html.matchAll(/<div class="showcase-title">[\s\S]{0,1200}?showcase-price-new">\s*(?:<span[^>]*>)?\s*₺?\s*([\d.,]+)/gi)];
-      const sonuclar = [...gorulen.values()];
-      for (const k of sonuclar) {
-        const konum = html.indexOf('"' + k.title + '"');
-        const uygun = fiyatKonumlari.find(x => x.index > konum - 600 && x.index < konum + 2500);
-        if (uygun) k.price = parseNum(uygun[1]);
-      }
-      return sonuclar.slice(0, 30);
+      return sonuclar;
     },
 
     async getProduct(url, ctx, opts = {}) {

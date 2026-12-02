@@ -28,9 +28,9 @@ export const yeniSiteler = [
   // Mintengo (IdeaSoft storefront v2 / catalog/search)
   mintengoSite({ id: 'mintengo', name: 'Mintengo', hosts: ['mintengo.com', 'www.mintengo.com'], base: 'https://www.mintengo.com' }),
   // IdeaSoft klasik teması
-  ideasoftKlasikSite({ id: 'kurumsalit', name: 'Kurumsal IT', hosts: ['kurumsalit.com', 'www.kurumsalit.com'], base: 'https://kurumsalit.com' }),
-  ideasoftKlasikSite({ id: 'robotzade', name: 'Robotzade', hosts: ['robotzade.com', 'www.robotzade.com'], base: 'https://www.robotzade.com' }),
-  ideasoftKlasikSite({ id: 'robitshop', name: 'Robitshop', hosts: ['robitshop.com', 'www.robitshop.com'], base: 'https://robitshop.com' }),
+  ideasoftKlasikSite({ id: 'kurumsalit', name: 'Kurumsal IT', hosts: ['kurumsalit.com', 'www.kurumsalit.com'], base: 'https://kurumsalit.com', aramaYolu: '/arama/' }),
+  ideasoftKlasikSite({ id: 'robotzade', name: 'Robotzade', hosts: ['robotzade.com', 'www.robotzade.com'], base: 'https://www.robotzade.com', aramaYolu: '/arama/' }),
+  ideasoftKlasikSite({ id: 'robitshop', name: 'Robitshop', hosts: ['robitshop.com', 'www.robitshop.com'], base: 'https://robitshop.com', aramaYolu: '/arama/' }),
   // bisiparisver.com (2026-10-29): IdeaSoft klasik teması — ölçümle doğrulandı:
   // /tumu-c-0?k=<sorgu> 56 kart + showcase-price-new, ürün sayfasında product-price-new.
   // JSON-LD YOK (ideasoftSite uygun değil), doğrudan çekim 200/379KB.

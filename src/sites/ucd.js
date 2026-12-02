@@ -26,7 +26,7 @@ export const ucdSiteler = [
   ideasoftSite({ id: 'filamentmarketim', name: 'FilamentMarketim', hosts: ['filamentmarketim.com', 'www.filamentmarketim.com'], base: 'https://www.filamentmarketim.com' }),
   ideasoftSite({ id: 'teknikfilament3d', name: 'Teknik Filament 3D', hosts: ['teknikfilament3d.com', 'www.teknikfilament3d.com'], base: 'https://www.teknikfilament3d.com' }),
   // IdeaSoft klasik teması
-  ideasoftKlasikSite({ id: 'matersan', name: 'Matersan', hosts: ['matersan.com.tr', 'www.matersan.com.tr'], base: 'https://matersan.com.tr' }),
+  ideasoftKlasikSite({ id: 'matersan', name: 'Matersan', hosts: ['matersan.com.tr', 'www.matersan.com.tr'], base: 'https://matersan.com.tr', aramaYolu: '/arama/' }),
   // Ticimax
   ticimaxSite({ id: 'filamentdepom', name: 'Filament Depom', hosts: ['filamentdepom.com', 'www.filamentdepom.com'], base: 'https://filamentdepom.com' }),
   // İkas

@@ -145,6 +145,7 @@ export const yeniSiteler2 = [
   ideasoftKlasikSite({
     id: '3dmarketim', name: '3DMarketim',
     hosts: ['3dmarketim.com', 'www.3dmarketim.com'], base: 'https://www.3dmarketim.com',
+    aramaYolu: '/arama/',
   }),
 
   // ---- Ticimax (kart: productName detailUrl + discountPriceSpan) ----
@@ -471,6 +472,7 @@ export const yeniSiteler2 = [
   ideasoftKlasikSite({
     id: '3eksen', name: '3Eksen',
     hosts: ['3eksen.com', 'www.3eksen.com'], base: 'https://www.3eksen.com',
+    aramaYolu: '/arama/',
   }),
   wooSite({
     id: 'bilgitoptan', name: 'Bilgi Toptan',
