@@ -968,6 +968,127 @@ app.get(['/rehber/:slug', '/karsilastir/:slug'], (req, res) => {
  *   2) GA_MEASUREMENT_ID tanımlıysa </head> öncesine Google Analytics 4 (gtag.js) ekler.
  * İkisi de boşsa hiçbir şey değiştirilmez: statik dosya olduğu gibi sunulur.
  */
+/** TR canlı borsa verisini radar + katalog havuzundan tekilleştirerek toplar. */
+function trVitrinVerisiGetir({ limit = 24, kategori = null } = {}) {
+  const radarVeri = vitrinVerisi({ limit: Math.min(limit, 24), market: 'tr' });
+  const katVeri = globalVitrinVerisi({ limit: 48, market: 'tr', kategori, markaSiniri: 2 });
+  const goruldu = new Set();
+  const birlesik = [];
+  const ekleTekil = (k) => {
+    if (!k || (kategori && k.kategori !== kategori)) return;
+    const anahtar = String(k.ad || '').toLowerCase().replace(/[^a-z0-9çğıöşü]+/g, ' ').trim();
+    if (!anahtar || goruldu.has(anahtar)) return;
+    goruldu.add(anahtar);
+    birlesik.push(k);
+  };
+  for (const k of (radarVeri?.urunler || [])) ekleTekil(k);
+  for (const k of (katVeri?.urunler || [])) ekleTekil(k);
+  return birlesik.length
+    ? vitrinKotadanSec(birlesik, {
+        limit,
+        genis: true,
+        markaSiniri: 2,
+        kategori,
+        market: 'tr',
+        paraBirimi: 'TRY',
+        guncelleme: Math.max(Date.parse(radarVeri?.guncelleme || '') || 0, Date.parse(katVeri?.guncelleme || '') || 0),
+        toplam: Math.max(Number(radarVeri?.toplam || 0), Number(katVeri?.toplam || 0)),
+      })
+    : radarVeri;
+}
+
+/** `/borsa` sayfasına benzersiz H1, SSR ürün önizlemesi ve Schema.org CollectionPage/ItemList ekler. */
+function borsaSsrHazirla(html, tamKok) {
+  const kok = String(tamKok || 'https://baskihesap.tech').replace(/\/+$/, '');
+  const ssrEsc = (s) => String(s ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  let veri = { urunler: [], toplam: 0 };
+  try { veri = trVitrinVerisiGetir({ limit: 12 }) || veri; } catch { /* boş liste ile devam */ }
+  const urunler = (veri.urunler || []).slice(0, 12);
+
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        name: 'Canlı Filament & 3D Yazıcı Borsası — Baskı Hesap',
+        description: 'Türkiye 3D baskı mağazalarında stoklu en ucuz filament, reçine ve 3D yazıcıların kargo dahil canlı borsa ekranı.',
+        url: `${kok}/borsa`,
+        inLanguage: 'tr',
+        isPartOf: { '@type': 'WebSite', name: 'Baskı Hesap', url: `${kok}/` },
+        numberOfItems: Number(veri.toplam || urunler.length || 0),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: `${kok}/` },
+          { '@type': 'ListItem', position: 2, name: 'Canlı Filament & 3D Yazıcı Borsası', item: `${kok}/borsa` },
+        ],
+      },
+      ...(urunler.length ? [{
+        '@type': 'ItemList',
+        name: 'Günün Stoklu 3D Filament & Yazıcı Dip Fiyatları',
+        numberOfItems: urunler.length,
+        itemListElement: urunler.map((u, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          item: {
+            '@type': 'Product',
+            name: String(u.ad || ''),
+            url: String(u.url || `${kok}/borsa`),
+            offers: {
+              '@type': 'Offer',
+              priceCurrency: 'TRY',
+              price: Number(u.fiyat || 0).toFixed(2),
+              availability: u.stokta === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+              ...(u.site ? { seller: { '@type': 'Organization', name: String(u.site) } } : {}),
+            },
+          },
+        })),
+      }] : []),
+    ],
+  };
+  const ldJson = JSON.stringify(ld).replace(/</g, '\\u003c');
+
+  const ssrKartlar = urunler.map((u) => {
+    const fiyatStr = Number.isFinite(Number(u.fiyat))
+      ? `₺${Number(u.fiyat).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+      : '—';
+    const href = ssrEsc(u.url || '/borsa');
+    return `<a class="vitrin-kart" href="${href}" target="_blank" rel="noopener sponsored">`
+      + `<div class="vitrin-kart-ust"><span class="vitrin-site">${ssrEsc(u.site || 'Mağaza')}</span>`
+      + `<span class="vitrin-rozet">${u.dip ? 'En Dip Fiyat' : 'Canlı Stok'}</span></div>`
+      + `<div class="vitrin-urun">${ssrEsc(u.ad || '')}</div>`
+      + `<div class="vitrin-fiyat-satir"><strong class="vitrin-fiyat">${ssrEsc(fiyatStr)}</strong>`
+      + `<span class="vitrin-kargo">${ssrEsc(u.birimMetni || u.kargo || 'Stokta')}</span></div>`
+      + `</a>`;
+  }).join('');
+
+  let cikti = html
+    .replace('<html lang="tr" data-theme="light">', '<html lang="tr" data-theme="light" data-borsa-odak="1">')
+    .replace(/<title>[\s\S]*?<\/title>/, '<title>Canlı Filament &amp; 3D Yazıcı Borsası — Baskı Hesap</title>')
+    .replace(/<meta name="description" content="[^"]*" \/>/, '<meta name="description" content="80+ Türkiye mağazasında stokta olan en ucuz 3D filamentler, 3D yazıcılar ve günlük fiyat düşüşleri. Kargo dahil canlı borsa ekranı." />')
+    .replace(/<meta property="og:title" content="[^"]*" \/>/, '<meta property="og:title" content="Canlı Filament &amp; 3D Yazıcı Borsası — Baskı Hesap" />')
+    .replace(/<meta property="og:description" content="[^"]*" \/>/, '<meta property="og:description" content="Bugün stokta en çok düşen 3D filamentler ve yazıcılar. 80+ mağazada kargo dahil canlı borsa ekranı." />')
+    .replace(/<meta property="og:image:alt" content="[^"]*" \/>/, '<meta property="og:image:alt" content="Canlı Filament ve 3D Yazıcı Borsası — Baskı Hesap" />')
+    .replace(/<meta name="twitter:title" content="[^"]*" \/>/, '<meta name="twitter:title" content="Canlı Filament &amp; 3D Yazıcı Borsası — Baskı Hesap" />')
+    .replace(/<meta name="twitter:description" content="[^"]*" \/>/, '<meta name="twitter:description" content="Stokta en ucuz 1 kg PLA/PETG filamentler ve 3D yazıcılar. Günlük canlı fiyat takibi." />')
+    .replace('<h1>3D yazıcı ve filamentte <b>gerçek en ucuz</b> fiyatı bul</h1>', '<h2>3D yazıcı ve filamentte <b>gerçek en ucuz</b> fiyatı bul</h2>')
+    .replace('<section id="vitrinAlani" class="vitrin" aria-labelledby="vitrinBaslik" hidden>', '<section id="vitrinAlani" class="vitrin" aria-labelledby="vitrinBaslik">')
+    .replace('<h2 id="vitrinBaslik" class="bolum-baslik">', '<h1 id="vitrinBaslik" class="bolum-baslik">')
+    .replace('Canlı Filament &amp; 3D Yazıcı Borsası\n          </h2>', 'Canlı Filament &amp; 3D Yazıcı Borsası\n          </h1>')
+    .replace('Canlı Filament &amp; 3D Yazıcı Borsası\r\n          </h2>', 'Canlı Filament &amp; 3D Yazıcı Borsası\r\n          </h1>')
+    .replace('</head>', `  <script type="application/ld+json">${ldJson}</script>\n</head>`);
+
+  if (ssrKartlar) {
+    cikti = cikti.replace(
+      '<div id="vitrinGrid" class="vitrin-grid" aria-busy="true" aria-live="polite"></div>',
+      `<div id="vitrinGrid" class="vitrin-grid" aria-busy="false" aria-live="polite">${ssrKartlar}</div>`,
+    );
+  }
+  return cikti;
+}
+
 function statikHtmlSun(req, res, next, dosyaAdi, { anaSayfa = false, borsaOdak = false, canonicalEkle = true } = {}) {
   const tamKok = yayinKoku(req);
   const ga4Snip = ga4HeadSnip();
@@ -978,14 +1099,7 @@ function statikHtmlSun(req, res, next, dosyaAdi, { anaSayfa = false, borsaOdak =
     if (err) return next();
     let cikti = html;
     if (borsaOdak) {
-      cikti = cikti
-        .replace('<html lang="tr" data-theme="light">', '<html lang="tr" data-theme="light" data-borsa-odak="1">')
-        .replace(/<title>[\s\S]*?<\/title>/, '<title>Canlı Filament &amp; 3D Yazıcı Borsası — Baskı Hesap</title>')
-        .replace(/<meta name="description" content="[^"]*" \/>/, '<meta name="description" content="80+ Türkiye mağazasında stokta olan en ucuz 3D filamentler, 3D yazıcılar ve günlük fiyat düşüşleri. Kargo dahil canlı borsa ekranı." />')
-        .replace(/<meta property="og:title" content="[^"]*" \/>/, '<meta property="og:title" content="Canlı Filament &amp; 3D Yazıcı Borsası — Baskı Hesap" />')
-        .replace(/<meta property="og:description" content="[^"]*" \/>/, '<meta property="og:description" content="Bugün stokta en çok düşen 3D filamentler ve yazıcılar. 80+ mağazada kargo dahil canlı borsa ekranı." />')
-        .replace(/<meta name="twitter:title" content="[^"]*" \/>/, '<meta name="twitter:title" content="Canlı Filament &amp; 3D Yazıcı Borsası — Baskı Hesap" />')
-        .replace(/<meta name="twitter:description" content="[^"]*" \/>/, '<meta name="twitter:description" content="Stokta en ucuz 1 kg PLA/PETG filamentler ve 3D yazıcılar. Günlük canlı fiyat takibi." />');
+      cikti = borsaSsrHazirla(cikti, tamKok);
     }
     if (canonicalEkle && tamKok) {
       cikti = cikti.replace(/content="\/og-gorsel\.png"/g, `content="${tamKok}/og-gorsel.png"`);
@@ -1024,6 +1138,11 @@ function statikHtmlSun(req, res, next, dosyaAdi, { anaSayfa = false, borsaOdak =
             `<link rel="alternate" hreflang="fr" href="${tamKok}${GLOBAL_SEPET_YOLLARI.fr}" />`,
             `<link rel="alternate" hreflang="ja" href="${tamKok}${GLOBAL_SEPET_YOLLARI.ja}" />`,
             `<link rel="alternate" hreflang="x-default" href="${tamKok}${GLOBAL_SEPET_YOLLARI.en}" />`,
+          ].join('\n  ');
+        } else if (borsaOdak) {
+          ekAlternates = '\n  ' + [
+            `<link rel="alternate" hreflang="tr" href="${tamKok}/borsa" />`,
+            `<link rel="alternate" hreflang="x-default" href="${tamKok}/borsa" />`,
           ].join('\n  ');
         }
         cikti = cikti.replace(
@@ -3110,31 +3229,7 @@ app.get('/api/vitrin', (req, res) => {
     if (market !== 'tr') {
       veri = globalVitrinVerisi({ limit, market, kategori, markaSiniri: 2 });
     } else {
-      const radarVeri = vitrinVerisi({ limit: Math.min(limit, 24), market: 'tr' });
-      const katVeri = globalVitrinVerisi({ limit: 48, market: 'tr', kategori, markaSiniri: 2 });
-      const goruldu = new Set();
-      const birlesik = [];
-      const ekleTekil = (k) => {
-        if (!k || (kategori && k.kategori !== kategori)) return;
-        const anahtar = String(k.ad || '').toLowerCase().replace(/[^a-z0-9çğıöşü]+/g, ' ').trim();
-        if (!anahtar || goruldu.has(anahtar)) return;
-        goruldu.add(anahtar);
-        birlesik.push(k);
-      };
-      for (const k of (radarVeri?.urunler || [])) ekleTekil(k);
-      for (const k of (katVeri?.urunler || [])) ekleTekil(k);
-      veri = birlesik.length
-        ? vitrinKotadanSec(birlesik, {
-            limit,
-            genis: true,
-            markaSiniri: 2,
-            kategori,
-            market: 'tr',
-            paraBirimi: 'TRY',
-            guncelleme: Math.max(Date.parse(radarVeri?.guncelleme || '') || 0, Date.parse(katVeri?.guncelleme || '') || 0),
-            toplam: Math.max(Number(radarVeri?.toplam || 0), Number(katVeri?.toplam || 0)),
-          })
-        : radarVeri;
+      veri = trVitrinVerisiGetir({ limit, kategori });
     }
     res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
     res.json(veri);

@@ -1004,6 +1004,7 @@ export const FOOTER_HUB_HTML = `
           <h3 class="footer-hub-baslik">Araçlar</h3>
           <ul class="footer-hub-liste">
             <li><a href="/">Canlı Fiyat Karşılaştırma</a></li>
+            <li><a href="/borsa">Canlı Filament &amp; Yazıcı Borsası</a></li>
             <li><a href="/maliyet.html">Baskı Maliyet Hesaplayıcı</a></li>
             <li><a href="/sepet.html">Akıllı Sepet &amp; Kargo</a></li>
             <li><a href="/slicer.html">Cura &amp; Slicer Eklentisi</a></li>

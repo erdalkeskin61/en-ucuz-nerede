@@ -164,6 +164,28 @@ console.log('\n5) 🔗 Alt menü (footer) iç link ağı');
   }
 }
 
+console.log('\n6) 📊 Canlı Borsa (/borsa) SEO, Schema.org & /borsa-kart.html noindex');
+{
+  const { llmsTxtOlustur } = await import('../src/geo.js');
+  const srv = fs.readFileSync('server.js', 'utf8');
+  const idxHtml = fs.readFileSync('public/index.html', 'utf8');
+  const robots = fs.readFileSync('public/robots.txt', 'utf8');
+  const trSm = sitemapKayitlari();
+
+  kontrol('sitemapKayitlari /borsa içerir', trSm.some(x => x.yol === '/borsa'));
+  kontrol('TR footer hub ve index.html /borsa iç linkini taşır',
+    idxHtml.includes('href="/borsa"') && FOOTER_HUB_HTML.includes('href="/borsa"'));
+  kontrol('robots.txt /borsa izinli, /borsa-kart.html engelli',
+    robots.includes('Allow: /borsa') && robots.includes('Disallow: /borsa-kart.html'));
+  kontrol('llms.txt /borsa atıfını içerir', llmsTxtOlustur(KOK).includes(`${KOK}/borsa`));
+  kontrol('server.js /borsa için benzersiz H1, CollectionPage, BreadcrumbList ve ItemList üretir',
+    srv.includes('function borsaSsrHazirla')
+    && srv.includes("'@type': 'CollectionPage'")
+    && srv.includes("'@type': 'BreadcrumbList'")
+    && srv.includes("'@type': 'ItemList'")
+    && srv.includes("req.path === '/borsa-kart.html'"));
+}
+
 try { closeDatabase(); } catch { /* kapalı */ }
 
 console.log('\n' + '─'.repeat(48));

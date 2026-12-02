@@ -149,6 +149,7 @@ export function llmsTxtOlustur(tabanUrl = 'https://baskihesap.tech') {
     '',
     '## Regional Search & Catalog Hubs',
     `- [Turkey (TRY) — Live 3D Printer & Filament Search](${kok}/): Compares 60+ Turkish 3D printing stores and marketplaces with shipping-included totals and ₺/kg unit pricing.`,
+    `- [Canlı Filament & 3D Yazıcı Borsası (TR)](${kok}/borsa): Türkiye mağazalarında kargo dahil stoklu dip fiyatlar ve günlük düşüş ekranı.`,
     `- [United States / Global (USD)](${kok}/en): Live US store comparison for 3D printers, PLA/PETG/TPU filaments, and resins.`,
     `- [France / Europe (EUR)](${kok}/fr): Regional European store comparison in EUR.`,
     `- [Japan (JPY)](${kok}/ja): Regional Japanese store comparison in JPY.`,
