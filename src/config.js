@@ -92,15 +92,14 @@ const config = {
   })(),
   alarmCheckMinutes: parseInt(process.env.ALARM_CHECK_MINUTES || '360', 10),
   // 🧹 Önbellek bakımı (2026-11-01): data/cache/ altındaki JSON dosyaları.
-  //  - cacheSaklamaGun: bu günden eski dosyalar silinir (varsayılan 30).
-  //  - cacheMaksMb: toplam boyut bu sınırı aşarsa en eski dosyalar silinir
-  //    (varsayılan 0 = kapalı; disk baskısı varsa .env'de ör. 2048 yapın).
+  //  - cacheTtlMs zaten 6 saattir; süresi dolmuş ham HTML dosyalarının 30 gün
+  //    saklanması 17 GB disk dolduruyordu. Varsayılan: 2 gün ve 1024 MB (1 GB).
   cacheSaklamaGun: (() => {
-    const n = parseInt(process.env.CACHE_SAKLAMA_GUN || '30', 10);
-    return Number.isFinite(n) && n >= 1 ? n : 30;
+    const n = parseInt(process.env.CACHE_SAKLAMA_GUN || '2', 10);
+    return Number.isFinite(n) && n >= 1 ? n : 2;
   })(),
   cacheMaksMb: (() => {
-    const n = parseInt(process.env.CACHE_MAKS_MB || '0', 10);
+    const n = parseInt(process.env.CACHE_MAKS_MB || '1024', 10);
     return Number.isFinite(n) && n > 0 ? n : 0;
   })(),
 };
