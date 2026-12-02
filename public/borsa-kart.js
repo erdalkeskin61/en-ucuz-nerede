@@ -409,8 +409,11 @@
     const toplam = vitrinVeri.toplam || mevcutAdaylar.length || 0;
     ctx.textBaseline = 'middle';
 
+    const ustRozetMetin = 'BASKI HESAP · CANLI BORSA';
+    ctx.font = '800 18px Inter, system-ui, sans-serif';
+    const ustRozetW = Math.ceil(ctx.measureText(ustRozetMetin).width) + 58;
     ctx.fillStyle = p.rozetBg;
-    yuvarlakDikdortgen(ctx, padX, 40, 290, 38, 19);
+    yuvarlakDikdortgen(ctx, padX, 40, ustRozetW, 38, 19);
     ctx.fill();
     ctx.beginPath();
     ctx.arc(padX + 22, 59, 6, 0, Math.PI * 2);
@@ -418,9 +421,8 @@
     ctx.fill();
 
     ctx.textAlign = 'left';
-    ctx.font = '800 18px Inter, system-ui, sans-serif';
     ctx.fillStyle = p.rozetYazi;
-    ctx.fillText('BASKI HESAP · CANLI BORSA', padX + 38, 60);
+    ctx.fillText(ustRozetMetin, padX + 38, 60);
 
     ctx.textAlign = 'right';
     ctx.font = '700 19px Inter, system-ui, sans-serif';
