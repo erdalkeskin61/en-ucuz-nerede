@@ -232,6 +232,7 @@ app.use((req, res, next) => {
     || req.path === '/widget.html'
     || req.path === '/widget/git'
     || req.path === '/yonlendir'
+    || req.path === '/borsa-kart.html'
   ) {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   }
@@ -967,15 +968,25 @@ app.get(['/rehber/:slug', '/karsilastir/:slug'], (req, res) => {
  *   2) GA_MEASUREMENT_ID tanımlıysa </head> öncesine Google Analytics 4 (gtag.js) ekler.
  * İkisi de boşsa hiçbir şey değiştirilmez: statik dosya olduğu gibi sunulur.
  */
-function statikHtmlSun(req, res, next, dosyaAdi, { anaSayfa = false, canonicalEkle = true } = {}) {
+function statikHtmlSun(req, res, next, dosyaAdi, { anaSayfa = false, borsaOdak = false, canonicalEkle = true } = {}) {
   const tamKok = yayinKoku(req);
   const ga4Snip = ga4HeadSnip();
-  if (!canonicalEkle && !ga4Snip) return next();
+  if (!canonicalEkle && !ga4Snip && !borsaOdak) return next();
 
   const dosya = path.join(__dirname, 'public', dosyaAdi);
   fs.readFile(dosya, 'utf8', (err, html) => {
     if (err) return next();
     let cikti = html;
+    if (borsaOdak) {
+      cikti = cikti
+        .replace('<html lang="tr" data-theme="light">', '<html lang="tr" data-theme="light" data-borsa-odak="1">')
+        .replace(/<title>[\s\S]*?<\/title>/, '<title>Canlı Filament &amp; 3D Yazıcı Borsası — Baskı Hesap</title>')
+        .replace(/<meta name="description" content="[^"]*" \/>/, '<meta name="description" content="80+ Türkiye mağazasında stokta olan en ucuz 3D filamentler, 3D yazıcılar ve günlük fiyat düşüşleri. Kargo dahil canlı borsa ekranı." />')
+        .replace(/<meta property="og:title" content="[^"]*" \/>/, '<meta property="og:title" content="Canlı Filament &amp; 3D Yazıcı Borsası — Baskı Hesap" />')
+        .replace(/<meta property="og:description" content="[^"]*" \/>/, '<meta property="og:description" content="Bugün stokta en çok düşen 3D filamentler ve yazıcılar. 80+ mağazada kargo dahil canlı borsa ekranı." />')
+        .replace(/<meta name="twitter:title" content="[^"]*" \/>/, '<meta name="twitter:title" content="Canlı Filament &amp; 3D Yazıcı Borsası — Baskı Hesap" />')
+        .replace(/<meta name="twitter:description" content="[^"]*" \/>/, '<meta name="twitter:description" content="Stokta en ucuz 1 kg PLA/PETG filamentler ve 3D yazıcılar. Günlük canlı fiyat takibi." />');
+    }
     if (canonicalEkle && tamKok) {
       cikti = cikti.replace(/content="\/og-gorsel\.png"/g, `content="${tamKok}/og-gorsel.png"`);
       if (anaSayfa) {
@@ -1072,6 +1083,10 @@ app.get(['/', '/index.html'], (req, res, next) => {
   res.setHeader('Cache-Control', 'private, no-cache');
   return statikHtmlSun(req, res, next, 'index.html', { anaSayfa: true });
 });
+
+app.get('/borsa', (req, res, next) => (
+  statikHtmlSun(req, res, next, 'index.html', { borsaOdak: true })
+));
 
 app.get(['/maliyet.html', '/sepet.html', '/slicer.html'], (req, res, next) => (
   statikHtmlSun(req, res, next, path.basename(req.path))

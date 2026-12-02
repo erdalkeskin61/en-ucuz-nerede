@@ -941,6 +941,7 @@ export function sitemapKayitlari() {
   const bugun = new Date().toISOString().slice(0, 10);
   const kayitlar = [
     { yol: '/', oncelik: '1.0', siklik: 'daily', lastmod: bugun },
+    { yol: '/borsa', oncelik: '0.95', siklik: 'daily', lastmod: bugun },
     { yol: '/urunler', oncelik: '0.9', siklik: 'daily', lastmod: bugun },
     { yol: '/maliyet.html', oncelik: '0.8', siklik: 'weekly', lastmod: bugun },
     { yol: '/sepet.html', oncelik: '0.8', siklik: 'weekly', lastmod: bugun },

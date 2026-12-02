@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Günlük Facebook Borsa Kartı Stüdyosu — Baskı Hesap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    try {
+      const t = localStorage.getItem('tema');
+      if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch { /* localStorage kapalı */ }
+  </script>
+  <link rel="stylesheet" href="/style.css?v=21" />
+  <link rel="stylesheet" href="/borsa-kart.css" />
+  <link rel="icon" href="/ikon-192.png" />
+</head>
+<body>
+  <header class="ustbar">
+    <div class="kap">
+      <a class="logo" href="/" aria-label="Baskı Hesap — ana sayfa">
+        <img class="logo-gorsel" src="/logo.png" alt="Baskı Hesap" width="36" height="30" decoding="async" />
+      </a>
+      <nav class="menu">
+        <a href="/borsa">Canlı Borsa</a>
+        <a href="/">Karşılaştır</a>
+        <a href="/maliyet.html">Maliyet</a>
+        <a href="/admin.html">Yönetici</a>
+      </nav>
+      <button type="button" class="tema-degistir" id="temaDegistir" aria-label="Karanlık / aydınlık temayı değiştir" title="Tema değiştir">🌓</button>
+    </div>
+  </header>
+
+  <main class="kap bk-sayfa">
+    <div class="bk-ust">
+      <div>
+        <h1>📣 Günlük Facebook Borsa Kartı &amp; Paylaşım Stüdyosu</h1>
+        <p>
+          Canlı <b>Filament &amp; 3D Yazıcı Borsası</b> verisinden tek tıkla infografik PNG görsel ve Facebook grup metni üretin.
+        </p>
+      </div>
+      <div class="bk-ust-linkler">
+        <button type="button" class="ikincil-btn" id="bkVeriYenileBtn">↻ Canlı Veriyi Yenile</button>
+        <a class="ikincil-btn" href="/borsa" target="_blank" style="text-decoration:none">📊 Borsayı Aç ↗</a>
+      </div>
+    </div>
+
+    <div class="bk-izgara">
+      <section class="bk-panel" aria-label="Kart ayarları">
+        <div class="bk-grup">
+          <label>1. Günlük Şablon Seç</label>
+          <div class="bk-sablonlar" id="bkSablonListesi">
+            <button type="button" class="bk-sablon-btn aktif" data-sablon="en_ucuz_filament">
+              🧵 Bugün En Ucuz 1 kg Filamentler
+              <small>Stoktaki en uygun ₺/kg makaralar ve fark çubukları</small>
+            </button>
+            <button type="button" class="bk-sablon-btn" data-sablon="dip_fiyatlar">
+              📉 Borsada Bugün En Çok Düşenler
+              <small>Filament + 3D yazıcı + reçine gerçek düşüş yüzdeleri</small>
+            </button>
+            <button type="button" class="bk-sablon-btn" data-sablon="yazici_borsasi">
+              🖨️ 3D Yazıcı Borsası — Günün Fiyatları
+              <small>Stoktaki popüler 3D yazıcılarda en ucuz mağaza</small>
+            </button>
+            <button type="button" class="bk-sablon-btn" data-sablon="fark_radari">
+              🔍 Aynı Üründe Mağaza Farkı Radarı
+              <small>Mağazalar arası fiyat makası &amp; kaç TL tasarruf edilir</small>
+            </button>
+            <button type="button" class="bk-sablon-btn" data-sablon="maliyet_borsa">
+              🧮 50 g PLA Parçanın Maliyeti Nereye Gidiyor?
+              <small>Elektrik vs malzeme kırılımı + günün en ucuz PLA makarası</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="bk-ikili bk-grup">
+          <div>
+            <label for="bkBoyut">Görsel Boyutu</label>
+            <select id="bkBoyut">
+              <option value="1080x1350" selected>Facebook Dikey (1080×1350)</option>
+              <option value="1080x1080">Kare (1080×1080)</option>
+            </select>
+          </div>
+          <div>
+            <label for="bkTema">Kart Stili</label>
+            <select id="bkTema">
+              <option value="krem" selected>Editöryal Krem (Kırmızı Vurgu)</option>
+              <option value="koyu">Koyu Borsa Ekranı</option>
+              <option value="kobalt">Kobalt Mühendislik</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bk-ikili bk-grup">
+          <div>
+            <label for="bkPazar">Pazar / Dil</label>
+            <select id="bkPazar">
+              <option value="tr" selected>🇹🇷 Türkiye (TRY)</option>
+              <option value="us">🇺🇸 Global EN (USD)</option>
+              <option value="fr">🇫🇷 Fransa (EUR)</option>
+              <option value="eu">🇪🇺 Avrupa (EUR)</option>
+            </select>
+          </div>
+          <div>
+            <label for="bkAltUrl">Alt Bant Adresi</label>
+            <input type="text" id="bkAltUrl" value="baskihesap.tech/borsa" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="bk-grup">
+          <label for="bkBaslik1">Üst Başlık (Siyah / Beyaz Satır)</label>
+          <input type="text" id="bkBaslik1" autocomplete="off" />
+        </div>
+        <div class="bk-grup">
+          <label for="bkBaslik2">Vurgulu Başlık (Kırmızı / Yeşil Satır)</label>
+          <input type="text" id="bkBaslik2" autocomplete="off" />
+        </div>
+        <div class="bk-grup">
+          <label for="bkAltBaslik">Alt Açıklama Satırı</label>
+          <input type="text" id="bkAltBaslik" autocomplete="off" />
+        </div>
+        <div class="bk-grup">
+          <label for="bkAltVurgu">Alt Çıkarım Cümlesi</label>
+          <input type="text" id="bkAltVurgu" autocomplete="off" />
+        </div>
+
+        <div class="bk-grup" id="bkSatirSeciciKap">
+          <label>Kartta Gösterilecek Satırlar <span id="bkSatirSayac" style="font-weight:400"></span></label>
+          <div class="bk-satir-secici" id="bkSatirSecici">
+            <p class="alt-not">Canlı borsa verisi yükleniyor…</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="bk-onizleme-kart" aria-label="Görsel önizleme ve paylaşım metinleri">
+        <div class="bk-onizleme-ust">
+          <h2 style="margin:0; font-size:16px">2. Canlı Önizleme &amp; İndir</h2>
+          <div class="bk-butonlar">
+            <button type="button" class="kaydet-btn" id="bkIndirBtn">📥 PNG İndir</button>
+            <button type="button" class="ikincil-btn" id="bkGorselKopyalaBtn">📋 Görseli Kopyala</button>
+          </div>
+        </div>
+
+        <div class="bk-canvas-sar">
+          <canvas id="bkCanvas" width="1080" height="1350"></canvas>
+        </div>
+        <p class="bk-durum" id="bkDurum">Veri bekleniyor…</p>
+
+        <div class="bk-metin-kartlar">
+          <div class="bk-metin-kutu">
+            <div class="bk-metin-kutu-ust">
+              <strong>📌 Grup Dostu Metin (Erişim Dostu)</strong>
+              <button type="button" class="bk-kucuk-btn" data-kopyala="bkMetinGrup">📋 Metni Kopyala</button>
+            </div>
+            <textarea id="bkMetinGrup"></textarea>
+            <div class="bk-ilk-yorum">
+              <div class="bk-metin-kutu-ust">
+                <strong>💬 İlk Yorum (Linki Buraya At)</strong>
+                <button type="button" class="bk-kucuk-btn" data-kopyala="bkMetinYorum">📋 Yorumu Kopyala</button>
+              </div>
+              <textarea id="bkMetinYorum"></textarea>
+            </div>
+          </div>
+
+          <div class="bk-metin-kutu">
+            <div class="bk-metin-kutu-ust">
+              <strong>🔗 Sayfa / Doğrudan Linkli Metin</strong>
+              <button type="button" class="bk-kucuk-btn" data-kopyala="bkMetinDirekt">📋 Metni Kopyala</button>
+            </div>
+            <textarea id="bkMetinDirekt"></textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/tema.js"></script>
+  <script src="/borsa-kart.js"></script>
+</body>
+</html>

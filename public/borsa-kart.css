@@ -1,0 +1,292 @@
+/* Baskı Hesap — Günlük Facebook Borsa Kartı Stüdyosu */
+
+.bk-sayfa {
+  padding-top: 20px;
+  padding-bottom: 48px;
+}
+
+.bk-ust {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.bk-ust h1 {
+  margin: 0 0 6px;
+  font-size: clamp(22px, 3vw, 28px);
+  line-height: 1.2;
+}
+
+.bk-ust p {
+  margin: 0;
+  color: var(--ikincil);
+  font-size: 14px;
+  max-width: 68ch;
+}
+
+.bk-ust-linkler {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bk-izgara {
+  display: grid;
+  grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 980px) {
+  .bk-izgara {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bk-panel,
+.bk-onizleme-kart {
+  background: var(--kart);
+  border: 1px solid var(--cizgi);
+  border-radius: var(--radius-md);
+  padding: 18px;
+}
+
+.bk-bolum-baslik {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bk-grup {
+  margin-bottom: 14px;
+}
+
+.bk-grup label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ikincil);
+  margin-bottom: 5px;
+}
+
+.bk-grup input[type="text"],
+.bk-grup select,
+.bk-grup textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--cizgi);
+  background: var(--zemin);
+  color: var(--metin);
+  font: inherit;
+  font-size: 13.5px;
+}
+
+.bk-ikili {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.bk-sablonlar {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.bk-sablon-btn {
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--cizgi);
+  background: var(--zemin);
+  color: var(--metin);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.bk-sablon-btn:hover {
+  border-color: var(--ana);
+}
+
+.bk-sablon-btn.aktif {
+  border-color: var(--ana);
+  background: rgba(30, 64, 175, 0.08);
+  font-weight: 600;
+}
+
+.bk-sablon-btn small {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  font-size: 11.5px;
+  color: var(--ikincil);
+}
+
+.bk-satir-secici {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 250px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.bk-satir-oge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+  background: var(--zemin);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.bk-satir-oge input {
+  width: auto;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.bk-satir-ad {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bk-satir-deger {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ana);
+  flex-shrink: 0;
+}
+
+.bk-onizleme-ust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.bk-butonlar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bk-canvas-sar {
+  background: #E5E7EB;
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+html[data-theme="dark"] .bk-canvas-sar {
+  background: #0B1220;
+}
+
+.bk-canvas-sar canvas {
+  max-width: 100%;
+  max-height: 620px;
+  width: auto;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+}
+
+.bk-durum {
+  font-size: 12.5px;
+  color: var(--ikincil);
+  margin: 8px 0 0;
+}
+
+.bk-metin-kartlar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+@media (max-width: 720px) {
+  .bk-metin-kartlar {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bk-metin-kutu {
+  border: 1px solid var(--cizgi);
+  border-radius: 10px;
+  padding: 12px;
+  background: var(--zemin);
+}
+
+.bk-metin-kutu-ust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.bk-metin-kutu-ust strong {
+  font-size: 13px;
+}
+
+.bk-metin-kutu textarea {
+  width: 100%;
+  min-height: 175px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--cizgi);
+  background: var(--kart);
+  color: var(--metin);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.bk-ilk-yorum {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--cizgi);
+}
+
+.bk-ilk-yorum textarea {
+  min-height: 64px;
+}
+
+.bk-kucuk-btn {
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--cizgi);
+  background: var(--kart);
+  color: var(--metin);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bk-kucuk-btn:hover {
+  border-color: var(--ana);
+  color: var(--ana);
+}

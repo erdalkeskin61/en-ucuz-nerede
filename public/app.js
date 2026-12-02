@@ -746,7 +746,47 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
-  if (!document.getElementById('vitrinAlani')) return;
+  const alan = document.getElementById('vitrinAlani');
+  if (!alan) return;
+  const qs = new URLSearchParams(window.location.search);
+  const borsaOdak = document.documentElement.dataset.borsaOdak === '1'
+    || window.location.pathname === '/borsa'
+    || qs.has('borsa')
+    || window.location.hash === '#borsa';
+  if (borsaOdak) {
+    vitrinLimit = 48;
+    const mainEl = alan.parentElement;
+    if (mainEl && mainEl.firstElementChild !== alan) {
+      mainEl.insertBefore(alan, mainEl.firstElementChild);
+    }
+    alan.hidden = false;
+    document.querySelectorAll('.menu a').forEach((a) => {
+      const href = a.getAttribute('href');
+      if (href === '/borsa') a.classList.add('etkin');
+      else if (href === '/') a.classList.remove('etkin');
+    });
+    altNavAktif('borsa');
+  }
+  document.getElementById('borsaPaylasBtn')?.addEventListener('click', async () => {
+    const btn = document.getElementById('borsaPaylasBtn');
+    const url = `${window.location.origin}/borsa`;
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: 'Canlı Filament & 3D Yazıcı Borsası — Baskı Hesap',
+          text: 'Stokta olan en ucuz 3D filament ve yazıcı fiyatları (kargo dahil canlı takip):',
+          url,
+        });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      if (btn) {
+        const eski = btn.textContent;
+        btn.textContent = '✓ Link Kopyalandı';
+        setTimeout(() => { btn.textContent = eski; }, 1800);
+      }
+    } catch { /* paylaşım iptal edildiyse sessiz geç */ }
+  });
   vitrinYukle();
   document.getElementById('vitrinYenile')?.addEventListener('click', () => {
     vitrinYukle({ sessiz: true });
