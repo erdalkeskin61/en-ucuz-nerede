@@ -98,10 +98,98 @@
   };
 
   const PAZAR_AYARLARI = {
-    tr: { market: 'tr', locale: 'tr-TR', currency: 'TRY', varsayilanUrl: 'baskihesap.tech/borsa', tamUrl: 'https://baskihesap.tech/borsa' },
-    us: { market: 'us', locale: 'en-US', currency: 'USD', varsayilanUrl: 'baskihesap.tech/en', tamUrl: 'https://baskihesap.tech/en' },
-    fr: { market: 'fr', locale: 'fr-FR', currency: 'EUR', varsayilanUrl: 'baskihesap.tech/fr', tamUrl: 'https://baskihesap.tech/fr' },
-    eu: { market: 'eu', locale: 'de-DE', currency: 'EUR', varsayilanUrl: 'baskihesap.tech/en', tamUrl: 'https://baskihesap.tech/en' },
+    tr: { market: 'tr', dil: 'tr', locale: 'tr-TR', currency: 'TRY', varsayilanUrl: 'baskihesap.tech/borsa', tamUrl: 'https://baskihesap.tech/borsa', magazaSayi: '81 MAĞAZA', varsayilanKg: 575, amortisman: 12.4, kwhBirim: 2.6 },
+    us: { market: 'us', dil: 'en', locale: 'en-US', currency: 'USD', varsayilanUrl: 'baskihesap.tech/en', tamUrl: 'https://baskihesap.tech/en', magazaSayi: '42+ STORES', varsayilanKg: 18, amortisman: 0.45, kwhBirim: 0.16 },
+    fr: { market: 'fr', dil: 'fr', locale: 'fr-FR', currency: 'EUR', varsayilanUrl: 'baskihesap.tech/fr', tamUrl: 'https://baskihesap.tech/fr', magazaSayi: '23+ BOUTIQUES', varsayilanKg: 18, amortisman: 0.42, kwhBirim: 0.25 },
+    eu: { market: 'eu', dil: 'en', locale: 'de-DE', currency: 'EUR', varsayilanUrl: 'baskihesap.tech/en', tamUrl: 'https://baskihesap.tech/en', magazaSayi: '15+ EU STORES', varsayilanKg: 18, amortisman: 0.42, kwhBirim: 0.25 },
+    jp: { market: 'jp', dil: 'ja', locale: 'ja-JP', currency: 'JPY', varsayilanUrl: 'baskihesap.tech/ja', tamUrl: 'https://baskihesap.tech/ja', magazaSayi: '12+ ストア', varsayilanKg: 2600, amortisman: 65, kwhBirim: 31 },
+  };
+
+  const DIZELER = {
+    tr: {
+      ustRozet: 'BASKI HESAP · CANLI BORSA',
+      urunBirim: (n) => `${n} ÜRÜN`,
+      kpi1: 'TARANAN MAĞAZA',
+      kpi2: '#1 EN AVANTAJLI',
+      kpi3: 'GÜNÜN EN YÜKSEK FARKI',
+      canliStok: 'CANLI STOK',
+      stokluDip: 'STOKLU DİP',
+      enDip: (d) => `EN DİP · -%${d}`,
+      dusus: (d) => `-%${d} DÜŞÜŞ`,
+      fark: (para, d) => `${para} FARK (${d ? `-%${d}` : 'STOKLU'})`,
+      pct: (d) => `-%${d}`,
+      altSlogan: 'STOKLU · KARGO DAHİL · ÜCRETSİZ →',
+      pay: (y) => `%${y} PAY`,
+      maliyet: {
+        fBas: 'Filament (50 g PLA)', fAlt: (kg) => `Canlı borsadaki en ucuz 1 kg referans: ${kg}`,
+        aBas: 'Amortisman & Bakım', aAlt: '3 sa 6 dk makine aşınması + nozül / tabla',
+        wBas: 'Fire & Destek Payı (%10)', wAlt: 'Başarısız baskı + purge + destek toleransı',
+        eBas: 'Elektrik Tüketimi', eAlt: '120 W ortalama çekim × 3,1 saat',
+      },
+    },
+    en: {
+      ustRozet: 'BASKI HESAP · LIVE BOARD',
+      urunBirim: (n) => `${n} LISTINGS`,
+      kpi1: 'STORES TRACKED',
+      kpi2: '#1 BEST OFFER',
+      kpi3: 'TOP DROP TODAY',
+      canliStok: 'IN STOCK',
+      stokluDip: 'LOWEST SEEN',
+      enDip: (d) => `LOWEST · -${d}%`,
+      dusus: (d) => `-${d}% DROP`,
+      fark: (para, d) => `SAVE ${para} (${d ? `-${d}%` : 'IN STOCK'})`,
+      pct: (d) => `-${d}%`,
+      altSlogan: 'IN STOCK · SHIPPING INCLUDED · FREE →',
+      pay: (y) => `${y}% SHARE`,
+      maliyet: {
+        fBas: 'Filament (50 g PLA)', fAlt: (kg) => `Cheapest live 1 kg spool reference: ${kg}`,
+        aBas: 'Depreciation & Wear', aAlt: '3h 6m printer wear + nozzle / bed allowance',
+        wBas: 'Waste & Support (10%)', wAlt: 'Failed print + purge + support buffer',
+        eBas: 'Electricity Usage', eAlt: '120 W average draw × 3.1 hours',
+      },
+    },
+    fr: {
+      ustRozet: 'BASKI HESAP · BOURSE EN DIRECT',
+      urunBirim: (n) => `${n} OFFRES`,
+      kpi1: 'BOUTIQUES SUIVIES',
+      kpi2: '#1 MEILLEURE OFFRE',
+      kpi3: 'PLUS FORTE BAISSE',
+      canliStok: 'EN STOCK',
+      stokluDip: 'PRIX PLANCHER',
+      enDip: (d) => `PLANCHER · -${d} %`,
+      dusus: (d) => `-${d} % BAISSE`,
+      fark: (para, d) => `ÉCONOMIE ${para} (${d ? `-${d} %` : 'EN STOCK'})`,
+      pct: (d) => `-${d} %`,
+      altSlogan: 'EN STOCK · LIVRAISON INCLUSE · GRATUIT →',
+      pay: (y) => `${y} % PART`,
+      maliyet: {
+        fBas: 'Filament (50 g PLA)', fAlt: (kg) => `Bobine 1 kg la moins chère du jour : ${kg}`,
+        aBas: 'Amortissement & Entretien', aAlt: 'Usure machine 3 h 06 + buse / plateau',
+        wBas: 'Rebut & Supports (10 %)', wAlt: 'Marge ratés + purge + supports',
+        eBas: 'Électricité', eAlt: '120 W en moyenne × 3,1 heures',
+      },
+    },
+    ja: {
+      ustRozet: 'BASKI HESAP · リアルタイム相場',
+      urunBirim: (n) => `${n} 件`,
+      kpi1: '対象ストア',
+      kpi2: '#1 最安値',
+      kpi3: '本日の最大割引',
+      canliStok: '在庫あり',
+      stokluDip: '最安値更新',
+      enDip: (d) => `最安 · -${d}%`,
+      dusus: (d) => `-${d}% 値下がり`,
+      fark: (para, d) => `${para} 差 (${d ? `-${d}%` : '在庫あり'})`,
+      pct: (d) => `-${d}%`,
+      altSlogan: '在庫あり · 送料込み · 無料比較 →',
+      pay: (y) => `${y}% 比率`,
+      maliyet: {
+        fBas: 'フィラメント (50 g PLA)', fAlt: (kg) => `本日の最安 1kg スプール基準: ${kg}`,
+        aBas: '減価償却・メンテナンス', aAlt: '3時間6分の稼働摩耗 + ノズル/ビルドプレート',
+        wBas: '失敗・サポート予備 (10%)', wAlt: '失敗プリント + パージ + サポート分',
+        eBas: '電気代', eAlt: '平均 120 W × 3.1 時間',
+      },
+    },
   };
 
   let aktifSablon = 'en_ucuz_filament';
@@ -110,24 +198,27 @@
   let seciliAnahtarlar = new Set();
 
   const el = (id) => document.getElementById(id);
+  const pazarAyar = (pazarKod = el('bkPazar').value) => PAZAR_AYARLARI[pazarKod] || PAZAR_AYARLARI.tr;
+  const dilKopya = (pazarKod = el('bkPazar').value) => DIZELER[pazarAyar(pazarKod).dil] || DIZELER.en;
 
   function paraBicimle(tutar, pazarKod = el('bkPazar').value) {
-    const p = PAZAR_AYARLARI[pazarKod] || PAZAR_AYARLARI.tr;
+    const p = pazarAyar(pazarKod);
     const n = Number(tutar);
     if (!Number.isFinite(n)) return '—';
+    const cur = vitrinVeri.paraBirimi || p.currency;
     try {
       return new Intl.NumberFormat(p.locale, {
         style: 'currency',
-        currency: vitrinVeri.paraBirimi || p.currency,
-        maximumFractionDigits: n >= 1000 ? 0 : 2,
+        currency: cur,
+        maximumFractionDigits: cur === 'JPY' || n >= 1000 ? 0 : 2,
       }).format(n);
     } catch {
-      return `${n.toFixed(0)} ${p.currency}`;
+      return `${n.toFixed(0)} ${cur}`;
     }
   }
 
   function bugunTarihi(pazarKod) {
-    const p = PAZAR_AYARLARI[pazarKod] || PAZAR_AYARLARI.tr;
+    const p = pazarAyar(pazarKod);
     return new Date().toLocaleDateString(p.locale, { day: '2-digit', month: 'long', year: 'numeric' });
   }
 
@@ -140,7 +231,7 @@
     return s.length <= limit ? s : s.slice(0, limit - 1).trimEnd() + '…';
   }
 
-  // Gerçek indirim oranını %1..%95 aralığında güvenli hesapla (aşırı ham spread değerlerini düzeltir)
+  // Gerçek indirim oranını %1..%95 aralığında güvenli hesapla
   function dussusYuzde(u) {
     const fiyat = Number(u.fiyat);
     const tasarruf = Number(u.tasarruf);
@@ -188,11 +279,12 @@
 
   function sablonVarsayilanMetinleri(sablon, adaylar) {
     const pazarKod = el('bkPazar').value;
+    const p = pazarAyar(pazarKod);
     const tarih = bugunTarihi(pazarKod);
     const toplam = vitrinVeri.toplam || adaylar.length || 0;
     const ilk = adaylar[0];
 
-    if (pazarKod !== 'tr') {
+    if (p.dil === 'en') {
       const enBasliklar = {
         en_ucuz_filament: ['CHEAPEST 1 KG FILAMENTS', 'LIVE STOCK RADAR'],
         dip_fiyatlar: ['LIVE FILAMENT &', '3D PRINTER BOARD'],
@@ -207,6 +299,42 @@
         vurgu: ilk
           ? `#1 Today: ${kisaAd(ilk.ad, 26)} → ${paraBicimle(ilk.fiyat, pazarKod)} (${ilk.site})`
           : 'Live market tracking updated daily — free, no sign-up',
+      };
+    }
+
+    if (p.dil === 'fr') {
+      const frBasliklar = {
+        en_ucuz_filament: ['FILAMENTS 1 KG MOINS CHERS', 'EN STOCK AUJOURD’HUI'],
+        dip_fiyatlar: ['BOURSE FILAMENTS &', 'IMPRIMANTES 3D EN DIRECT'],
+        yazici_borsasi: ['BOURSE IMPRIMANTES 3D', 'OFFRES EN STOCK VÉRIFIÉES'],
+        fark_radari: ['MÊME PRODUIT, AUTRE BOUTIQUE', 'ÉCART DE PRIX RÉEL'],
+        maliyet_borsa: ['COÛT D’UNE PIÈCE PLA 50 g', 'CALCUL SUR COURS DU JOUR'],
+      }[sablon] || ['BOURSE IMPRESSION 3D', 'COURS EN DIRECT'];
+      return {
+        b1: frBasliklar[0],
+        b2: frBasliklar[1],
+        alt: `${tarih} · ${toplam} offres suivies · Stock réel & livraison incluse`,
+        vurgu: ilk
+          ? `#1 du jour : ${kisaAd(ilk.ad, 24)} → ${paraBicimle(ilk.fiyat, pazarKod)} (${ilk.site})`
+          : 'Suivi quotidien gratuit des prix en stock — sans inscription',
+      };
+    }
+
+    if (p.dil === 'ja') {
+      const jaBasliklar = {
+        en_ucuz_filament: ['本日最安 1KG フィラメント', 'リアルタイム在庫相場'],
+        dip_fiyatlar: ['フィラメント & 3Dプリンター', 'リアルタイム価格ボード'],
+        yazici_borsasi: ['3Dプリンター相場', '本日の最安在庫リスト'],
+        fark_radari: ['同一製品・ショップ別比較', '価格差レーダー'],
+        maliyet_borsa: ['50g PLA プリント原価', '本日の最安スプール計算'],
+      }[sablon] || ['3Dプリント相場', 'リアルタイム価格'];
+      return {
+        b1: jaBasliklar[0],
+        b2: jaBasliklar[1],
+        alt: `${tarih} · ${toplam} 件追跡中 · 在庫あり＆送料込み比較`,
+        vurgu: ilk
+          ? `本日の最安: ${kisaAd(ilk.ad, 22)} → ${paraBicimle(ilk.fiyat, pazarKod)} (${ilk.site})`
+          : '毎日更新のリアルタイム価格比較 — 登録不要・無料',
       };
     }
 
@@ -263,23 +391,27 @@
   }
 
   function maliyetSatirlariOlustur(enUcuzPlaFiyat) {
-    const kgFiyat = Number(enUcuzPlaFiyat) > 100 ? Number(enUcuzPlaFiyat) : 575;
+    const pazarKod = el('bkPazar').value;
+    const p = pazarAyar(pazarKod);
+    const k = dilKopya(pazarKod);
+    const kgFiyat = Number(enUcuzPlaFiyat) > 0 ? Number(enUcuzPlaFiyat) : p.varsayilanKg;
     const malzeme = (kgFiyat / 1000) * 50;
-    const amortisman = 12.4;
+    const amortisman = p.amortisman;
     const fire = (malzeme + amortisman) * 0.1;
-    const elektrik = 0.12 * 3.1 * 2.6;
+    const elektrik = 0.12 * 3.1 * p.kwhBirim;
     const toplam = malzeme + amortisman + fire + elektrik;
     const yuzde = (x) => Math.round((x / toplam) * 1000) / 10;
     return [
-      { baslik: 'Filament (50 g PLA)', alt: `Canlı borsadaki en ucuz 1 kg referans: ${paraBicimle(kgFiyat)}`, sag: paraBicimle(malzeme), rozet: `%${yuzde(malzeme)} PAY`, seri: [48, 52, 55, 58, 57], vurgu: true },
-      { baslik: 'Amortisman & Bakım', alt: '3 sa 6 dk makine aşınması + nozül / tabla', sag: paraBicimle(amortisman), rozet: `%${yuzde(amortisman)} PAY`, seri: [28, 29, 29, 29, 29], vurgu: false },
-      { baslik: 'Fire & Destek Payı (%10)', alt: 'Başarısız baskı + purge + destek toleransı', sag: paraBicimle(fire), rozet: `%${yuzde(fire)} PAY`, seri: [9, 9, 10, 9, 9], vurgu: false },
-      { baslik: 'Elektrik Tüketimi', alt: '120 W ortalama çekim × 3,1 saat', sag: paraBicimle(elektrik), rozet: `%${yuzde(elektrik)} PAY`, seri: [3, 3.2, 3.5, 3.4, 3.5], vurgu: false },
+      { baslik: k.maliyet.fBas, alt: k.maliyet.fAlt(paraBicimle(kgFiyat, pazarKod)), sag: paraBicimle(malzeme, pazarKod), rozet: k.pay(yuzde(malzeme)), seri: [48, 52, 55, 58, 57], vurgu: true },
+      { baslik: k.maliyet.aBas, alt: k.maliyet.aAlt, sag: paraBicimle(amortisman, pazarKod), rozet: k.pay(yuzde(amortisman)), seri: [28, 29, 29, 29, 29], vurgu: false },
+      { baslik: k.maliyet.wBas, alt: k.maliyet.wAlt, sag: paraBicimle(fire, pazarKod), rozet: k.pay(yuzde(fire)), seri: [9, 9, 10, 9, 9], vurgu: false },
+      { baslik: k.maliyet.eBas, alt: k.maliyet.eAlt, sag: paraBicimle(elektrik, pazarKod), rozet: k.pay(yuzde(elektrik)), seri: [3, 3.2, 3.5, 3.4, 3.5], vurgu: false },
     ];
   }
 
   function kartSatirlariniOlustur() {
     const pazarKod = el('bkPazar').value;
+    const k = dilKopya(pazarKod);
     if (aktifSablon === 'maliyet_borsa') {
       return maliyetSatirlariOlustur(mevcutAdaylar[0]?.fiyat);
     }
@@ -289,20 +421,19 @@
       const fiyat = Number(u.fiyat);
       const dus = dussusYuzde(u);
       const tasarruf = Number(u.tasarruf);
-      const kargo = u.kargo && !/bilinmiyor/i.test(u.kargo) ? ` · ${u.kargo}` : '';
-      let sag = paraBicimle(fiyat, pazarKod);
+      const kargo = u.kargo && !/bilinmiyor|unknown|inconnue|不明/i.test(u.kargo) ? ` · ${u.kargo}` : '';
+      const sag = paraBicimle(fiyat, pazarKod);
       let rozet = '';
       if (aktifSablon === 'fark_radari' && tasarruf > 0) {
-        sag = paraBicimle(fiyat, pazarKod);
-        rozet = `${paraBicimle(tasarruf, pazarKod)} FARK (${dus ? `-%${dus}` : 'STOKLU'})`;
+        rozet = k.fark(paraBicimle(tasarruf, pazarKod), dus);
       } else if (u.dip && dus > 0) {
-        rozet = `EN DİP · -%${dus}`;
+        rozet = k.enDip(dus);
       } else if (dus > 0) {
-        rozet = `-%${dus} DÜŞÜŞ`;
+        rozet = k.dusus(dus);
       } else if (u.dip) {
-        rozet = 'STOKLU DİP';
+        rozet = k.stokluDip;
       } else {
-        rozet = 'CANLI STOK';
+        rozet = k.canliStok;
       }
       return {
         baslik: u.ad,
@@ -382,6 +513,9 @@
     canvas.height = H;
     const ctx = canvas.getContext('2d');
     const p = TEMA_PALETLERI[el('bkTema').value] || TEMA_PALETLERI.terminal;
+    const pazarKod = el('bkPazar').value;
+    const pa = pazarAyar(pazarKod);
+    const k = dilKopya(pazarKod);
     const satirlar = kartSatirlariniOlustur();
     const padX = 56;
     const icerikW = W - padX * 2;
@@ -404,14 +538,12 @@
     }
     ctx.stroke();
 
-    // 2. Üst canlı borsa durum barı (hap rozet + sağ tarih)
-    const pazarKod = el('bkPazar').value;
+    // 2. Üst canlı borsa durum barı (dile göre tam uyumlu)
     const toplam = vitrinVeri.toplam || mevcutAdaylar.length || 0;
     ctx.textBaseline = 'middle';
 
-    const ustRozetMetin = 'BASKI HESAP · CANLI BORSA';
     ctx.font = '800 18px Inter, system-ui, sans-serif';
-    const ustRozetW = Math.ceil(ctx.measureText(ustRozetMetin).width) + 58;
+    const ustRozetW = Math.ceil(ctx.measureText(k.ustRozet).width) + 58;
     ctx.fillStyle = p.rozetBg;
     yuvarlakDikdortgen(ctx, padX, 40, ustRozetW, 38, 19);
     ctx.fill();
@@ -422,19 +554,19 @@
 
     ctx.textAlign = 'left';
     ctx.fillStyle = p.rozetYazi;
-    ctx.fillText(ustRozetMetin, padX + 38, 60);
+    ctx.fillText(k.ustRozet, padX + 38, 60);
 
     ctx.textAlign = 'right';
     ctx.font = '700 19px Inter, system-ui, sans-serif';
     ctx.fillStyle = p.altMetin;
-    ctx.fillText(`${bugunTarihi(pazarKod)} · ${toplam} ÜRÜN`, W - padX, 60);
+    ctx.fillText(`${bugunTarihi(pazarKod)} · ${k.urunBirim(toplam)}`, W - padX, 60);
 
-    // 3. Başlık Bloğu (Sola yaslı keskin tipografi)
-    const baslik1 = el('bkBaslik1').value || 'CANLI FİLAMENT &';
-    const baslik2 = el('bkBaslik2').value || '3D YAZICI BORSASI';
+    // 3. Başlık Bloğu
+    const baslik1 = el('bkBaslik1').value || k.ustRozet;
+    const baslik2 = el('bkBaslik2').value || '';
     const altBaslik = el('bkAltBaslik').value || '';
     const altVurgu = el('bkAltVurgu').value || '';
-    const altUrl = el('bkAltUrl').value || 'baskihesap.tech/borsa';
+    const altUrl = el('bkAltUrl').value || pa.varsayilanUrl;
 
     ctx.textAlign = 'left';
     ctx.font = `900 ${dikey ? 52 : 44}px Inter, system-ui, sans-serif`;
@@ -449,7 +581,7 @@
     ctx.fillStyle = p.altMetin;
     ctx.fillText(sigdirMetin(ctx, altBaslik, icerikW), padX, dikey ? 232 : 206);
 
-    // 4. Mini Borsa KPI Şeridi (3 kutu)
+    // 4. Mini Borsa KPI Şeridi (3 kutu — dile tam uyumlu)
     const kpiY = dikey ? 266 : 234;
     const kpiH = dikey ? 74 : 62;
     const kpiGap = 14;
@@ -457,11 +589,11 @@
     const maxDus = Math.max(0, ...mevcutAdaylar.slice(0, 12).map((u) => dussusYuzde(u)));
     const enUcuzF = satirlar[0]?.sag || '—';
     const kpiVeri = [
-      { etiket: 'TARANAN MAĞAZA', deger: pazarKod === 'tr' ? '81 MAĞAZA' : '40+ STORES' },
-      { etiket: '#1 EN AVANTAJLI', deger: enUcuzF },
-      { etiket: 'GÜNÜN EN YÜKSEK FARKI', deger: maxDus > 0 ? `-%${maxDus}` : 'CANLI STOK' },
+      { etiket: k.kpi1, deger: pa.magazaSayi },
+      { etiket: k.kpi2, deger: enUcuzF },
+      { etiket: k.kpi3, deger: maxDus > 0 ? k.pct(maxDus) : k.canliStok },
     ];
-    kpiVeri.forEach((k, i) => {
+    kpiVeri.forEach((kv, i) => {
       const kx = padX + i * (kpiW + kpiGap);
       ctx.fillStyle = p.kpiBg;
       ctx.strokeStyle = p.kpiKenar;
@@ -473,14 +605,14 @@
       ctx.textAlign = 'left';
       ctx.font = '700 14px Inter, system-ui, sans-serif';
       ctx.fillStyle = p.altMetin;
-      ctx.fillText(sigdirMetin(ctx, k.etiket, kpiW - 24), kx + 14, kpiY + (dikey ? 23 : 19));
+      ctx.fillText(sigdirMetin(ctx, kv.etiket, kpiW - 24), kx + 14, kpiY + (dikey ? 23 : 19));
 
       ctx.font = `900 ${dikey ? 25 : 22}px Inter, system-ui, sans-serif`;
       ctx.fillStyle = i === 1 ? p.baslik2 : p.baslik1;
-      ctx.fillText(sigdirMetin(ctx, k.deger, kpiW - 24), kx + 14, kpiY + (dikey ? 52 : 44));
+      ctx.fillText(sigdirMetin(ctx, kv.deger, kpiW - 24), kx + 14, kpiY + (dikey ? 52 : 44));
     });
 
-    // 5. Borsa Ticker Kartları (yatay progress bar YOK — kutulu canlı borsa kartları!)
+    // 5. Borsa Ticker Kartları
     const altBantH = 92;
     const listeBasY = kpiY + kpiH + (dikey ? 22 : 16);
     const listeBitY = H - altBantH - (dikey ? 86 : 70);
@@ -499,7 +631,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Sıra numarası kutusu (#1 .. #5)
       const siraBoy = dikey ? 46 : 38;
       const siraX = padX + 18;
       const siraY = cy + (kartH - siraBoy) / 2;
@@ -512,18 +643,15 @@
       ctx.fillStyle = birinci ? p.siraBirinciYazi : p.siraYazi;
       ctx.fillText(`#${idx + 1}`, siraX + siraBoy / 2, siraY + siraBoy / 2 + 1);
 
-      // Sağ fiyat + değişim rozeti + mini sparkline
       const sagX = W - padX - 20;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'alphabetic';
       ctx.font = `900 ${dikey ? 34 : 28}px Inter, system-ui, sans-serif`;
       ctx.fillStyle = birinci ? p.fiyatBirinci : p.fiyatYazi;
-      const fiyatMetin = s.sag;
-      ctx.fillText(fiyatMetin, sagX, cy + (dikey ? 48 : 38));
+      ctx.fillText(s.sag, sagX, cy + (dikey ? 48 : 38));
 
-      // Değişim / durum hapı (sağ alt)
       ctx.font = `800 ${dikey ? 16 : 14}px Inter, system-ui, sans-serif`;
-      const rozetW = Math.min(230, ctx.measureText(s.rozet).width + 22);
+      const rozetW = Math.min(250, Math.max(96, Math.ceil(ctx.measureText(s.rozet).width) + 24));
       const rozetH = dikey ? 28 : 24;
       const rozetX = sagX - rozetW;
       const rozetY = cy + kartH - rozetH - (dikey ? 18 : 13);
@@ -535,13 +663,11 @@
       ctx.fillStyle = s.uyari ? p.deltaUyariYazi : p.deltaYazi;
       ctx.fillText(sigdirMetin(ctx, s.rozet, rozetW - 10), rozetX + rozetW / 2, rozetY + rozetH / 2 + 1);
 
-      // Mini sparkline (rozetin solunda, varsa)
       const sparkW = dikey ? 92 : 76;
       if (s.seri && kartH >= 96) {
         sparklineCiz(ctx, s.seri, rozetX - sparkW - 14, rozetY - 6, sparkW, rozetH + 6, p.sparkCizgi, p.sparkAlt);
       }
 
-      // Sol ürün başlığı + mağaza/kargo alt satırı
       const metinX = siraX + siraBoy + 16;
       const maxSolW = Math.max(220, rozetX - (s.seri ? sparkW + 28 : 18) - metinX);
       ctx.textAlign = 'left';
@@ -562,7 +688,7 @@
     ctx.fillStyle = p.baslik1;
     ctx.fillText(sigdirMetin(ctx, altVurgu, icerikW), W / 2, H - altBantH - (dikey ? 46 : 36));
 
-    // 7. İmza Alt URL Bandı (baskihesap.tech/borsa)
+    // 7. İmza Alt URL Bandı (dile tam uyumlu)
     ctx.fillStyle = p.altBant;
     ctx.fillRect(0, H - altBantH, W, altBantH);
     ctx.fillStyle = p.altBantCizgi;
@@ -571,30 +697,52 @@
     ctx.textAlign = 'left';
     ctx.font = '900 32px Inter, system-ui, sans-serif';
     ctx.fillStyle = p.altBantYazi;
-    ctx.fillText(altUrl, padX, H - altBantH / 2 + 2);
+    ctx.fillText(sigdirMetin(ctx, altUrl, icerikW * 0.48), padX, H - altBantH / 2 + 2);
 
     ctx.textAlign = 'right';
-    ctx.font = '700 20px Inter, system-ui, sans-serif';
+    ctx.font = '700 19px Inter, system-ui, sans-serif';
     ctx.fillStyle = p.altBantVurgu;
-    ctx.fillText('STOKLU · KARGO DAHİL · ÜCRETSİZ →', W - padX, H - altBantH / 2 + 2);
+    ctx.fillText(sigdirMetin(ctx, k.altSlogan, icerikW * 0.50), W - padX, H - altBantH / 2 + 2);
 
     metinleriGuncelle(satirlar);
   }
 
   function metinleriGuncelle(satirlar) {
     const pazarKod = el('bkPazar').value;
-    const p = PAZAR_AYARLARI[pazarKod] || PAZAR_AYARLARI.tr;
+    const p = pazarAyar(pazarKod);
     const tamUrl = p.tamUrl;
     const toplam = vitrinVeri.toplam || mevcutAdaylar.length || 0;
 
-    if (pazarKod !== 'tr') {
-      const liste = satirlar.map((s, i) => `${i + 1}. ${s.baslik} → ${s.sag} (${s.rozet})`).join('\n');
+    if (p.dil === 'en') {
+      const liste = satirlar.map((s, i) => `${i + 1}. ${s.baslik} → ${s.sag} (${s.rozet} · ${s.alt.split(' · ')[0]})`).join('\n');
       el('bkMetinGrup').value =
         `📊 Today's Live Filament & 3D Printer Board (${bugunTarihi(pazarKod)}):\n\n${liste}\n\n`
-        + `Checked across ${toplam} live tracked listings.\n👉 Full live board & store links in the first comment!`;
-      el('bkMetinYorum').value = `🔗 Live stock & price board (no sign-up): ${tamUrl}`;
+        + `Checked across ${toplam} live tracked listings with real stock & shipping.\n👉 Full live board & store links in the first comment!`;
+      el('bkMetinYorum').value = `🔗 Live stock & price board (free, no sign-up): ${tamUrl}`;
       el('bkMetinDirekt').value =
         `📊 Live Filament & 3D Printer Board (${bugunTarihi(pazarKod)})\n\n${liste}\n\n👉 Track live drops & compare stores: ${tamUrl}`;
+      return;
+    }
+
+    if (p.dil === 'fr') {
+      const liste = satirlar.map((s, i) => `${i + 1}. ${s.baslik} → ${s.sag} (${s.rozet} · ${s.alt.split(' · ')[0]})`).join('\n');
+      el('bkMetinGrup').value =
+        `📊 Bourse Filaments & Imprimantes 3D en direct (${bugunTarihi(pazarKod)}) :\n\n${liste}\n\n`
+        + `Relevé en temps réel sur ${toplam} offres en stock (livraison comprise).\n👉 Tableau complet et liens boutiques en premier commentaire 👇`;
+      el('bkMetinYorum').value = `🔗 Bourse des prix en direct (gratuit, sans inscription) : ${tamUrl}`;
+      el('bkMetinDirekt').value =
+        `📊 Bourse Filaments & Imprimantes 3D (${bugunTarihi(pazarKod)})\n\n${liste}\n\n👉 Comparer les prix en direct : ${tamUrl}`;
+      return;
+    }
+
+    if (p.dil === 'ja') {
+      const liste = satirlar.map((s, i) => `${i + 1}. ${s.baslik} → ${s.sag} (${s.rozet} · ${s.alt.split(' · ')[0]})`).join('\n');
+      el('bkMetinGrup').value =
+        `📊 本日のフィラメント＆3Dプリンター価格相場（${bugunTarihi(pazarKod)}）：\n\n${liste}\n\n`
+        + `追跡中の ${toplam} 件から在庫あり＆送料込みの最安値を抽出しました。\n👉 全リストとストアリンクは最初のコメントに掲載しています 👇`;
+      el('bkMetinYorum').value = `🔗 リアルタイム価格比較ボード（無料・登録不要）: ${tamUrl}`;
+      el('bkMetinDirekt').value =
+        `📊 フィラメント＆3Dプリンター価格相場（${bugunTarihi(pazarKod)}）\n\n${liste}\n\n👉 全ストアの価格を比較: ${tamUrl}`;
       return;
     }
 
@@ -629,6 +777,8 @@
   function satirSeciciCiz() {
     const kap = el('bkSatirSecici');
     const sayac = el('bkSatirSayac');
+    const pazarKod = el('bkPazar').value;
+    const k = dilKopya(pazarKod);
     if (aktifSablon === 'maliyet_borsa') {
       kap.innerHTML = '<p class="alt-not" style="margin:0">Bu şablon günün en ucuz canlı PLA fiyatını otomatik alıp 50 g baskı maliyet dağılımını hesaplar.</p>';
       sayac.textContent = '';
@@ -640,26 +790,25 @@
       sayac.textContent = '(0 seçili)';
       return;
     }
-    const pazarKod = el('bkPazar').value;
     sayac.textContent = `(${seciliAnahtarlar.size}/5 seçili)`;
     kap.innerHTML = '';
     liste.forEach((u, idx) => {
-      const k = urunAnahtari(u, idx);
+      const key = urunAnahtari(u, idx);
       const etiket = document.createElement('label');
       etiket.className = 'bk-satir-oge';
 
       const cb = document.createElement('input');
       cb.type = 'checkbox';
-      cb.checked = seciliAnahtarlar.has(k);
+      cb.checked = seciliAnahtarlar.has(key);
       cb.addEventListener('change', () => {
         if (cb.checked) {
           if (seciliAnahtarlar.size >= 5) {
             const ilk = seciliAnahtarlar.values().next().value;
             seciliAnahtarlar.delete(ilk);
           }
-          seciliAnahtarlar.add(k);
+          seciliAnahtarlar.add(key);
         } else {
-          seciliAnahtarlar.delete(k);
+          seciliAnahtarlar.delete(key);
         }
         satirSeciciCiz();
         kartCiz();
@@ -672,7 +821,7 @@
       const deg = document.createElement('span');
       deg.className = 'bk-satir-deger';
       const dus = dussusYuzde(u);
-      deg.textContent = dus > 0 ? `${paraBicimle(u.fiyat, pazarKod)} · -%${dus}` : paraBicimle(u.fiyat, pazarKod);
+      deg.textContent = dus > 0 ? `${paraBicimle(u.fiyat, pazarKod)} · ${k.pct(dus)}` : paraBicimle(u.fiyat, pazarKod);
 
       etiket.append(cb, ad, deg);
       kap.appendChild(etiket);
@@ -699,7 +848,7 @@
 
   async function veriyiYukle() {
     const pazarKod = el('bkPazar').value;
-    const p = PAZAR_AYARLARI[pazarKod] || PAZAR_AYARLARI.tr;
+    const p = pazarAyar(pazarKod);
     el('bkAltUrl').value = p.varsayilanUrl;
     el('bkDurum').textContent = 'Canlı borsa verisi çekiliyor…';
     try {
