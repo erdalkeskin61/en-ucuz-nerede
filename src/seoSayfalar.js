@@ -2753,9 +2753,10 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
     const ad = vitrinBaslikTemizle(u.ad);
     if (!ad || VITRIN_TOPTAN_RE.test(ad) || VITRIN_OUTLET_RE.test(ad) || VITRIN_OUTLET_URL_RE.test(String(url))) continue;
 
+    const filamentDisiMi = /\b(?:poşet|poset|saklama|kutu|bag|storage|vacuum|vakum|box|dryer|kurutucu|rack|raf|holder|tutucu|temizleyici|cleaner|sensör|sensor)\b/i.test(ad);
     const kat = (u.kategori === 'yazici' || u.kategoriSlug === '3d-yazici')
       ? 'yazici'
-      : ((u.kategori === 'filament' || ['pla-filament', 'petg-tpu-filament', 'filament'].includes(u.kategoriSlug)) ? 'filament' : 'genel');
+      : ((!filamentDisiMi && (u.kategori === 'filament' || ['pla-filament', 'petg-tpu-filament', 'filament'].includes(u.kategoriSlug))) ? 'filament' : 'genel');
 
     if (kat === 'yazici' && (parcaMi(ad) || fiyat < minYaziciFiyat)) continue;
 

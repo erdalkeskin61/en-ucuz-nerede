@@ -208,6 +208,7 @@
   let vitrinVeri = { ok: false, urunler: [], toplam: 0, guncelleme: null };
   let mevcutAdaylar = [];
   let seciliAnahtarlar = new Set();
+  let altVurguManuel = false;
 
   const el = (id) => document.getElementById(id);
   const pazarAyar = (pazarKod = el('bkPazar').value) => PAZAR_AYARLARI[pazarKod] || PAZAR_AYARLARI.tr;
@@ -286,11 +287,17 @@
     return 0;
   }
 
+  const FILAMENT_HARIC_RE = /\b(?:poşet|poset|saklama|kutu|bag|storage|vacuum|vakum|box|dryer|kurutucu|rack|raf|holder|tutucu|temizleyici|cleaner|sensör|sensor)\b/i;
+
+  function gercekMakaraMi(u) {
+    return u && u.kategori === 'filament' && !FILAMENT_HARIC_RE.test(String(u.ad || ''));
+  }
+
   function adaylariHazirla(sablon, urunler) {
     const stoklu = (urunler || []).filter((u) => u && Number(u.fiyat) > 0 && u.stokta !== false);
     if (sablon === 'en_ucuz_filament') {
       return stoklu
-        .filter((u) => u.kategori === 'filament')
+        .filter(gercekMakaraMi)
         .sort((a, b) => Number(a.fiyat) - Number(b.fiyat));
     }
     if (sablon === 'yazici_borsasi') {
@@ -308,7 +315,7 @@
     }
     if (sablon === 'maliyet_borsa') {
       return stoklu
-        .filter((u) => u.kategori === 'filament')
+        .filter(gercekMakaraMi)
         .sort((a, b) => Number(a.fiyat) - Number(b.fiyat));
     }
     return [...stoklu].sort((a, b) => {
@@ -450,6 +457,21 @@
     ];
   }
 
+  function secilenAdaylariGetir() {
+    const secilen = mevcutAdaylar.filter((u, i) => seciliAnahtarlar.has(urunAnahtari(u, i))).slice(0, 5);
+    if (aktifSablon === 'en_ucuz_filament' || aktifSablon === 'maliyet_borsa') {
+      secilen.sort((a, b) => Number(a.fiyat) - Number(b.fiyat));
+    }
+    return secilen;
+  }
+
+  function altVurguSenkronizeEt() {
+    if (altVurguManuel) return;
+    const secilen = secilenAdaylariGetir();
+    const kaynak = secilen.length ? secilen : mevcutAdaylar;
+    el('bkAltVurgu').value = sablonVarsayilanMetinleri(aktifSablon, kaynak).vurgu;
+  }
+
   function kartSatirlariniOlustur() {
     const pazarKod = el('bkPazar').value;
     const k = dilKopya(pazarKod);
@@ -457,7 +479,7 @@
       return maliyetSatirlariOlustur(mevcutAdaylar[0]?.fiyat);
     }
 
-    const secilenler = mevcutAdaylar.filter((u, i) => seciliAnahtarlar.has(urunAnahtari(u, i))).slice(0, 5);
+    const secilenler = secilenAdaylariGetir();
     return secilenler.map((u, idx) => {
       const fiyat = Number(u.fiyat);
       const gercekDus = gercekDususYuzde(u);
@@ -860,6 +882,7 @@
           seciliAnahtarlar.delete(key);
         }
         satirSeciciCiz();
+        altVurguSenkronizeEt();
         kartCiz();
       });
 
@@ -888,11 +911,15 @@
     mevcutAdaylar = adaylariHazirla(sablon, vitrinVeri.urunler || []);
     seciliAnahtarlar = new Set(mevcutAdaylar.slice(0, 5).map((u, i) => urunAnahtari(u, i)));
     if (metniDoldur) {
-      const m = sablonVarsayilanMetinleri(sablon, mevcutAdaylar);
+      altVurguManuel = false;
+      const secilen = secilenAdaylariGetir();
+      const m = sablonVarsayilanMetinleri(sablon, secilen.length ? secilen : mevcutAdaylar);
       el('bkBaslik1').value = m.b1;
       el('bkBaslik2').value = m.b2;
       el('bkAltBaslik').value = m.alt;
       el('bkAltVurgu').value = m.vurgu;
+    } else {
+      altVurguSenkronizeEt();
     }
     satirSeciciCiz();
     kartCiz();
@@ -926,7 +953,10 @@
     });
 
     ['bkBoyut', 'bkTema', 'bkBaslik1', 'bkBaslik2', 'bkAltBaslik', 'bkAltVurgu', 'bkAltUrl'].forEach((id) => {
-      el(id)?.addEventListener('input', kartCiz);
+      el(id)?.addEventListener('input', (e) => {
+        if (id === 'bkAltVurgu' && e?.isTrusted) altVurguManuel = true;
+        kartCiz();
+      });
       el(id)?.addEventListener('change', kartCiz);
     });
 

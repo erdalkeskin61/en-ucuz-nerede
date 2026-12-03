@@ -11,6 +11,7 @@ import crypto from 'node:crypto';
 import './src/httpPool.js';
 import { warmUpHosts, getDnsCacheStats } from './src/httpPool.js';
 import { config, secretProblems } from './src/config.js';
+import { SITE_KARGO_VARSAYILANLARI } from './src/kargo.js';
 import { runComparison, runComparisonByQuery } from './src/pipeline.js';
 import { detectSite, adapters, adaptersByMarket, taramaAdaptersByMarket, adapterById, adapterMarket, adapterCurrency, normalizeMarket } from './src/sites/index.js';
 import { parcaMi, kritikVaryantCakismasi, modelSerisiCakismasi, dominantColor, renkAyni, hatCakismasi } from './src/util.js';
@@ -1091,10 +1092,10 @@ async function vitrinCanliDogrula({ market = 'tr', kategori = null, limit = 16, 
         'UPDATE radar_durum SET stokta = ?, fiyat = COALESCE(?, fiyat), ts = ?, veri = ? WHERE anahtar = ?',
       );
 
-      const dbIslen = (u, yeniStok, yeniFiyat) => {
+      const dbIslen = (u, yeniStok, yeniUrunFiyat, radarNetFiyat) => {
         const ts = Date.now();
         const hamUrl = vitrinHamUrl(u.url);
-        const resKat = katGuncelle.run(yeniStok ? 1 : 0, yeniFiyat, ts, u.siteId, hamUrl, u.url);
+        const resKat = katGuncelle.run(yeniStok ? 1 : 0, yeniUrunFiyat, ts, u.siteId, hamUrl, u.url);
         if (Number(resKat?.changes || 0) > 0) guncellenen++;
 
         const adayRadar = Number.isFinite(Number(u.id))
@@ -1108,14 +1109,30 @@ async function vitrinCanliDogrula({ market = 'tr', kategori = null, limit = 16, 
           const rUrl = vitrinUrlAnahtar(d.url || d.enIyi?.url || '');
           if (!Number.isFinite(Number(u.id)) && (!rUrl || rUrl !== hedefAnahtarUrl)) continue;
           d.stokta = Boolean(yeniStok);
-          if (yeniFiyat != null) d.fiyat = yeniFiyat;
+          if (radarNetFiyat != null) d.fiyat = radarNetFiyat;
           if (d.enIyi && typeof d.enIyi === 'object') {
             d.enIyi.stokta = Boolean(yeniStok);
-            if (yeniFiyat != null) d.enIyi.fiyat = yeniFiyat;
+            if (radarNetFiyat != null) d.enIyi.fiyat = radarNetFiyat;
           }
-          radarGuncelle.run(yeniStok ? 1 : 0, yeniFiyat, ts, JSON.stringify(d), r.anahtar);
+          radarGuncelle.run(yeniStok ? 1 : 0, radarNetFiyat, ts, JSON.stringify(d), r.anahtar);
           guncellenen++;
         }
+      };
+
+      const netKargoluFiyat = (siteId, urunFiyati, p) => {
+        if (urunFiyati == null) return null;
+        const kural = siteId ? SITE_KARGO_VARSAYILANLARI[siteId] : null;
+        if (Number(kural?.freeOver) > 0 && urunFiyati >= Number(kural.freeOver)) return urunFiyati;
+        const pFree = Number(p?.shipping?.freeOver);
+        const pFee = Number(p?.shipping?.fee);
+        if (Number.isFinite(pFree) && pFree > 0 && urunFiyati >= pFree) return urunFiyati;
+        let fee = 0;
+        if (p?.shipping?.applies !== false && Number.isFinite(pFee) && pFee > 0) {
+          fee = pFee;
+        } else if (Number(kural?.fee) > 0) {
+          fee = Number(kural.fee);
+        }
+        return Math.round((urunFiyati + fee) * 100) / 100;
       };
 
       let imlec = 0;
@@ -1129,14 +1146,15 @@ async function vitrinCanliDogrula({ market = 'tr', kategori = null, limit = 16, 
             const p = await adpt.getProduct(hamUrl, { spend: 0 }, { fresh: true });
             const yeniStok = p?.inStock !== false;
             const rawFiyat = Number(p?.sellingPrice ?? p?.price);
-            const yeniFiyat = Number.isFinite(rawFiyat) && rawFiyat > 0 ? Math.round(rawFiyat * 100) / 100 : null;
+            const yeniUrunFiyat = Number.isFinite(rawFiyat) && rawFiyat > 0 ? Math.round(rawFiyat * 100) / 100 : null;
+            const radarNetFiyat = netKargoluFiyat(u.siteId, yeniUrunFiyat, p);
             if (!yeniStok) tukenen++;
-            dbIslen(u, yeniStok, yeniFiyat);
+            dbIslen(u, yeniStok, yeniUrunFiyat, radarNetFiyat);
           } catch (err) {
             const msg = String(err?.message || err || '');
             if (/\b(?:404|410)\b/.test(msg)) {
               tukenen++;
-              dbIslen(u, false, null);
+              dbIslen(u, false, null, null);
             }
           }
         }
