@@ -1008,40 +1008,73 @@ function vitrinOgeUygunMu(k, { simdi = Date.now(), bayatEsikMs = VITRIN_BAYAT_RA
   return true;
 }
 
-/** TR canlı borsa verisini radar + katalog havuzundan tekilleştirerek toplar (yalnızca stoklu). */
+/** TR canlı borsa verisini radar + katalog havuzundan tekilleştirip fırsat/fiyat verisini birleştirerek toplar. */
 function trVitrinVerisiGetir({ limit = 24, kategori = null } = {}) {
   const simdi = Date.now();
   const radarVeri = vitrinVerisi({ limit: 48, market: 'tr' });
-  const katVeri = globalVitrinVerisi({ limit: 48, market: 'tr', kategori, markaSiniri: 2 });
-  const gorulduAd = new Set();
-  const gorulduUrl = new Set();
+  const katParcalar = kategori
+    ? [globalVitrinVerisi({ limit: 48, market: 'tr', kategori, markaSiniri: 3 })]
+    : [
+        globalVitrinVerisi({ limit: 48, market: 'tr', kategori: 'filament', markaSiniri: 3 }),
+        globalVitrinVerisi({ limit: 48, market: 'tr', kategori: 'yazici', markaSiniri: 3 }),
+        globalVitrinVerisi({ limit: 24, market: 'tr', kategori: 'genel', markaSiniri: 2 }),
+      ];
+  const indeksByAd = new Map();
+  const indeksByUrl = new Map();
   const birlesik = [];
-  const ekleTekil = (k, bayatEsikMs) => {
+
+  const ekleVeyaBirlestir = (k, bayatEsikMs) => {
     if (!vitrinOgeUygunMu(k, { simdi, bayatEsikMs })) return;
     if (kategori && k.kategori !== kategori) return;
     const anahtar = String(k.ad || '').toLowerCase().replace(/[^a-z0-9çğıöşü]+/g, ' ').trim();
     const urlAnahtar = vitrinUrlAnahtar(k.url);
-    if (!anahtar || gorulduAd.has(anahtar) || (urlAnahtar && gorulduUrl.has(urlAnahtar))) return;
-    gorulduAd.add(anahtar);
-    if (urlAnahtar) gorulduUrl.add(urlAnahtar);
+    if (!anahtar) return;
+    const mevcutIdx = indeksByAd.get(anahtar) ?? (urlAnahtar ? indeksByUrl.get(urlAnahtar) : undefined);
+    if (mevcutIdx != null) {
+      const m = birlesik[mevcutIdx];
+      const yeniUcuz = Number(k.fiyat) < Number(m.fiyat);
+      const baz = yeniUcuz ? { ...k } : { ...m };
+      // İki kaynaktan gelen en güçlü gerçek fırsat sinyallerini ve geçmiş serisini birleştir
+      baz.dip = Boolean(m.dip || k.dip);
+      baz.gercekFirsat = Boolean(m.gercekFirsat || k.gercekFirsat);
+      baz.birimMetni = baz.birimMetni || m.birimMetni || k.birimMetni || null;
+      baz.degisim = (Number(m.degisim) < 0 ? m.degisim : k.degisim) ?? m.degisim ?? k.degisim ?? null;
+      baz.seri = (k.seri?.length || 0) > (m.seri?.length || 0) ? k.seri : m.seri;
+      if ((Number(k.tasarruf) || 0) > (Number(baz.tasarruf) || 0)) baz.tasarruf = k.tasarruf;
+      if ((Number(k.indirimYuzde) || 0) > (Number(baz.indirimYuzde) || 0)) baz.indirimYuzde = k.indirimYuzde;
+      birlesik[mevcutIdx] = baz;
+      return;
+    }
+    const yeniIdx = birlesik.length;
     birlesik.push(k);
+    indeksByAd.set(anahtar, yeniIdx);
+    if (urlAnahtar) indeksByUrl.set(urlAnahtar, yeniIdx);
   };
-  for (const k of (radarVeri?.urunler || [])) ekleTekil(k, VITRIN_BAYAT_RADAR_MS);
-  for (const k of (katVeri?.urunler || [])) ekleTekil(k, 48 * 3600000);
+
+  for (const k of (radarVeri?.urunler || [])) ekleVeyaBirlestir(k, VITRIN_BAYAT_RADAR_MS);
+  for (const kv of katParcalar) {
+    for (const k of (kv?.urunler || [])) ekleVeyaBirlestir(k, 48 * 3600000);
+  }
   // Taze havuz boş kalırsa yaş sınırını gevşet (yine de yalnızca stokta === true)
   if (birlesik.length < Math.min(limit, 6)) {
-    for (const k of (radarVeri?.urunler || [])) ekleTekil(k, 0);
-    for (const k of (katVeri?.urunler || [])) ekleTekil(k, 0);
+    for (const k of (radarVeri?.urunler || [])) ekleVeyaBirlestir(k, 0);
+    for (const kv of katParcalar) {
+      for (const k of (kv?.urunler || [])) ekleVeyaBirlestir(k, 0);
+    }
   }
+  const enSonGuncelleme = Math.max(
+    Date.parse(radarVeri?.guncelleme || '') || 0,
+    ...katParcalar.map(kv => Date.parse(kv?.guncelleme || '') || 0),
+  );
   return birlesik.length
     ? vitrinKotadanSec(birlesik, {
         limit,
         genis: true,
-        markaSiniri: 2,
+        markaSiniri: 3,
         kategori,
         market: 'tr',
         paraBirimi: 'TRY',
-        guncelleme: Math.max(Date.parse(radarVeri?.guncelleme || '') || 0, Date.parse(katVeri?.guncelleme || '') || 0),
+        guncelleme: enSonGuncelleme,
         toplam: birlesik.length,
       })
     : { ok: true, market: 'tr', paraBirimi: 'TRY', guncelleme: new Date(simdi).toISOString(), toplam: 0, gosterilen: 0, urunler: [], dagilim: { filament: 0, yazici: 0, genel: 0 } };

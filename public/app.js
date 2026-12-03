@@ -367,8 +367,107 @@ const VITRIN_KATEGORI_SIRA = ['filament', 'yazici', 'genel'];
 
 let vitrinUrunleri = [];
 let vitrinAktifKategori = 'hepsi';
+let vitrinSirala = 'oncelik';
 let vitrinLimit = 24;
 let vitrinKategoriHavuzu = {};
+
+const VITRIN_FILAMENT_HARIC = /\b(?:poşet|poset|saklama|kutu|bag|storage|vacuum|vakum|box|dryer|kurutucu|rack|raf|holder|tutucu|temizleyici|cleaner|sensör|sensor)\b/i;
+
+function vitrinTumHavuzUrunleri() {
+  const goruldu = new Set();
+  const cikti = [];
+  const kaynaklar = [vitrinUrunleri, vitrinKategoriHavuzu.filament, vitrinKategoriHavuzu.yazici, vitrinKategoriHavuzu.genel];
+  for (const l of kaynaklar) {
+    for (const u of (Array.isArray(l) ? l : [])) {
+      if (!u || !u.url) continue;
+      const k = `${u.id || ''}|${String(u.ad || '').toLowerCase()}`;
+      if (goruldu.has(k)) continue;
+      goruldu.add(k);
+      cikti.push(u);
+    }
+  }
+  return cikti;
+}
+
+function vitrinOzetCiz() {
+  const serit = document.getElementById('vitrinOzetSerit');
+  if (!serit) return;
+  const havuz = vitrinTumHavuzUrunleri().filter(u => u && u.stokta !== false && Number(u.fiyat) > 0);
+  if (havuz.length < 3) { serit.hidden = true; return; }
+  const d = vitrinOrtam().dil;
+  const etiket = d === 'en'
+    ? { fil: 'Cheapest 1 kg Spool', yaz: 'Cheapest 3D Printer', fir: 'Top Store Spread / Dip', bosFir: 'Live tracked deals' }
+    : (d === 'fr'
+      ? { fil: 'Bobine 1 kg moins chère', yaz: 'Imprimante 3D moins chère', fir: 'Écart max / Plancher', bosFir: 'Offres en direct' }
+      : (d === 'ja'
+        ? { fil: '最安 1kg フィラメント', yaz: '最安 3Dプリンター', fir: '最大店舗差・最安', bosFir: 'リアルタイム追跡' }
+        : { fil: 'En Ucuz 1 kg Filament', yaz: 'En Ucuz 3D Yazıcı', fir: 'Öne Çıkan Fırsat', bosFir: 'Canlı stoklu teklif' }));
+
+  const minFil = havuz
+    .filter(u => u.kategori === 'filament' && !VITRIN_FILAMENT_HARIC.test(String(u.ad || '')))
+    .sort((a, b) => Number(a.fiyat) - Number(b.fiyat))[0];
+  const minYaz = havuz
+    .filter(u => u.kategori === 'yazici')
+    .sort((a, b) => Number(a.fiyat) - Number(b.fiyat))[0];
+  const dipSay = havuz.filter(u => u.dip || u.gercekFirsat).length;
+  const enIyiMakas = havuz
+    .filter(u => Number(u.indirimYuzde) >= 5 && Number(u.tasarruf) > 0)
+    .sort((a, b) => (Number(b.indirimYuzde) - Number(a.indirimYuzde)) || (Number(b.tasarruf) - Number(a.tasarruf)))[0];
+
+  const kutular = [];
+  if (minFil) {
+    kutular.push(`<a class="vitrin-ozet-kart vurgu" href="${esc(minFil.url)}" target="_blank" rel="noopener sponsored">
+      <span class="vitrin-ozet-etiket">${esc(etiket.fil)}</span>
+      <strong class="vitrin-ozet-deger">${vitrinPara(minFil.fiyat, minFil.paraBirimi)}</strong>
+      <span class="vitrin-ozet-alt">${esc(minFil.ad)} · ${esc(minFil.site || '')}</span>
+    </a>`);
+  }
+  if (minYaz) {
+    kutular.push(`<a class="vitrin-ozet-kart" href="${esc(minYaz.url)}" target="_blank" rel="noopener sponsored">
+      <span class="vitrin-ozet-etiket">${esc(etiket.yaz)}</span>
+      <strong class="vitrin-ozet-deger">${vitrinPara(minYaz.fiyat, minYaz.paraBirimi)}</strong>
+      <span class="vitrin-ozet-alt">${esc(minYaz.ad)} · ${esc(minYaz.site || '')}</span>
+    </a>`);
+  }
+  if (enIyiMakas) {
+    kutular.push(`<a class="vitrin-ozet-kart" href="${esc(enIyiMakas.url)}" target="_blank" rel="noopener sponsored">
+      <span class="vitrin-ozet-etiket">${esc(etiket.fir)}</span>
+      <strong class="vitrin-ozet-deger">%${Number(enIyiMakas.indirimYuzde)} · ${vitrinPara(enIyiMakas.tasarruf, enIyiMakas.paraBirimi)}</strong>
+      <span class="vitrin-ozet-alt">${esc(enIyiMakas.ad)}${dipSay > 0 ? ` · ${dipSay} dip` : ''}</span>
+    </a>`);
+  } else if (dipSay > 0) {
+    const ilkDip = havuz.find(u => u.dip || u.gercekFirsat);
+    kutular.push(`<div class="vitrin-ozet-kart">
+      <span class="vitrin-ozet-etiket">${esc(etiket.fir)}</span>
+      <strong class="vitrin-ozet-deger">${dipSay} ${esc(etiket.bosFir)}</strong>
+      <span class="vitrin-ozet-alt">${esc(ilkDip?.ad || '')}</span>
+    </div>`);
+  }
+  if (!kutular.length) { serit.hidden = true; return; }
+  serit.innerHTML = kutular.join('');
+  serit.hidden = false;
+}
+
+function vitrinSiralaVeFiltrele(liste) {
+  const kopya = Array.isArray(liste) ? [...liste] : [];
+  if (vitrinSirala === 'ucuz') {
+    return kopya.sort((a, b) => Number(a.fiyat) - Number(b.fiyat));
+  }
+  const firsatPuani = (u) => {
+    let s = 0;
+    if (u.gercekFirsat) s += 400;
+    if (u.dip) s += 300;
+    if (Number(u.indirimYuzde) >= 5) s += 150 + Math.min(45, Number(u.indirimYuzde)) * 4;
+    if (Number(u.tasarruf) > 0) s += 80;
+    if (Number(u.degisim) < 0) s += 60;
+    return s;
+  };
+  if (vitrinSirala === 'firsat') {
+    const sadece = kopya.filter(u => firsatPuani(u) > 0);
+    return (sadece.length ? sadece : kopya).sort((a, b) => (firsatPuani(b) - firsatPuani(a)) || (Number(a.fiyat) - Number(b.fiyat)));
+  }
+  return kopya.sort((a, b) => (firsatPuani(b) - firsatPuani(a)) || (Number(a.fiyat) - Number(b.fiyat)));
+}
 
 /** Kategori sayılarını çiplere yazar; 0 olan kategoriyi gizler. */
 function vitrinCipleriDoldur(urunler) {
@@ -382,7 +481,9 @@ function vitrinCipleriDoldur(urunler) {
   let gorunen = 0;
   for (const btn of kap.querySelectorAll('[data-vitrin-kategori]')) {
     const kat = btn.dataset.vitrinKategori;
-    const adet = sayim[kat] || 0;
+    const adet = kat === 'hepsi'
+      ? Math.max(sayim.hepsi || 0, vitrinTumHavuzUrunleri().length)
+      : Math.max(sayim[kat] || 0, vitrinKategoriHavuzu[kat]?.length || 0);
     const span = btn.querySelector('.vitrin-filtre-sayi');
     if (span) span.textContent = String(adet);
     const goster = kat === 'hepsi' ? liste.length > 0 : adet > 0;
@@ -405,13 +506,22 @@ function vitrinCiz() {
   if (!grid) return;
   const kat = vitrinAktifKategori;
   const yerel = vitrinUrunleri.filter(u => u.kategori === kat);
-  const liste = kat === 'hepsi'
+  const hamListe = kat === 'hepsi'
     ? vitrinUrunleri
-    : ((vitrinKategoriHavuzu[kat]?.length > yerel.length) ? vitrinKategoriHavuzu[kat] : yerel);
+    : ((vitrinKategoriHavuzu[kat]?.length >= yerel.length) ? vitrinKategoriHavuzu[kat] : yerel);
+  const liste = vitrinSiralaVeFiltrele(hamListe);
   grid.innerHTML = liste.map(vitrinKartHtml).join('');
   if (grid.firstElementChild) {
     grid.firstElementChild.classList.add('vitrin-yeni');
   }
+  const siralaBar = document.getElementById('vitrinSirala');
+  if (siralaBar) siralaBar.hidden = vitrinUrunleri.length < 3;
+  const sayac = document.getElementById('vitrinSayac');
+  if (sayac && liste.length) {
+    const stok = liste.filter(u => u.stokta).length;
+    sayac.textContent = VITRIN_YEREL[vitrinOrtam().dil].sayac(stok, liste.length);
+  }
+  vitrinOzetCiz();
   const dahaKap = document.getElementById('vitrinDahaFazlaKap');
   const dahaBtn = document.getElementById('vitrinDahaFazlaBtn');
   if (dahaBtn) dahaBtn.textContent = VITRIN_YEREL[vitrinOrtam().dil].dahaFazla;
@@ -444,14 +554,17 @@ function vitrinKartHtml(u) {
   const altParcalar = [];
   if (u.birimMetni) altParcalar.push(esc(u.birimMetni));
   if (u.kargo) altParcalar.push(esc(u.kargo));
-  if (u.degisim != null && Number(u.degisim) !== 0) {
+  if (Number(u.tasarruf) >= 10 && Number(u.indirimYuzde) >= 5) {
+    altParcalar.push(`<span class="vitrin-degisim dusuk">-${vitrinPara(u.tasarruf, u.paraBirimi)} makas</span>`);
+  } else if (u.degisim != null && Number(u.degisim) !== 0) {
     const ok = Number(u.degisim) < 0 ? '↓' : '↑';
     const sinif = Number(u.degisim) < 0 ? 'dusuk' : 'yuksek';
     altParcalar.push(`<span class="vitrin-degisim ${sinif}">${ok} ${vitrinPara(Math.abs(u.degisim), u.paraBirimi)}</span>`);
   }
   const durumMetni = u.stokta ? y.stokta : y.stoktaYok;
   const afiliyeAttr = u.siteId ? ` data-afiliye-site="${esc(u.siteId)}"` : '';
-  return `<a class="vitrin-kart${u.dip ? ' vitrin-kart-dip' : ''}${u.stokta ? '' : ' vitrin-kart-yok'}"
+  const oneCikan = u.dip || u.gercekFirsat;
+  return `<a class="vitrin-kart${oneCikan ? ' vitrin-kart-dip' : ''}${u.stokta ? '' : ' vitrin-kart-yok'}"
     href="${esc(u.url)}" target="_blank" rel="noopener sponsored"${afiliyeAttr}>
     <span class="vitrin-kart-ust">
       <span class="vitrin-durum ${u.stokta ? 'var' : 'yok'}" title="${esc(durumMetni)}"></span>
@@ -696,6 +809,21 @@ async function vitrinYukle({ sessiz = false } = {}) {
         const stok = urunler.filter(u => u.stokta).length;
         sayac.textContent = y.sayac(stok, urunler.length);
       }
+      // Borsa modunda tam yazıcı ve filament havuzunu önceden yükle (en ucuzlar kaybolmasın)
+      if (vitrinLimit >= 24) {
+        Promise.all(['filament', 'yazici'].map((katAd) =>
+          fetch(`/api/vitrin?limit=48&kategori=${katAd}&market=${encodeURIComponent(o.market)}`, { credentials: 'same-origin' })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((kd) => {
+              if (Array.isArray(kd?.urunler) && kd.urunler.length) vitrinKategoriHavuzu[katAd] = kd.urunler;
+            })
+            .catch(() => {})
+        )).then(() => {
+          vitrinCipleriDoldur(vitrinUrunleri);
+          vitrinOzetCiz();
+          if (vitrinAktifKategori !== 'hepsi') vitrinCiz();
+        });
+      }
     }
   } catch {
     grid.setAttribute('aria-busy', 'false');
@@ -837,6 +965,26 @@ document.addEventListener('click', (e) => {
       })
       .catch(() => {});
   }
+});
+
+// ⇅ Sıralama / Fırsat filtresi düğmeleri
+document.addEventListener('click', (e) => {
+  const btn = e.target instanceof Element ? e.target.closest('[data-vitrin-sirala]') : null;
+  if (!btn) return;
+  e.preventDefault();
+  const mod = btn.dataset.vitrinSirala || 'oncelik';
+  if (!['oncelik', 'ucuz', 'firsat'].includes(mod)) return;
+  vitrinSirala = mod;
+  for (const b of document.querySelectorAll('[data-vitrin-sirala]')) {
+    b.classList.toggle('aktif', b.dataset.vitrinSirala === mod);
+  }
+  const grid = document.getElementById('vitrinGrid');
+  if (grid) {
+    grid.classList.remove('vitrin-gecis');
+    void grid.offsetWidth;
+    grid.classList.add('vitrin-gecis');
+  }
+  vitrinCiz();
 });
 
 // 📢 Vitrin başlığındaki "Fırsatlar" çipi (mobil alt bardan kaldırıldı).

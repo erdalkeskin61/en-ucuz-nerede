@@ -3891,6 +3891,92 @@ html[data-theme="dark"] .arama-onerileri {
 .vitrin-yenile:hover { border-color: var(--ana); color: var(--ana); background: var(--zemin-2); }
 .vitrin-yenile:focus-visible { outline: none; box-shadow: var(--halka); }
 
+.vitrin-ozet-serit {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.vitrin-ozet-kart {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--cizgi);
+  background: var(--zemin-2);
+  color: var(--metin);
+  text-decoration: none;
+  min-width: 0;
+  transition: border-color 0.16s var(--ease), background-color 0.16s var(--ease);
+}
+.vitrin-ozet-kart.vurgu {
+  border-color: var(--yesil-cizgi);
+  background: var(--yesil-acik);
+}
+a.vitrin-ozet-kart:hover {
+  border-color: var(--ana);
+}
+.vitrin-ozet-etiket {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gri-metin-hafif);
+}
+.vitrin-ozet-deger {
+  font-size: 18px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.vitrin-ozet-kart.vurgu .vitrin-ozet-deger { color: var(--yesil); }
+.vitrin-ozet-alt {
+  font-size: 11.5px;
+  color: var(--gri-metin-hafif);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vitrin-kontrol-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.vitrin-kontrol-bar .vitrin-filtre { margin-bottom: 0; }
+.vitrin-sirala {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid var(--cizgi);
+  background: var(--zemin-2);
+}
+.vitrin-sirala[hidden] { display: none; }
+.vitrin-sirala-btn {
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--gri-metin);
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s var(--ease), color 0.14s var(--ease);
+}
+.vitrin-sirala-btn:hover { color: var(--metin); }
+.vitrin-sirala-btn.aktif {
+  background: var(--kart);
+  color: var(--metin);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
 /* ---- Izgara: masaüstü 4, tablet 2, mobil carousel ---- */
 .vitrin-grid {
   display: grid;
@@ -4143,19 +4229,23 @@ html[data-theme="dark"] .vitrin-kart-dip:hover {
 }
 
 html[data-theme="dark"] .vitrin {
-  background:
-    radial-gradient(1200px 220px at 12% -40%, rgba(129, 140, 248, 0.16), transparent 62%),
-    radial-gradient(900px 200px at 92% -60%, rgba(16, 185, 129, 0.12), transparent 60%),
-    var(--kart);
+  background: var(--kart);
 }
+html[data-theme="dark"] .vitrin-ozet-kart {
+  background: var(--zemin-2);
+}
+html[data-theme="dark"] .vitrin-ozet-kart.vurgu {
+  background: rgba(16, 185, 129, 0.10);
+}
+html[data-theme="dark"] .vitrin-ozet-kart.vurgu .vitrin-ozet-deger { color: #6EE7B7; }
 html[data-theme="dark"] .vitrin-kart-dip {
-  background: linear-gradient(180deg, rgba(16, 185, 129, 0.14) 0%, var(--kart) 52%);
+  background: rgba(16, 185, 129, 0.06);
 }
 html[data-theme="dark"] .vitrin-rozet.dip { color: #A7F3D0; background: rgba(16, 185, 129, 0.20); }
 html[data-theme="dark"] .vitrin-rozet.indirim { color: #FDA4AF; background: rgba(244, 63, 94, 0.16); }
 html[data-theme="dark"] .vitrin-rozet.firsat {
   color: #6EE7B7;
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.26) 0%, rgba(16, 185, 129, 0.14) 100%);
+  background: rgba(16, 185, 129, 0.18);
   border-color: rgba(110, 231, 183, 0.45);
 }
 html[data-theme="dark"] .vitrin-kart-dip .vitrin-fiyat { color: #6EE7B7; }
@@ -4164,6 +4254,7 @@ html[data-theme="dark"] .vitrin-kart-dip .vitrin-fiyat { color: #6EE7B7; }
   .vitrin-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
+  .vitrin-ozet-serit { grid-template-columns: 1fr; }
   .vitrin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 520px) {

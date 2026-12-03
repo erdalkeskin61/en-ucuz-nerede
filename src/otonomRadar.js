@@ -2186,22 +2186,25 @@ export function vitrinMarkasi(ad) {
 export function vitrinPuani(kart, rastgele = Math.random, jitter = 450) {
   if (!kart) return -Infinity;
   let puan = 0;
-  if (kart.stokta) puan += 1000;
-  if (Number(kart.tasarruf) > 0) puan += 300;
-  if (kart.dip) puan += 250;
-  if (kart.gercekFirsat) puan += 250;
-  puan += Math.min(20, Math.max(0, Number(kart.indirimYuzde) || 0)) * 5;
+  if (kart.stokta) puan += 3000;
+  if (kart.gercekFirsat) puan += 700;
+  if (kart.dip) puan += 600;
+  if (Number(kart.tasarruf) > 0) puan += 550;
+  puan += Math.min(35, Math.max(0, Number(kart.indirimYuzde) || 0)) * 12;
+  if (Number(kart.degisim) < 0) puan += 160;
+  // Aynı grupta erişilebilir/uygun fiyatlı ürünler pahalı niş modellerin önünde kalsın
+  const f = Number(kart.fiyat);
+  if (Number.isFinite(f) && f > 0) {
+    puan += Math.max(0, Math.min(90, Math.round(135 - Math.log10(Math.max(50, f)) * 22)));
+  }
   const tavan = Number.isFinite(jitter) && jitter >= 0 ? jitter : 450;
   puan += Math.max(0, Math.min(1, Number(rastgele()) || 0)) * tavan;
   return Math.round(puan * 100) / 100;
 }
 
 /** Kategoriye göre rotasyon gürültüsü (jitter).
- *  - filament: 450 → geniş havuz; belirgin rotasyon ve tazeleme.
- *  - yazıcı:    60 → küçük havuz; bilinen modeller (P1S, A1 Mini, K1C)
- *                     her açılışta görünür, yalnızca sıraları hafifçe değişir.
- *  - genel:    120 → reçine/parça havuzu; dengeli tazeleme.
- *  Not: jitter < stokta bonusu (1000) olduğundan stok dışı ürün asla öne geçmez. */
+ *  Fırsat/dip bonuslarından (+550..+1900) küçük tutulduğu için fırsatlar daima
+ *  üstte kalır, aynı seviyedeki ürünler arasında ise tazeleme devam eder. */
 export const VITRIN_JITTER = Object.freeze({ filament: 450, yazici: 60, genel: 120 });
 
 /**

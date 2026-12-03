@@ -355,19 +355,29 @@
         </div>
       </div>
 
-      <div id="vitrinCipleri" class="vitrin-filtre" role="tablist" aria-label="Borsa kategorileri" hidden>
-        <button type="button" class="vitrin-filtre-cip aktif" data-vitrin-kategori="hepsi" role="tab" aria-selected="true">
-          Hepsi <span class="vitrin-filtre-sayi" data-sayi="hepsi">0</span>
-        </button>
-        <button type="button" class="vitrin-filtre-cip" data-vitrin-kategori="filament" role="tab" aria-selected="false">
-          Filamentler <span class="vitrin-filtre-sayi" data-sayi="filament">0</span>
-        </button>
-        <button type="button" class="vitrin-filtre-cip" data-vitrin-kategori="yazici" role="tab" aria-selected="false">
-          3D Yazıcılar <span class="vitrin-filtre-sayi" data-sayi="yazici">0</span>
-        </button>
-        <button type="button" class="vitrin-filtre-cip" data-vitrin-kategori="genel" role="tab" aria-selected="false">
-          Parça &amp; Reçine <span class="vitrin-filtre-sayi" data-sayi="genel">0</span>
-        </button>
+      <div id="vitrinOzetSerit" class="vitrin-ozet-serit" hidden aria-label="Piyasa özeti"></div>
+
+      <div class="vitrin-kontrol-bar">
+        <div id="vitrinCipleri" class="vitrin-filtre" role="tablist" aria-label="Borsa kategorileri" hidden>
+          <button type="button" class="vitrin-filtre-cip aktif" data-vitrin-kategori="hepsi" role="tab" aria-selected="true">
+            Hepsi <span class="vitrin-filtre-sayi" data-sayi="hepsi">0</span>
+          </button>
+          <button type="button" class="vitrin-filtre-cip" data-vitrin-kategori="filament" role="tab" aria-selected="false">
+            Filamentler <span class="vitrin-filtre-sayi" data-sayi="filament">0</span>
+          </button>
+          <button type="button" class="vitrin-filtre-cip" data-vitrin-kategori="yazici" role="tab" aria-selected="false">
+            3D Yazıcılar <span class="vitrin-filtre-sayi" data-sayi="yazici">0</span>
+          </button>
+          <button type="button" class="vitrin-filtre-cip" data-vitrin-kategori="genel" role="tab" aria-selected="false">
+            Parça &amp; Reçine <span class="vitrin-filtre-sayi" data-sayi="genel">0</span>
+          </button>
+        </div>
+
+        <div class="vitrin-sirala" id="vitrinSirala" role="group" aria-label="Borsa sıralaması" hidden>
+          <button type="button" class="vitrin-sirala-btn aktif" data-vitrin-sirala="oncelik">Fırsatlar Önce</button>
+          <button type="button" class="vitrin-sirala-btn" data-vitrin-sirala="ucuz">En Ucuz Önce</button>
+          <button type="button" class="vitrin-sirala-btn" data-vitrin-sirala="firsat">Sadece Fırsatlar</button>
+        </div>
       </div>
 
       <div id="vitrinGrid" class="vitrin-grid" aria-busy="true" aria-live="polite"></div>

@@ -293,36 +293,56 @@
     return u && u.kategori === 'filament' && !FILAMENT_HARIC_RE.test(String(u.ad || ''));
   }
 
+  function firsatGucu(u) {
+    return gercekDususYuzde(u) * 3
+      + (u.gercekFirsat ? 35 : 0)
+      + (u.dip ? 24 : 0)
+      + Math.min(20, magazaFarkYuzde(u) * 0.6)
+      + (Number(u.tasarruf) > 0 ? 6 : 0);
+  }
+
   function adaylariHazirla(sablon, urunler) {
     const stoklu = (urunler || []).filter((u) => u && Number(u.fiyat) > 0 && u.stokta !== false);
-    if (sablon === 'en_ucuz_filament') {
-      return stoklu
-        .filter(gercekMakaraMi)
-        .sort((a, b) => Number(a.fiyat) - Number(b.fiyat));
+    const siralama = el('bkSatirSirala')?.value || 'sablon';
+    let sonuc;
+    if (sablon === 'en_ucuz_filament' || sablon === 'maliyet_borsa') {
+      sonuc = stoklu.filter(gercekMakaraMi);
+      if (siralama === 'firsat') {
+        sonuc.sort((a, b) => (firsatGucu(b) - firsatGucu(a)) || (Number(a.fiyat) - Number(b.fiyat)));
+      } else {
+        sonuc.sort((a, b) => Number(a.fiyat) - Number(b.fiyat));
+      }
+      return sonuc;
     }
     if (sablon === 'yazici_borsasi') {
-      return stoklu
-        .filter((u) => u.kategori === 'yazici')
-        .sort((a, b) => (gercekDususYuzde(b) - gercekDususYuzde(a))
-          || ((b.dip ? 1 : 0) - (a.dip ? 1 : 0))
-          || (magazaFarkYuzde(b) - magazaFarkYuzde(a))
-          || (Number(a.fiyat) - Number(b.fiyat)));
+      sonuc = stoklu.filter((u) => u.kategori === 'yazici');
+      if (siralama === 'ucuz') {
+        sonuc.sort((a, b) => Number(a.fiyat) - Number(b.fiyat));
+      } else if (siralama === 'firsat') {
+        sonuc.sort((a, b) => (firsatGucu(b) - firsatGucu(a)) || (Number(a.fiyat) - Number(b.fiyat)));
+      } else {
+        sonuc.sort((a, b) => (firsatGucu(b) - firsatGucu(a)) || (Number(a.fiyat) - Number(b.fiyat)));
+      }
+      return sonuc;
     }
     if (sablon === 'fark_radari') {
-      return stoklu
-        .filter((u) => Number(u.tasarruf) > 0 && magazaFarkYuzde(u) >= 3)
-        .sort((a, b) => (Number(b.tasarruf || 0) - Number(a.tasarruf || 0)) || (magazaFarkYuzde(b) - magazaFarkYuzde(a)));
+      sonuc = stoklu.filter((u) => Number(u.tasarruf) > 0 && magazaFarkYuzde(u) >= 3);
+      if (siralama === 'ucuz') {
+        sonuc.sort((a, b) => Number(a.fiyat) - Number(b.fiyat));
+      } else {
+        sonuc.sort((a, b) => (Number(b.tasarruf || 0) - Number(a.tasarruf || 0)) || (magazaFarkYuzde(b) - magazaFarkYuzde(a)));
+      }
+      return sonuc;
     }
-    if (sablon === 'maliyet_borsa') {
-      return stoklu
-        .filter(gercekMakaraMi)
-        .sort((a, b) => Number(a.fiyat) - Number(b.fiyat));
+    sonuc = [...stoklu];
+    if (siralama === 'ucuz') {
+      sonuc.sort((a, b) => Number(a.fiyat) - Number(b.fiyat));
+    } else {
+      const firsatlilar = sonuc.filter((u) => firsatGucu(u) > 0);
+      if (firsatlilar.length >= 5) sonuc = firsatlilar;
+      sonuc.sort((a, b) => (firsatGucu(b) - firsatGucu(a)) || (Number(a.fiyat) - Number(b.fiyat)));
     }
-    return [...stoklu].sort((a, b) => {
-      const skorA = gercekDususYuzde(a) * 2 + (a.dip ? 15 : 0) + (a.gercekFirsat ? 25 : 0) + Math.min(12, magazaFarkYuzde(a) * 0.3);
-      const skorB = gercekDususYuzde(b) * 2 + (b.dip ? 15 : 0) + (b.gercekFirsat ? 25 : 0) + Math.min(12, magazaFarkYuzde(b) * 0.3);
-      return skorB - skorA || Number(a.fiyat) - Number(b.fiyat);
-    });
+    return sonuc;
   }
 
   function sablonVarsayilanMetinleri(sablon, adaylar) {
@@ -855,16 +875,21 @@
       sayac.textContent = '';
       return;
     }
-    const liste = mevcutAdaylar.slice(0, 14);
+    const aranan = String(el('bkSatirAra')?.value || '').trim().toLocaleLowerCase('tr-TR');
+    const eslesenler = aranan
+      ? mevcutAdaylar.filter((u) => `${u.ad || ''} ${u.site || ''}`.toLocaleLowerCase('tr-TR').includes(aranan))
+      : mevcutAdaylar;
+    const liste = eslesenler.slice(0, 36);
     if (!liste.length) {
-      kap.innerHTML = '<p class="alt-not" style="margin:0">Bu kategori için canlı borsa verisi bulunamadı.</p>';
-      sayac.textContent = '(0 seçili)';
+      kap.innerHTML = `<p class="alt-not" style="margin:0">${aranan ? 'Aramayla eşleşen ürün bulunamadı.' : 'Bu kategori için canlı borsa verisi bulunamadı.'}</p>`;
+      sayac.textContent = `(${seciliAnahtarlar.size}/5 seçili)`;
       return;
     }
-    sayac.textContent = `(${seciliAnahtarlar.size}/5 seçili)`;
+    sayac.textContent = `(${seciliAnahtarlar.size}/5 seçili · ${eslesenler.length} ürün)`;
     kap.innerHTML = '';
-    liste.forEach((u, idx) => {
-      const key = urunAnahtari(u, idx);
+    liste.forEach((u) => {
+      const idx = mevcutAdaylar.indexOf(u);
+      const key = urunAnahtari(u, idx >= 0 ? idx : 0);
       const etiket = document.createElement('label');
       etiket.className = 'bk-satir-oge';
 
@@ -890,15 +915,31 @@
       ad.className = 'bk-satir-ad';
       ad.textContent = `${u.ad} (${u.site})`;
 
-      const deg = document.createElement('span');
-      deg.className = 'bk-satir-deger';
       const gercekDus = gercekDususYuzde(u);
       const farkPct = magazaFarkYuzde(u);
-      deg.textContent = gercekDus > 0
-        ? `${paraBicimle(u.fiyat, pazarKod)} · ${k.pct(gercekDus)}`
-        : (farkPct >= 3 ? `${paraBicimle(u.fiyat, pazarKod)} · ${k.farkPct(farkPct)}` : paraBicimle(u.fiyat, pazarKod));
 
-      etiket.append(cb, ad, deg);
+      const deg = document.createElement('span');
+      deg.className = 'bk-satir-deger';
+      deg.textContent = paraBicimle(u.fiyat, pazarKod);
+
+      etiket.append(cb, ad);
+      if (gercekDus > 0) {
+        const rb = document.createElement('span');
+        rb.className = 'bk-satir-rozet dip';
+        rb.textContent = k.pct(gercekDus);
+        etiket.appendChild(rb);
+      } else if (u.dip || u.gercekFirsat) {
+        const rb = document.createElement('span');
+        rb.className = 'bk-satir-rozet dip';
+        rb.textContent = k.stokluDip;
+        etiket.appendChild(rb);
+      } else if (farkPct >= 3) {
+        const rb = document.createElement('span');
+        rb.className = 'bk-satir-rozet fark';
+        rb.textContent = k.farkPct(farkPct);
+        etiket.appendChild(rb);
+      }
+      etiket.appendChild(deg);
       kap.appendChild(etiket);
     });
   }
@@ -925,6 +966,44 @@
     kartCiz();
   }
 
+  function havuzlariBirlestir(yanitlar) {
+    const map = new Map();
+    let sonTarih = 0;
+    let paraBirimi = null;
+    for (const v of yanitlar) {
+      if (!v || !v.ok) continue;
+      if (!paraBirimi && v.paraBirimi) paraBirimi = v.paraBirimi;
+      const ts = Date.parse(v.guncelleme || '') || 0;
+      if (ts > sonTarih) sonTarih = ts;
+      for (const u of (v.urunler || [])) {
+        if (!u || !u.url || !(Number(u.fiyat) > 0) || u.stokta === false) continue;
+        const anahtar = `${u.kategori || ''}|${String(u.ad || '').toLocaleLowerCase('tr-TR').replace(/[^a-z0-9çğıöşü]+/g, ' ').trim()}`;
+        const mevcut = map.get(anahtar);
+        if (!mevcut) {
+          map.set(anahtar, { ...u });
+          continue;
+        }
+        const yeniUcuz = Number(u.fiyat) < Number(mevcut.fiyat);
+        const birlesik = yeniUcuz ? { ...u } : { ...mevcut };
+        birlesik.dip = Boolean(mevcut.dip || u.dip);
+        birlesik.gercekFirsat = Boolean(mevcut.gercekFirsat || u.gercekFirsat);
+        if ((Number(u.tasarruf) || 0) > (Number(birlesik.tasarruf) || 0)) birlesik.tasarruf = u.tasarruf;
+        if ((Number(u.indirimYuzde) || 0) > (Number(birlesik.indirimYuzde) || 0)) birlesik.indirimYuzde = u.indirimYuzde;
+        birlesik.seri = (u.seri?.length || 0) > (mevcut.seri?.length || 0) ? u.seri : mevcut.seri;
+        map.set(anahtar, birlesik);
+      }
+    }
+    const urunler = [...map.values()];
+    const maxToplam = Math.max(urunler.length, ...yanitlar.map((v) => Number(v?.toplam) || 0));
+    return {
+      ok: urunler.length > 0,
+      paraBirimi,
+      guncelleme: sonTarih ? new Date(sonTarih).toISOString() : null,
+      toplam: maxToplam,
+      urunler,
+    };
+  }
+
   async function veriyiYukle({ dogrula = false } = {}) {
     const pazarKod = el('bkPazar').value;
     const p = pazarAyar(pazarKod);
@@ -933,10 +1012,16 @@
       ? 'Mağazalardan canlı stok & fiyat doğrulanıyor…'
       : 'Canlı borsa verisi çekiliyor…';
     try {
-      const qs = `/api/vitrin?limit=48&market=${encodeURIComponent(p.market)}${dogrula ? '&dogrula=1' : ''}`;
-      const res = await fetch(qs);
-      const veri = await res.json();
-      if (!res.ok || !veri.ok) throw new Error(veri.hata || `HTTP ${res.status}`);
+      const m = encodeURIComponent(p.market);
+      const d = dogrula ? '&dogrula=1' : '';
+      const istekler = [
+        fetch(`/api/vitrin?limit=48&market=${m}${d}`).then((r) => (r.ok ? r.json() : null)),
+        fetch(`/api/vitrin?limit=48&kategori=filament&market=${m}`).then((r) => (r.ok ? r.json() : null)),
+        fetch(`/api/vitrin?limit=48&kategori=yazici&market=${m}`).then((r) => (r.ok ? r.json() : null)),
+      ];
+      const yanitlar = await Promise.all(istekler);
+      const veri = havuzlariBirlestir(yanitlar);
+      if (!veri.ok) throw new Error(yanitlar[0]?.hata || 'Canlı vitrin verisi boş döndü');
       vitrinVeri = veri;
       const tarih = veri.guncelleme ? new Date(veri.guncelleme).toLocaleString('tr-TR') : 'şimdi';
       el('bkDurum').textContent = `✅ Canlı veri yüklendi: ${(veri.urunler || []).length} ürün · Son güncelleme: ${tarih}`;
@@ -959,6 +1044,9 @@
       });
       el(id)?.addEventListener('change', kartCiz);
     });
+
+    el('bkSatirAra')?.addEventListener('input', satirSeciciCiz);
+    el('bkSatirSirala')?.addEventListener('change', () => sablonaGec(aktifSablon, { metniDoldur: true }));
 
     el('bkPazar')?.addEventListener('change', () => veriyiYukle({ dogrula: false }));
     el('bkVeriYenileBtn')?.addEventListener('click', () => veriyiYukle({ dogrula: true }));
