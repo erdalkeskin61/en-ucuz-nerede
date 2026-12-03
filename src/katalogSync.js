@@ -83,11 +83,13 @@ const VARSAYILAN_PARA = process.env.KATALOG_PARA_BIRIMI || 'TRY';
  * Şüphedeysen true bırak (KDV'yi ikinci kez eklemek fiyatı şişirir).
  */
 export const KATALOG_HEDEFLERI = [
-  // ---- Shopify (tam veri: fiyat + stok + görsel) ----
+  // ---- Shopify & WooCommerce TR (tam veri: canlı fiyat + stok + görsel) ----
   { siteId: 'porima3d', tur: 'shopify', base: 'https://porima3d.com' },
   { siteId: 'rfturkiye', tur: 'shopify', base: 'https://rfturkiye.com' },
   { siteId: 'filamenthane', tur: 'shopify', base: 'https://filamenthane.com' },
   { siteId: '3dteknomarket', tur: 'shopify', base: 'https://3dteknomarket.com' },
+  { siteId: '3dream', tur: 'shopify', base: 'https://store.3dream.com.tr' },
+  { siteId: 'bilgitoptan', tur: 'woo', base: 'https://bilgitoptan.com' },
 
   // ---- Sitemap (fiyatsız indeks: anında URL keşfi) ----
   { siteId: 'robotistan', tur: 'sitemap', base: 'https://www.robotistan.com', cocukDeseni: /product/i },

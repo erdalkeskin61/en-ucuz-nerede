@@ -488,7 +488,7 @@ const AKSESUAR_KELIMELERI = [
   'silikon corap', 'silikon kilif', 'corap',
   'isitici blok', 'isitici bloku', 'isitici fisek', 'isitici',
   'hotend', 'hotend kit', 'heatblock', 'heatbreak', 'bogaz', 'bogaz borusu',
-  'baski plakasi', 'pei tabla', 'pei plaka', 'cam tabla', 'yay celigi', 'tabla saci',
+  'baski plakasi', 'baski tablasi', 'baski platformu', 'baski yuzeyi', 'baski kiti', 'pei tabla', 'pei plaka', 'cam tabla', 'yay celigi', 'tabla saci',
   'ekstruder', 'extruder', 'extruder dislisi',
   'kayis', 'gt2 kayis', 'kasnak', 'gergi',
   'step motor', 'step motoru',

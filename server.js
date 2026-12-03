@@ -1215,13 +1215,21 @@ function borsaSsrHazirla(html, tamKok) {
   const ssrEsc = (s) => String(s ?? '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   let veri = { urunler: [], toplam: 0 };
-  try { veri = trVitrinVerisiGetir({ limit: 24 }) || veri; } catch { /* boş liste ile devam */ }
+  let filHavuz = [];
+  let yazHavuz = [];
+  try {
+    veri = trVitrinVerisiGetir({ limit: 24 }) || veri;
+    filHavuz = trVitrinVerisiGetir({ limit: 48, kategori: 'filament' })?.urunler || [];
+    yazHavuz = trVitrinVerisiGetir({ limit: 48, kategori: 'yazici' })?.urunler || [];
+  } catch { /* boş liste ile devam */ }
   const tum = veri.urunler || [];
   const urunler = tum.slice(0, 12);
   const fmtTl = (v) => `₺${Number(v).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  const enUcuzFil = tum.filter(u => u.kategori === 'filament' && Number(u.fiyat) > 0)
+  const filListe = filHavuz.length ? filHavuz : tum.filter(u => u.kategori === 'filament');
+  const yazListe = yazHavuz.length ? yazHavuz : tum.filter(u => u.kategori === 'yazici');
+  const enUcuzFil = filListe.filter(u => Number(u.fiyat) > 0)
     .sort((a, b) => Number(a.fiyat) - Number(b.fiyat))[0] || null;
-  const enUcuzYaz = tum.filter(u => u.kategori === 'yazici' && Number(u.fiyat) > 0)
+  const enUcuzYaz = yazListe.filter(u => Number(u.fiyat) > 0)
     .sort((a, b) => Number(a.fiyat) - Number(b.fiyat))[0] || null;
   const takipSayi = Number(veri.toplam || urunler.length || 0);
   const geoOzet = `${bugun} itibarıyla Baskı Hesap Canlı Borsası ${takipSayi} stoklu ürünü izlemektedir`

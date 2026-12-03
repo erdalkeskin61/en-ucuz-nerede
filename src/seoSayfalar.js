@@ -2686,6 +2686,18 @@ const VITRIN_OUTLET_RE = /\b(?:outlet|teşhir|teshir|ikinci\s*el|2\.?\s*el|refur
 const VITRIN_OUTLET_URL_RE = /(?:^|[-_/])(?:outlet|teshir|teşhir|ikinci-el|refurbished|open-box|kusurlu)(?:$|[-_/\d])/i;
 const VITRIN_SAMPLE_RE = /\b(?:sample|numune|deneme)\b/i;
 const VITRIN_BAYAT_SAYFA_MS = 48 * 3600000;
+const VITRIN_BAYAT_RADAR_MS = 72 * 3600000;
+const VITRIN_RENK_RE = /\b(?:siyah|beyaz|gri|kırmızı|kirmizi|mavi|yeşil|yesil|sarı|sari|turuncu|mor|pembe|altın|altin|gümüş|gumus|şeffaf|seffaf|ten|kahverengi|lacivert|turkuaz|bordo|bej|krem|bakır|bakir|bronz|çikolata|cikolata|lavanta|şeftali|seftali|zeytin|vişne|visne|kiraz|limon|kestane|meşe|mese|kemik|seramik|nane|ebony|ivory|wine|emerald|azure|pine|chinese|sapphire|slate|natural|cool|warm|pastel|silver|gold|copper|black|white|grey|gray|red|blue|green|yellow|orange|purple|pink|clear|transparent|beige|brown|navy|cyan|magenta|olive|mint|coral|teal|jade|maroon|charcoal|forest|ocean|sky|ice|fire|neon|dark|light|bright|magic|deep|chocolate|scallion|cappuccino|caramel|terracotta|lavender|peach|cherry|lemon|lime|ruby|amber|indigo|violet|crimson|scarlet|turquoise|khaki|grape)\b/gi;
+
+/** Aynı filament serisinin renk klonlarını tekilleştirmek için renk sıfatlarını soyar. */
+function vitrinFilamentAileAnahtari(ad) {
+  return String(ad || '')
+    .toLocaleLowerCase('tr-TR')
+    .replace(VITRIN_RENK_RE, ' ')
+    .replace(/[^a-z0-9çğıöşü]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 function vitrinBaslikTemizle(ad) {
   return String(ad || '')
@@ -2731,6 +2743,7 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
 
   const simdi = Date.now();
   const kartlar = [];
+  const filamentAileMap = new Map();
   let guncelleme = 0;
 
   const teklifUygunMu = (t) => {
@@ -2743,6 +2756,10 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
   };
 
   for (const u of liste) {
+    // 72 saatten eski bayat radar kayıtlarını canlı borsa vitrinine sokma (13 günlük ölü fiyat koruması)
+    if (u?.kaynakTip === 'radar' && Number(u.sonTs) > 0 && (simdi - Number(u.sonTs)) > VITRIN_BAYAT_RADAR_MS) {
+      continue;
+    }
     const uygunTeklifler = Array.isArray(u.teklifler) ? u.teklifler.filter(teklifUygunMu) : null;
     if (uygunTeklifler && uygunTeklifler.length === 0) continue;
 
@@ -2771,16 +2788,22 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
       }
     }
 
-    let enPahali = Number(u.enPahaliFiyat);
-    if (uygunTeklifler?.length >= 2) {
-      const teklifFiyatlar = uygunTeklifler.map(t => Number(t.fiyat)).filter(x => Number.isFinite(x) && x > 0).sort((a, b) => a - b);
-      if (teklifFiyatlar.length >= 3) {
-        const med = teklifFiyatlar[Math.floor(teklifFiyatlar.length / 2)];
-        const makul = teklifFiyatlar.filter(x => x <= med * 1.35);
-        enPahali = makul.length >= 2 ? makul[makul.length - 1] : teklifFiyatlar[teklifFiyatlar.length - 1];
-      } else if (teklifFiyatlar.length === 2) {
-        enPahali = (teklifFiyatlar[1] / teklifFiyatlar[0]) <= 1.55 ? teklifFiyatlar[1] : fiyat;
+    // DÜRÜSTLÜK (2026-12-03): elenmiş/bayat tekliflerden kalan `u.enPahaliFiyat` asla kullanılmaz.
+    // Mağaza makası yalnızca 2+ taze ve stoklu teklif arasında hesaplanır.
+    let enPahali = fiyat;
+    if (uygunTeklifler) {
+      if (uygunTeklifler.length >= 2) {
+        const teklifFiyatlar = uygunTeklifler.map(t => Number(t.fiyat)).filter(x => Number.isFinite(x) && x > 0).sort((a, b) => a - b);
+        if (teklifFiyatlar.length >= 3) {
+          const med = teklifFiyatlar[Math.floor(teklifFiyatlar.length / 2)];
+          const makul = teklifFiyatlar.filter(x => x <= med * 1.35);
+          enPahali = makul.length >= 2 ? makul[makul.length - 1] : teklifFiyatlar[teklifFiyatlar.length - 1];
+        } else if (teklifFiyatlar.length === 2) {
+          enPahali = (teklifFiyatlar[1] / teklifFiyatlar[0]) <= 1.55 ? teklifFiyatlar[1] : fiyat;
+        }
       }
+    } else if (Number.isFinite(Number(u.enPahaliFiyat)) && Number(u.enPahaliFiyat) > fiyat) {
+      enPahali = Number(u.enPahaliFiyat);
     }
     const tasarruf = (Number.isFinite(enPahali) && enPahali > fiyat)
       ? Math.round((enPahali - fiyat) * 100) / 100
@@ -2795,7 +2818,7 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
     const ts = Number(enIyiTeklif?.guncellemeTs || u.sonTs) || simdi;
     if (ts > guncelleme) guncelleme = ts;
 
-    kartlar.push({
+    const kart = {
       id: u.id || u.slug,
       ad,
       kategori: kat,
@@ -2817,7 +2840,23 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
       degisim: null,
       seri: [],
       ts,
-    });
+    };
+
+    // Aynı filament serisinin farklı renk varyantlarını (ör. Beta PLA Matte Red / Ebony / Green) tekilleştir
+    if (kat === 'filament') {
+      const aile = `${kart.siteId || ''}|${vitrinFilamentAileAnahtari(ad)}`;
+      const mevcutIdx = filamentAileMap.get(aile);
+      if (mevcutIdx != null) {
+        const onceki = kartlar[mevcutIdx];
+        const yeniDahaIyi = (kart.indirimYuzde > onceki.indirimYuzde)
+          || (kart.indirimYuzde === onceki.indirimYuzde && kart.fiyat < onceki.fiyat);
+        if (yeniDahaIyi) kartlar[mevcutIdx] = kart;
+        continue;
+      }
+      filamentAileMap.set(aile, kartlar.length);
+    }
+
+    kartlar.push(kart);
   }
 
   return vitrinKotadanSec(kartlar, {

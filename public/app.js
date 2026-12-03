@@ -410,8 +410,8 @@ function vitrinOzetCiz() {
     .filter(u => u.kategori === 'yazici')
     .sort((a, b) => Number(a.fiyat) - Number(b.fiyat))[0];
   const dipSay = havuz.filter(u => u.dip || u.gercekFirsat).length;
-  const enIyiMakas = havuz
-    .filter(u => Number(u.indirimYuzde) >= 5 && Number(u.tasarruf) > 0)
+  const anaFirsatHavuz = havuz.filter(u => (u.kategori === 'yazici' || u.kategori === 'filament') && Number(u.indirimYuzde) >= 5 && Number(u.tasarruf) > 0);
+  const enIyiMakas = (anaFirsatHavuz.length ? anaFirsatHavuz : havuz.filter(u => Number(u.indirimYuzde) >= 5 && Number(u.tasarruf) > 0))
     .sort((a, b) => (Number(b.indirimYuzde) - Number(a.indirimYuzde)) || (Number(b.tasarruf) - Number(a.tasarruf)))[0];
 
   const kutular = [];
@@ -460,6 +460,7 @@ function vitrinSiralaVeFiltrele(liste) {
     if (Number(u.indirimYuzde) >= 5) s += 150 + Math.min(45, Number(u.indirimYuzde)) * 4;
     if (Number(u.tasarruf) > 0) s += 80;
     if (Number(u.degisim) < 0) s += 60;
+    if (s > 0 && (u.kategori === 'yazici' || u.kategori === 'filament')) s += 90;
     return s;
   };
   if (vitrinSirala === 'firsat') {

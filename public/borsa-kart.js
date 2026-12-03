@@ -294,11 +294,13 @@
   }
 
   function firsatGucu(u) {
-    return gercekDususYuzde(u) * 3
+    const anaKatBonus = (u.kategori === 'yazici' || u.kategori === 'filament') ? 14 : 0;
+    const baz = gercekDususYuzde(u) * 3
       + (u.gercekFirsat ? 35 : 0)
       + (u.dip ? 24 : 0)
       + Math.min(20, magazaFarkYuzde(u) * 0.6)
       + (Number(u.tasarruf) > 0 ? 6 : 0);
+    return baz > 0 ? baz + anaKatBonus : 0;
   }
 
   function adaylariHazirla(sablon, urunler) {
@@ -879,7 +881,7 @@
     const eslesenler = aranan
       ? mevcutAdaylar.filter((u) => `${u.ad || ''} ${u.site || ''}`.toLocaleLowerCase('tr-TR').includes(aranan))
       : mevcutAdaylar;
-    const liste = eslesenler.slice(0, 36);
+    const liste = eslesenler.slice(0, 80);
     if (!liste.length) {
       kap.innerHTML = `<p class="alt-not" style="margin:0">${aranan ? 'Aramayla eşleşen ürün bulunamadı.' : 'Bu kategori için canlı borsa verisi bulunamadı.'}</p>`;
       sayac.textContent = `(${seciliAnahtarlar.size}/5 seçili)`;
