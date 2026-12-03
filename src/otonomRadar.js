@@ -1172,12 +1172,10 @@ function radarKargo(r) {
  */
 export function radarDurumuHesapla(kayit, sonuc, url) {
   let stoklu = stokluTeklifler(sonuc, kayit);
-  // AYKIRI UCUZ TEKLİF KORUMASI (2026-11-04): 3D yazıcı kategorisinde aksesuar
-  // (kabin, tabla, kit…) yazıcı fiyatı gibi görünebiliyor. Ölçülen hata:
-  // "Bambu Lab A1/A1 Mini **Enclosed Kit**" ₺2.846, yazıcının kendisi ₺14.020.
-  // Anahtar kelime listesi her aksesuarı yakalayamaz; bu yüzden fiyat
-  // tutarlılığı da denetlenir: medyanın %50'sinin altındaki teklif elenir
-  // (en az 3 stoklu teklif ve eleme sonrası en az 2 teklif kalmalı).
+  // AYKIRI UCUZ & AYKIRI PAHALI TEKLİF KORUMASI (2026-11-04 / 2026-12-03):
+  //  - Aksesuarlar (< medyan × 0.5) yazıcı fiyatı gibi düşürmemeli.
+  //  - Tek günlük stok hatası / fahiş paket (> medyan × 1.45) `enPahaliFiyat`
+  //    ve sahte tasarruf oranını şişirmemeli.
   if (String(kayit?.kategori || '').toLowerCase() === 'yazici' && stoklu.length >= 3) {
     const fiyatlar = stoklu.map(teklifFiyati).filter(f => Number.isFinite(f) && f > 0);
     if (fiyatlar.length >= 3) {
@@ -1188,7 +1186,15 @@ export function radarDurumuHesapla(kayit, sonuc, url) {
     }
   }
   const enIyi = stoklu[0] || null;
-  const enPahali = stoklu.length ? stoklu[stoklu.length - 1] : null;
+  let enPahali = stoklu.length ? stoklu[stoklu.length - 1] : null;
+  if (stoklu.length >= 3) {
+    const stokluFiyatlar = stoklu.map(teklifFiyati).filter(f => Number.isFinite(f) && f > 0);
+    if (stokluFiyatlar.length >= 3) {
+      const medyan = [...stokluFiyatlar].sort((a, b) => a - b)[Math.floor(stokluFiyatlar.length / 2)];
+      const makul = stoklu.filter(x => teklifFiyati(x) <= medyan * 1.35);
+      if (makul.length >= 2) enPahali = makul[makul.length - 1];
+    }
+  }
   const enIyiFiyat = enIyi ? teklifFiyati(enIyi) : null;
   const enPahaliFiyat = enPahali ? teklifFiyati(enPahali) : null;
   const baslik = enIyi?.product?.title || sonuc?.kaynak?.urun || kayit?.ad || 'Ürün';
@@ -2316,34 +2322,50 @@ export function vitrinVerisi(opts = {}) {
       seri = radarSerisi(id, { gun: 90, limit: Math.max(seriNokta, 40) })
         .map(x => Math.round(Number(x.fiyat) * 100) / 100);
     } catch { seri = []; }
+    // İzole sıçrama koruması (2026-12-03): tek günlük stok hatası / yanlış eşleşme
+    // (< medyan × 0.45 veya > medyan × 1.45) dip & sparkline hesabını saptırmasın.
+    if (seri.length >= 4) {
+      const gecerli = seri.filter(x => Number.isFinite(x) && x > 0);
+      if (gecerli.length >= 4) {
+        const sirali = [...gecerli].sort((a, b) => a - b);
+        const sMed = sirali[Math.floor(sirali.length / 2)];
+        const temiz = gecerli.filter(x => x >= sMed * 0.45 && x <= sMed * 1.45);
+        if (temiz.length >= 3) seri = temiz;
+      }
+    }
     const onceki = seri.length >= 2 ? seri[seri.length - 2] : null;
     const degisim = (onceki != null && fiyat != null)
       ? Math.round((fiyat - onceki) * 100) / 100
       : null;
 
-    const enPahali = Number(d.enPahaliFiyat);
-    const tasarruf = Number(d.tasarruf);
+    const seriFiyatlar = seri.filter(x => Number.isFinite(Number(x)) && Number(x) > 0);
+    const seriSirali = [...seriFiyatlar].sort((a, b) => a - b);
+    const seriMedyan = seriSirali.length >= 3 ? seriSirali[Math.floor(seriSirali.length / 2)] : null;
+
+    const hamEnPahali = Number(d.enPahaliFiyat);
+    const aykiriEnPahali = seriMedyan != null && Number.isFinite(hamEnPahali) && hamEnPahali > seriMedyan * 1.35;
+    const enPahali = aykiriEnPahali ? NaN : hamEnPahali;
+    const tasarruf = aykiriEnPahali ? 0 : Number(d.tasarruf);
     const hamYuzde = (Number.isFinite(enPahali) && enPahali > 0 && Number.isFinite(tasarruf) && tasarruf > 0)
       ? Math.round((tasarruf / enPahali) * 100)
       : 0;
-    // DÜRÜSTLÜK (2026-11-03): bu oran mağazanın ETİKET indirimi DEĞİL, stokta olan
-    // mağazalar arasındaki farktır. %60 üzeri oran büyük olasılıkla farklı PAKET
-    // boyutunun eşleşmesidir (ölçüm: Microzey PLA %88) → rozet gösterilmez.
-    // %80 üzeri fark ise döviz/hatalı fiyat sinyalidir → vitrin kartı atlanır.
+    // DÜRÜSTLÜK (2026-11-03 / 2026-12-03): bu oran mağazanın ETİKET indirimi DEĞİL,
+    // stokta olan mağazalar arasındaki farktır. %45 üzeri fark büyük olasılıkla
+    // farklı paket / hatalı kur / 1 günlük stok anomalisi kaynaklıdır → rozet basılmaz.
     if (hamYuzde > 80) continue;
-    const farkGuvenilir = hamYuzde > 0 && hamYuzde <= 60;
+    const farkGuvenilir = hamYuzde > 0 && hamYuzde <= 45;
     const indirimYuzde = farkGuvenilir ? hamYuzde : 0;
 
     // "En Dip Fiyat" DÜRÜSTLÜK KURALI (2026-11-03 sıkılaştırma):
     //  - en az 3 gerçek gözlem,
     //  - en az 2 FARKLI fiyat (hep aynı fiyat "dip" değildir — fırsat iddiası kurulamaz),
     //  - güncel fiyat geçmiş minimuma eşit ya da altında.
-    const seriFiyatlar = seri.filter(x => Number.isFinite(Number(x)) && Number(x) > 0);
     const farkliFiyatSayisi = new Set(seriFiyatlar.map(x => Math.round(Number(x) * 100) / 100)).size;
     const gecmisMin = (seriFiyatlar.length >= 3 && farkliFiyatSayisi >= 2)
       ? Math.min(...seriFiyatlar)
       : null;
-    const dip = !!(stokta && gecmisMin != null && fiyat != null
+    const anlamsizOynak = seriFiyatlar.length >= 4 && seriMedyan != null && gecmisMin != null && gecmisMin > seriMedyan * 0.985;
+    const dip = !!(stokta && gecmisMin != null && !anlamsizOynak && fiyat != null
       && fiyat <= gecmisMin + 0.009);
 
     const url = d.afiliyeUrl || d.hamUrl || null;

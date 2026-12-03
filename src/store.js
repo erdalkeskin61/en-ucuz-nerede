@@ -1502,13 +1502,20 @@ export function getFiyatAnalizi(modelKodu, barkod, url) {
     return bos('Bu ürünün kayıtları 90 günden eski. Yeni karşılaştırma yapıldıkça radar yeniden dolar.', pid, kaynak);
   }
 
-  // Geçmişte döviz/aksesuar hatasından sızmış aşırı düşük değerleri (< medyanın %20'si) ayıkla.
+  // Geçmişte döviz/aksesuar hatasından veya 1 günlük stok/sistem hatasından sızmış
+  // aşırı düşük (< medyanın %20'si) ve izole yüksek (> medyanın %145'i) aykırı değerleri ayıkla.
   let doksan = hamDoksan;
   if (hamDoksan.length >= 5) {
     const sirali = hamDoksan.map(x => x.p).sort((a, b) => a - b);
     const med = sirali[Math.floor(sirali.length / 2)];
     if (Number.isFinite(med) && med > 0) {
-      const temiz = hamDoksan.filter(x => x.p >= med * 0.20);
+      let temiz = hamDoksan.filter(x => x.p >= med * 0.20);
+      if (hamDoksan.length >= 6) {
+        const yuksekYok = temiz.filter(x => x.p <= med * 1.35);
+        if (yuksekYok.length >= Math.max(4, Math.ceil(temiz.length * 0.75))) {
+          temiz = yuksekYok;
+        }
+      }
       if (temiz.length >= 3) doksan = temiz;
     }
   }

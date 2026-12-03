@@ -2770,9 +2770,17 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
       }
     }
 
-    const enPahali = uygunTeklifler?.length > 1
-      ? Number(uygunTeklifler[uygunTeklifler.length - 1]?.fiyat)
-      : Number(u.enPahaliFiyat);
+    let enPahali = Number(u.enPahaliFiyat);
+    if (uygunTeklifler?.length >= 2) {
+      const teklifFiyatlar = uygunTeklifler.map(t => Number(t.fiyat)).filter(x => Number.isFinite(x) && x > 0).sort((a, b) => a - b);
+      if (teklifFiyatlar.length >= 3) {
+        const med = teklifFiyatlar[Math.floor(teklifFiyatlar.length / 2)];
+        const makul = teklifFiyatlar.filter(x => x <= med * 1.35);
+        enPahali = makul.length >= 2 ? makul[makul.length - 1] : teklifFiyatlar[teklifFiyatlar.length - 1];
+      } else if (teklifFiyatlar.length === 2) {
+        enPahali = (teklifFiyatlar[1] / teklifFiyatlar[0]) <= 1.55 ? teklifFiyatlar[1] : fiyat;
+      }
+    }
     const tasarruf = (Number.isFinite(enPahali) && enPahali > fiyat)
       ? Math.round((enPahali - fiyat) * 100) / 100
       : 0;
@@ -2780,7 +2788,7 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
       ? Math.round((tasarruf / enPahali) * 100)
       : 0;
     if (hamYuzde > 80) continue;
-    const indirimYuzde = (hamYuzde > 0 && hamYuzde <= 60) ? hamYuzde : 0;
+    const indirimYuzde = (hamYuzde > 0 && hamYuzde <= 45) ? hamYuzde : 0;
 
     const kargo = vitrinKargoYerellestir(enIyiTeklif?.kargo, dil, paraBirimi, sz.para.yerel);
     const ts = Number(enIyiTeklif?.guncellemeTs || u.sonTs) || simdi;

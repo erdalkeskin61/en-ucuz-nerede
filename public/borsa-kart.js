@@ -111,13 +111,16 @@
       urunBirim: (n) => `${n} ÜRÜN`,
       kpi1: 'TARANAN MAĞAZA',
       kpi2: '#1 EN AVANTAJLI',
-      kpi3: 'GÜNÜN EN YÜKSEK FARKI',
+      kpi3: 'EN YÜKSEK MAĞAZA FARKI',
+      kpi3Dusus: 'EN YÜKSEK GERÇEK DÜŞÜŞ',
       canliStok: 'CANLI STOK',
       stokluDip: 'STOKLU DİP',
       enDip: (d) => `EN DİP · -%${d}`,
       dusus: (d) => `-%${d} DÜŞÜŞ`,
-      fark: (para, d) => `${para} FARK (${d ? `-%${d}` : 'STOKLU'})`,
+      farkKisa: (d) => `%${d} MAĞAZA FARKI`,
+      fark: (para, d) => `${para} FARK (${d ? `%${d}` : 'STOKLU'})`,
       pct: (d) => `-%${d}`,
+      farkPct: (d) => `%${d} fark`,
       altSlogan: 'STOKLU · KARGO DAHİL · ÜCRETSİZ →',
       pay: (y) => `%${y} PAY`,
       maliyet: {
@@ -132,13 +135,16 @@
       urunBirim: (n) => `${n} LISTINGS`,
       kpi1: 'STORES TRACKED',
       kpi2: '#1 BEST OFFER',
-      kpi3: 'TOP DROP TODAY',
+      kpi3: 'TOP STORE SPREAD',
+      kpi3Dusus: 'TOP REAL DROP TODAY',
       canliStok: 'IN STOCK',
       stokluDip: 'LOWEST SEEN',
       enDip: (d) => `LOWEST · -${d}%`,
       dusus: (d) => `-${d}% DROP`,
-      fark: (para, d) => `SAVE ${para} (${d ? `-${d}%` : 'IN STOCK'})`,
+      farkKisa: (d) => `${d}% STORE SPREAD`,
+      fark: (para, d) => `SAVE ${para} (${d ? `${d}%` : 'IN STOCK'})`,
       pct: (d) => `-${d}%`,
+      farkPct: (d) => `${d}% spread`,
       altSlogan: 'IN STOCK · SHIPPING INCLUDED · FREE →',
       pay: (y) => `${y}% SHARE`,
       maliyet: {
@@ -153,13 +159,16 @@
       urunBirim: (n) => `${n} OFFRES`,
       kpi1: 'BOUTIQUES SUIVIES',
       kpi2: '#1 MEILLEURE OFFRE',
-      kpi3: 'PLUS FORTE BAISSE',
+      kpi3: 'ÉCART MAX BOUTIQUES',
+      kpi3Dusus: 'PLUS FORTE BAISSE RÉELLE',
       canliStok: 'EN STOCK',
       stokluDip: 'PRIX PLANCHER',
       enDip: (d) => `PLANCHER · -${d} %`,
       dusus: (d) => `-${d} % BAISSE`,
-      fark: (para, d) => `ÉCONOMIE ${para} (${d ? `-${d} %` : 'EN STOCK'})`,
+      farkKisa: (d) => `ÉCART ${d} %`,
+      fark: (para, d) => `ÉCONOMIE ${para} (${d ? `${d} %` : 'EN STOCK'})`,
       pct: (d) => `-${d} %`,
+      farkPct: (d) => `écart ${d} %`,
       altSlogan: 'EN STOCK · LIVRAISON INCLUSE · GRATUIT →',
       pay: (y) => `${y} % PART`,
       maliyet: {
@@ -174,13 +183,16 @@
       urunBirim: (n) => `${n} 件`,
       kpi1: '対象ストア',
       kpi2: '#1 最安値',
-      kpi3: '本日の最大割引',
+      kpi3: '最大店舗価格差',
+      kpi3Dusus: '本日の実値下がり率',
       canliStok: '在庫あり',
       stokluDip: '最安値更新',
       enDip: (d) => `最安 · -${d}%`,
       dusus: (d) => `-${d}% 値下がり`,
-      fark: (para, d) => `${para} 差 (${d ? `-${d}%` : '在庫あり'})`,
+      farkKisa: (d) => `店舗差 ${d}%`,
+      fark: (para, d) => `${para} 差 (${d ? `${d}%` : '在庫あり'})`,
       pct: (d) => `-${d}%`,
+      farkPct: (d) => `店舗差 ${d}%`,
       altSlogan: '在庫あり · 送料込み · 無料比較 →',
       pay: (y) => `${y}% 比率`,
       maliyet: {
@@ -231,20 +243,46 @@
     return s.length <= limit ? s : s.slice(0, limit - 1).trimEnd() + '…';
   }
 
-  // Gerçek indirim oranını %1..%95 aralığında güvenli hesapla
-  function dussusYuzde(u) {
-    const fiyat = Number(u.fiyat);
-    const tasarruf = Number(u.tasarruf);
-    const deg = Number(u.degisim);
-    if (Number.isFinite(deg) && deg < 0 && Math.abs(deg) <= 95) {
-      return Math.round(Math.abs(deg));
+  /**
+   * Gerçek tarihsel fiyat düşüşü (%): yalnızca temizlenmiş `seri` medyanına göre
+   * en az %3 gerçek düşüş varsa döner. Tek günlük 70k/79k sıçramaları medyan ile
+   * elenir ve TL cinsinden `degisim` ya da mağaza fiyat makası buraya karıştırılmaz.
+   */
+  function gercekDususYuzde(u) {
+    const fiyat = Number(u?.fiyat);
+    const hamSeri = Array.isArray(u?.seri)
+      ? u.seri.map(Number).filter((x) => Number.isFinite(x) && x > 0)
+      : [];
+    if (!Number.isFinite(fiyat) || fiyat <= 0 || hamSeri.length < 3) return 0;
+
+    let temiz = hamSeri;
+    if (hamSeri.length >= 4) {
+      const sirali = [...hamSeri].sort((a, b) => a - b);
+      const med = sirali[Math.floor(sirali.length / 2)];
+      const budanmis = hamSeri.filter((x) => x >= med * 0.45 && x <= med * 1.45);
+      if (budanmis.length >= 3) temiz = budanmis;
     }
+
+    const gecmis = temiz.length >= 4 ? temiz.slice(0, -1) : temiz;
+    const gSirali = [...gecmis].sort((a, b) => a - b);
+    const tarihiMedyan = gSirali[Math.floor(gSirali.length / 2)];
+    if (!Number.isFinite(tarihiMedyan) || tarihiMedyan <= 0) return 0;
+    if (fiyat >= tarihiMedyan * 0.97) return 0;
+
+    const oran = Math.round(((tarihiMedyan - fiyat) / tarihiMedyan) * 100);
+    return (oran >= 3 && oran <= 45) ? oran : 0;
+  }
+
+  /** Stokta olan mağazalar arasındaki gerçek fiyat makası (%) — "düşüş" değildir. */
+  function magazaFarkYuzde(u) {
+    const ind = Number(u?.indirimYuzde);
+    if (Number.isFinite(ind) && ind >= 1 && ind <= 45) return Math.round(ind);
+    const fiyat = Number(u?.fiyat);
+    const tasarruf = Number(u?.tasarruf);
     if (Number.isFinite(tasarruf) && tasarruf > 0 && Number.isFinite(fiyat) && fiyat > 0) {
       const gercek = Math.round((tasarruf / (fiyat + tasarruf)) * 100);
-      if (gercek >= 1 && gercek <= 95) return gercek;
+      if (gercek >= 1 && gercek <= 45) return gercek;
     }
-    const ind = Number(u.indirimYuzde);
-    if (Number.isFinite(ind) && ind > 0) return Math.min(95, Math.round(ind));
     return 0;
   }
 
@@ -258,12 +296,15 @@
     if (sablon === 'yazici_borsasi') {
       return stoklu
         .filter((u) => u.kategori === 'yazici')
-        .sort((a, b) => (dussusYuzde(b) - dussusYuzde(a)) || (Number(a.fiyat) - Number(b.fiyat)));
+        .sort((a, b) => (gercekDususYuzde(b) - gercekDususYuzde(a))
+          || ((b.dip ? 1 : 0) - (a.dip ? 1 : 0))
+          || (magazaFarkYuzde(b) - magazaFarkYuzde(a))
+          || (Number(a.fiyat) - Number(b.fiyat)));
     }
     if (sablon === 'fark_radari') {
       return stoklu
-        .filter((u) => Number(u.tasarruf) > 0 || Number(u.indirimYuzde) > 0)
-        .sort((a, b) => (Number(b.tasarruf || 0) - Number(a.tasarruf || 0)) || (dussusYuzde(b) - dussusYuzde(a)));
+        .filter((u) => Number(u.tasarruf) > 0 && magazaFarkYuzde(u) >= 3)
+        .sort((a, b) => (Number(b.tasarruf || 0) - Number(a.tasarruf || 0)) || (magazaFarkYuzde(b) - magazaFarkYuzde(a)));
     }
     if (sablon === 'maliyet_borsa') {
       return stoklu
@@ -271,8 +312,8 @@
         .sort((a, b) => Number(a.fiyat) - Number(b.fiyat));
     }
     return [...stoklu].sort((a, b) => {
-      const skorA = dussusYuzde(a) + (a.dip ? 15 : 0) + (a.gercekFirsat ? 25 : 0);
-      const skorB = dussusYuzde(b) + (b.dip ? 15 : 0) + (b.gercekFirsat ? 25 : 0);
+      const skorA = gercekDususYuzde(a) * 2 + (a.dip ? 15 : 0) + (a.gercekFirsat ? 25 : 0) + Math.min(12, magazaFarkYuzde(a) * 0.3);
+      const skorB = gercekDususYuzde(b) * 2 + (b.dip ? 15 : 0) + (b.gercekFirsat ? 25 : 0) + Math.min(12, magazaFarkYuzde(b) * 0.3);
       return skorB - skorA || Number(a.fiyat) - Number(b.fiyat);
     });
   }
@@ -419,19 +460,22 @@
     const secilenler = mevcutAdaylar.filter((u, i) => seciliAnahtarlar.has(urunAnahtari(u, i))).slice(0, 5);
     return secilenler.map((u, idx) => {
       const fiyat = Number(u.fiyat);
-      const dus = dussusYuzde(u);
+      const gercekDus = gercekDususYuzde(u);
+      const farkPct = magazaFarkYuzde(u);
       const tasarruf = Number(u.tasarruf);
       const kargo = u.kargo && !/bilinmiyor|unknown|inconnue|不明/i.test(u.kargo) ? ` · ${u.kargo}` : '';
       const sag = paraBicimle(fiyat, pazarKod);
       let rozet = '';
-      if (aktifSablon === 'fark_radari' && tasarruf > 0) {
-        rozet = k.fark(paraBicimle(tasarruf, pazarKod), dus);
-      } else if (u.dip && dus > 0) {
-        rozet = k.enDip(dus);
-      } else if (dus > 0) {
-        rozet = k.dusus(dus);
+      if (aktifSablon === 'fark_radari' && tasarruf > 0 && farkPct >= 3) {
+        rozet = k.fark(paraBicimle(tasarruf, pazarKod), farkPct);
+      } else if (u.dip && gercekDus > 0) {
+        rozet = k.enDip(gercekDus);
+      } else if (gercekDus > 0) {
+        rozet = k.dusus(gercekDus);
       } else if (u.dip) {
         rozet = k.stokluDip;
+      } else if (farkPct >= 3) {
+        rozet = k.farkKisa(farkPct);
       } else {
         rozet = k.canliStok;
       }
@@ -440,7 +484,7 @@
         alt: `${u.site}${kargo}`,
         sag,
         rozet,
-        uyari: aktifSablon === 'fark_radari',
+        uyari: aktifSablon === 'fark_radari' || (gercekDus === 0 && !u.dip && farkPct >= 3),
         seri: Array.isArray(u.seri) && u.seri.length >= 2 ? u.seri : null,
         vurgu: idx === 0 || !!u.dip,
       };
@@ -586,12 +630,17 @@
     const kpiH = dikey ? 74 : 62;
     const kpiGap = 14;
     const kpiW = (icerikW - kpiGap * 2) / 3;
-    const maxDus = Math.max(0, ...mevcutAdaylar.slice(0, 12).map((u) => dussusYuzde(u)));
+    const maxDus = Math.max(0, ...mevcutAdaylar.slice(0, 12).map((u) => gercekDususYuzde(u)));
+    const maxFark = Math.max(0, ...mevcutAdaylar.slice(0, 12).map((u) => magazaFarkYuzde(u)));
     const enUcuzF = satirlar[0]?.sag || '—';
+    const gosterDususKpi = aktifSablon !== 'fark_radari' && maxDus > 0;
     const kpiVeri = [
       { etiket: k.kpi1, deger: pa.magazaSayi },
       { etiket: k.kpi2, deger: enUcuzF },
-      { etiket: k.kpi3, deger: maxDus > 0 ? k.pct(maxDus) : k.canliStok },
+      {
+        etiket: gosterDususKpi ? k.kpi3Dusus : k.kpi3,
+        deger: gosterDususKpi ? k.pct(maxDus) : (maxFark > 0 ? `%${maxFark}` : k.canliStok),
+      },
     ];
     kpiVeri.forEach((kv, i) => {
       const kx = padX + i * (kpiW + kpiGap);
@@ -820,8 +869,11 @@
 
       const deg = document.createElement('span');
       deg.className = 'bk-satir-deger';
-      const dus = dussusYuzde(u);
-      deg.textContent = dus > 0 ? `${paraBicimle(u.fiyat, pazarKod)} · ${k.pct(dus)}` : paraBicimle(u.fiyat, pazarKod);
+      const gercekDus = gercekDususYuzde(u);
+      const farkPct = magazaFarkYuzde(u);
+      deg.textContent = gercekDus > 0
+        ? `${paraBicimle(u.fiyat, pazarKod)} · ${k.pct(gercekDus)}`
+        : (farkPct >= 3 ? `${paraBicimle(u.fiyat, pazarKod)} · ${k.farkPct(farkPct)}` : paraBicimle(u.fiyat, pazarKod));
 
       etiket.append(cb, ad, deg);
       kap.appendChild(etiket);
