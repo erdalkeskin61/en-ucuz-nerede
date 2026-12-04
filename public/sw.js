@@ -12,9 +12,8 @@
  *  - Görseller/vendor kütüphanesi: cache-first (nadiren değişir, bant genişliği önemli).
  *  - `/api/*`: hiç önbelleklenmez.
  */
-const SURUM = 'eun-v20';
+const SURUM = 'eun-v21';
 const KABUK_DOSYALARI = [
-  '/',
   '/style.css',
   '/app.js',
   '/tarayici.js',
@@ -68,21 +67,47 @@ self.addEventListener('fetch', (event) => {
   // API ve iş uçları: her zaman ağ (fiyat bayatlamasın)
   if (url.pathname.startsWith('/api/')) return;
 
-  // Kod/HTML: network-first (disk önbelleğinden eski HTML gelmesin diye no-cache)
-  if (tazeOlmali(url.pathname) || istek.mode === 'navigate') {
-    const agIstegi = istek.mode === 'navigate'
-      ? new Request(istek.url, { cache: 'no-cache', credentials: istek.credentials })
-      : istek;
+  // Sayfa gezintisi (navigate): redirect: 'manual' ZORUNLU!
+  // Aksi halde sunucunun 302 dil yönlendirmesi (`/` → `/en`) SW içinde izlenip
+  // `redirected: true` döner ve Chrome `ERR_FAILED` ile sayfayı düşürür.
+  if (istek.mode === 'navigate') {
+    const agIstegi = new Request(istek.url, {
+      cache: 'no-cache',
+      credentials: istek.credentials,
+      redirect: 'manual',
+    });
     event.respondWith(
       fetch(agIstegi)
         .then((yanit) => {
-          if (yanit && yanit.status === 200) {
+          if (yanit && yanit.status === 200 && !yanit.redirected && yanit.type === 'basic') {
             const kopya = yanit.clone();
             caches.open(SURUM).then(c => c.put(istek, kopya)).catch(() => {});
           }
           return yanit;
         })
-        .catch(() => caches.match(istek).then(r => r || caches.match('/'))),
+        .catch(() => caches.match(istek).then((r) => {
+          if (r && !r.redirected) return r;
+          return new Response(
+            '<!doctype html><html lang="tr"><meta charset="utf-8"><title>Bağlantı geçici olarak kesildi — Baskı Hesap</title><body style="font-family:system-ui,sans-serif;padding:40px 20px;text-align:center;color:#0f172a"><h2>Bağlantı geçici olarak kesildi</h2><p>Sunucuya şu an erişilemedi. Lütfen sayfayı yenileyin.</p><button onclick="location.reload()" style="padding:10px 18px;border-radius:8px;border:1px solid #cbd5e1;cursor:pointer;font-weight:600">Sayfayı Yenile</button></body></html>',
+            { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
+          );
+        })),
+    );
+    return;
+  }
+
+  // Kod/CSS/JSON: network-first (disk önbelleğinden eski dosya gelmesin)
+  if (tazeOlmali(url.pathname)) {
+    event.respondWith(
+      fetch(istek)
+        .then((yanit) => {
+          if (yanit && yanit.status === 200 && !yanit.redirected) {
+            const kopya = yanit.clone();
+            caches.open(SURUM).then(c => c.put(istek, kopya)).catch(() => {});
+          }
+          return yanit;
+        })
+        .catch(() => caches.match(istek).then(r => r || new Response('', { status: 503 }))),
     );
     return;
   }
@@ -92,13 +117,13 @@ self.addEventListener('fetch', (event) => {
     caches.match(istek).then((onbellek) => {
       const agdan = fetch(istek)
         .then((yanit) => {
-          if (yanit && yanit.status === 200) {
+          if (yanit && yanit.status === 200 && !yanit.redirected) {
             const kopya = yanit.clone();
             caches.open(SURUM).then(c => c.put(istek, kopya)).catch(() => {});
           }
           return yanit;
         })
-        .catch(() => onbellek);
+        .catch(() => onbellek || new Response('', { status: 504 }));
       return onbellek || agdan;
     }),
   );

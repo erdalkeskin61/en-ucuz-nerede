@@ -1569,6 +1569,13 @@ app.get(Object.keys(GUVEN_YONLENDIRME_HARITASI), (req, res) => {
   return res.redirect(301, GUVEN_YONLENDIRME_HARITASI[temiz] || '/en/about');
 });
 
+// Service Worker her zaman taze çekilsin (eski SW'nin ERR_FAILED takılmasını önler)
+app.get('/sw.js', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.setHeader('Service-Worker-Allowed', '/');
+  res.sendFile(path.join(__dirname, 'public', 'sw.js'));
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 // ---- İş (job) yönetimi: SQLite kalıcı kuyruk + canlı önbellek (2026-10-29) ----
