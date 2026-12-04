@@ -70,7 +70,7 @@ function canliKarsilastirmaKutusu(solUrun, sagUrun, solBaslik, sagBaslik, solSor
       <div class="seo-mini-fiyat">${fiyatMetin}</div>
       <div class="seo-mini-alt">${altMetin}</div>
       <div class="seo-butonlar" style="margin-top:auto">
-        <a class="seo-cta" style="padding:8px 14px;font-size:13px" href="${htmlKacis(detayHref)}">${u ? 'Tüm Teklifleri Gör' : 'Canlı Tara'}</a>
+        <a class="seo-cta" style="padding:8px 14px;font-size:13px" href="${htmlKacis(detayHref)}"${u ? '' : ' rel="nofollow"'}>${u ? 'Tüm Teklifleri Gör' : 'Canlı Tara'}</a>
         ${u?.enUcuzUrl ? `<a class="seo-cta ikincil" style="padding:8px 12px;font-size:13px" href="${htmlKacis(u.enUcuzUrl)}" target="_blank" rel="noopener sponsored nofollow">Mağaza ↗</a>` : ''}
       </div>
     </div>`;
@@ -210,7 +210,7 @@ function yaziciKarsilastirmaOlustur(tanim, tumUrunler, tabanUrl) {
         <p style="margin:0 0 12px;font-size:14px;color:var(--gri-metin);line-height:1.55">Çok renkli ünite (AMS / AMS Lite / CFS) almayı düşünenlerin en büyük sorusu “Modeli bölmeden nasıl çok renkli baskı hazırlarım?”dır. <b>Hi3D</b>, modeli bölmeden fiziksel çok renkli baskıya uygun çıktı üretmeye odaklanır; renk değişiminde kule (purge) payı için +%15–25 ek filament bütçelemek ve 3–4 rengi <a href="/sepet.html">Akıllı Sepet</a> üzerinden tek kargoda birleştirmek maliyeti düşürür.</p>
         <div class="seo-butonlar">
           <a class="seo-cta" href="/rehber/meshy-vs-hi3d-3d-baski-maliyeti">🤖 Çok Renkli Maliyet &amp; Purge Rehberi →</a>
-          <a class="seo-cta ikincil" href="/?url=eSUN%20PLA%2B">🌈 Çok Renkli PLA+ Ara →</a>
+          <a class="seo-cta ikincil" href="/?url=eSUN%20PLA%2B" rel="nofollow">🌈 Çok Renkli PLA+ Ara →</a>
           <a class="seo-cta ikincil" href="/sepet.html">🧺 3–4 Renk Filament Sepetle →</a>
           <a class="seo-cta ikincil" href="${htmlKacis(aiLink.hi3dUrl)}" target="_blank" rel="${hi3dRel}" data-afiliye-site="hi3d">Hi3D Çok Renkli Yaklaşımını İncele ↗${hi3dPromo}</a>
         </div>
@@ -1800,8 +1800,8 @@ export function globalRehberDiziniHtml(dil = 'en', tabanUrl = '', tumUrunler = [
       <div class="rehber-canli-band">${htmlKacis(canliSatir)}</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">
         ${g.detayYolu ? `<a class="rehber-cta" href="${htmlKacis(g.detayYolu)}">${htmlKacis(k.cta)}</a>` : ''}
-        <a class="rehber-cta" href="${htmlKacis(araLinkA)}">${htmlKacis(g.urunA)} →</a>
-        <a class="rehber-cta" href="${htmlKacis(araLinkB)}">${htmlKacis(g.urunB)} →</a>
+        <a class="rehber-cta" href="${htmlKacis(araLinkA)}" rel="nofollow">${htmlKacis(g.urunA)} →</a>
+        <a class="rehber-cta" href="${htmlKacis(araLinkB)}" rel="nofollow">${htmlKacis(g.urunB)} →</a>
       </div>
     </article>`;
   }).join('');

@@ -477,7 +477,7 @@ function modelKartHtml(m, kod, tumUrunler, tabanUrl) {
 
   const detayBtn = canli?.yol
     ? `<a class="seo-cta ikincil" style="padding:8px 12px;font-size:13px" href="${htmlKacis(canli.yol)}">${htmlKacis(ui.liveSearch)}</a>`
-    : `<a class="seo-cta ikincil" style="padding:8px 12px;font-size:13px" href="${htmlKacis(aramaHref)}">${htmlKacis(ui.liveSearch)}</a>`;
+    : `<a class="seo-cta ikincil" style="padding:8px 12px;font-size:13px" href="${htmlKacis(aramaHref)}" rel="nofollow">${htmlKacis(ui.liveSearch)}</a>`;
 
   return `<div class="seo-mini-kart" style="gap:10px">
     <div class="seo-mini-ad">${htmlKacis(m.ad)}</div>

@@ -24,6 +24,22 @@ Allow: /fr
 Allow: /fr/
 Allow: /ja
 Allow: /ja/
+# Yönetici paneli, API ve dinamik arama sorguları (tarama bütçesi koruması)
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /admin/
+Disallow: /api/
+Disallow: /api/compare/
+Disallow: /api/oneri/
+Disallow: /api/sepet/
+Disallow: /api/gorsel/
+Disallow: /api/barkod/
+Disallow: /*?url=
+Disallow: /*?sorgu=
+Disallow: /sepet-paylas
+Disallow: /borsa-kart.html
+Disallow: /widget
+Disallow: /widget-demo.html
 
 # Yapay zekâ arama ve indeksleme botları (GEO)
 User-agent: OAI-SearchBot
@@ -33,6 +49,8 @@ Allow: /llms-full.txt
 Allow: /borsa
 Disallow: /admin
 Disallow: /api/
+Disallow: /*?url=
+Disallow: /*?sorgu=
 Disallow: /widget
 Disallow: /sepet-paylas
 Disallow: /borsa-kart.html
@@ -44,6 +62,8 @@ Allow: /llms-full.txt
 Allow: /borsa
 Disallow: /admin
 Disallow: /api/
+Disallow: /*?url=
+Disallow: /*?sorgu=
 Disallow: /widget
 Disallow: /sepet-paylas
 Disallow: /borsa-kart.html
@@ -55,6 +75,8 @@ Allow: /llms-full.txt
 Allow: /borsa
 Disallow: /admin
 Disallow: /api/
+Disallow: /*?url=
+Disallow: /*?sorgu=
 Disallow: /widget
 Disallow: /sepet-paylas
 Disallow: /borsa-kart.html
@@ -66,6 +88,8 @@ Allow: /llms-full.txt
 Allow: /borsa
 Disallow: /admin
 Disallow: /api/
+Disallow: /*?url=
+Disallow: /*?sorgu=
 Disallow: /widget
 Disallow: /sepet-paylas
 Disallow: /borsa-kart.html
@@ -77,6 +101,8 @@ Allow: /llms-full.txt
 Allow: /borsa
 Disallow: /admin
 Disallow: /api/
+Disallow: /*?url=
+Disallow: /*?sorgu=
 Disallow: /widget
 Disallow: /sepet-paylas
 Disallow: /borsa-kart.html
@@ -88,6 +114,8 @@ Allow: /llms-full.txt
 Allow: /borsa
 Disallow: /admin
 Disallow: /api/
+Disallow: /*?url=
+Disallow: /*?sorgu=
 Disallow: /widget
 Disallow: /sepet-paylas
 Disallow: /borsa-kart.html
@@ -99,27 +127,10 @@ Allow: /llms-full.txt
 Allow: /borsa
 Disallow: /admin
 Disallow: /api/
+Disallow: /*?url=
+Disallow: /*?sorgu=
 Disallow: /widget
 Disallow: /sepet-paylas
 Disallow: /borsa-kart.html
-
-# Yönetici paneli (kimlik doğrulamalı, dizine girmemeli)
-Disallow: /admin
-Disallow: /admin.html
-Disallow: /admin/
-
-# API uçları (JSON; HTML olarak indekslenmesi zararlı)
-Disallow: /api/
-
-# Kısa ömürlü iş akışları ve paylaşım linkleri
-Disallow: /api/compare/
-Disallow: /api/oneri/
-Disallow: /api/sepet/
-Disallow: /api/gorsel/
-Disallow: /api/barkod/
-Disallow: /sepet-paylas
-Disallow: /borsa-kart.html
-Disallow: /widget
-Disallow: /widget-demo.html
 
 Sitemap: https://baskihesap.tech/sitemap.xml

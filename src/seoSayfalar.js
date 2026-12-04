@@ -1415,7 +1415,8 @@ function seoUrunKartiHtml(u, gizli = false, dil = 'tr') {
   const kartYol = (kod !== 'tr' && String(u.yol || '').startsWith('/urun/'))
     ? `/${kod}${u.yol}`
     : (u.yol || `/${kod}?url=${encodeURIComponent(u.sorgu || u.ad || '')}`);
-  return `<a class="seo-urun-kart${gizli ? ' gizli-katalog-kart' : ''}"${gizli ? ' hidden' : ''} href="${htmlKacis(kartYol)}" data-urun-ad="${htmlKacis(`${u.ad} ${u.enUcuzSite || ''}`.toLowerCase())}">
+  const kartRel = kartYol.includes('?url=') ? ' rel="nofollow"' : '';
+  return `<a class="seo-urun-kart${gizli ? ' gizli-katalog-kart' : ''}"${gizli ? ' hidden' : ''} href="${htmlKacis(kartYol)}"${kartRel} data-urun-ad="${htmlKacis(`${u.ad} ${u.enUcuzSite || ''}`.toLowerCase())}">
     <div class="seo-urun-ust">
       ${gorselHtml}
       <div class="seo-mini-ad">${htmlKacis(u.ad)}</div>
@@ -1844,7 +1845,7 @@ function cokRenkliUrunBolumuHtml(urun, kat, dil) {
     <p style="margin:0 0 12px;font-size:14px;color:var(--gri-metin);line-height:1.55">${kopya.metin}</p>
     <div class="seo-butonlar">
       <a class="seo-cta" href="${htmlKacis(plaKatYol)}">${kopya.ctaPla}</a>
-      <a class="seo-cta ikincil" href="${htmlKacis(canliCokRenkAraYol)}">🌈 ${dil === 'tr' ? 'Çok Renkli PLA+ Ara' : (dil === 'fr' ? 'Comparer PLA+ Couleurs' : (dil === 'ja' ? '多色向けPLA+比較' : 'Search PLA+ Colors'))} →</a>
+      <a class="seo-cta ikincil" href="${htmlKacis(canliCokRenkAraYol)}" rel="nofollow">🌈 ${dil === 'tr' ? 'Çok Renkli PLA+ Ara' : (dil === 'fr' ? 'Comparer PLA+ Couleurs' : (dil === 'ja' ? '多色向けPLA+比較' : 'Search PLA+ Colors'))} →</a>
       <a class="seo-cta ikincil" href="${htmlKacis(nav.sepet)}">${kopya.ctaSepet}</a>
       <a class="seo-cta ikincil" href="${htmlKacis(rehberYol)}">${kopya.ctaRehber}</a>
       <a class="seo-cta ikincil" href="${htmlKacis(maliyetYol)}">🧮 ${dil === 'tr' ? 'Hesapla' : (dil === 'fr' ? 'Calculateur' : (dil === 'ja' ? '原価試算' : 'Cost Calculator'))} →</a>
@@ -2063,7 +2064,7 @@ export function urunSayfasiHtml(urun, tabanUrl, tumUrunler = [], opts = {}) {
       </div>
       ${ozetHtml}
       <div class="seo-butonlar">
-        <a class="seo-cta" href="${htmlKacis(canliTaraUrl)}">⚡ ${htmlKacis(sz.buton.canliTara)}</a>
+        <a class="seo-cta" href="${htmlKacis(canliTaraUrl)}" rel="nofollow">⚡ ${htmlKacis(sz.buton.canliTara)}</a>
         ${urun.enUcuzUrl ? `<a class="seo-cta ikincil" href="${htmlKacis(urun.enUcuzUrl)}" target="_blank" rel="noopener sponsored nofollow">${htmlKacis(t(dil, 'buton.enUcuzMagaza', { site: urun.enUcuzSite || '' }))}</a>` : ''}
         ${globalCreality ? `<a class="seo-cta ikincil" href="${htmlKacis(globalCreality.url)}" target="_blank" rel="noopener sponsored nofollow" data-afiliye-site="creality">🌍 ${htmlKacis(sz.baslik.globalCrealityBaslik)} ↗</a>` : ''}
       </div>

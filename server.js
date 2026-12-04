@@ -236,6 +236,9 @@ app.use((req, res, next) => {
     || req.path === '/borsa-kart.html'
   ) {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  } else if (req.query && (req.query.url || req.query.sorgu)) {
+    // Dinamik arama parametresi (?url=... / ?sorgu=...) dizine eklenmemeli; kanonik kök korunur.
+    res.setHeader('X-Robots-Tag', 'noindex, follow');
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') return next();
 
