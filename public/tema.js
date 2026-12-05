@@ -135,3 +135,108 @@
     }
   });
 })();
+
+/**
+ * 👥 Hafif ziyaretçi & tıklama izleyici (2026-12-05).
+ * Admin sayfaları hariç tüm sayfalarda anonim `Z-XXXXXX` kimliğiyle tıklamaları
+ * `POST /api/izleme` ucuna sendBeacon ile (sayfayı yavaşlatmadan) iletir.
+ */
+(function ziyaretciIzle() {
+  try {
+    const yol = String(location.pathname || '/');
+    if (yol.startsWith('/admin') || yol.startsWith('/widget')) return;
+
+    const vidOku = () => {
+      const m = document.cookie.match(/(?:^|;\s*)bh_vid=(Z-[A-Z0-9]{6,12})/i);
+      if (m) return m[1].toUpperCase();
+      try {
+        const ls = localStorage.getItem('bh_vid');
+        if (ls && /^Z-[A-Z0-9]{6,12}$/i.test(ls)) return ls.toUpperCase();
+      } catch { /* kapalı */ }
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let kod = 'Z-';
+      const arr = new Uint8Array(6);
+      (window.crypto || { getRandomValues: (a) => a.forEach((_, i) => { a[i] = Math.floor(Math.random() * 256); }) }).getRandomValues(arr);
+      for (let i = 0; i < arr.length; i++) kod += chars[arr[i] % chars.length];
+      document.cookie = `bh_vid=${kod}; path=/; max-age=15552000; SameSite=Lax`;
+      try { localStorage.setItem('bh_vid', kod); } catch { /* kapalı */ }
+      return kod;
+    };
+
+    const vid = vidOku();
+    const dil = (document.documentElement.getAttribute('lang') || 'tr').toLowerCase().slice(0, 2);
+
+    const gonder = (veri) => {
+      const govde = JSON.stringify({
+        vid,
+        yol: String(location.pathname || '/'),
+        dil,
+        ref: document.referrer || '',
+        ...veri,
+      });
+      if (navigator.sendBeacon) {
+        const ok = navigator.sendBeacon('/api/izleme', new Blob([govde], { type: 'text/plain;charset=UTF-8' }));
+        if (ok) return;
+      }
+      fetch('/api/izleme', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: govde,
+        keepalive: true,
+        credentials: 'same-origin',
+      }).catch(() => {});
+    };
+
+    gonder({ tur: 'sayfa' });
+
+    let sonTikAnahtar = '';
+    let sonTikTs = 0;
+
+    document.addEventListener('click', (e) => {
+      const el = e.target?.closest?.('a, button, [role="tab"]');
+      if (!el || el.id === 'temaDegistir') return;
+
+      const tag = el.tagName.toLowerCase();
+      const href = tag === 'a' ? (el.getAttribute('href') || '') : '';
+      const siteId = el.getAttribute('data-afiliye-site') || '';
+
+      let disLink = false;
+      if (href && /^https?:\/\//i.test(href)) {
+        try { disLink = new URL(href).origin !== location.origin; } catch { disLink = false; }
+      }
+      const magazaMi = Boolean(siteId) || disLink || href.startsWith('/yonlendir') || href.startsWith('/api/sponsor/tikla/');
+      const tur = magazaMi ? 'magaza' : (tag === 'button' || el.getAttribute('role') === 'tab' ? 'buton' : 'tiklama');
+
+      // Kart tıklamalarında ürün + mağaza adını temiz çıkar
+      let etiket = '';
+      const vitrinAd = el.querySelector?.('.vitrin-urun, .seo-mini-ad');
+      const vitrinMag = el.querySelector?.('.vitrin-magaza, .seo-urun-etiket');
+      if (vitrinAd) {
+        etiket = `${vitrinAd.textContent.trim()}${vitrinMag ? ' — ' + vitrinMag.textContent.trim() : ''}`;
+      } else {
+        etiket = el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || '';
+      }
+      etiket = etiket.replace(/\s+/g, ' ').trim().slice(0, 110);
+      const hedef = href || el.id || el.getAttribute('data-vitrin-kategori') || el.getAttribute('data-vitrin-sirala') || el.getAttribute('data-sablon') || '';
+      if (!etiket && !hedef) return;
+
+      const simdi = Date.now();
+      const anahtar = `${tur}|${etiket}|${hedef}`;
+      if (anahtar === sonTikAnahtar && (simdi - sonTikTs) < 400) return;
+      sonTikAnahtar = anahtar;
+      sonTikTs = simdi;
+
+      gonder({ tur, etiket, hedef: String(hedef).slice(0, 240), siteId: siteId || undefined });
+    }, { capture: true, passive: true });
+
+    document.addEventListener('submit', (e) => {
+      const form = e.target;
+      if (!form || !form.querySelector) return;
+      const inp = form.querySelector('input[type="search"], input[name="url"], input#urlInput, input#urunAramaInput');
+      const metin = String(inp?.value || '').trim();
+      if (metin.length >= 2) {
+        gonder({ tur: 'arama', etiket: metin.slice(0, 110), hedef: 'arama' });
+      }
+    }, { capture: true, passive: true });
+  } catch { /* izleme hatası sayfayı etkilemez */ }
+})();

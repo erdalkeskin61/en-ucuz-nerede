@@ -96,6 +96,9 @@ import {
 } from './src/whatsappKanal.js';
 import { slicerApiBagla } from './src/slicerApi.js';
 import { hizSiniri, hizSiniriDurumu, loopbackMuafMi } from './src/hizSiniri.js';
+import {
+  olayKaydet, ziyaretciRaporu, ziyaretciDetay, bugunOzet, ziyaretciKimligiCoz,
+} from './src/ziyaretciAnalitik.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -127,6 +130,37 @@ const TRUST_PROXY = (() => {
 app.set('trust proxy', TRUST_PROXY);
 
 app.use(express.json({ limit: '1mb' }));
+app.use(express.text({ type: 'text/plain', limit: '4kb' }));
+
+// 👥 Hafif sunucu tarafı sayfa ziyareti kaydı (JS/sendBeacon kapalı olsa bile tekil ziyaretçi sayılır)
+const IZLEME_STATIK_RE = /\.(?:js|css|png|jpe?g|webp|svg|ico|json|xml|txt|woff2?|ttf|map|stl)$/i;
+app.use((req, res, next) => {
+  if (req.method !== 'GET') return next();
+  const p = String(req.path || '/');
+  if (
+    p.startsWith('/api/')
+    || p.startsWith('/admin')
+    || p.startsWith('/widget')
+    || p === '/sw.js'
+    || p === '/robots.txt'
+    || p.startsWith('/sitemap')
+    || p.startsWith('/llms')
+    || IZLEME_STATIK_RE.test(p)
+  ) return next();
+  const accept = String(req.headers.accept || '');
+  if (accept && !accept.includes('text/html') && !accept.includes('*/*')) return next();
+
+  const { ziyaretciId, cerezden } = ziyaretciKimligiCoz(req);
+  if (!cerezden) {
+    res.append('Set-Cookie', `bh_vid=${ziyaretciId}; Path=/; Max-Age=15552000; SameSite=Lax`);
+  }
+  res.on('finish', () => {
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      olayKaydet(req, { tur: 'sayfa', yol: p, vid: ziyaretciId });
+    }
+  });
+  next();
+});
 
 /* ---- 🗄️ API önbellek disiplini (2026-11-18) -----------------------------
  * Cloudflare, `Cache-Control` başlığı olmayan yanıtları bazen "yumuşak
@@ -367,6 +401,8 @@ if (config.erisimAnahtari) {
     // 📊 Ana sayfa canlı borsa vitrini: yalnızca herkese açık fiyat alanları
     // döner (token/sohbet/PID yok). Ziyaretçi anahtar girmeden piyasayı görür.
     if (req.method === 'GET' && req.path === '/api/vitrin') return next();
+    // 👥 Anonim ziyaretçi & tıklama telemetrisi (yalnızca yazma, kişisel veri yok)
+    if (req.method === 'POST' && req.path === '/api/izleme') return next();
     // 🔌 Widget: harici bloglara gömülür ve ziyaretçi anahtarı olamaz.
     // Yalnızca herkese açık fiyat alanları döner (token/PID/sohbet yok).
     if (req.method === 'GET' && req.path === '/api/widget') return next();
@@ -469,6 +505,7 @@ app.get('/api/admin/ozet', adminGerekli, (req, res) => {
       walMb: db.walMb,
       firsat: { etkin: Boolean(firsat.ayar?.enabled), bugun: firsat.bugun || 0 },
       radar: { etkin: Boolean(radar.ayar?.enabled), katalogSayisi: (radar.katalog || []).length },
+      ziyaret: bugunOzet(),
       katalog: (() => {
         // 🗂️ Mağaza katalog indeksi (2026-11-17): panel KPI'ları için hafif özet.
         const kd = katalogSyncDurumu();
@@ -492,6 +529,61 @@ app.get('/api/admin/ozet', adminGerekli, (req, res) => {
         }
       })(),
     });
+  } catch (e) {
+    res.status(500).json({ ok: false, hata: String(e.message || e) });
+  }
+});
+
+/* ------------------------------------------------------------------ */
+/* 👥 Ziyaretçi & Tıklama Analitiği (2026-12-05)                       */
+/* ------------------------------------------------------------------ */
+
+/** POST /api/izleme — hafif tıklama/sayfa olayı kaydı (sendBeacon uyumlu). */
+app.post('/api/izleme', (req, res) => {
+  try {
+    let govde = req.body;
+    if (typeof govde === 'string') {
+      try { govde = JSON.parse(govde); } catch { govde = {}; }
+    }
+    if (!govde || typeof govde !== 'object') govde = {};
+    const { ziyaretciId, cerezden } = ziyaretciKimligiCoz(req, govde.vid);
+    if (!cerezden) {
+      res.append('Set-Cookie', `bh_vid=${ziyaretciId}; Path=/; Max-Age=15552000; SameSite=Lax`);
+    }
+    olayKaydet(req, {
+      vid: ziyaretciId,
+      tur: govde.tur,
+      yol: govde.yol,
+      hedef: govde.hedef,
+      etiket: govde.etiket,
+      siteId: govde.siteId,
+      ref: govde.ref,
+      dil: govde.dil,
+    });
+  } catch { /* telemetri asla hata dönmez */ }
+  res.status(204).end();
+});
+
+/** GET /api/admin/ziyaretciler → günlük tekil ziyaretçiler, tıklama istatistikleri ve trend. */
+app.get('/api/admin/ziyaretciler', adminGerekli, (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const gun = req.query.gun ? String(req.query.gun) : null;
+    const gunSayisi = Number(req.query.gunSayisi) || 14;
+    const botDahil = req.query.bot === '1' || req.query.bot === 'true';
+    res.json(ziyaretciRaporu({ gun, gunSayisi, botDahil }));
+  } catch (e) {
+    res.status(500).json({ ok: false, hata: String(e.message || e) });
+  }
+});
+
+/** GET /api/admin/ziyaretciler/:id → tekil ziyaretçinin seçili gündeki tıklama ve sayfa akışı. */
+app.get('/api/admin/ziyaretciler/:id', adminGerekli, (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const detay = ziyaretciDetay(req.params.id, req.query.gun ? String(req.query.gun) : null);
+    if (!detay) return res.status(400).json({ ok: false, hata: 'Geçersiz ziyaretçi kimliği' });
+    res.json(detay);
   } catch (e) {
     res.status(500).json({ ok: false, hata: String(e.message || e) });
   }
