@@ -64,6 +64,11 @@ const BEKLENEN = {
   egcteknoloji: { fee: 139.99, freeOver: 2500 },
   bizimhangar: { fee: 150, freeOver: 2500 },
   polimer3d: { fee: 140, freeOver: 2000 },
+  // 2026-12-06 kullanıcı bildirimi
+  '3dortgen': { fee: 170, freeOver: 2000 },
+  porima3d: { fee: 300, freeOver: 1500 },
+  '3dteknomarket': { fee: 100, freeOver: 1500 },
+  matersan: { fee: 159.99, freeOver: 2000 },
 };
 for (const [site, b] of Object.entries(BEKLENEN)) {
   const k = SITE_KARGO_VARSAYILANLARI[site];

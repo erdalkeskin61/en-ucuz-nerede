@@ -113,15 +113,13 @@ function temizle(html) {
  * verebiliyor — bkz. temizle()).
  */
 export const SITE_KARGO_VARSAYILANLARI = {
-  // 2026-11-03: porima3d.com (Shopify). Ücretsiz kargo eşiği sitenin kendi
-  // temasından okundu (free-shipping-bar data-threshold="150000" → 1.500 TL).
-  // Eşik ALTINDA kargo ücreti sitede YAYIMLANMIYOR → uydurulmaz (fee:null):
-  // sepet/ödeme adımında hesaplanıyor. Bu yüzden toplama kargo eklenmez.
+  // 2026-11-03 → 2026-12-06 (kullanıcı bildirimi): porima3d.com
+  // 1.500 TL altı 300 TL kargo, 1.500 TL ve üzeri ücretsiz.
   'porima3d': {
-    fee: null,
+    fee: 300,
     freeOver: 1500,
     applies: true,
-    note: '1.500 TL üzeri ücretsiz kargo · altında kargo ücreti ödeme adımında hesaplanır',
+    note: 'Kargo 300 TL · 1.500 TL ve üzeri ücretsiz',
   },
   // 2026-11-23: rfturkiye.com (Shopify). Ücretsiz kargo eşiği sitenin kendi
   // sepet çekmecesinden okundu (free-shipping-bar "2,000.00TL").
@@ -403,6 +401,25 @@ export const SITE_KARGO_VARSAYILANLARI = {
     freeOver: 2000,
     applies: true,
     note: 'Kargo 140 TL · 2.000 TL ve üzeri ücretsiz',
+  },
+  // ---- 2026-12-06 (kullanıcı bildirimi) ----
+  '3dortgen': {
+    fee: 170,
+    freeOver: 2000,
+    applies: true,
+    note: 'Kargo 170 TL · 2.000 TL ve üzeri ücretsiz',
+  },
+  '3dteknomarket': {
+    fee: 100,
+    freeOver: 1500,
+    applies: true,
+    note: 'Kargo 100 TL · 1.500 TL ve üzeri ücretsiz',
+  },
+  'matersan': {
+    fee: 159.99,
+    freeOver: 2000,
+    applies: true,
+    note: 'Kargo 159,99 TL · 2.000 TL ve üzeri ücretsiz',
   },
 };
 

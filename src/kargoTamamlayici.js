@@ -25,9 +25,9 @@ export const VARSAYILAN_ANAHTARLAR = ['pil', 'kalem', 'ıslak mendil', 'etiket']
 export const UC_BOYUTLU_ANAHTARLAR = ['nozzle', 'silikon çorap', 'ptfe', 'termistör', 'baskı yapıştırıcı', 'spatula'];
 
 export const UC_BOYUTLU_SITELER = new Set([
-  '3dcim', '3dmarketim', '3dprinterankara', '3dultra', 'deneystore',
+  '3dcim', '3dmarketim', '3dortgen', '3dprinterankara', '3dteknomarket', '3dultra', 'deneystore',
   'filamentdepom', 'filamentmarketim', 'filamentsan', 'filamentvakti',
-  'fixx3d', 'makerfabrika', 'porima3d', 'print3d', 'pusula3d',
+  'fixx3d', 'makerfabrika', 'matersan', 'porima3d', 'print3d', 'pusula3d',
   'robitshop', 'robomer', 'robolinkmarket', 'robotistan', 'samm',
   'teknikfilament3d', 'tou3d', 'ventatek',
 ]);
