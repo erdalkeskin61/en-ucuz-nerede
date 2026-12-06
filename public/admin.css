@@ -799,6 +799,138 @@ html[data-theme="dark"] .admin-olay-tur.arama { color: #c4b5fd; }
   margin-top: 0;
 }
 
+.admin-gun-hizli {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.admin-ziyaret-grafik-izgara {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 12px;
+}
+
+.admin-saatlik-kap {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(10px, 1fr));
+  gap: 3px;
+  align-items: end;
+  min-height: 118px;
+  padding-top: 6px;
+  overflow-x: auto;
+}
+
+.admin-saat-sutun {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.admin-saat-sayi {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--metin);
+  min-height: 11px;
+  line-height: 1;
+}
+
+.admin-saat-cubuk-kap {
+  width: 100%;
+  height: 68px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.admin-saat-cubuk {
+  width: 100%;
+  min-height: 3px;
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(180deg, #10b981, #059669);
+  opacity: 0.78;
+}
+
+.admin-saat-sutun.simdi .admin-saat-cubuk {
+  background: linear-gradient(180deg, #f59e0b, #d97706);
+  opacity: 1;
+}
+
+.admin-saat-cubuk.sifir {
+  background: var(--cizgi-koyu);
+  opacity: 0.32;
+}
+
+.admin-saat-etiket {
+  font-size: 9.5px;
+  color: var(--gri-metin);
+  min-height: 12px;
+  line-height: 1;
+}
+
+.admin-kisi-no {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--metin);
+  margin-right: 4px;
+}
+
+.admin-dogrulama-rozet {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 6px;
+  margin-left: 4px;
+}
+
+.admin-dogrulama-rozet.ok {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+.admin-dogrulama-rozet.supheli {
+  background: rgba(245, 158, 11, 0.15);
+  color: #b45309;
+}
+
+.admin-dogrulama-rozet.siz {
+  background: rgba(37, 99, 235, 0.14);
+  color: #1d4ed8;
+}
+
+html[data-theme="dark"] .admin-dogrulama-rozet.ok { color: #6ee7b7; }
+html[data-theme="dark"] .admin-dogrulama-rozet.supheli { color: #fcd34d; }
+html[data-theme="dark"] .admin-dogrulama-rozet.siz { color: #93c5fd; }
+
+.admin-canli-akis {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-canli-oge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--zemin-2);
+  border: 1px solid var(--cizgi);
+}
+
+.admin-canli-kim {
+  font-weight: 600;
+  color: var(--metin);
+}
+
 @media (max-width: 640px) {
   .admin-sekme-btn {
     flex: 1 1 auto;
@@ -809,5 +941,8 @@ html[data-theme="dark"] .admin-olay-tur.arama { color: #c4b5fd; }
   .admin-ziyaret-ara {
     min-width: 100%;
     max-width: none;
+  }
+  .admin-ziyaret-grafik-izgara {
+    grid-template-columns: 1fr;
   }
 }

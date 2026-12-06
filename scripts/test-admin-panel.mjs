@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { dbBaglantisi } from '../src/store.js';
 
 const ROOT = process.cwd();
 let gecti = 0;
@@ -95,10 +96,10 @@ test('Admin paneli noindex/nofollow, giriş kapısı, KPI ve 4 sekmeyi içermeli
   assert.ok(adminHtml.includes('id="adminCikisBtn"'), '#adminCikisBtn eksik');
   assert.ok(adminHtml.includes('id="adminIcerik"'), '#adminIcerik eksik');
 
-  for (const kpi of ['kpiSaglik', 'kpiAfiliye', 'kpiSponsor', 'kpiOtonom', 'kpiDb']) {
+  for (const kpi of ['kpiZiyaret', 'kpiSaglik', 'kpiAfiliye', 'kpiSponsor', 'kpiOtonom', 'kpiDb']) {
     assert.ok(adminHtml.includes(`id="${kpi}"`), `KPI kartı eksik: ${kpi}`);
   }
-  for (const sekme of ['gelir', 'radar', 'botlar', 'sistem']) {
+  for (const sekme of ['ziyaret', 'gelir', 'radar', 'botlar', 'sistem']) {
     assert.ok(adminHtml.includes(`data-admin-sekme="${sekme}"`), `Sekme butonu eksik: ${sekme}`);
     assert.ok(adminHtml.includes(`data-admin-panel="${sekme}"`), `Sekme paneli eksik: ${sekme}`);
   }
@@ -206,6 +207,13 @@ try {
       body: JSON.stringify({ site: 'bilinmeyen_test_site' }),
     });
     assert.equal(tiklaRes.status, 204);
+
+    const izlemeRes = await fetch(`${BASE}/api/izleme`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tur: 'sayfa', yol: '/', vid: 'Z-ADMINT', ekran: '1280x720' }),
+    });
+    assert.equal(izlemeRes.status, 204);
   });
 
   await asyncTest('Yetkisiz isteklerde yönetici uçları 401 döndürmeli', async () => {
@@ -221,6 +229,7 @@ try {
       '/api/afiliye/tikla',
       '/api/admin/ozet',
       '/api/admin/sponsor-rapor',
+      '/api/admin/ziyaretciler',
       '/api/kredi',
       '/api/db/bakim',
     ];
@@ -259,10 +268,16 @@ try {
     const oturumOk = await fetch(`${BASE}/api/admin/oturum`, { headers: { Cookie: cookieHeader } });
     assert.equal((await oturumOk.json()).yetkili, true);
 
-    for (const yol of ['/api/admin/ozet', '/api/settings', '/api/afiliye', '/api/admin/sponsor-rapor', '/api/db/bakim']) {
+    for (const yol of ['/api/admin/ozet', '/api/admin/ziyaretciler', '/api/settings', '/api/afiliye', '/api/admin/sponsor-rapor', '/api/db/bakim']) {
       const r = await fetch(`${BASE}${yol}`, { headers: { Cookie: cookieHeader } });
       assert.equal(r.status, 200, `Yetkili GET ${yol} 200 dönmedi (aldı: ${r.status})`);
     }
+
+    const ziyaret = await (await fetch(`${BASE}/api/admin/ziyaretciler`, { headers: { Cookie: cookieHeader } })).json();
+    assert.equal(ziyaret.ok, true);
+    assert.equal(ziyaret.saatlikDagilim?.length, 24);
+    assert.equal(ziyaret.gunlukTrend?.length, 14);
+    assert.ok(Array.isArray(ziyaret.canliAkis));
 
     const ozet = await (await fetch(`${BASE}/api/admin/ozet`, { headers: { Cookie: cookieHeader } })).json();
     assert.equal(ozet.ok, true);
@@ -282,6 +297,11 @@ try {
   if (proc && proc.exitCode === null) {
     proc.kill();
   }
+  try {
+    const db = dbBaglantisi();
+    db.prepare('DELETE FROM ziyaretci_olay WHERE ziyaretciId = ?').run('Z-ADMINT');
+    db.prepare('DELETE FROM ziyaretci_oturum WHERE ziyaretciId = ?').run('Z-ADMINT');
+  } catch { /* yoksay */ }
 }
 
 console.log(`\nSonuç: ${gecti} geçti, ${kaldi} kaldı.`);

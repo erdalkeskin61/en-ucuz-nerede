@@ -2127,6 +2127,16 @@ function vidRenkStil(vid) {
   return `--vid-h:${h};`;
 }
 
+function kendiVidBul() {
+  const m = document.cookie.match(/(?:^|;\s*)bh_vid=(Z-[A-Z0-9]{6,12})/i);
+  if (m) return m[1].toUpperCase();
+  try {
+    const ls = localStorage.getItem('bh_vid');
+    if (ls && /^Z-[A-Z0-9]{6,12}$/i.test(ls)) return ls.toUpperCase();
+  } catch { /* kapalı */ }
+  return '';
+}
+
 function saatDk(ts) {
   if (!ts) return '—';
   return new Date(Number(ts)).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
@@ -2166,6 +2176,56 @@ function olayTurEtiket(tur) {
   }
 }
 
+function yolOkunakliAd(yol, tamYol = null) {
+  const p = String(yol || '/');
+  const temiz = p.replace(/^\/(en|fr|ja)(?=\/|$)/, '') || '/';
+  const dilOnEk = p !== temiz ? `(${p.slice(1, 3).toUpperCase()}) ` : '';
+  const slugCoz = (s) => decodeURIComponent(String(s || '')).replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).trim();
+
+  let temel = '';
+  if (temiz === '/') temel = 'Ana Sayfa';
+  else if (temiz === '/borsa' || temiz === '/market') temel = 'Canlı Borsa';
+  else if (temiz === '/maliyet' || temiz === '/maliyet.html') temel = 'Maliyet Hesaplayıcı';
+  else if (temiz === '/sepet' || temiz === '/sepet.html') temel = 'Akıllı Sepet';
+  else if (temiz === '/slicer' || temiz === '/slicer.html') temel = 'Slicer Profil & Süre';
+  else if (temiz === '/ayarlar' || temiz === '/ayarlar.html') temel = 'Ayarlar';
+  else if (temiz === '/urunler' || temiz === '/products') temel = 'Ürün Kataloğu';
+  else if (temiz === '/piyasa-endeksi' || temiz === '/market-index') temel = 'Piyasa Endeksi';
+  else if (temiz === '/rehber' || temiz === '/guides') temel = 'Rehberler';
+  else if (temiz.startsWith('/urun/')) temel = `Ürün: ${slugCoz(temiz.slice(6))}`;
+  else if (temiz.startsWith('/products/')) temel = `Ürün: ${slugCoz(temiz.slice(10))}`;
+  else if (temiz.startsWith('/kategori/')) temel = `Kategori: ${slugCoz(temiz.slice(10))}`;
+  else if (temiz.startsWith('/category/')) temel = `Kategori: ${slugCoz(temiz.slice(10))}`;
+  else if (temiz.startsWith('/karsilastir/')) temel = `Düello: ${slugCoz(temiz.slice(13))}`;
+  else if (temiz.startsWith('/rehber/')) temel = `Rehber: ${slugCoz(temiz.slice(8))}`;
+  else if (temiz.startsWith('/blog/')) temel = `Blog: ${slugCoz(temiz.slice(6))}`;
+  else temel = temiz;
+
+  let ek = '';
+  if (tamYol && tamYol.includes('?')) {
+    try {
+      const qs = new URLSearchParams(tamYol.split('?')[1]);
+      const q = qs.get('q') || qs.get('url');
+      const kat = qs.get('kategori') || qs.get('category');
+      if (q) ek = ` [Arama: ${q.slice(0, 32)}]`;
+      else if (kat) ek = ` [${kat}]`;
+    } catch { /* yoksay */ }
+  }
+  return `${dilOnEk}${temel}${ek}`;
+}
+
+function olayCumlesi(o) {
+  const yer = yolOkunakliAd(o.yol, o.tamYol);
+  if (o.tur === 'sayfa') return `<b>${esc(yer)}</b> sayfasını açtı`;
+  if (o.tur === 'arama') return `<b>"${esc(o.etiket || o.hedef || '—')}"</b> araması yaptı <span class="alt-not" style="margin:0">(${esc(yer)})</span>`;
+  if (o.tur === 'magaza') {
+    const ad = o.etiket || o.siteId || o.hedef || 'Mağaza';
+    return `🛒 <b>${esc(ad)}</b> mağaza linkine tıkladı <span class="alt-not" style="margin:0">(${esc(yer)})</span>`;
+  }
+  if (o.tur === 'buton') return `🔘 <b>${esc(o.etiket || o.hedef || 'Buton')}</b> butonuna bastı <span class="alt-not" style="margin:0">(${esc(yer)})</span>`;
+  return `🔗 <b>${esc(o.etiket || o.hedef || 'Bağlantı')}</b> bağlantısına tıkladı <span class="alt-not" style="margin:0">(${esc(yer)})</span>`;
+}
+
 function kisaGunEtiket(gunStr) {
   if (!gunStr || !/^\d{4}-\d{2}-\d{2}$/.test(gunStr)) return gunStr || '';
   const [, ay, gun] = gunStr.split('-');
@@ -2173,7 +2233,7 @@ function kisaGunEtiket(gunStr) {
 }
 
 function barListesiHtml(ogeler, renkSinif = '') {
-  if (!ogeler.length) return '<p class="alt-not">Bu gün için kayıt bulunamadı.</p>';
+  if (!ogeler.length) return '<p class="alt-not">Bu filtre için kayıt bulunamadı.</p>';
   const maks = Math.max(1, ...ogeler.map(o => Number(o.deger) || 0));
   return `<div class="admin-bar-liste">${ogeler.map(o => {
     const oran = Math.max(4, Math.round(((Number(o.deger) || 0) / maks) * 100));
@@ -2194,44 +2254,59 @@ function ziyaretciTablosuCiz() {
   if (!alan || !sonZiyaretRapor) return;
 
   const q = String($('#ziyaretAraInput')?.value || '').trim().toLocaleLowerCase('tr-TR');
-  const liste = (sonZiyaretRapor.ziyaretciler || []).filter((z) => {
+  const tum = sonZiyaretRapor.ziyaretciler || [];
+  const liste = tum.filter((z) => {
     if (!q) return true;
     const metin = [
       z.ziyaretciId, z.ipMask, z.ulke, z.cihaz, z.isletim, z.tarayici,
-      z.kaynak, z.ilkYol, z.sonYol,
+      z.kaynak, z.ilkYol, z.sonYol, z.ilkTamYol || '', z.sonTamYol || '',
+      yolOkunakliAd(z.ilkYol, z.ilkTamYol), yolOkunakliAd(z.sonYol, z.sonTamYol),
       ...(z.sonTiklamalar || []).map(t => `${t.etiket || ''} ${t.siteId || ''} ${t.hedef || ''}`),
     ].join(' ').toLocaleLowerCase('tr-TR');
     return metin.includes(q);
   });
 
   if (sayac) {
-    const toplam = (sonZiyaretRapor.ziyaretciler || []).length;
-    sayac.textContent = q ? `${liste.length} / ${toplam} ziyaretçi` : `${toplam} tekil ziyaretçi`;
+    sayac.textContent = q ? `${liste.length} / ${tum.length} ziyaretçi` : `${tum.length} tekil ziyaretçi`;
   }
 
   if (!liste.length) {
-    alan.innerHTML = `<p class="alt-not">${q ? 'Aramanızla eşleşen ziyaretçi bulunamadı.' : 'Bu gün için henüz kayıtlı ziyaretçi yok.'}</p>`;
+    alan.innerHTML = `<p class="alt-not">${q ? 'Aramanızla eşleşen ziyaretçi bulunamadı.' : 'Bu gün ve filtre için henüz kayıtlı ziyaretçi yok.'}</p>`;
     return;
   }
 
-  const satirlar = liste.map((z) => {
+  const satirlar = liste.map((z, idx) => {
+    const kisiNo = idx + 1;
     const toplamHareket = Number(z.sayfaSayisi || 0) + Number(z.tiklamaSayisi || 0);
-    const rotaHtml = z.ilkYol === z.sonYol
-      ? `<span class="admin-yol-kod" title="${esc(z.ilkYol)}">${esc(z.ilkYol)}</span>`
-      : `<span class="admin-yol-kod" title="${esc(z.ilkYol)}">${esc(z.ilkYol)}</span> → <span class="admin-yol-kod" title="${esc(z.sonYol)}">${esc(z.sonYol)}</span>`;
+    const ilkAd = yolOkunakliAd(z.ilkYol, z.ilkTamYol);
+    const sonAd = yolOkunakliAd(z.sonYol, z.sonTamYol);
+    const rotaHtml = ilkAd === sonAd
+      ? `<span class="admin-yol-kod" title="${esc(z.ilkTamYol || z.ilkYol)}">${esc(ilkAd)}</span>`
+      : `<span class="admin-yol-kod" title="${esc(z.ilkTamYol || z.ilkYol)}">${esc(ilkAd)}</span> → <span class="admin-yol-kod" title="${esc(z.sonTamYol || z.sonYol)}">${esc(sonAd)}</span>`;
+
+    const durumRozet = z.botMu
+      ? '<span class="admin-bot-rozet">🤖 BOT</span>'
+      : (z.jsDogrulandi
+          ? `<span class="admin-dogrulama-rozet ok" title="Tarayıcı JavaScript çalıştırdı ve ekran bilgisi doğrulandı${z.ekran ? ' (' + z.ekran + ')' : ''}">✓ Gerçek Tarayıcı</span>`
+          : '<span class="admin-dogrulama-rozet supheli" title="Yalnız HTML isteği alındı; tarayıcı JS çalıştırmadı (hızlı çıkış veya otomatik tarayıcı olabilir)">⚠️ JS Yok</span>');
+    const kendiRozet = z.kendiMi ? '<span class="admin-dogrulama-rozet siz" title="Bu sizin kendi tarayıcınız">👤 Siz</span>' : '';
+
     const tikHtml = (z.sonTiklamalar || []).length
       ? `<div class="admin-tik-liste">${z.sonTiklamalar.map(t =>
           `<span class="admin-tik-etiket tur-${esc(t.tur)}" title="${esc(olayTurEtiket(t.tur) + ': ' + (t.etiket || t.hedef || ''))}">${esc(olayTurEtiket(t.tur))}: ${esc(t.etiket || t.siteId || t.hedef || '—')}</span>`
         ).join('')}</div>`
-      : '<span class="alt-not" style="margin:0">Henüz tıklama yok</span>';
+      : '<span class="alt-not" style="margin:0">Sadece sayfayı görüntüledi</span>';
 
     return `
       <tr data-vid-satir="${esc(z.ziyaretciId)}">
         <td>
-          <span class="admin-vid-rozet" style="${vidRenkStil(z.ziyaretciId)}">${esc(z.ziyaretciId)}</span>
-          <span class="admin-ulke-rozet">${esc(z.ulke || '—')}</span>
-          ${z.botMu ? '<span class="admin-bot-rozet">BOT</span>' : ''}
-          <div class="admin-ziyaret-meta">${esc(z.ipMask || '—')} · ${esc((z.dil || 'tr').toUpperCase())}</div>
+          <div>
+            <span class="admin-kisi-no">#${kisiNo}</span>
+            <span class="admin-vid-rozet" style="${vidRenkStil(z.ziyaretciId)}">${esc(z.ziyaretciId)}</span>
+            <span class="admin-ulke-rozet">${esc(z.ulke || '—')}</span>
+            ${kendiRozet}${durumRozet}
+          </div>
+          <div class="admin-ziyaret-meta">${esc(z.ipMask || '—')} · ${esc((z.dil || 'tr').toUpperCase())}${z.ekran ? ` · 🖥️ ${esc(z.ekran)}` : ''}</div>
         </td>
         <td>
           <div>${cihazIkon(z.cihaz)} <b>${esc(z.cihaz || 'Masaüstü')}</b></div>
@@ -2246,12 +2321,12 @@ function ziyaretciTablosuCiz() {
           <div class="admin-ziyaret-meta">⏱️ ${esc(sureMetin(z.sureSn))}</div>
         </td>
         <td style="white-space:nowrap">
-          <div><b>${sayi(z.sayfaSayisi)}</b> sayfa</div>
-          <div class="admin-ziyaret-meta"><b>${sayi(z.tiklamaSayisi)}</b> tıklama</div>
+          <div><b>${sayi(z.sayfaSayisi)}</b> sayfa · <b>${sayi(z.tiklamaSayisi)}</b> tık</div>
+          <div class="admin-ziyaret-meta">${z.magazaTiklama ? `🛒 ${sayi(z.magazaTiklama)} mağaza` : ''}${z.magazaTiklama && z.aramaSayisi ? ' · ' : ''}${z.aramaSayisi ? `🔍 ${sayi(z.aramaSayisi)} arama` : (!z.magazaTiklama ? '—' : '')}</div>
         </td>
         <td>${tikHtml}</td>
         <td style="white-space:nowrap">
-          <button type="button" class="admin-mini-btn" data-ziyaret-detay="${esc(z.ziyaretciId)}">🔍 Hareketler (${sayi(toplamHareket)})</button>
+          <button type="button" class="admin-mini-btn" data-ziyaret-detay="${esc(z.ziyaretciId)}">📜 Yolculuğu Aç (${sayi(toplamHareket)})</button>
         </td>
       </tr>`;
   }).join('');
@@ -2261,13 +2336,13 @@ function ziyaretciTablosuCiz() {
       <table class="admin-ziyaret-tablo">
         <thead>
           <tr>
-            <th>Ziyaretçi / IP</th>
+            <th>Kişi / Kimlik / Doğrulama</th>
             <th>Cihaz &amp; Tarayıcı</th>
-            <th>Kaynak &amp; Rota</th>
+            <th>Giriş Kaynağı &amp; Gezdiği Sayfa</th>
             <th>Saat &amp; Süre</th>
-            <th>Etkileşim</th>
+            <th>Etkileşim Özeti</th>
             <th>Son Tıklamaları</th>
-            <th>Yolculuk</th>
+            <th>Detay</th>
           </tr>
         </thead>
         <tbody>${satirlar}</tbody>
@@ -2279,12 +2354,17 @@ function ziyaretRaporuCiz(d) {
   sonZiyaretRapor = d;
   const gunInput = $('#ziyaretGunInput');
   if (gunInput && d.seciliGun) gunInput.value = d.seciliGun;
+  if ($('#ziyaretSonGuncelleme')) {
+    $('#ziyaretSonGuncelleme').textContent = `Güncellendi: ${saatDkSn(Date.now())}`;
+  }
 
   const oz = d.ozet || {};
   const ortSayfa = oz.tekilZiyaretci > 0 ? (oz.sayfaGoruntuleme / oz.tekilZiyaretci).toFixed(1) : '0.0';
+  const donusumOran = oz.tekilZiyaretci > 0 ? ((oz.donusumluZiyaretci / oz.tekilZiyaretci) * 100).toFixed(0) : '0';
   const aktifMetin = d.seciliGun === d.bugun
-    ? (oz.aktifSon15Dk ? `🟢 Son 15 dk: ${sayi(oz.aktifSon15Dk)} aktif` : 'Son 15 dk: 0 aktif')
-    : `Seçili gün: ${d.seciliGun}`;
+    ? (oz.aktifSon15Dk ? `🟢 Son 15 dk: ${sayi(oz.aktifSon15Dk)} aktif · ` : 'Son 15 dk: 0 aktif · ')
+    : '';
+  const dogrulamaNot = `✓ ${sayi(oz.jsDogrulandiSayisi)} gerçek tarayıcı · ${sayi(oz.jsYokSayisi)} JS'siz`;
 
   const ozetKap = $('#ziyaretOzetKartlar');
   if (ozetKap) {
@@ -2292,23 +2372,43 @@ function ziyaretRaporuCiz(d) {
       <div class="admin-ziyaret-stat">
         <span class="etiket">Tekil Ziyaretçi</span>
         <strong class="deger">${sayi(oz.tekilZiyaretci)}</strong>
-        <small class="alt">${esc(aktifMetin)}</small>
+        <small class="alt">${esc(aktifMetin + dogrulamaNot)}</small>
       </div>
       <div class="admin-ziyaret-stat">
-        <span class="etiket">Sayfa Görüntüleme</span>
+        <span class="etiket">Sayfa Açılışı</span>
         <strong class="deger">${sayi(oz.sayfaGoruntuleme)}</strong>
-        <small class="alt">Kişi başı ort. ${ortSayfa} sayfa</small>
+        <small class="alt">Kişi başı ort. ${ortSayfa} sayfa açıldı</small>
       </div>
       <div class="admin-ziyaret-stat">
-        <span class="etiket">Toplam Tıklama</span>
+        <span class="etiket">Etkileşim &amp; Arama</span>
         <strong class="deger">${sayi(oz.tiklama)}</strong>
-        <small class="alt">Buton, link, arama ve mağaza</small>
+        <small class="alt">${sayi(oz.aramaSayisi)} arama · ${sayi(oz.butonTiklama)} buton · ${sayi(oz.linkTiklama)} link</small>
       </div>
       <div class="admin-ziyaret-stat">
-        <span class="etiket">Mağaza / Ürün Gidişi</span>
+        <span class="etiket">Mağazalara Gidiş</span>
         <strong class="deger">${sayi(oz.magazaTiklama)}</strong>
-        <small class="alt">Ayıklanan bot: ${sayi(oz.botZiyaretci)}</small>
+        <small class="alt">Ziyaretçilerin %${donusumOran}'i mağazaya gitti · Bot: ${sayi(oz.botZiyaretci)}</small>
       </div>`;
+  }
+
+  // 24 saatlik dağılım grafiği
+  const saatKap = $('#ziyaretSaatlikKap');
+  const saatler = Array.isArray(d.saatlikDagilim) ? d.saatlikDagilim : [];
+  if (saatKap) {
+    const maksSaat = Math.max(1, ...saatler.map(s => Number(s.tekil) || 0));
+    saatKap.innerHTML = saatler.map((s) => {
+      const n = Number(s.tekil) || 0;
+      const yukseklik = n > 0 ? Math.max(8, Math.round((n / maksSaat) * 64)) : 3;
+      const simdiMi = d.seciliGun === d.bugun && Number(d.simdiSaat) === Number(s.saat);
+      const etiketGoster = s.saat % 3 === 0 ? String(s.saat).padStart(2, '0') : '';
+      const unvan = `${s.etiket} — ${n} tekil ziyaretçi, ${s.sayfa} sayfa, ${s.tiklama} tıklama`;
+      return `
+        <div class="admin-saat-sutun${simdiMi ? ' simdi' : ''}" title="${esc(unvan)}">
+          <span class="admin-saat-sayi">${n > 0 ? sayi(n) : ''}</span>
+          <span class="admin-saat-cubuk-kap"><span class="admin-saat-cubuk${n === 0 ? ' sifir' : ''}" style="height:${yukseklik}px"></span></span>
+          <span class="admin-saat-etiket">${etiketGoster}</span>
+        </div>`;
+    }).join('');
   }
 
   // 14 günlük trend çubuk grafiği
@@ -2318,9 +2418,9 @@ function ziyaretRaporuCiz(d) {
     const maks = Math.max(1, ...trend.map(t => Number(t.tekilZiyaretci) || 0));
     trendKap.innerHTML = trend.map((t) => {
       const n = Number(t.tekilZiyaretci) || 0;
-      const yukseklik = n > 0 ? Math.max(8, Math.round((n / maks) * 66)) : 4;
+      const yukseklik = n > 0 ? Math.max(8, Math.round((n / maks) * 64)) : 4;
       const secili = t.gun === d.seciliGun ? ' secili' : '';
-      const unvan = `${t.gun} — ${n} tekil ziyaretçi, ${t.sayfaGoruntuleme} sayfa, ${t.tiklama} tıklama${t.bot ? `, ${t.bot} bot` : ''}`;
+      const unvan = `${t.gun} — ${n} tekil ziyaretçi (${t.jsTekil ?? 0} gerçek tarayıcı), ${t.sayfaGoruntuleme} sayfa, ${t.tiklama} tıklama${t.bot ? `, ${t.bot} bot` : ''}`;
       return `
         <button type="button" class="admin-trend-gun${secili}" data-trend-gun="${esc(t.gun)}" title="${esc(unvan)}">
           <span class="admin-trend-sayi">${sayi(n)}</span>
@@ -2333,16 +2433,42 @@ function ziyaretRaporuCiz(d) {
   // Ayırt edici ziyaretçi listesi
   ziyaretciTablosuCiz();
 
+  // Canlı hareket akışı
+  const akisAlan = $('#ziyaretCanliAkisAlani');
+  const akisSayac = $('#ziyaretAkisSayac');
+  const akis = Array.isArray(d.canliAkis) ? d.canliAkis : [];
+  if (akisSayac) akisSayac.textContent = akis.length ? `${akis.length} son hareket` : '';
+  if (akisAlan) {
+    if (!akis.length) {
+      akisAlan.innerHTML = '<p class="alt-not">Seçili gün için henüz kayıtlı hareket yok.</p>';
+    } else {
+      akisAlan.innerHTML = `<ol class="admin-canli-akis">${akis.map((o) => `
+        <li class="admin-canli-oge">
+          <span class="admin-olay-saat">${saatDkSn(o.ts)}</span>
+          <span class="admin-vid-rozet" style="${vidRenkStil(o.ziyaretciId)}">${esc(o.ziyaretciId)}</span>
+          ${o.kendiMi ? '<span class="admin-dogrulama-rozet siz">Siz</span>' : ''}
+          <span class="admin-olay-tur ${esc(o.tur)}">${esc(olayTurEtiket(o.tur))}</span>
+          <span class="admin-canli-kim">${esc(o.ulke || '—')} · ${esc(o.tarayici || o.cihaz || '—')}</span>
+          <span>${olayCumlesi(o)}</span>
+        </li>
+      `).join('')}</ol>`;
+    }
+  }
+
   // En çok tıklananlar
   const tikAlan = $('#ziyaretTiklananAlani');
   if (tikAlan) {
-    const tikOgeler = (d.enCokTiklananlar || []).map(x => ({
-      onEk: `<span class="admin-olay-tur ${esc(x.tur)}">${esc(olayTurEtiket(x.tur))}</span>`,
-      ad: x.ad || x.hedef || '—',
-      baslik: `${olayTurEtiket(x.tur)}: ${x.ad || ''}${x.hedef ? ' (' + x.hedef + ')' : ''}`,
-      deger: x.adet,
-      sagMetin: `${sayi(x.adet)} tık · ${sayi(x.tekil)} kişi`,
-    }));
+    const topTik = Math.max(1, (d.enCokTiklananlar || []).reduce((s, x) => s + Number(x.adet || 0), 0));
+    const tikOgeler = (d.enCokTiklananlar || []).map(x => {
+      const pay = oz.tiklama > 0 ? Math.round((Number(x.adet) / topTik) * 100) : 0;
+      return {
+        onEk: `<span class="admin-olay-tur ${esc(x.tur)}">${esc(olayTurEtiket(x.tur))}</span>`,
+        ad: x.ad || x.hedef || '—',
+        baslik: `${olayTurEtiket(x.tur)}: ${x.ad || ''}${x.hedef ? ' (' + x.hedef + ')' : ''}`,
+        deger: x.adet,
+        sagMetin: `${sayi(x.adet)} tık (%${pay}) · ${sayi(x.tekil)} kişi`,
+      };
+    });
     tikAlan.innerHTML = barListesiHtml(tikOgeler, 'yesil');
   }
 
@@ -2350,7 +2476,7 @@ function ziyaretRaporuCiz(d) {
   const sayfaAlan = $('#ziyaretSayfaAlani');
   if (sayfaAlan) {
     const sayfaOgeler = (d.enCokSayfalar || []).map(x => ({
-      ad: x.yol || '/',
+      ad: `${yolOkunakliAd(x.yol)} (${x.yol})`,
       baslik: x.yol || '/',
       deger: x.goruntuleme,
       sagMetin: `${sayi(x.goruntuleme)} gör. · ${sayi(x.tekil)} kişi`,
@@ -2361,20 +2487,22 @@ function ziyaretRaporuCiz(d) {
   // Kaynak, cihaz & ülke dağılımı
   const kaynakAlan = $('#ziyaretKaynakAlani');
   if (kaynakAlan) {
+    const toplamKisi = Math.max(1, Number(oz.tekilZiyaretci) || 1);
+    const yuzde = (n) => oz.tekilZiyaretci > 0 ? ` (%${Math.round((Number(n) / toplamKisi) * 100)})` : '';
     const kaynakOgeler = (d.kaynaklar || []).map(x => ({
       ad: x.kaynak || 'Doğrudan',
       deger: x.tekil,
-      sagMetin: `${sayi(x.tekil)} kişi`,
+      sagMetin: `${sayi(x.tekil)} kişi${yuzde(x.tekil)}`,
     }));
     const cihazOgeler = (d.cihazlar || []).map(x => ({
       ad: `${cihazIkon(x.cihaz)} ${x.cihaz || 'Diğer'}`,
       deger: x.tekil,
-      sagMetin: `${sayi(x.tekil)} kişi`,
+      sagMetin: `${sayi(x.tekil)} kişi${yuzde(x.tekil)}`,
     }));
     const ulkeOgeler = (d.ulkeler || []).map(x => ({
       ad: x.ulke || '—',
       deger: x.tekil,
-      sagMetin: `${sayi(x.tekil)} kişi`,
+      sagMetin: `${sayi(x.tekil)} kişi${yuzde(x.tekil)}`,
     }));
     kaynakAlan.innerHTML = `
       <div class="admin-kaynak-alt-baslik">Trafik Kaynağı</div>
@@ -2391,8 +2519,12 @@ async function ziyaretcileriYukle(seciliGun = null) {
   try {
     const gun = seciliGun || $('#ziyaretGunInput')?.value || '';
     const bot = $('#ziyaretBotGoster')?.checked ? '1' : '0';
-    const qs = new URLSearchParams({ gunSayisi: '14', bot });
+    const js = $('#ziyaretSadeceJs')?.checked ? '1' : '0';
+    const kendiHaric = $('#ziyaretKendiHaric')?.checked ? '1' : '0';
+    const kendiVid = kendiVidBul();
+    const qs = new URLSearchParams({ gunSayisi: '14', bot, js, kendiHaric });
     if (gun) qs.set('gun', gun);
+    if (kendiVid) qs.set('kendiVid', kendiVid);
     const res = await fetch('/api/admin/ziyaretciler?' + qs.toString(), { cache: 'no-store' });
     if (!res.ok) return;
     const d = await res.json();
@@ -2400,8 +2532,20 @@ async function ziyaretcileriYukle(seciliGun = null) {
   } catch { /* yoksay */ }
 }
 
+$('#ziyaretBugunBtn')?.addEventListener('click', () => {
+  const bugun = sonZiyaretRapor?.bugun || new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date());
+  if ($('#ziyaretGunInput')) $('#ziyaretGunInput').value = bugun;
+  ziyaretcileriYukle(bugun);
+});
+$('#ziyaretDunBtn')?.addEventListener('click', () => {
+  const dun = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(Date.now() - 86400000));
+  if ($('#ziyaretGunInput')) $('#ziyaretGunInput').value = dun;
+  ziyaretcileriYukle(dun);
+});
 $('#ziyaretGunInput')?.addEventListener('change', () => ziyaretcileriYukle());
 $('#ziyaretBotGoster')?.addEventListener('change', () => ziyaretcileriYukle());
+$('#ziyaretSadeceJs')?.addEventListener('change', () => ziyaretcileriYukle());
+$('#ziyaretKendiHaric')?.addEventListener('change', () => ziyaretcileriYukle());
 $('#ziyaretYenileBtn')?.addEventListener('click', () => {
   ziyaretcileriYukle();
   ozetYukle();
@@ -2444,17 +2588,12 @@ $('#ziyaretciTabloAlani')?.addEventListener('click', async (e) => {
       detayTr.innerHTML = `<td colspan="7"><span class="alt-not">Bu ziyaretçi için ayrıntılı hareket kaydı bulunamadı.</span></td>`;
       return;
     }
-    const ogeHtml = olaylar.map((o) => {
-      const detayYazi = o.tur === 'sayfa'
-        ? `<span class="admin-yol-kod">${esc(o.yol || '/')}</span>`
-        : `<b>${esc(o.etiket || o.siteId || o.hedef || '—')}</b>${o.hedef && o.hedef !== o.etiket ? ` <span class="alt-not" style="margin:0">(${esc(o.hedef)})</span>` : ''} <span class="alt-not" style="margin:0">· sayfa: <code>${esc(o.yol || '/')}</code></span>`;
-      return `
-        <li class="admin-olay-oge">
-          <span class="admin-olay-saat">${saatDkSn(o.ts)}</span>
-          <span class="admin-olay-tur ${esc(o.tur)}">${esc(olayTurEtiket(o.tur))}</span>
-          <span>${detayYazi}</span>
-        </li>`;
-    }).join('');
+    const ogeHtml = olaylar.map((o) => `
+      <li class="admin-olay-oge">
+        <span class="admin-olay-saat">${saatDkSn(o.ts)}</span>
+        <span class="admin-olay-tur ${esc(o.tur)}">${esc(olayTurEtiket(o.tur))}</span>
+        <span>${olayCumlesi(o)}</span>
+      </li>`).join('');
     detayTr.innerHTML = `
       <td colspan="7">
         <div><strong>🧭 ${esc(vid)} Kronolojik Hareket Dökümü (${olaylar.length} olay)</strong></div>

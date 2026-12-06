@@ -75,20 +75,22 @@ console.log('\n2) 🗄️ Olay kaydı, mükerrer sayfa engeli, bot ayrımı ve r
 
 const testVid1 = 'Z-TST001';
 const testVid2 = 'Z-TST002';
+const testVidJsYok = 'Z-TST003';
 const testBot = 'Z-TSTBOT';
 const gun = yerelGun();
 const db = dbBaglantisi();
 
 function temizle() {
   bugunOzet();
-  db.prepare('DELETE FROM ziyaretci_olay WHERE ziyaretciId IN (?, ?, ?)').run(testVid1, testVid2, testBot);
-  db.prepare('DELETE FROM ziyaretci_oturum WHERE ziyaretciId IN (?, ?, ?)').run(testVid1, testVid2, testBot);
+  db.prepare('DELETE FROM ziyaretci_olay WHERE ziyaretciId IN (?, ?, ?, ?)').run(testVid1, testVid2, testVidJsYok, testBot);
+  db.prepare('DELETE FROM ziyaretci_oturum WHERE ziyaretciId IN (?, ?, ?, ?)').run(testVid1, testVid2, testVidJsYok, testBot);
 }
 
 temizle();
 try {
   const req1 = {
     path: '/borsa',
+    originalUrl: '/borsa?kategori=filament',
     headers: {
       host: 'baskihesap.tech',
       'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/128.0.0.0 Safari/537.36',
@@ -100,6 +102,7 @@ try {
   };
   const req2 = {
     path: '/',
+    originalUrl: '/?q=Bambu%20Lab%20A1',
     headers: {
       host: 'baskihesap.tech',
       'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) Version/17.4 Mobile Safari/604.1',
@@ -119,11 +122,12 @@ try {
     },
   };
 
-  test('Ziyaretçi 1 sayfa + çift sayfa dedup + buton + mağaza tıklaması', () => {
-    const r1 = olayKaydet(req1, { vid: testVid1, tur: 'sayfa', yol: '/borsa' });
+  test('Ziyaretçi 1 sayfa + çift sayfa dedup + JS doğrulama + buton + mağaza tıklaması', () => {
+    const r1 = olayKaydet(req1, { vid: testVid1, tur: 'sayfa', yol: '/borsa', tamYol: '/borsa?kategori=filament' });
     assert.equal(r1.ziyaretciId, testVid1);
-    const r1Dup = olayKaydet(req1, { vid: testVid1, tur: 'sayfa', yol: '/borsa' });
+    const r1Dup = olayKaydet(req1, { vid: testVid1, tur: 'sayfa', yol: '/borsa', tamYol: '/borsa?kategori=filament', ekran: '1920x1080', istemci: true });
     assert.equal(r1Dup.tekrar, true);
+    assert.equal(r1Dup.jsDogrulandi, true);
     olayKaydet(req1, { vid: testVid1, tur: 'buton', yol: '/borsa', etiket: 'Filament' });
     olayKaydet(req1, {
       vid: testVid1,
@@ -135,32 +139,43 @@ try {
     });
   });
 
-  test('Ziyaretçi 2 ve Bot kaydı (admin yolları reddedilir)', () => {
-    olayKaydet(req2, { vid: testVid2, tur: 'sayfa', yol: '/' });
+  test('Ziyaretçi 2, JS-yok tekil istek ve Bot kaydı (admin yolları reddedilir)', () => {
+    olayKaydet(req2, { vid: testVid2, tur: 'sayfa', yol: '/', tamYol: '/?q=Bambu%20Lab%20A1', istemci: true, ekran: '390x844' });
     olayKaydet(req2, { vid: testVid2, tur: 'arama', yol: '/', etiket: 'Bambu Lab A1' });
+    olayKaydet(req1, { vid: testVidJsYok, tur: 'sayfa', yol: '/urunler' });
     olayKaydet(reqBot, { vid: testBot, tur: 'sayfa', yol: '/borsa' });
     const adminEngel = olayKaydet(req1, { vid: testVid1, tur: 'sayfa', yol: '/admin.html' });
     assert.equal(adminEngel, null);
   });
 
-  test('ziyaretciRaporu ayırt edici listeyi, tıklama özetlerini ve bot filtresini doğru döner', () => {
-    const rapor = ziyaretciRaporu({ gun, gunSayisi: 14, botDahil: false });
+  test('ziyaretciRaporu ayırt edici listeyi, saatlik dağılımı, canlı akışı ve filtreleri doğru döner', () => {
+    const rapor = ziyaretciRaporu({ gun, gunSayisi: 14, botDahil: false, kendiVid: testVid2 });
     assert.equal(rapor.ok, true);
     assert.equal(rapor.gunlukTrend.length, 14);
+    assert.equal(rapor.saatlikDagilim.length, 24);
+    assert.ok(Array.isArray(rapor.canliAkis) && rapor.canliAkis.length >= 4, 'canliAkis dolu olmalı');
+
     const v1 = rapor.ziyaretciler.find(z => z.ziyaretciId === testVid1);
     const v2 = rapor.ziyaretciler.find(z => z.ziyaretciId === testVid2);
+    const v3 = rapor.ziyaretciler.find(z => z.ziyaretciId === testVidJsYok);
     const vb = rapor.ziyaretciler.find(z => z.ziyaretciId === testBot);
-    assert.ok(v1, 'Z-TST001 bulunmalı');
-    assert.ok(v2, 'Z-TST002 bulunmalı');
+    assert.ok(v1 && v2 && v3, 'Z-TST001, Z-TST002, Z-TST003 bulunmalı');
     assert.equal(vb, undefined, 'Bot varsayılan raporda gizli olmalı');
     assert.equal(v1.ipMask, '88.241.x.x');
     assert.equal(v1.ulke, 'TR');
     assert.equal(v1.kaynak, 'Google');
-    assert.equal(v1.sayfaSayisi, 1);
-    assert.equal(v1.tiklamaSayisi, 2);
-    assert.equal(v2.cihaz, 'Mobil');
-    assert.equal(v2.ulke, 'DE');
-    assert.equal(v2.kaynak, 'Instagram');
+    assert.equal(v1.ekran, '1920x1080');
+    assert.equal(v1.jsDogrulandi, true);
+    assert.equal(v1.ilkTamYol, '/borsa?kategori=filament');
+    assert.equal(v1.magazaTiklama, 1);
+    assert.equal(v2.kendiMi, true);
+    assert.equal(v2.aramaSayisi, 1);
+    assert.equal(v3.jsDogrulandi, false, 'Sadece HTML isteği atan oturum JS-yok işaretlenmeli');
+
+    const jsRapor = ziyaretciRaporu({ gun, gunSayisi: 14, botDahil: false, sadeceJs: true, kendiVid: testVid2, kendiHaric: true });
+    assert.ok(jsRapor.ziyaretciler.find(z => z.ziyaretciId === testVid1));
+    assert.equal(jsRapor.ziyaretciler.find(z => z.ziyaretciId === testVid2), undefined, 'kendiHaric=true iken kendi oturumu gizlenmeli');
+    assert.equal(jsRapor.ziyaretciler.find(z => z.ziyaretciId === testVidJsYok), undefined, 'sadeceJs=true iken JS-yok oturumu gizlenmeli');
 
     const raporBotlu = ziyaretciRaporu({ gun, gunSayisi: 14, botDahil: true });
     assert.ok(raporBotlu.ziyaretciler.find(z => z.ziyaretciId === testBot), 'botDahil=true iken bot görünmeli');

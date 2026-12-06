@@ -156,7 +156,7 @@ app.use((req, res, next) => {
   }
   res.on('finish', () => {
     if (res.statusCode >= 200 && res.statusCode < 300) {
-      olayKaydet(req, { tur: 'sayfa', yol: p, vid: ziyaretciId });
+      olayKaydet(req, { tur: 'sayfa', yol: p, tamYol: req.originalUrl, vid: ziyaretciId });
     }
   });
   next();
@@ -554,6 +554,9 @@ app.post('/api/izleme', (req, res) => {
       vid: ziyaretciId,
       tur: govde.tur,
       yol: govde.yol,
+      tamYol: govde.tamYol,
+      ekran: govde.ekran,
+      istemci: true,
       hedef: govde.hedef,
       etiket: govde.etiket,
       siteId: govde.siteId,
@@ -564,14 +567,18 @@ app.post('/api/izleme', (req, res) => {
   res.status(204).end();
 });
 
-/** GET /api/admin/ziyaretciler → günlük tekil ziyaretçiler, tıklama istatistikleri ve trend. */
+/** GET /api/admin/ziyaretciler → günlük tekil ziyaretçiler, tıklama istatistikleri, saatlik dağılım ve canlı akış. */
 app.get('/api/admin/ziyaretciler', adminGerekli, (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   try {
     const gun = req.query.gun ? String(req.query.gun) : null;
     const gunSayisi = Number(req.query.gunSayisi) || 14;
     const botDahil = req.query.bot === '1' || req.query.bot === 'true';
-    res.json(ziyaretciRaporu({ gun, gunSayisi, botDahil }));
+    const sadeceJs = req.query.js === '1' || req.query.js === 'true';
+    const kendiHaric = req.query.kendiHaric === '1' || req.query.kendiHaric === 'true';
+    const hamCerez = String(req.headers.cookie || '').match(/(?:^|;\s*)bh_vid=(Z-[A-Z0-9]{6,12})/i);
+    const kendiVid = (req.query.kendiVid ? String(req.query.kendiVid) : '') || (hamCerez ? hamCerez[1] : '');
+    res.json(ziyaretciRaporu({ gun, gunSayisi, botDahil, sadeceJs, kendiVid, kendiHaric }));
   } catch (e) {
     res.status(500).json({ ok: false, hata: String(e.message || e) });
   }

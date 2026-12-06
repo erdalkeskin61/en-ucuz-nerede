@@ -148,10 +148,18 @@
 
     const vidOku = () => {
       const m = document.cookie.match(/(?:^|;\s*)bh_vid=(Z-[A-Z0-9]{6,12})/i);
-      if (m) return m[1].toUpperCase();
+      if (m) {
+        const kod = m[1].toUpperCase();
+        try { localStorage.setItem('bh_vid', kod); } catch { /* kapalı */ }
+        return kod;
+      }
       try {
         const ls = localStorage.getItem('bh_vid');
-        if (ls && /^Z-[A-Z0-9]{6,12}$/i.test(ls)) return ls.toUpperCase();
+        if (ls && /^Z-[A-Z0-9]{6,12}$/i.test(ls)) {
+          const kod = ls.toUpperCase();
+          document.cookie = `bh_vid=${kod}; path=/; max-age=15552000; SameSite=Lax`;
+          return kod;
+        }
       } catch { /* kapalı */ }
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let kod = 'Z-';
@@ -165,11 +173,24 @@
 
     const vid = vidOku();
     const dil = (document.documentElement.getAttribute('lang') || 'tr').toLowerCase().slice(0, 2);
+    const ekran = (window.screen?.width && window.screen?.height)
+      ? `${Math.round(window.screen.width)}x${Math.round(window.screen.height)}`
+      : '';
+    const tamYol = `${location.pathname || '/'}${location.search || ''}`.slice(0, 220);
+
+    const metinTemizle = (s, max = 90) => String(s || '')
+      .replace(/\s+/g, ' ')
+      .replace(/[₺€$¥]\s*[\d.,]+/g, '')
+      .replace(/[-+]?%\s*\d+\s*(?:DÜŞÜŞ|MAĞAZA FARKI|İNDİRİM)?/gi, '')
+      .trim()
+      .slice(0, max);
 
     const gonder = (veri) => {
       const govde = JSON.stringify({
         vid,
         yol: String(location.pathname || '/'),
+        tamYol,
+        ekran,
         dil,
         ref: document.referrer || '',
         ...veri,
@@ -198,25 +219,50 @@
 
       const tag = el.tagName.toLowerCase();
       const href = tag === 'a' ? (el.getAttribute('href') || '') : '';
-      const siteId = el.getAttribute('data-afiliye-site') || '';
+      let siteId = el.getAttribute('data-afiliye-site') || '';
 
       let disLink = false;
+      let disHost = '';
       if (href && /^https?:\/\//i.test(href)) {
-        try { disLink = new URL(href).origin !== location.origin; } catch { disLink = false; }
+        try {
+          const u = new URL(href);
+          disLink = u.origin !== location.origin;
+          disHost = u.hostname.replace(/^www\./i, '');
+        } catch { disLink = false; }
       }
-      const magazaMi = Boolean(siteId) || disLink || href.startsWith('/yonlendir') || href.startsWith('/api/sponsor/tikla/');
-      const tur = magazaMi ? 'magaza' : (tag === 'button' || el.getAttribute('role') === 'tab' ? 'buton' : 'tiklama');
+      if (!siteId && disHost) {
+        siteId = disHost.split('.')[0];
+      }
+      const magazaMi = Boolean(el.getAttribute('data-afiliye-site')) || disLink || href.startsWith('/yonlendir') || href.startsWith('/api/sponsor/tikla/');
+      const hizliAramaMi = Boolean(el.closest?.('.hizli-arama'));
+      const tur = magazaMi
+        ? 'magaza'
+        : (hizliAramaMi ? 'arama' : (tag === 'button' || el.getAttribute('role') === 'tab' ? 'buton' : 'tiklama'));
 
-      // Kart tıklamalarında ürün + mağaza adını temiz çıkar
       let etiket = '';
-      const vitrinAd = el.querySelector?.('.vitrin-urun, .seo-mini-ad');
+      const vitrinAd = el.querySelector?.('.vitrin-urun, .seo-mini-ad, .urun-ad');
       const vitrinMag = el.querySelector?.('.vitrin-magaza, .seo-urun-etiket');
       if (vitrinAd) {
-        etiket = `${vitrinAd.textContent.trim()}${vitrinMag ? ' — ' + vitrinMag.textContent.trim() : ''}`;
+        etiket = `${metinTemizle(vitrinAd.textContent, 65)}${vitrinMag ? ' — ' + metinTemizle(vitrinMag.textContent, 30) : ''}`;
+      } else if (magazaMi) {
+        const kart = el.closest?.('tr, .offer-card, .sonuc-kart, .seo-urun-kart, .seo-teklif-satir, .vitrin-kart, main');
+        const urunBaslik = kart?.querySelector?.('.urun-ad, .seo-mini-ad, .vitrin-urun, h1')?.textContent
+          || document.querySelector('h1')?.textContent
+          || '';
+        const magAd = kart?.querySelector?.('.site-ad, .magaza-ad, .seo-teklif-site, .vitrin-magaza')?.textContent
+          || siteId
+          || disHost
+          || '';
+        const temizUrun = metinTemizle(urunBaslik, 55);
+        const temizMag = metinTemizle(magAd, 30);
+        etiket = temizMag && temizUrun ? `${temizMag} — ${temizUrun}` : (temizMag || temizUrun || metinTemizle(el.textContent, 70));
       } else {
-        etiket = el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || '';
+        const icBaslik = el.getAttribute('data-etiket') || el.getAttribute('aria-label') || el.getAttribute('title');
+        etiket = icBaslik
+          ? metinTemizle(icBaslik, 90)
+          : metinTemizle(el.textContent || el.querySelector?.('img')?.getAttribute('alt') || '', 80);
       }
-      etiket = etiket.replace(/\s+/g, ' ').trim().slice(0, 110);
+
       const hedef = href || el.id || el.getAttribute('data-vitrin-kategori') || el.getAttribute('data-vitrin-sirala') || el.getAttribute('data-sablon') || '';
       if (!etiket && !hedef) return;
 
@@ -235,7 +281,7 @@
       const inp = form.querySelector('input[type="search"], input[name="url"], input#urlInput, input#urunAramaInput');
       const metin = String(inp?.value || '').trim();
       if (metin.length >= 2) {
-        gonder({ tur: 'arama', etiket: metin.slice(0, 110), hedef: 'arama' });
+        gonder({ tur: 'arama', etiket: metin.slice(0, 110), hedef: /^https?:\/\//i.test(metin) ? 'link-analiz' : 'arama' });
       }
     }, { capture: true, passive: true });
   } catch { /* izleme hatası sayfayı etkilemez */ }
