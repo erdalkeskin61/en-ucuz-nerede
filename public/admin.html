@@ -113,10 +113,10 @@
         <div class="ayar-kart">
           <div class="admin-ziyaret-ust">
             <div>
-              <h2>👥 Günlük Ziyaretçi &amp; Tıklama İstatistikleri</h2>
+              <h2>👥 Günlük Ziyaretçi &amp; Davranış Analizi</h2>
               <p class="alt-not" style="margin-bottom:0">
-                Her ziyaretçi tarayıcı oturumu, maskelenmiş IP aralığı, ülke, cihaz/ekran ve giriş kaynağıyla net biçimde ayrılır.
-                <code>✓ Doğrulanmış</code> etiketi gerçek tarayıcı (JS + ekran) oturumlarını tek sayfalık tarayıcısız isteklerden ayırır; <code>/admin</code> trafiği hariçtir.
+                Gerçek ziyaretçilerin kaç dakika kaldığı, sayfaların yüzde kaçını okuduğu, ne aradığı ve hangi mağazaya tıkladığı tek ekranda ölçülür.
+                Varsayılan olarak otomatik önizleme ve bot şüphelileri gizlenir; <code>/admin</code> trafiği hariç tutulur.
               </p>
             </div>
             <div class="admin-ziyaret-kontroller">
@@ -128,42 +128,53 @@
                 <span>Gün:</span>
                 <input type="date" id="ziyaretGunInput" />
               </label>
-              <label class="admin-ziyaret-bot-etiket" title="JS çalıştırmayan otomatik istekleri gizler">
-                <input type="checkbox" id="ziyaretSadeceJs" />
-                <span>Sadece gerçek tarayıcı</span>
+              <label class="admin-ziyaret-bot-etiket" title="Sayfayı gerçek tarayıcıda açmadan sadece ham HTML çeken önizleme ve bot şüphelilerini gizler">
+                <input type="checkbox" id="ziyaretSadeceJs" checked />
+                <span>Bot şüphelilerini gizle</span>
               </label>
               <label class="admin-ziyaret-bot-etiket" title="Kendi tarayıcınızın test gezintilerini listeden çıkarır">
                 <input type="checkbox" id="ziyaretKendiHaric" />
                 <span>Kendimi gizle</span>
               </label>
-              <label class="admin-ziyaret-bot-etiket">
+              <label class="admin-ziyaret-bot-etiket" title="Googlebot, GPTBot gibi bilinen arama ve yapay zekâ botlarını da dahil eder">
                 <input type="checkbox" id="ziyaretBotGoster" />
-                <span>Botları göster</span>
+                <span>Bilinen botları göster</span>
               </label>
               <button type="button" class="admin-mini-btn" id="ziyaretYenileBtn">🔄 Yenile</button>
+              <button type="button" class="admin-mini-btn" id="ziyaretCsvBtn" title="Seçili günün ziyaretçi dökümünü Excel/CSV olarak indir">📥 CSV İndir</button>
               <span class="alt-not" id="ziyaretSonGuncelleme" style="margin:0;white-space:nowrap"></span>
             </div>
           </div>
 
+          <div id="ziyaretGununOzeti" class="admin-gun-ozeti" hidden></div>
+
           <div id="ziyaretOzetKartlar" class="admin-ziyaret-ozet-izgara">
-            <div class="admin-ziyaret-stat"><span class="etiket">Tekil Ziyaretçi</span><strong class="deger">—</strong><small class="alt">Yükleniyor…</small></div>
-            <div class="admin-ziyaret-stat"><span class="etiket">Sayfa Açılışı</span><strong class="deger">—</strong><small class="alt">—</small></div>
-            <div class="admin-ziyaret-stat"><span class="etiket">Etkileşim &amp; Arama</span><strong class="deger">—</strong><small class="alt">—</small></div>
+            <div class="admin-ziyaret-stat"><span class="etiket">Gerçek Ziyaretçi</span><strong class="deger">—</strong><small class="alt">Yükleniyor…</small></div>
+            <div class="admin-ziyaret-stat"><span class="etiket">Ortalama Kalış &amp; Okuma</span><strong class="deger">—</strong><small class="alt">—</small></div>
+            <div class="admin-ziyaret-stat"><span class="etiket">Sayfa &amp; Etkileşim</span><strong class="deger">—</strong><small class="alt">—</small></div>
             <div class="admin-ziyaret-stat"><span class="etiket">Mağazalara Gidiş</span><strong class="deger">—</strong><small class="alt">—</small></div>
+          </div>
+
+          <div class="admin-huni-kutu">
+            <div class="admin-trend-baslik" style="margin-bottom:10px">
+              <strong>🎯 Ziyaretçi Dönüşüm Hunisi (Girişten Mağaza Tıklamasına)</strong>
+              <span class="alt-not" id="ziyaretHuniNot" style="margin:0">Hemen çıkma ve satın alma niyeti adımları</span>
+            </div>
+            <div id="ziyaretHuniKap" class="admin-huni-izgara"><p class="alt-not">Yükleniyor…</p></div>
           </div>
 
           <div class="admin-ziyaret-grafik-izgara">
             <div class="admin-trend-kutu">
               <div class="admin-trend-baslik">
                 <strong>⏰ Seçili Günün Saatlik Trafiği (00:00 – 23:00)</strong>
-                <span class="alt-not" id="ziyaretSaatNot" style="margin:0">İstanbul saatine göre tekil kişi / tıklama</span>
+                <span class="alt-not" id="ziyaretSaatNot" style="margin:0">İstanbul saatine göre tekil ziyaretçi</span>
               </div>
               <div id="ziyaretSaatlikKap" class="admin-saatlik-kap"><p class="alt-not">Yükleniyor…</p></div>
             </div>
 
             <div class="admin-trend-kutu">
               <div class="admin-trend-baslik">
-                <strong>📈 Son 14 Gün Tekil Ziyaretçi Trendi</strong>
+                <strong>📈 Son 14 Gün Ziyaretçi Trendi</strong>
                 <span class="alt-not" id="ziyaretTrendNot" style="margin:0">Güne tıklayarak detayını açın</span>
               </div>
               <div id="ziyaretTrendKap" class="admin-trend-kap"><p class="alt-not">Yükleniyor…</p></div>
@@ -172,52 +183,73 @@
         </div>
 
         <div class="ayar-kart">
-          <div class="admin-ziyaret-ust" style="margin-bottom:12px">
+          <div class="admin-ziyaret-ust" style="margin-bottom:10px">
             <div>
-              <h2>🪪 Bugün Siteye Gelen Her Kişi (Ayırt Edici Döküm)</h2>
+              <h2>🪪 Siteye Gelen Her Kişi (Ayırt Edici Döküm)</h2>
               <p class="alt-not" style="margin-bottom:0">
-                Her satır tek bir ziyaretçidir. Kimin nereden geldiğini, hangi sayfaları gezdiğini ve tam olarak nereye tıkladığını buradan okuyabilir veya <b>Yolculuğu Aç</b> ile saniye saniye inceleyebilirsiniz.
+                Her satır tek bir ziyaretçidir. Nereden geldiğini, ne kadar süre kaldığını, sayfanın yüzde kaçını okuduğunu ve nereye tıkladığını buradan izleyebilirsiniz.
               </p>
             </div>
             <div class="admin-ziyaret-kontroller">
-              <input type="search" id="ziyaretAraInput" class="admin-ziyaret-ara" placeholder="Kişi no, kod, IP, ülke, kaynak, sayfa veya tıklama ara…" />
+              <input type="search" id="ziyaretAraInput" class="admin-ziyaret-ara" placeholder="Kod, IP, ülke, kaynak, sayfa veya tıklama ara…" />
               <span class="alt-not" id="ziyaretListeSayac" style="margin:0;white-space:nowrap"></span>
             </div>
           </div>
+          <div id="ziyaretSegmentBar" class="admin-segment-bar" role="group" aria-label="Ziyaretçi hızlı filtreleri">
+            <button type="button" class="admin-segment-btn aktif" data-segment="tumu">Tümü</button>
+            <button type="button" class="admin-segment-btn" data-segment="magaza">🛒 Mağazaya Gidenler</button>
+            <button type="button" class="admin-segment-btn" data-segment="arama">🔍 Arama Yapanlar</button>
+            <button type="button" class="admin-segment-btn" data-segment="tekrar">🔁 Tekrar Gelenler</button>
+            <button type="button" class="admin-segment-btn" data-segment="aktif">🟢 Şu An Aktif</button>
+          </div>
           <div id="ziyaretciTabloAlani"><p class="alt-not">Yükleniyor…</p></div>
+        </div>
+
+        <div class="admin-ziyaret-kirilim-izgara" style="margin-bottom:16px">
+          <div class="ayar-kart">
+            <h2>🛒 Hangi Mağazalara Gidildi?</h2>
+            <p class="alt-not">Satın alma niyetiyle dış mağaza bağlantısına yapılan tıklamalar.</p>
+            <div id="ziyaretMagazaAlani"><p class="alt-not">Yükleniyor…</p></div>
+          </div>
+
+          <div class="ayar-kart">
+            <h2>🔍 Ziyaretçiler Ne Aradı?</h2>
+            <p class="alt-not">Sitede en sık aranan ürün adları ve analiz edilen ürün linkleri.</p>
+            <div id="ziyaretAramaAlani"><p class="alt-not">Yükleniyor…</p></div>
+          </div>
+
+          <div class="ayar-kart">
+            <h2>📄 En Çok İncelenen Sayfalar</h2>
+            <p class="alt-not">Seçili günde en fazla açılan sayfalar, okunaklı adları ve kişi sayıları.</p>
+            <div id="ziyaretSayfaAlani"><p class="alt-not">Yükleniyor…</p></div>
+          </div>
+        </div>
+
+        <div class="admin-ziyaret-kirilim-izgara" style="margin-bottom:16px">
+          <div class="ayar-kart">
+            <h2>🖱️ En Çok Tıklanan Kart &amp; Butonlar</h2>
+            <p class="alt-not">Kategori filtreleri, ürün kartları, sekmeler ve diğer etkileşimler.</p>
+            <div id="ziyaretTiklananAlani"><p class="alt-not">Yükleniyor…</p></div>
+          </div>
+
+          <div class="ayar-kart">
+            <h2>🌐 Nereden Geldiler &amp; Kitle Profili</h2>
+            <p class="alt-not">Trafik kanalı, yeni/tekrar eden oranı, cihaz türü ve ülke dağılımı.</p>
+            <div id="ziyaretKaynakAlani"><p class="alt-not">Yükleniyor…</p></div>
+          </div>
         </div>
 
         <div class="ayar-kart">
           <div class="admin-ziyaret-ust" style="margin-bottom:10px">
             <div>
-              <h2>⚡ Canlı Hareket Akışı (Seçili Günün Son 40 Eylemi)</h2>
+              <h2>⚡ Canlı Hareket Akışı (Son 40 Eylem)</h2>
               <p class="alt-not" style="margin-bottom:0">
-                Tek tek satır açmanıza gerek kalmadan sitede sırayla neler yapıldığını tek akışta görün.
+                Sitede sırayla hangi sayfaların açıldığını, nelerin arandığını ve hangi mağazalara gidildiğini tek akışta görün.
               </p>
             </div>
             <span class="alt-not" id="ziyaretAkisSayac" style="margin:0;white-space:nowrap"></span>
           </div>
           <div id="ziyaretCanliAkisAlani"><p class="alt-not">Yükleniyor…</p></div>
-        </div>
-
-        <div class="admin-ziyaret-kirilim-izgara">
-          <div class="ayar-kart">
-            <h2>🖱️ En Çok Tıklananlar &amp; Mağazalar</h2>
-            <p class="alt-not">Seçili günde ziyaretçilerin en sık tıkladığı ürün, mağaza bağlantısı, buton ve aramalar.</p>
-            <div id="ziyaretTiklananAlani"><p class="alt-not">Yükleniyor…</p></div>
-          </div>
-
-          <div class="ayar-kart">
-            <h2>📄 En Çok Gezilen Sayfalar</h2>
-            <p class="alt-not">Seçili günde en fazla açılan sayfalar, okunaklı adları ve tekil kişi payları.</p>
-            <div id="ziyaretSayfaAlani"><p class="alt-not">Yükleniyor…</p></div>
-          </div>
-
-          <div class="ayar-kart">
-            <h2>🌐 Kaynak, Cihaz &amp; Ülke Dağılımı</h2>
-            <p class="alt-not">Ziyaretçilerin hangi kanaldan geldiği, kullandığı cihaz türü ve ülke dağılımı.</p>
-            <div id="ziyaretKaynakAlani"><p class="alt-not">Yükleniyor…</p></div>
-          </div>
         </div>
       </section>
 

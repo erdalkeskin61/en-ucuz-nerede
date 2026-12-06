@@ -122,10 +122,10 @@ try {
     },
   };
 
-  test('Ziyaretçi 1 sayfa + çift sayfa dedup + JS doğrulama + buton + mağaza tıklaması', () => {
-    const r1 = olayKaydet(req1, { vid: testVid1, tur: 'sayfa', yol: '/borsa', tamYol: '/borsa?kategori=filament' });
+  test('Ziyaretçi 1 sayfa + çift sayfa dedup + JS doğrulama + buton + mağaza tıklaması + okuma süresi', () => {
+    const r1 = olayKaydet(req1, { vid: testVid1, tur: 'sayfa', yol: '/borsa', tamYol: '/borsa?kategori=filament&utm_source=facebook&utm_campaign=gunluk' });
     assert.equal(r1.ziyaretciId, testVid1);
-    const r1Dup = olayKaydet(req1, { vid: testVid1, tur: 'sayfa', yol: '/borsa', tamYol: '/borsa?kategori=filament', ekran: '1920x1080', istemci: true });
+    const r1Dup = olayKaydet(req1, { vid: testVid1, tur: 'sayfa', yol: '/borsa', tamYol: '/borsa?kategori=filament&utm_source=facebook&utm_campaign=gunluk', ekran: '1920x1080', istemci: true });
     assert.equal(r1Dup.tekrar, true);
     assert.equal(r1Dup.jsDogrulandi, true);
     olayKaydet(req1, { vid: testVid1, tur: 'buton', yol: '/borsa', etiket: 'Filament' });
@@ -137,6 +137,9 @@ try {
       hedef: 'https://pusula3d.com/urun',
       siteId: 'pusula3d',
     });
+    const cik = olayKaydet(req1, { vid: testVid1, tur: 'cikis', yol: '/borsa', sureSn: 95, kaydirma: 82 });
+    assert.equal(cik.ekSure, 95);
+    assert.equal(cik.kaydirma, 82);
   });
 
   test('Ziyaretçi 2, JS-yok tekil istek ve Bot kaydı (admin yolları reddedilir)', () => {
@@ -166,11 +169,19 @@ try {
     assert.equal(v1.kaynak, 'Google');
     assert.equal(v1.ekran, '1920x1080');
     assert.equal(v1.jsDogrulandi, true);
-    assert.equal(v1.ilkTamYol, '/borsa?kategori=filament');
+    assert.equal(v1.ilkTamYol, '/borsa?kategori=filament&utm_source=facebook&utm_campaign=gunluk');
+    assert.equal(v1.utmKaynak, 'facebook / gunluk');
+    assert.equal(v1.aktifSureSn, 95);
+    assert.ok(v1.sureSn >= 95);
+    assert.equal(v1.maksKaydirma, 82);
     assert.equal(v1.magazaTiklama, 1);
     assert.equal(v2.kendiMi, true);
     assert.equal(v2.aramaSayisi, 1);
     assert.equal(v3.jsDogrulandi, false, 'Sadece HTML isteği atan oturum JS-yok işaretlenmeli');
+    assert.ok(rapor.huni && rapor.huni.magazaGiden >= 1 && rapor.huni.ortKaydirma >= 82, 'Huni ve okuma oranı hesaplanmalı');
+    assert.ok(rapor.enCokMagazalar.some(m => m.magaza === 'pusula3d'), 'enCokMagazalar pusula3d içermeli');
+    assert.ok(rapor.enCokAramalar.some(a => a.sorgu === 'Bambu Lab A1'), 'enCokAramalar Bambu Lab A1 içermeli');
+    assert.ok(rapor.dunOzet && typeof rapor.dunOzet.tekil === 'number', 'dunOzet dönmeli');
 
     const jsRapor = ziyaretciRaporu({ gun, gunSayisi: 14, botDahil: false, sadeceJs: true, kendiVid: testVid2, kendiHaric: true });
     assert.ok(jsRapor.ziyaretciler.find(z => z.ziyaretciId === testVid1));

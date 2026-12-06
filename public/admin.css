@@ -931,6 +931,150 @@ html[data-theme="dark"] .admin-dogrulama-rozet.siz { color: #93c5fd; }
   color: var(--metin);
 }
 
+.admin-gun-ozeti {
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.24);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--metin);
+}
+
+html[data-theme="dark"] .admin-gun-ozeti {
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(96, 165, 250, 0.28);
+}
+
+.admin-delta {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.admin-delta.artis { background: rgba(16, 185, 129, 0.16); color: #047857; }
+.admin-delta.dusus { background: rgba(239, 68, 68, 0.14); color: #b91c1c; }
+.admin-delta.sabit { background: var(--kart); color: var(--gri-metin); border: 1px solid var(--cizgi); }
+
+html[data-theme="dark"] .admin-delta.artis { color: #6ee7b7; }
+html[data-theme="dark"] .admin-delta.dusus { color: #fca5a5; }
+
+.admin-huni-kutu {
+  background: var(--zemin-2);
+  border: 1px solid var(--cizgi);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.admin-huni-izgara {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.admin-huni-adim {
+  background: var(--kart);
+  border: 1px solid var(--cizgi);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.admin-huni-ust {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gri-metin);
+}
+
+.admin-huni-deger {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--metin);
+  line-height: 1.1;
+}
+
+.admin-huni-alt {
+  font-size: 11px;
+  color: var(--gri-metin-hafif);
+}
+
+.admin-segment-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.admin-segment-btn {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--cizgi-koyu);
+  background: var(--zemin-2);
+  color: var(--metin);
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+}
+
+.admin-segment-btn:hover {
+  background: var(--kart);
+  border-color: var(--vurgulu);
+}
+
+.admin-segment-btn.aktif {
+  background: var(--vurgulu);
+  border-color: var(--vurgulu);
+  color: #fff;
+}
+
+.admin-dogrulama-rozet.tekrar {
+  background: rgba(139, 92, 246, 0.14);
+  color: #6d28d9;
+}
+
+html[data-theme="dark"] .admin-dogrulama-rozet.tekrar {
+  color: #c4b5fd;
+}
+
+.admin-okuma-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--gri-metin);
+}
+
+.admin-okuma-iz {
+  display: inline-block;
+  width: 42px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--cizgi);
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.admin-okuma-dolgu {
+  display: block;
+  height: 100%;
+  background: #10b981;
+  border-radius: 999px;
+}
+
 @media (max-width: 640px) {
   .admin-sekme-btn {
     flex: 1 1 auto;

@@ -83,6 +83,9 @@ function semaOlustur() {
       sonTamYol      TEXT,
       ekran          TEXT,
       jsDogrulandi   INTEGER NOT NULL DEFAULT 0,
+      aktifSureSn    INTEGER NOT NULL DEFAULT 0,
+      maksKaydirma   INTEGER NOT NULL DEFAULT 0,
+      utmKaynak      TEXT,
       ilkTs          INTEGER NOT NULL,
       sonTs          INTEGER NOT NULL,
       sayfaSayisi    INTEGER NOT NULL DEFAULT 0,
@@ -106,6 +109,7 @@ function semaOlustur() {
     );
 
     CREATE INDEX IF NOT EXISTS idx_zo_gun_ts ON ziyaretci_oturum(gun, sonTs DESC);
+    CREATE INDEX IF NOT EXISTS idx_zo_vid_gun ON ziyaretci_oturum(ziyaretciId, gun);
     CREATE INDEX IF NOT EXISTS idx_ze_gun_ts ON ziyaretci_olay(gun, ts DESC);
     CREATE INDEX IF NOT EXISTS idx_ze_gun_vid ON ziyaretci_olay(gun, ziyaretciId, ts ASC);
   `);
@@ -114,6 +118,9 @@ function semaOlustur() {
     ['sonTamYol', 'TEXT'],
     ['ekran', 'TEXT'],
     ['jsDogrulandi', 'INTEGER NOT NULL DEFAULT 0'],
+    ['aktifSureSn', 'INTEGER NOT NULL DEFAULT 0'],
+    ['maksKaydirma', 'INTEGER NOT NULL DEFAULT 0'],
+    ['utmKaynak', 'TEXT'],
   ]);
   kolonlariGarantile(db, 'ziyaretci_olay', [
     ['tamYol', 'TEXT'],
@@ -267,7 +274,20 @@ function ekranTemizle(ekran) {
   return /^\d{3,4}x\d{3,4}$/i.test(s) ? s.toLowerCase() : null;
 }
 
-/** Ziyaretçi sayfa görüntüleme veya tıklama olayını kaydeder. */
+function utmCikar(tamYol) {
+  try {
+    if (!tamYol || !String(tamYol).includes('utm_')) return null;
+    const u = String(tamYol).startsWith('http') ? new URL(tamYol) : new URL(tamYol, 'https://baskihesap.tech');
+    const src = (u.searchParams.get('utm_source') || '').trim().slice(0, 40);
+    const cmp = (u.searchParams.get('utm_campaign') || '').trim().slice(0, 40);
+    if (!src && !cmp) return null;
+    return [src, cmp].filter(Boolean).join(' / ').slice(0, 80);
+  } catch {
+    return null;
+  }
+}
+
+/** Ziyaretçi sayfa görüntüleme, tıklama veya okuma süresi (`cikis`) olayını kaydeder. */
 export function olayKaydet(req, veri = {}) {
   try {
     semaOlustur();
@@ -282,7 +302,29 @@ export function olayKaydet(req, veri = {}) {
     const yol = yolTemizle(veri.yol || req?.path || '/');
     if (yol.startsWith('/admin') || yol.startsWith('/api/')) return null;
 
+    const db = dbBaglantisi();
+
+    // Gerçek okuma süresi + kaydırma derinliği bildirimi (tıklama/sayfa sayısını şişirmez)
+    if (veri.tur === 'cikis') {
+      const ekSure = Math.max(0, Math.min(1800, Math.round(Number(veri.sureSn) || 0)));
+      const kaydirma = Math.max(0, Math.min(100, Math.round(Number(veri.kaydirma) || 0)));
+      const ekran = ekranTemizle(veri.ekran);
+      if (ekSure > 0 || kaydirma > 0) {
+        db.prepare(`
+          UPDATE ziyaretci_oturum
+          SET aktifSureSn = MIN(14400, aktifSureSn + ?),
+              maksKaydirma = MAX(maksKaydirma, ?),
+              jsDogrulandi = 1,
+              ekran = COALESCE(?, ekran),
+              sonTs = MAX(sonTs, ?)
+          WHERE gun = ? AND ziyaretciId = ?
+        `).run(ekSure, kaydirma, ekran, ts, gun, ziyaretciId);
+      }
+      return { ziyaretciId, gun, tur: 'cikis', ekSure, kaydirma };
+    }
+
     const tamYol = tamYolTemizle(veri.tamYol || req?.originalUrl || veri.yol || req?.path || '/', yol);
+    const utmKaynak = utmCikar(tamYol);
     const ekran = ekranTemizle(veri.ekran);
     const jsMi = veri.istemci === true || Boolean(ekran) || (veri.tur && veri.tur !== 'sayfa') ? 1 : 0;
     const tur = ['sayfa', 'tiklama', 'magaza', 'buton', 'arama'].includes(veri.tur) ? veri.tur : 'sayfa';
@@ -290,8 +332,6 @@ export function olayKaydet(req, veri = {}) {
     const hedef = veri.hedef ? String(veri.hedef).trim().slice(0, 260) : null;
     const etiket = veri.etiket ? String(veri.etiket).trim().replace(/\s+/g, ' ').slice(0, 120) : null;
     const siteId = veri.siteId ? String(veri.siteId).trim().toLowerCase().slice(0, 40) : null;
-
-    const db = dbBaglantisi();
 
     // Sunucu + istemci çift sayfa kaydını engelle (8 sn içinde aynı ziyaretçi + aynı yol).
     // İstemci JS doğrulaması/ekran çözünürlüğü gelirse oturum satırını yine de günceller.
@@ -302,16 +342,17 @@ export function olayKaydet(req, veri = {}) {
         LIMIT 1
       `).get(gun, ziyaretciId, yol, ts - 8000);
       if (son) {
-        if (jsMi || ekran || tamYol !== yol) {
+        if (jsMi || ekran || tamYol !== yol || utmKaynak) {
           db.prepare(`
             UPDATE ziyaretci_oturum
             SET jsDogrulandi = MAX(jsDogrulandi, ?),
                 ekran = COALESCE(?, ekran),
+                utmKaynak = COALESCE(utmKaynak, ?),
                 ilkTamYol = CASE WHEN ilkTamYol IS NULL OR ilkTamYol = ilkYol THEN ? ELSE ilkTamYol END,
                 sonTamYol = ?,
                 sonTs = MAX(sonTs, ?)
             WHERE gun = ? AND ziyaretciId = ?
-          `).run(jsMi, ekran, tamYol, tamYol, ts, gun, ziyaretciId);
+          `).run(jsMi, ekran, utmKaynak, tamYol, tamYol, ts, gun, ziyaretciId);
         }
         return { ziyaretciId, tekrar: true, jsDogrulandi: Boolean(jsMi) };
       }
@@ -324,13 +365,14 @@ export function olayKaydet(req, veri = {}) {
     db.prepare(`
       INSERT INTO ziyaretci_oturum (
         gun, ziyaretciId, ipMask, ulke, cihaz, isletim, tarayici, dil,
-        kaynak, ilkYol, sonYol, ilkTamYol, sonTamYol, ekran, jsDogrulandi,
+        kaynak, ilkYol, sonYol, ilkTamYol, sonTamYol, ekran, jsDogrulandi, utmKaynak,
         ilkTs, sonTs, sayfaSayisi, tiklamaSayisi, botMu
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(gun, ziyaretciId) DO UPDATE SET
         sonYol = excluded.sonYol,
         sonTamYol = excluded.sonTamYol,
         ekran = COALESCE(excluded.ekran, ziyaretci_oturum.ekran),
+        utmKaynak = COALESCE(ziyaretci_oturum.utmKaynak, excluded.utmKaynak),
         jsDogrulandi = MAX(ziyaretci_oturum.jsDogrulandi, excluded.jsDogrulandi),
         sonTs = excluded.sonTs,
         sayfaSayisi = ziyaretci_oturum.sayfaSayisi + excluded.sayfaSayisi,
@@ -342,7 +384,7 @@ export function olayKaydet(req, veri = {}) {
         ulke = CASE WHEN ziyaretci_oturum.ulke = '—' THEN excluded.ulke ELSE ziyaretci_oturum.ulke END
     `).run(
       gun, ziyaretciId, ipMask, ulke, cihaz, isletim, tarayici, dil,
-      oturumKaynak, yol, yol, tamYol, tamYol, ekran, jsMi,
+      oturumKaynak, yol, yol, tamYol, tamYol, ekran, jsMi, utmKaynak,
       ts, ts, sayfaArtis, tikArtis, botMu ? 1 : 0,
     );
 
@@ -386,6 +428,8 @@ export function bugunOzet() {
     const r = db.prepare(`
       SELECT
         COUNT(*) AS tekil,
+        SUM(CASE WHEN jsDogrulandi = 1 THEN 1 ELSE 0 END) AS gercekTekil,
+        COALESCE(SUM(CASE WHEN jsDogrulandi = 1 THEN sayfaSayisi ELSE 0 END), 0) AS gercekSayfa,
         COALESCE(SUM(sayfaSayisi), 0) AS sayfa,
         COALESCE(SUM(tiklamaSayisi), 0) AS tiklama
       FROM ziyaretci_oturum
@@ -393,17 +437,19 @@ export function bugunOzet() {
     `).get(gun);
     const aktif15 = db.prepare(`
       SELECT COUNT(*) AS c FROM ziyaretci_oturum
-      WHERE gun = ? AND botMu = 0 AND sonTs >= ?
+      WHERE gun = ? AND botMu = 0 AND jsDogrulandi = 1 AND sonTs >= ?
     `).get(gun, Date.now() - 15 * 60 * 1000);
     return {
       gun,
       tekil: Number(r?.tekil || 0),
+      gercekTekil: Number(r?.gercekTekil || 0),
+      gercekSayfa: Number(r?.gercekSayfa || 0),
       sayfa: Number(r?.sayfa || 0),
       tiklama: Number(r?.tiklama || 0),
       aktifSon15Dk: Number(aktif15?.c || 0),
     };
   } catch {
-    return { gun: yerelGun(), tekil: 0, sayfa: 0, tiklama: 0, aktifSon15Dk: 0 };
+    return { gun: yerelGun(), tekil: 0, gercekTekil: 0, gercekSayfa: 0, sayfa: 0, tiklama: 0, aktifSon15Dk: 0 };
   }
 }
 
@@ -556,7 +602,12 @@ export function ziyaretciRaporu({
   const ziyaretciSatirlari = db.prepare(`
     SELECT ziyaretciId, ipMask, ulke, cihaz, isletim, tarayici, dil,
            kaynak, ilkYol, sonYol, ilkTamYol, sonTamYol, ekran, jsDogrulandi,
-           ilkTs, sonTs, sayfaSayisi, tiklamaSayisi, botMu
+           aktifSureSn, maksKaydirma, utmKaynak,
+           ilkTs, sonTs, sayfaSayisi, tiklamaSayisi, botMu,
+           EXISTS(
+             SELECT 1 FROM ziyaretci_oturum onceki
+             WHERE onceki.ziyaretciId = ziyaretci_oturum.ziyaretciId AND onceki.gun < ziyaretci_oturum.gun
+           ) AS tekrarGelen
     FROM ziyaretci_oturum
     WHERE gun = ? ${oturumWhere}
     ORDER BY sonTs DESC
@@ -581,13 +632,21 @@ export function ziyaretciRaporu({
   const ziyaretciler = ziyaretciSatirlari.map((z) => {
     const tiklar = sonOlayStmt.all(seciliGun, z.ziyaretciId);
     const say = sayimStmt.get(seciliGun, z.ziyaretciId) || {};
-    const sureSn = Math.max(0, Math.round((Number(z.sonTs) - Number(z.ilkTs)) / 1000));
+    const zamanFarkiSn = Math.max(0, Math.round((Number(z.sonTs) - Number(z.ilkTs)) / 1000));
+    const aktifSureSn = Math.max(0, Number(z.aktifSureSn || 0));
+    const sureSn = Math.max(zamanFarkiSn, aktifSureSn);
+    const maksKaydirma = Math.max(0, Math.min(100, Number(z.maksKaydirma || 0)));
+    const aktifSimdi = seciliGun === bugun && (simdi - Number(z.sonTs || 0)) <= 15 * 60 * 1000;
     return {
       ...z,
       botMu: z.botMu === 1,
       jsDogrulandi: z.jsDogrulandi === 1 || Number(z.tiklamaSayisi || 0) > 0,
+      tekrarGelen: z.tekrarGelen === 1,
       kendiMi: Boolean(temizKendi && z.ziyaretciId === temizKendi),
+      aktifSimdi,
       sureSn,
+      aktifSureSn,
+      maksKaydirma,
       magazaTiklama: Number(say.magaza || 0),
       aramaSayisi: Number(say.arama || 0),
       sonTiklamalar: tiklar.map(t => ({
@@ -601,16 +660,77 @@ export function ziyaretciRaporu({
     };
   });
 
+  // 3a) Dönüşüm hunisi, ortalama kalış/okuma ve bir önceki gün kıyaslaması
+  const dunTarih = (() => {
+    const t = Date.parse(`${seciliGun}T12:00:00Z`);
+    return Number.isFinite(t) ? yerelGun(t - GUN_MS) : null;
+  })();
+  let dunOzet = { gun: dunTarih, tekil: 0, sayfa: 0, tiklama: 0, magaza: 0 };
+  if (dunTarih) {
+    const dunPar = [dunTarih, ...oturumPar.slice(1)];
+    const dOz = db.prepare(`
+      SELECT COUNT(*) AS tekil, COALESCE(SUM(sayfaSayisi), 0) AS sayfa, COALESCE(SUM(tiklamaSayisi), 0) AS tiklama
+      FROM ziyaretci_oturum
+      WHERE gun = ? ${oturumWhere}
+    `).get(...dunPar);
+    const dunOlayPar = [dunTarih, ...olayPar.slice(1).map((p, i) => (sadeceJs && i === 0 ? dunTarih : p))];
+    const dMag = db.prepare(`
+      SELECT COUNT(*) AS c FROM ziyaretci_olay
+      WHERE gun = ? AND tur = 'magaza' ${olayWhere}
+    `).get(...dunOlayPar);
+    dunOzet = {
+      gun: dunTarih,
+      tekil: Number(dOz?.tekil || 0),
+      sayfa: Number(dOz?.sayfa || 0),
+      tiklama: Number(dOz?.tiklama || 0),
+      magaza: Number(dMag?.c || 0),
+    };
+  }
+
+  const giren = ziyaretciler.length;
+  const inceleyen = ziyaretciler.filter(z => z.sayfaSayisi >= 2 || z.sureSn >= 15 || z.maksKaydirma >= 40 || z.tiklamaSayisi >= 1).length;
+  const etkilesen = ziyaretciler.filter(z => z.tiklamaSayisi >= 1).length;
+  const magazaGiden = ziyaretciler.filter(z => z.magazaTiklama >= 1).length;
+  const tekrarGelenSayisi = ziyaretciler.filter(z => z.tekrarGelen).length;
+  const yeniSayisi = Math.max(0, giren - tekrarGelenSayisi);
+  const sureli = ziyaretciler.filter(z => z.sureSn > 0);
+  const ortSureSn = sureli.length ? Math.round(sureli.reduce((s, z) => s + z.sureSn, 0) / sureli.length) : 0;
+  const kaydirmali = ziyaretciler.filter(z => z.maksKaydirma > 0);
+  const ortKaydirma = kaydirmali.length ? Math.round(kaydirmali.reduce((s, z) => s + z.maksKaydirma, 0) / kaydirmali.length) : 0;
+  const hemenCikmaOrani = giren > 0 ? Math.round(((giren - inceleyen) / giren) * 100) : 0;
+
+  const huni = {
+    giren,
+    inceleyen,
+    etkilesen,
+    magazaGiden,
+    hemenCikmaOrani,
+    ortSureSn,
+    ortKaydirma,
+    tekrarGelenSayisi,
+    yeniSayisi,
+  };
+
   // 3b) Canlı hareket akışı (seçili günün son 40 eylemi, tüm ziyaretçiler bir arada)
+  const canliKosul = [];
+  const canliPar = [seciliGun];
+  if (!botDahil) canliKosul.push('e.botMu = 0');
+  if (sadeceJs) canliKosul.push('o.jsDogrulandi = 1');
+  if (kendiHaric && temizKendi) {
+    canliKosul.push('e.ziyaretciId != ?');
+    canliPar.push(temizKendi);
+  }
+  const canliWhere = canliKosul.length ? 'AND ' + canliKosul.join(' AND ') : '';
+
   const canliAkis = db.prepare(`
     SELECT e.ts, e.ziyaretciId, e.tur, e.yol, e.tamYol, e.hedef, e.etiket, e.siteId,
            o.ulke, o.ipMask, o.cihaz, o.tarayici, o.kaynak, o.jsDogrulandi, o.botMu
     FROM ziyaretci_olay e
     LEFT JOIN ziyaretci_oturum o ON o.gun = e.gun AND o.ziyaretciId = e.ziyaretciId
-    WHERE e.gun = ? ${olayWhere.replaceAll('ziyaretciId', 'e.ziyaretciId').replaceAll('botMu', 'e.botMu')}
+    WHERE e.gun = ? ${canliWhere}
     ORDER BY e.ts DESC
     LIMIT 40
-  `).all(...olayPar).map(r => ({
+  `).all(...canliPar).map(r => ({
     ...r,
     botMu: r.botMu === 1,
     jsDogrulandi: r.jsDogrulandi === 1,
@@ -627,7 +747,34 @@ export function ziyaretciRaporu({
     LIMIT 15
   `).all(...olayPar);
 
-  // 5) En çok tıklanan öğeler & mağazalar
+  // 5) En çok gidilen mağazalar (ayrı gelir/dönüşüm analizi)
+  const enCokMagazalar = db.prepare(`
+    SELECT
+      COALESCE(NULLIF(siteId, ''), NULLIF(etiket, ''), NULLIF(hedef, ''), 'Mağaza') AS magaza,
+      MAX(etiket) AS ornekUrun,
+      COUNT(*) AS adet,
+      COUNT(DISTINCT ziyaretciId) AS tekil
+    FROM ziyaretci_olay
+    WHERE gun = ? AND tur = 'magaza' ${olayWhere}
+    GROUP BY magaza
+    ORDER BY adet DESC
+    LIMIT 12
+  `).all(...olayPar);
+
+  // 5b) En çok yapılan aramalar (kullanıcı talebi)
+  const enCokAramalar = db.prepare(`
+    SELECT
+      COALESCE(NULLIF(etiket, ''), NULLIF(hedef, ''), '—') AS sorgu,
+      COUNT(*) AS adet,
+      COUNT(DISTINCT ziyaretciId) AS tekil
+    FROM ziyaretci_olay
+    WHERE gun = ? AND tur = 'arama' ${olayWhere}
+    GROUP BY LOWER(sorgu)
+    ORDER BY adet DESC
+    LIMIT 12
+  `).all(...olayPar);
+
+  // 5c) En çok tıklanan öğeler & mağazalar (genel)
   const enCokTiklananlar = db.prepare(`
     SELECT
       tur,
@@ -696,11 +843,15 @@ export function ziyaretciRaporu({
       botZiyaretci: Number(oz?.bot || 0),
       aktifSon15Dk: Number(aktif15?.c || 0),
     },
+    dunOzet,
+    huni,
     gunlukTrend,
     saatlikDagilim,
     ziyaretciler,
     canliAkis,
     enCokSayfalar,
+    enCokMagazalar,
+    enCokAramalar,
     enCokTiklananlar,
     kaynaklar,
     cihazlar,

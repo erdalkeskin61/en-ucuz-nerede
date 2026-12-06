@@ -556,6 +556,8 @@ app.post('/api/izleme', (req, res) => {
       yol: govde.yol,
       tamYol: govde.tamYol,
       ekran: govde.ekran,
+      sureSn: govde.sureSn,
+      kaydirma: govde.kaydirma,
       istemci: true,
       hedef: govde.hedef,
       etiket: govde.etiket,

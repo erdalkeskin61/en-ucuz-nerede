@@ -284,5 +284,52 @@
         gonder({ tur: 'arama', etiket: metin.slice(0, 110), hedef: /^https?:\/\//i.test(metin) ? 'link-analiz' : 'arama' });
       }
     }, { capture: true, passive: true });
+
+    // Gerçek okuma süresi + kaydırma derinliği (%) ölçümü — sekmeden ayrılınca tek beacon
+    let aktifBasla = document.visibilityState === 'hidden' ? 0 : Date.now();
+    let birikenMs = 0;
+    let maksKaydirma = 0;
+    let cikisGonderildi = false;
+
+    const kaydirmaOlc = () => {
+      try {
+        const doc = document.documentElement;
+        const toplam = Math.max(doc.scrollHeight || 0, document.body?.scrollHeight || 0);
+        const gorunen = window.innerHeight || doc.clientHeight || 0;
+        if (toplam <= gorunen + 20) {
+          maksKaydirma = Math.max(maksKaydirma, 100);
+          return;
+        }
+        const yuzde = Math.min(100, Math.round(((window.scrollY + gorunen) / toplam) * 100));
+        if (yuzde > maksKaydirma) maksKaydirma = yuzde;
+      } catch { /* yoksay */ }
+    };
+
+    window.addEventListener('scroll', kaydirmaOlc, { passive: true });
+    setTimeout(kaydirmaOlc, 1200);
+
+    const cikisBildir = () => {
+      if (cikisGonderildi) return;
+      if (aktifBasla) {
+        birikenMs += Math.max(0, Date.now() - aktifBasla);
+        aktifBasla = 0;
+      }
+      kaydirmaOlc();
+      const sureSn = Math.min(1800, Math.round(birikenMs / 1000));
+      if (sureSn < 2 && maksKaydirma < 10) return;
+      cikisGonderildi = true;
+      gonder({ tur: 'cikis', sureSn, kaydirma: maksKaydirma });
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        cikisBildir();
+      } else {
+        cikisGonderildi = false;
+        birikenMs = 0;
+        aktifBasla = Date.now();
+      }
+    });
+    window.addEventListener('pagehide', cikisBildir);
   } catch { /* izleme hatası sayfayı etkilemez */ }
 })();
