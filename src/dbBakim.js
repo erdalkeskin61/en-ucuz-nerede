@@ -53,6 +53,17 @@ const yuvarla = (n, h = 2) => Math.round(Number(n) * (10 ** h)) / (10 ** h);
 /** Olay döngüsüne nefes aldırır (uzun taramalarda istekler bloklanmasın). */
 const nefes = () => new Promise((r) => setImmediate(r));
 
+let aktifBudama = null;
+
+/** Eşzamanlı disk önbellek taramasını tek uçuşa indirgeyen hafif tetikleyici. */
+export function onbellekBudamayiTetikle(opts = {}) {
+  if (aktifBudama) return aktifBudama;
+  aktifBudama = onbellekTemizle(opts)
+    .catch(() => null)
+    .finally(() => { aktifBudama = null; });
+  return aktifBudama;
+}
+
 /**
  * `data/cache/` içindeki eski JSON dosyalarını chunk'lar hâlinde siler.
  *

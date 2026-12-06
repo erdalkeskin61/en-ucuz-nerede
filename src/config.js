@@ -91,16 +91,16 @@ const config = {
     return Number.isFinite(n) && n >= 5000 ? n : 30000;
   })(),
   alarmCheckMinutes: parseInt(process.env.ALARM_CHECK_MINUTES || '360', 10),
-  // 🧹 Önbellek bakımı (2026-11-01): data/cache/ altındaki JSON dosyaları.
-  //  - cacheTtlMs zaten 6 saattir; süresi dolmuş ham HTML dosyalarının 30 gün
-  //    saklanması 17 GB disk dolduruyordu. Varsayılan: 2 gün ve 1024 MB (1 GB).
+  // 🧹 Önbellek bakımı (2026-11-01 → 2026-12-06): data/cache/ altındaki JSON dosyaları.
+  //  - cacheTtlMs zaten 6 saattir; ham HTML önbelleğinin günlerce birikmesi
+  //    17 GB disk dolduruyordu. Varsayılan: 2 gün ve 250 MB üst sınır.
   cacheSaklamaGun: (() => {
     const n = parseInt(process.env.CACHE_SAKLAMA_GUN || '2', 10);
     return Number.isFinite(n) && n >= 1 ? n : 2;
   })(),
   cacheMaksMb: (() => {
-    const n = parseInt(process.env.CACHE_MAKS_MB || '1024', 10);
-    return Number.isFinite(n) && n > 0 ? n : 0;
+    const n = parseInt(process.env.CACHE_MAKS_MB || '250', 10);
+    return Number.isFinite(n) && n > 0 ? n : 250;
   })(),
 };
 

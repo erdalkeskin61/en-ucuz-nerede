@@ -30,7 +30,7 @@ import {
   pruneAdapterHealth, getSettings,
 } from './store.js';
 import { telegramGonder } from './alarms.js';
-import { dbBakimCalistir } from './dbBakim.js';
+import { dbBakimCalistir, onbellekBudamayiTetikle } from './dbBakim.js';
 
 /** Kontrol saati (yerel). */
 export const KONTROL_SAATI = 4;
@@ -576,6 +576,8 @@ export async function katalogNobetiCalistir(opts = {}) {
 }
 
 let zamanlayici = null;
+let onbellekZamanlayici = null;
+let onbellekIlkZamanlayici = null;
 let sonCalistirilanGun = null;
 
 /** Saat 04:00'e (yerel) kalan milisaniye. */
@@ -672,6 +674,22 @@ export function saglikNobetcisiBaslat(opts = {}) {
   };
 
   kur();
+
+  // 🧹 Kalıcı disk koruması (2026-12-06): data/cache/ dizininin yeniden başlama ve
+  // 04:00 arası 17 GB'a şişmesini önlemek için açılıştan 15 sn sonra + 30 dk'da bir buda.
+  const buda = () => {
+    onbellekBudamayiTetikle().then((r) => {
+      if (r && r.silinen > 0) {
+        const mb = Math.round((r.kazanilanBayt / (1024 * 1024)) * 10) / 10;
+        console.log(`[bakim] periyodik önbellek budama: ${r.silinen} dosya silindi (${mb} MB), kalan ${Math.round((r.kalanBayt / (1024 * 1024)) * 10) / 10} MB`);
+      }
+    }).catch(() => {});
+  };
+  onbellekIlkZamanlayici = setTimeout(buda, 15000);
+  if (onbellekIlkZamanlayici.unref) onbellekIlkZamanlayici.unref();
+  onbellekZamanlayici = setInterval(buda, 30 * 60 * 1000);
+  if (onbellekZamanlayici.unref) onbellekZamanlayici.unref();
+
   return { basladi: true, sonrakiKontrolMs: sonrakiKontrolMs(), saat: KONTROL_SAATI };
 }
 
@@ -680,6 +698,14 @@ export function durdurHealthPulse() {
   if (zamanlayici) {
     clearTimeout(zamanlayici);
     zamanlayici = null;
+  }
+  if (onbellekIlkZamanlayici) {
+    clearTimeout(onbellekIlkZamanlayici);
+    onbellekIlkZamanlayici = null;
+  }
+  if (onbellekZamanlayici) {
+    clearInterval(onbellekZamanlayici);
+    onbellekZamanlayici = null;
   }
 }
 

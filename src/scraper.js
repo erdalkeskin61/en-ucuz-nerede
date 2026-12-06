@@ -22,6 +22,7 @@ import { httpIste, impitDurumu } from './impitIstemci.js';
 import { rateLimiter } from './rateLimiter.js';
 import { circuitBreaker } from './circuitBreaker.js';
 import { rotasyonGerekliMi } from './logRotasyon.js';
+import { onbellekBudamayiTetikle } from './dbBakim.js';
 
 const BOT_CHALLENGE_RE = /just a moment|attention required|güvenlik|security check|cf-chl|verify you are human|are you a robot/i;
 
@@ -77,14 +78,22 @@ function cacheGet(key, maxAgeMs) {
   }
 }
 
+const ONBELLEK_TEK_DOSYA_SINIR = 2 * 1024 * 1024; // 2 MB üzeri şişkin SPA gövdesi diske yazılmaz
+let onbellekYazimSayaci = 0;
+
 function cacheSet(key, value) {
   try {
-    // Sağlık denetimi: boş gövde / hata sayfası / 200 dışı yanıt ASLA yazılmaz.
+    // Sağlık denetimi: boş gövde / hata sayfası / 200 dışı yanıt / dev SPA gövdesi ASLA yazılmaz.
     if (!value || value.status !== 200) return;
     if (!value.body || isEmptyBody(value.body)) return;
+    if (String(value.body).length > ONBELLEK_TEK_DOSYA_SINIR) return;
     if (hataSayfasiMi(value.body, value.status)) return;
     ensureDirs();
     fs.writeFileSync(path.join(CACHE_DIR, key + '.json'), JSON.stringify(value));
+    onbellekYazimSayaci += 1;
+    if (onbellekYazimSayaci % 150 === 0) {
+      onbellekBudamayiTetikle();
+    }
   } catch {
     /* önbellek yazılamadıysa sorun değil */
   }
