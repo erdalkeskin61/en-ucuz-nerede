@@ -217,6 +217,46 @@ html[data-theme="dark"] .bk-satir-rozet.fark {
   flex-shrink: 0;
 }
 
+.bk-kupon-ayar {
+  display: flex !important;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: var(--metin) !important;
+  background: rgba(16, 185, 129, 0.09);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  border-radius: 8px;
+  padding: 6px 9px;
+  margin-bottom: 8px !important;
+  cursor: pointer;
+}
+
+.bk-kupon-ayar input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.bk-satir-eski {
+  font-size: 11px;
+  color: var(--ikincil);
+  text-decoration: line-through;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+
+.bk-satir-rozet.kupon {
+  color: #047857;
+  background: #D1FAE5;
+  border: 1px solid rgba(5, 150, 105, 0.35);
+}
+
+html[data-theme="dark"] .bk-satir-rozet.kupon {
+  color: #6EE7B7;
+  background: rgba(16, 185, 129, 0.18);
+}
+
 .bk-onizleme-ust {
   display: flex;
   align-items: center;

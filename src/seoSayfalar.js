@@ -2738,6 +2738,7 @@ const VITRIN_TOPTAN_RE = /\bmoq\s*:|pre-?sale|bundle\s+sale|\((?:eu|uk|ca|au|jp|
 const VITRIN_OUTLET_RE = /\b(?:outlet|teşhir|teshir|ikinci\s*el|2\.?\s*el|refurbished|renewed|open[\s-]?box|kusurlu|arızalı|arizali|hasarlı|hasarli|reconditioned)\b/i;
 const VITRIN_OUTLET_URL_RE = /(?:^|[-_/])(?:outlet|teshir|teşhir|ikinci-el|refurbished|open-box|kusurlu)(?:$|[-_/\d])/i;
 const VITRIN_SAMPLE_RE = /\b(?:sample|numune|deneme)\b/i;
+const VITRIN_SAHTE_URUN_RE = /\b(?:shipping\s+insurance|safeguard\s+your\s+purchase|gift\s+card|hediye\s+kart[ıi]|kargo\s+sigortas[ıi])\b/i;
 const VITRIN_BAYAT_SAYFA_MS = 48 * 3600000;
 const VITRIN_BAYAT_RADAR_MS = 72 * 3600000;
 const VITRIN_RENK_RE = /\b(?:siyah|beyaz|gri|kırmızı|kirmizi|mavi|yeşil|yesil|sarı|sari|turuncu|mor|pembe|altın|altin|gümüş|gumus|şeffaf|seffaf|ten|kahverengi|lacivert|turkuaz|bordo|bej|krem|bakır|bakir|bronz|çikolata|cikolata|lavanta|şeftali|seftali|zeytin|vişne|visne|kiraz|limon|kestane|meşe|mese|kemik|seramik|nane|ebony|ivory|wine|emerald|azure|pine|chinese|sapphire|slate|natural|cool|warm|pastel|silver|gold|copper|black|white|grey|gray|red|blue|green|yellow|orange|purple|pink|clear|transparent|beige|brown|navy|cyan|magenta|olive|mint|coral|teal|jade|maroon|charcoal|forest|ocean|sky|ice|fire|neon|dark|light|bright|magic|deep|chocolate|scallion|cappuccino|caramel|terracotta|lavender|peach|cherry|lemon|lime|ruby|amber|indigo|violet|crimson|scarlet|turquoise|khaki|grape)\b/gi;
@@ -2821,7 +2822,7 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
     const url = enIyiTeklif?.url || u?.enUcuzUrl;
     if (!Number.isFinite(fiyat) || fiyat <= 0 || !url) continue;
     const ad = vitrinBaslikTemizle(u.ad);
-    if (!ad || VITRIN_TOPTAN_RE.test(ad) || VITRIN_OUTLET_RE.test(ad) || VITRIN_OUTLET_URL_RE.test(String(url))) continue;
+    if (!ad || VITRIN_TOPTAN_RE.test(ad) || VITRIN_OUTLET_RE.test(ad) || VITRIN_OUTLET_URL_RE.test(String(url)) || VITRIN_SAHTE_URUN_RE.test(ad)) continue;
 
     const filamentDisiMi = /\b(?:poşet|poset|saklama|kutu|bag|storage|vacuum|vakum|box|dryer|kurutucu|rack|raf|holder|tutucu|temizleyici|cleaner|sensör|sensor)\b/i.test(ad);
     const kat = (u.kategori === 'yazici' || u.kategoriSlug === '3d-yazici')
