@@ -575,6 +575,7 @@ function vitrinKartHtml(u) {
     <span class="vitrin-urun">${esc(u.ad)}</span>
     <span class="vitrin-fiyat">${vitrinPara(u.fiyat, u.paraBirimi)}</span>
     <span class="vitrin-magaza">${esc(u.site || y.magazaFallback)}${u.stokta ? '' : y.stoktaYokAlt}</span>
+    ${u.kupon?.kisa ? `<span class="vitrin-kupon" title="${esc(u.kupon.metin || '')}">${esc(u.kupon.kisa)}</span>` : ''}
     ${altParcalar.length ? `<span class="vitrin-alt-satir">${altParcalar.join(' · ')}</span>` : ''}
     ${vitrinSparkline(u.seri)}
     <span class="vitrin-cta">${esc(y.magazaGit)} <span aria-hidden="true">→</span></span>

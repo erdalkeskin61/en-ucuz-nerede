@@ -22,6 +22,7 @@ import { config } from './config.js';
 import { fetchPage } from './scraper.js';
 import { classifySiteOffers } from './ai.js';
 import { toLowerTr } from './util.js';
+import { magazaIndirimKodu } from './afiliye.js';
 
 const DOSYA = path.join(config.dataDir, 'kuponlar.json');
 const TAZELIK_MS = 12 * 60 * 60 * 1000; // 12 saat
@@ -244,7 +245,21 @@ export function urunIcinKampanyalar(product, opts = {}) {
     liste = opts.kampanyalar;
   } else {
     if (!veri) veri = bosVeri();
-    liste = veri.siteler[product?.site]?.kampanyalar || [];
+    liste = [...(veri.siteler[product?.site]?.kampanyalar || [])];
+    const partnerKupon = magazaIndirimKodu(product?.site, product?.market === 'tr' ? 'tr' : 'en', product?.url);
+    if (partnerKupon && !liste.some(k => String(k.kodu || '').toUpperCase() === partnerKupon.kodu)) {
+      liste.push({
+        metin: `${partnerKupon.magazaAd} ${partnerKupon.metin}`,
+        kapsam: 'uyelik',
+        kategori: null,
+        minSepet: null,
+        indirim: { tip: 'yuzde', deger: partnerKupon.yuzde },
+        kodu: partnerKupon.kodu,
+        guven: 'yuksek',
+        bitis: null,
+        kosulEk: partnerKupon.kosul,
+      });
+    }
   }
   if (!liste.length) return [];
   const baslik = toLowerTr(product?.title || '');
@@ -267,7 +282,8 @@ export function urunIcinKampanyalar(product, opts = {}) {
     // bu yöntemle ödemez → otomatik uygulanmaz, koşuluyla gösterilir.
     const odemeKosulu = /havale|eft|tek çekim|peşin ödeme|kredi kartına|banka kartına/i.test(k.metin);
     const kosulParcalari = [];
-    if (k.kapsam === 'uyelik') kosulParcalari.push('üyelere özel');
+    if (k.kosulEk) kosulParcalari.push(k.kosulEk);
+    else if (k.kapsam === 'uyelik') kosulParcalari.push('üyelere özel');
     if (k.kapsam === 'uygulama') kosulParcalari.push('uygulamaya özel');
     if (k.kapsam === 'kart') kosulParcalari.push('banka kartına özel');
     if (k.kapsam === 'kategori') kosulParcalari.push('kategori kampanyası');

@@ -20,7 +20,7 @@ import { katalogUrunleriAra } from './katalogSync.js';
 import { formatTL, formatPara, paraBirimiNormalize, parcaMi, slugYap } from './util.js';
 export { slugYap };
 import { birimFiyatHesapla } from './birimFiyat.js';
-import { afiliyeLink, afiliyeAyarlari, aiModelPartnerLinkleri } from './afiliye.js';
+import { afiliyeLink, afiliyeAyarlari, aiModelPartnerLinkleri, magazaIndirimKodu } from './afiliye.js';
 import { dbBaglantisi, kanallarPublicOzet } from './store.js';
 import { SITE_KARGO_VARSAYILANLARI } from './kargo.js';
 import { siteNames, adapterById, adapterMarket, normalizeMarket, PAZARLAR } from './sites/index.js';
@@ -1305,6 +1305,27 @@ export function sayfaIskeleti({ title, description, canonicalUrl, ogImage, ogTyp
       padding: 4px 8px; border-radius: 6px; background: var(--zemin-2);
       border: 1px solid var(--cizgi); color: var(--gri-metin);
     }
+    .seo-kupon-bant {
+      margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+      background: var(--yesil-acik); border: 1px solid var(--yesil-cizgi);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .seo-kupon-metin { font-size: 13.5px; color: var(--metin); line-height: 1.45; }
+    .seo-kupon-kod {
+      display: inline-block; font-family: var(--mono); font-size: 12.5px; font-weight: 700;
+      padding: 2px 8px; border-radius: 6px; background: var(--kart);
+      border: 1px dashed var(--yesil); color: var(--yesil); margin: 0 2px;
+    }
+    .seo-kupon-btn {
+      font: inherit; font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 8px;
+      border: 1px solid var(--yesil); background: var(--kart); color: var(--yesil); cursor: pointer;
+    }
+    .seo-kupon-btn:hover { background: var(--yesil); color: #fff; }
+    .seo-kupon-rozet {
+      display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 700;
+      padding: 2px 7px; border-radius: 6px;
+      background: var(--yesil-acik); border: 1px solid var(--yesil-cizgi); color: var(--yesil);
+    }
     .seo-urun-kart {
       display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: var(--radius);
       background: var(--kart); border: 1px solid var(--cizgi); text-decoration: none; color: inherit;
@@ -1412,6 +1433,10 @@ function seoUrunKartiHtml(u, gizli = false, dil = 'tr') {
   const birimRozet = u.birimMetni
     ? `<span class="seo-urun-etiket">${htmlKacis(u.birimMetni)}</span>`
     : '';
+  const kartKupon = magazaIndirimKodu(u.enUcuzSiteId || u.teklifler?.[0]?.siteId, kod, u.enUcuzUrl || u.teklifler?.[0]?.url);
+  const kuponRozet = kartKupon
+    ? `<span class="seo-kupon-rozet" title="${htmlKacis(kartKupon.metin)}">${htmlKacis(kartKupon.kisa)}</span>`
+    : '';
   const kartYol = (kod !== 'tr' && String(u.yol || '').startsWith('/urun/'))
     ? `/${kod}${u.yol}`
     : (u.yol || `/${kod}?url=${encodeURIComponent(u.sorgu || u.ad || '')}`);
@@ -1421,7 +1446,7 @@ function seoUrunKartiHtml(u, gizli = false, dil = 'tr') {
       ${gorselHtml}
       <div class="seo-mini-ad">${htmlKacis(u.ad)}</div>
     </div>
-    <div class="seo-urun-etiketler">${magazaRozet}${teklifRozet}${birimRozet}</div>
+    <div class="seo-urun-etiketler">${magazaRozet}${teklifRozet}${birimRozet}${kuponRozet}</div>
     <div class="seo-urun-alt">
       ${fiyatHtml}
       <span class="seo-urun-ok">${u.enUcuzFiyat > 0 ? ceviri.kargo : ceviri.bul}</span>
@@ -1880,15 +1905,41 @@ export function urunSayfasiHtml(urun, tabanUrl, tumUrunler = [], opts = {}) {
     return k;
   };
 
-  const tabloSatirlari = urun.teklifler.map((tkr, idx) => `
+  const tabloSatirlari = urun.teklifler.map((tkr, idx) => {
+    const kupon = magazaIndirimKodu(tkr.siteId, dil, tkr.url);
+    const kuponPill = kupon
+      ? `<div><span class="seo-kupon-rozet" title="${htmlKacis(kupon.metin)}">${htmlKacis(kupon.kisa)}</span></div>`
+      : '';
+    return `
     <tr>
-      <td><b>${htmlKacis(tkr.site)}</b>${idx === 0 && tkr.stokta ? ' 🏷️' : ''}</td>
+      <td><b>${htmlKacis(tkr.site)}</b>${idx === 0 && tkr.stokta ? ' 🏷️' : ''}${kuponPill}</td>
       <td>${htmlKacis(String(tkr.baslik || urun.ad).slice(0, 85))}</td>
       <td>${htmlKacis(kargoEtiketCevir(tkr.kargo))}</td>
       <td>${tkr.stokta ? `🟢 ${htmlKacis(sz.durum.stokta)}` : `🔴 ${htmlKacis(sz.durum.tukendi)}`}</td>
       <td><b>${urunFiyatMetni(tkr.fiyat, tkr.paraBirimi || paraBirimi)}</b></td>
-      <td>${tkr.url ? `<a href="${htmlKacis(tkr.url)}" target="_blank" rel="noopener sponsored nofollow">${htmlKacis(sz.buton.magazayaGit)}</a>` : '—'}</td>
-    </tr>`).join('');
+      <td>${tkr.url ? `<a href="${htmlKacis(tkr.url)}" target="_blank" rel="noopener sponsored nofollow"${tkr.siteId ? ` data-afiliye-site="${htmlKacis(tkr.siteId)}"` : ''}>${htmlKacis(sz.buton.magazayaGit)}</a>` : '—'}</td>
+    </tr>`;
+  }).join('');
+
+  const partnerKuponTeklif = (urun.teklifler || []).find(tkr => tkr.stokta && magazaIndirimKodu(tkr.siteId, dil, tkr.url))
+    || (magazaIndirimKodu(urun.enUcuzSiteId, dil, urun.enUcuzUrl) ? { siteId: urun.enUcuzSiteId, url: urun.enUcuzUrl } : null);
+  const partnerKupon = partnerKuponTeklif ? magazaIndirimKodu(partnerKuponTeklif.siteId, dil, partnerKuponTeklif.url) : null;
+  const partnerKuponBantHtml = (() => {
+    if (!partnerKupon) return '';
+    const kopyaYazi = {
+      tr: { baslik: `${partnerKupon.magazaAd} İlk Alışveriş Hediyesi:`, detay: `kodunu sepette kullanarak <b>%${partnerKupon.yuzde} indirim</b> kazanın.`, kopyala: '📋 Kodu Kopyala', kopyalandi: '✅ Kopyalandı!' },
+      en: { baslik: `${partnerKupon.magazaAd} First-Order Gift:`, detay: `at checkout to get <b>${partnerKupon.yuzde}% OFF</b> your first order.`, kopyala: '📋 Copy Code', kopyalandi: '✅ Copied!' },
+      fr: { baslik: `Offre ${partnerKupon.magazaAd} 1re commande :`, detay: `au panier pour obtenir <b>-${partnerKupon.yuzde} %</b> sur votre 1re commande.`, kopyala: '📋 Copier le code', kopyalandi: '✅ Copié !' },
+      ja: { baslik: `${partnerKupon.magazaAd} 初回限定特典:`, detay: `を入力すると初回注文が <b>${partnerKupon.yuzde}%OFF</b> になります。`, kopyala: '📋 コードをコピー', kopyalandi: '✅ コピー完了' },
+    }[dil] || { baslik: `${partnerKupon.magazaAd} Deal:`, detay: `for <b>${partnerKupon.yuzde}% OFF</b> first order.`, kopyala: '📋 Copy Code', kopyalandi: '✅ Copied!' };
+    return `
+      <div class="seo-kupon-bant">
+        <div class="seo-kupon-metin">
+          🎁 <b>${htmlKacis(kopyaYazi.baslik)}</b> <span class="seo-kupon-kod">${htmlKacis(partnerKupon.kodu)}</span> ${kopyaYazi.detay}
+        </div>
+        <button type="button" class="seo-kupon-btn" onclick="(function(b){if(navigator.clipboard){navigator.clipboard.writeText('${htmlKacis(partnerKupon.kodu)}').catch(function(){});}var t=b.textContent;b.textContent='${htmlKacis(kopyaYazi.kopyalandi)}';setTimeout(function(){b.textContent=t;},1800);})(this)">${htmlKacis(kopyaYazi.kopyala)}</button>
+      </div>`;
+  })();
 
   const benzerler = tumUrunler
     .filter(x => x.id !== urun.id && x.kategoriSlug === urun.kategoriSlug)
@@ -2063,6 +2114,7 @@ export function urunSayfasiHtml(urun, tabanUrl, tumUrunler = [], opts = {}) {
         </div>
       </div>
       ${ozetHtml}
+      ${partnerKuponBantHtml}
       <div class="seo-butonlar">
         <a class="seo-cta" href="${htmlKacis(canliTaraUrl)}" rel="nofollow">⚡ ${htmlKacis(sz.buton.canliTara)}</a>
         ${urun.enUcuzUrl ? `<a class="seo-cta ikincil" href="${htmlKacis(urun.enUcuzUrl)}" target="_blank" rel="noopener sponsored nofollow">${htmlKacis(t(dil, 'buton.enUcuzMagaza', { site: urun.enUcuzSite || '' }))}</a>` : ''}
@@ -2819,6 +2871,7 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
     const ts = Number(enIyiTeklif?.guncellemeTs || u.sonTs) || simdi;
     if (ts > guncelleme) guncelleme = ts;
 
+    const kartKupon = magazaIndirimKodu(enIyiTeklif?.siteId || null, dil, url);
     const kart = {
       id: u.id || u.slug,
       ad,
@@ -2834,6 +2887,7 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
       kargo,
       url,
       afiliye: true,
+      kupon: kartKupon ? { kodu: kartKupon.kodu, yuzde: kartKupon.yuzde, kisa: kartKupon.kisa, metin: kartKupon.metin } : null,
       dip: false,
       gercekFirsat: false,
       indirimYuzde,

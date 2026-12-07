@@ -4125,6 +4125,22 @@ html[data-theme="dark"] .vitrin-kart-dip:hover {
   text-overflow: ellipsis;
 }
 
+.vitrin-kupon {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--yesil-acik, rgba(16, 185, 129, 0.12));
+  border: 1px solid var(--yesil-cizgi, rgba(16, 185, 129, 0.35));
+  color: var(--yesil, #059669);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .vitrin-alt-satir {
   display: flex;
   align-items: center;

@@ -14,7 +14,9 @@
  * Not: Bu test CANLI İNTERNETE çıkmaz ve gerçek ayarları bozmaz — kaydettiği
  * değerleri sonunda eski hâline döndürür.
  */
-import { afiliyeLink, afiliyeKaydet, afiliyeAyarlari, afiliyeOzet, afiliyeKayitTablosu, AG_BILGILERI } from '../src/afiliye.js';
+import { afiliyeLink, afiliyeKaydet, afiliyeAyarlari, afiliyeOzet, afiliyeKayitTablosu, magazaIndirimKodu, AG_BILGILERI } from '../src/afiliye.js';
+import { urunIcinKampanyalar } from '../src/kuponlar.js';
+import { computePricing } from '../src/pricing.js';
 
 let gecen = 0;
 let toplam = 0;
@@ -398,6 +400,20 @@ const polyUsUrl = afiliyeLink('polymaker_us', 'https://us.polymaker.com/products
 kontrol('polymaker_us eski us.polymaker.com adresini shop.polymaker.com olarak kanonikleştirip ref ekler',
   polyUsUrl === 'https://shop.polymaker.com/products/polyterra-pla?ref=superfiliate-ERDALKESKIN&utm_source=superfiliate&utm_medium=influencer&utm_campaign=ERDALKESKIN&utm_link_type=primary',
   polyUsUrl);
+
+const polyKuponEn = magazaIndirimKodu('polymaker_us', 'en');
+kontrol('magazaIndirimKodu polymaker_us için %15 ERDALKESKIN döner',
+  polyKuponEn?.kodu === 'ERDALKESKIN' && polyKuponEn?.yuzde === 15 && polyKuponEn.kisa.includes('ERDALKESKIN'),
+  JSON.stringify(polyKuponEn));
+
+const polyKamp = urunIcinKampanyalar({ site: 'polymaker_us', title: 'Polymaker PolyLite PLA 1kg', sellingPrice: 20, market: 'us' });
+const polyFiyat = computePricing({
+  site: 'polymaker_us', siteName: 'Polymaker (US)', sellingPrice: 20, listPrice: null,
+  shipping: { fee: 0, applies: false, note: '' }, siteKampanyalari: polyKamp,
+}, []);
+kontrol('Polymaker kuponu taban fiyatı bozmadan %15 kuponlu önizleme (17.00) hesaplar',
+  polyFiyat.toplam === 20 && polyFiyat.kupon?.kodu === 'ERDALKESKIN' && Math.abs(polyFiyat.kupon.fiyat - 17) < 0.02,
+  JSON.stringify({ toplam: polyFiyat.toplam, kupon: polyFiyat.kupon }));
 
 console.log(`AFILIYE ${gecen}/${toplam}${gecen === toplam ? ' ✓' : ''}`);
 process.exit(gecen === toplam ? 0 : 1);

@@ -175,6 +175,65 @@ const VARSAYILAN_SITE_SABLONLARI = Object.freeze({
   longer_us: 'https://longertechnologyhongkonglimited.pxf.io/c/8295867/3898580/52934?u={url}',
 });
 
+/**
+ * Doğrulanmış resmi iş ortağı kupon kodları (fiyatı ve sıralamayı değiştirmez;
+ * kullanıcıya şeffaf kupon/indirim avantajını gösterir).
+ */
+export const PARTNER_KUPONLARI = Object.freeze({
+  polymaker_us: Object.freeze({
+    siteId: 'polymaker_us',
+    magazaAd: 'Polymaker',
+    kodu: 'ERDALKESKIN',
+    yuzde: 15,
+    metin: Object.freeze({
+      tr: 'İlk alışverişte %15 indirim',
+      en: '15% OFF your first order',
+      fr: '-15 % sur votre 1re commande',
+      ja: '初回注文15%OFF',
+    }),
+    kisa: Object.freeze({
+      tr: '🎁 İlk alışverişte %15 · Kod: ERDALKESKIN',
+      en: '🎁 15% OFF 1st order · Code: ERDALKESKIN',
+      fr: '🎁 -15 % 1re cmd · Code : ERDALKESKIN',
+      ja: '🎁 初回15%OFF · コード: ERDALKESKIN',
+    }),
+    kosul: Object.freeze({
+      tr: 'İlk alışverişte geçerli',
+      en: 'First order only',
+      fr: 'Valable sur la 1re commande',
+      ja: '初回注文限定',
+    }),
+  }),
+});
+
+/**
+ * Verilen siteId veya ürün URL'si için aktif iş ortağı indirim kodunu döndürür.
+ * @param {string|null} siteId
+ * @param {'tr'|'en'|'fr'|'ja'} [dil='tr']
+ * @param {string|null} [url=null]
+ */
+export function magazaIndirimKodu(siteId, dil = 'tr', url = null) {
+  let id = String(siteId || '').trim().toLowerCase();
+  if (!id && url) {
+    try {
+      const host = new URL(String(url)).hostname.toLowerCase();
+      if (host === 'shop.polymaker.com' || host === 'us.polymaker.com') id = 'polymaker_us';
+    } catch { /* yoksay */ }
+  }
+  const kayit = PARTNER_KUPONLARI[id];
+  if (!kayit) return null;
+  const d = ['tr', 'en', 'fr', 'ja'].includes(String(dil || '').toLowerCase()) ? String(dil).toLowerCase() : 'tr';
+  return {
+    siteId: kayit.siteId,
+    magazaAd: kayit.magazaAd,
+    kodu: kayit.kodu,
+    yuzde: kayit.yuzde,
+    metin: kayit.metin[d] || kayit.metin.en,
+    kisa: kayit.kisa[d] || kayit.kisa.en,
+    kosul: kayit.kosul[d] || kayit.kosul.en,
+  };
+}
+
 /** Kayıtlı ayarları varsayılanlarla birleştirir (eksik alanlar bozulmasın). */
 export function afiliyeAyarlari() {
   const kayitli = getSettings().afiliye || {};
