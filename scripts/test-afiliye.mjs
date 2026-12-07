@@ -388,5 +388,16 @@ kontrol('protopasta aff=321 ekler',
   protoSadeUrl === 'https://www.proto-pasta.com/products/htpla?aff=321',
   protoSadeUrl);
 
+/* ---------- 23) Polymaker Superfiliate Kalıcı Yönlendirmesi ---------- */
+const polyVaryantUrl = afiliyeLink('polymaker_us', 'https://shop.polymaker.com/products/polylite-pla?variant=112233');
+kontrol('polymaker_us varyant parametresini koruyarak Superfiliate ref/utm ekler',
+  polyVaryantUrl === 'https://shop.polymaker.com/products/polylite-pla?variant=112233&ref=superfiliate-ERDALKESKIN&utm_source=superfiliate&utm_medium=influencer&utm_campaign=ERDALKESKIN&utm_link_type=primary',
+  polyVaryantUrl);
+
+const polyUsUrl = afiliyeLink('polymaker_us', 'https://us.polymaker.com/products/polyterra-pla');
+kontrol('polymaker_us eski us.polymaker.com adresini shop.polymaker.com olarak kanonikleştirip ref ekler',
+  polyUsUrl === 'https://shop.polymaker.com/products/polyterra-pla?ref=superfiliate-ERDALKESKIN&utm_source=superfiliate&utm_medium=influencer&utm_campaign=ERDALKESKIN&utm_link_type=primary',
+  polyUsUrl);
+
 console.log(`AFILIYE ${gecen}/${toplam}${gecen === toplam ? ' ✓' : ''}`);
 process.exit(gecen === toplam ? 0 : 1);

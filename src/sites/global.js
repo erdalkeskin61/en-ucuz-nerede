@@ -31,7 +31,7 @@ export const GLOBAL_MAGAZA_TANIMLARI = Object.freeze([
   // =========================================================================
   // 🇺🇸 ABD / Global English (USD) — 33 üretici ve uzman mağaza (+ creality_us + prusa_us = 35)
   // =========================================================================
-  { id: 'polymaker_us', name: 'Polymaker (US)', market: 'us', currency: 'USD', tur: 'shopify', base: 'https://us.polymaker.com', extraHosts: ['shop.polymaker.com'] },
+  { id: 'polymaker_us', name: 'Polymaker (US)', market: 'us', currency: 'USD', tur: 'shopify', base: 'https://shop.polymaker.com', extraHosts: ['us.polymaker.com'] },
   { id: 'overture_us', name: 'Overture 3D', market: 'us', currency: 'USD', tur: 'shopify', base: 'https://overture3d.com' },
   { id: 'elegoo_us', name: 'Elegoo (US)', market: 'us', currency: 'USD', tur: 'shopify', base: 'https://us.elegoo.com' },
   { id: 'anycubic_us', name: 'Anycubic (US)', market: 'us', currency: 'USD', tur: 'shopify', base: 'https://store.anycubic.com' },

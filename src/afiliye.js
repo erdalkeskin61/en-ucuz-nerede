@@ -160,6 +160,7 @@ const VARSAYILAN_SITE_SABLONLARI = Object.freeze({
   sunlu_us: '?sca_ref=12826606.cWbS5xfVJW&utm_source=sunluaffiliate&utm_medium=sunluaffiliate&utm_campaign=sunluaffiliate',
   sunlu_fr: '?sca_ref=12826606.cWbS5xfVJW&utm_source=sunluaffiliate&utm_medium=sunluaffiliate&utm_campaign=sunluaffiliate',
   protopasta: '?aff=321',
+  polymaker_us: '?ref=superfiliate-ERDALKESKIN&utm_source=superfiliate&utm_medium=influencer&utm_campaign=ERDALKESKIN&utm_link_type=primary',
   flashforge_us: 'https://flashforge.sjv.io/c/8295867/3092803/38200?u={url}',
   flashforge_fr: 'https://flashforge.sjv.io/c/8295867/3092803/38200?u={url}',
   flashforge_eu: 'https://flashforge.sjv.io/c/8295867/3092803/38200?u={url}',
@@ -372,6 +373,10 @@ export function afiliyeLink(siteId, url, ayarlar = null) {
 
   // Site kimliği büyük/küçük harf farkıyla kaydedilmiş olabilir (ör. "FLO").
   const site = String(siteId || '').toLowerCase();
+  let hedefUrl = url;
+  if (site === 'polymaker_us') {
+    hedefUrl = hedefUrl.replace(/^https?:\/\/us\.polymaker\.com\b/i, 'https://shop.polymaker.com');
+  }
   const agId = a.siteAg[site] || SITE_AGLARI[site];
   const ag = agId ? a.aglar[agId] : null;
 
@@ -383,7 +388,7 @@ export function afiliyeLink(siteId, url, ayarlar = null) {
     const sablon = typeof siteKayit === 'string' ? siteKayit : siteKayit.sablon;
     const hedef = typeof siteKayit === 'string' ? '' : siteKayit.hedefParametre;
     const siteToken = typeof siteKayit === 'string' ? '' : siteKayit.token;
-    const s = sablonUygula(sablon, url, siteToken || ag?.token, hedef);
+    const s = sablonUygula(sablon, hedefUrl, siteToken || ag?.token, hedef);
     if (s) return s;
   }
 
@@ -391,7 +396,7 @@ export function afiliyeLink(siteId, url, ayarlar = null) {
 
   // 2) Ağ şablonu (yönlendirici ağlar)
   if (ag.sablon) {
-    const s = sablonUygula(ag.sablon, url, ag.token, ag.hedefParametre);
+    const s = sablonUygula(ag.sablon, hedefUrl, ag.token, ag.hedefParametre);
     if (s) return s;
   }
 
@@ -399,7 +404,7 @@ export function afiliyeLink(siteId, url, ayarlar = null) {
   if (!ag.parametre || !ag.token) return url;
 
   try {
-    const u = new URL(url);
+    const u = new URL(hedefUrl);
     u.searchParams.set(ag.parametre, ag.token);
     return u.toString();
   } catch {
