@@ -1023,3 +1023,36 @@ export async function alternatifSec(kaynak, adaylar) {
   }
   return [];
 }
+
+/**
+ * 🤖 Satış ortaklığı toplu istatistiklerine göre özelleştirilmiş Türkçe reklam stratejisi
+ * ve kopyalanabilir paylaşım fikirleri üretir (kişisel veri / IP ASLA gönderilmez).
+ */
+export async function afiliyeStratejiYorumla(topluOzet) {
+  if (!config.ai.apiKey) {
+    return { ok: false, hata: 'YZ API anahtarı (EVREN) tanımlı değil.' };
+  }
+  const sistem = [
+    'Sen 3D yazıcı & filament fiyat karşılaştırma platformu baskihesap.tech için çalışan kıdemli bir affiliate & performans pazarlama stratejistisin.',
+    'Sana yalnızca toplu ve anonim tıklama/ziyaretçi istatistikleri verilecek (IP veya kişisel veri yok).',
+    'KURAL 1: Veriyi abartma, sahte sayı uydurma; tıklama sayısı düşükse bunu dürüstçe belirt ve önce test/organik odaklı plan ver.',
+    'KURAL 2: Polymaker ortaklığında ERDALKESKIN kodu ilk siparişte %15 indirim ve %5 komisyon verir; Polymaker kuralı gereği Google Ads marka/link reklamı YASAKTIR, sadece organik/sosyal/video öner.',
+    'KURAL 3: Kısa, net, doğrudan uygulanabilir Türkçe Markdown yanıt ver. Başlıklar: ## 1. Mevcut Durum Teşhisi, ## 2. Bu Hafta Yapılacak İlk 3 Hamle, ## 3. Hazır Paylaşım Kancaları (1 TR + 1 EN), ## 4. Bütçe & Ölçüm Notu.',
+  ].join('\n');
+
+  const kullanici = 'Güncel anonim satış ortaklığı özeti (JSON):\n' + JSON.stringify(topluOzet, null, 2);
+  const raw = await zamanAsimli(
+    chatOnce(
+      [
+        { role: 'system', content: sistem },
+        { role: 'user', content: kullanici },
+      ],
+      { temperature: 0.4, maxTokens: 1600 },
+    ),
+    35000,
+    'afiliyeStratejiYorumla',
+  );
+  const metin = String(raw || '').trim();
+  if (!metin) return { ok: false, hata: 'YZ boş yanıt döndürdü.' };
+  return { ok: true, model: config.ai.model, metin };
+}

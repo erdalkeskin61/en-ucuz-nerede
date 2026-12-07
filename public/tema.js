@@ -273,6 +273,36 @@
       sonTikTs = simdi;
 
       gonder({ tur, etiket, hedef: String(hedef).slice(0, 240), siteId: siteId || undefined });
+
+      // SEO / rehber / maliyet / sepet gibi app.js yüklemeyen sayfalarda da affiliate tıklamasını kalıcı kaydet.
+      const hamAffSite = (el.getAttribute('data-afiliye-site') || '').trim().toLowerCase();
+      if (hamAffSite) {
+        const onceki = window.__bhSonAffTik;
+        if (!onceki || onceki.site !== hamAffSite || (simdi - onceki.ts) > 800) {
+          window.__bhSonAffTik = { site: hamAffSite, ts: simdi };
+          try {
+            let anahtar = '';
+            try { anahtar = localStorage.getItem('erisim_anahtari') || ''; } catch { /* yok say */ }
+            const affYol = '/api/afiliye/tikla' + (anahtar ? '?anahtar=' + encodeURIComponent(anahtar) : '');
+            const affGovde = JSON.stringify({
+              site: hamAffSite,
+              vid,
+              urun: etiket || undefined,
+              hedef: String(hedef).slice(0, 320) || undefined,
+              yol: String(location.pathname || '/'),
+              tamYol,
+              ref: document.referrer || '',
+              ekran,
+              dil,
+            });
+            if (navigator.sendBeacon) {
+              navigator.sendBeacon(affYol, new Blob([affGovde], { type: 'text/plain;charset=UTF-8' }));
+            } else {
+              fetch(affYol, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: affGovde, keepalive: true, credentials: 'same-origin' }).catch(() => {});
+            }
+          } catch { /* yok say */ }
+        }
+      }
     }, { capture: true, passive: true });
 
     document.addEventListener('submit', (e) => {

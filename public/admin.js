@@ -63,10 +63,25 @@ $('#kpiZiyaretKart')?.addEventListener('click', () => {
   if (yoneticiYetkili) ziyaretcileriYukle();
 });
 
+const kpiAfiliyeKart = $('#kpiAfiliyeKart');
+kpiAfiliyeKart?.addEventListener('click', () => {
+  window.location.href = '/admin-afiliye.html';
+});
+kpiAfiliyeKart?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    window.location.href = '/admin-afiliye.html';
+  }
+});
+
 try {
+  const hashSekme = (location.hash || '').replace('#', '').trim();
   const kayitliSekme = sessionStorage.getItem('eun_admin_sekme');
-  if (kayitliSekme && document.querySelector(`[data-admin-panel="${kayitliSekme}"]`)) {
-    sekmeSec(kayitliSekme);
+  const ilkSekme = (hashSekme && document.querySelector(`[data-admin-panel="${hashSekme}"]`))
+    ? hashSekme
+    : kayitliSekme;
+  if (ilkSekme && document.querySelector(`[data-admin-panel="${ilkSekme}"]`)) {
+    sekmeSec(ilkSekme);
   }
 } catch { /* kapalı */ }
 
@@ -178,7 +193,10 @@ async function ozetYukle() {
     if ($('#kpiSaglikAlt')) $('#kpiSaglikAlt').textContent = s.hata ? `${s.hata} hatalı · ${s.bos || 0} boş` : 'Tüm mağazalar sağlıklı';
     const af = d.afiliye || {};
     if ($('#kpiAfiliye')) $('#kpiAfiliye').textContent = af.durum === 'aktif' ? 'Aktif' : (af.etkin ? 'Eksik' : 'Kapalı');
-    if ($('#kpiAfiliyeAlt')) $('#kpiAfiliyeAlt').textContent = `Son 30g: ${sayi(af.tiklama30g)} tıklama`;
+    if ($('#kpiAfiliyeAlt')) {
+      const komEk = af.komisyonlu30g ? ` (${sayi(af.komisyonlu30g)} kom.)` : '';
+      $('#kpiAfiliyeAlt').textContent = `Son 30g: ${sayi(af.tiklama30g)} tıklama${komEk} · Rapor`;
+    }
     const sp = d.sponsor || {};
     if ($('#kpiSponsor')) $('#kpiSponsor').textContent = `${sp.aktif ?? 0} aktif · ${d.dogrulanmisSayisi ?? 0} tik`;
     if ($('#kpiSponsorAlt')) $('#kpiSponsorAlt').textContent = `${sayi(sp.gosterim)} göst. · ${sayi(sp.tiklama)} tık`;

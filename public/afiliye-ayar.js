@@ -158,10 +158,11 @@
     const el = $('#afiliyeTiklamalar');
     if (!el || !t) return;
     const satirlar = Object.entries(t.siteler || {}).sort((a, b) => b[1] - a[1]).slice(0, 8);
-    el.innerHTML = t.toplamTiklama
+    const raporLink = ' · <a href="/admin-afiliye.html" style="color:var(--ana);font-weight:700;text-decoration:none">Hangi gün kim tıkladı? Detaylı rapor &amp; reklam stratejisi →</a>';
+    el.innerHTML = (t.toplamTiklama
       ? `📊 Son ${t.gunSayisi} günde <b>${t.toplamTiklama}</b> mağaza tıklaması: ` +
         satirlar.map(([s, n]) => `${esc(s)} <b>${n}</b>`).join(' · ')
-      : '📊 Henüz mağaza tıklaması kaydedilmedi (sayaç yalnızca yerel tutulur, kişisel veri yok).';
+      : '📊 Henüz mağaza tıklaması kaydedilmedi (sayaç yalnızca yerel tutulur, kişisel veri yok).') + raporLink;
   }
 
   async function yukle() {

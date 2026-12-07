@@ -29,6 +29,7 @@
       <span class="admin-ustbar-rozet">🛡️ Yönetici Paneli</span>
       <nav class="menu">
         <a href="/">← Siteye Dön</a>
+        <a href="/admin-afiliye.html">📊 Ortaklık Raporu</a>
         <a href="/ayarlar.html">🔔 Alarmlar</a>
       </nav>
       <button type="button" class="admin-cikis-btn" id="adminCikisBtn" hidden>🔒 Çıkış</button>
@@ -75,10 +76,10 @@
           <div class="admin-kpi-deger" id="kpiSaglik">—</div>
           <div class="admin-kpi-alt" id="kpiSaglikAlt">Yükleniyor…</div>
         </div>
-        <div class="admin-kpi-kart">
-          <div class="admin-kpi-etiket">Satış Ortaklığı</div>
+        <div class="admin-kpi-kart admin-kpi-tiklanir" id="kpiAfiliyeKart" role="link" tabindex="0" title="Kim hangi gün tıklamış? Detaylı rapor ve reklam stratejisi sayfasını aç">
+          <div class="admin-kpi-etiket">Satış Ortaklığı ↗</div>
           <div class="admin-kpi-deger" id="kpiAfiliye">—</div>
-          <div class="admin-kpi-alt" id="kpiAfiliyeAlt">Son 30 gün tıklama</div>
+          <div class="admin-kpi-alt" id="kpiAfiliyeAlt">Son 30 gün tıklama · Raporu aç</div>
         </div>
         <div class="admin-kpi-kart">
           <div class="admin-kpi-etiket">Sponsorlu Vitrin</div>
@@ -258,7 +259,10 @@
       <!-- ================================================================ -->
       <section class="admin-sekme-panel" data-admin-panel="gelir" hidden>
         <div class="ayar-kart">
-          <h2>🔗 Satış ortaklığı (affiliate)</h2>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px">
+            <h2 style="margin:0">🔗 Satış ortaklığı (affiliate)</h2>
+            <a class="ikincil-btn" href="/admin-afiliye.html" style="text-decoration:none;font-weight:700">📊 Tıklama Raporu &amp; Reklam Stratejisi ↗</a>
+          </div>
           <p class="alt-not">
             Fiyat karşılaştırması <b>her zaman tarafsızdır</b>: bu ayarlar fiyatı, sıralamayı ve
             "en ucuz" seçimini <b>değiştirmez</b>. Yalnızca "Ürüne git" bağlantısına referans ekler.

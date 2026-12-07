@@ -626,6 +626,25 @@ function tiklamalariOku() {
   }
 }
 
+export function tiklamaHamOku() {
+  return tiklamalariOku();
+}
+
+export function bilinenPartnerSiteleri() {
+  const a = afiliyeAyarlari();
+  const kume = new Set([
+    'meshy',
+    'hi3d',
+    'creality',
+    ...Object.keys(SITE_AGLARI),
+    ...Object.keys(VARSAYILAN_SITE_SABLONLARI),
+    ...Object.keys(PARTNER_KUPONLARI),
+    ...Object.keys(a.siteSablon || {}),
+    ...Object.keys(a.siteAg || {}),
+  ].map((s) => String(s || '').toLowerCase()).filter(Boolean));
+  return kume;
+}
+
 export function tiklaKaydet(siteId) {
   const site = String(siteId || '').slice(0, 40);
   if (!site) return false;

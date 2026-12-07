@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Satış Ortaklığı Raporu &amp; Reklam Stratejisi — Baskı Hesap Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    try {
+      const t = localStorage.getItem('tema');
+      if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch { /* localStorage kapalı */ }
+  </script>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/admin.css" />
+  <link rel="stylesheet" href="/admin-afiliye.css" />
+  <link rel="icon" href="/ikon-192.png" />
+</head>
+<body>
+  <header class="ustbar af-no-print">
+    <div class="kap">
+      <a class="logo" href="/admin.html" aria-label="Baskı Hesap — yönetici paneli">
+        <img class="logo-gorsel" src="/logo.png" alt="Baskı Hesap" width="36" height="30" decoding="async" />
+      </a>
+      <span class="admin-ustbar-rozet">🔗 Satış Ortaklığı Raporu</span>
+      <nav class="menu">
+        <a href="/admin.html">← Admin Paneli</a>
+        <a href="/admin.html#gelir">⚙️ Ortaklık Ayarları</a>
+        <a href="/borsa-kart.html">🎨 Borsa Kartı</a>
+        <a href="/">Siteye Dön</a>
+      </nav>
+      <button type="button" class="admin-cikis-btn" id="adminCikisBtn" hidden>🔒 Çıkış</button>
+      <button type="button" class="tema-degistir" id="temaDegistir" aria-label="Karanlık / aydınlık temayı değiştir" title="Tema değiştir">🌓</button>
+    </div>
+  </header>
+
+  <main class="kap af-kap">
+    <!-- 🔐 Yönetici Giriş Kapısı -->
+    <section id="adminGirisAlani" class="admin-giris-sar" hidden>
+      <div class="admin-giris-kart">
+        <h1>🔐 Yönetici Girişi</h1>
+        <p>
+          Satış ortaklığı tıklama raporu ve reklam stratejisi sayfası yalnızca site yöneticisi içindir.
+          Yönetici anahtarıyla giriş yapın.
+        </p>
+        <form id="adminGirisForm" class="admin-giris-form">
+          <div>
+            <label for="adminAnahtarInput">Yönetici Anahtarı (<code>ADMIN_ANAHTARI</code>)</label>
+            <input type="password" id="adminAnahtarInput" autocomplete="current-password"
+                   placeholder=".env içindeki yönetici anahtarını girin" required />
+          </div>
+          <button type="submit" class="kaydet-btn" id="adminGirisBtn">Giriş Yap</button>
+          <div id="adminGirisHata" class="durum-mesaji hata" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 📊 Ana İçerik -->
+    <div id="adminIcerik" hidden>
+      <div id="adminYerelUyari" class="admin-uyari-bant af-no-print" hidden>
+        <span>⚠️ <b>Güvenlik Notu:</b> <code>.env</code> içinde <code>ADMIN_ANAHTARI</code> henüz tanımlı değil — bu sayfa yalnızca yerel ağdan (localhost) açılabilir.</span>
+      </div>
+
+      <!-- Başlık & Dışa Aktarma -->
+      <section class="af-baslik-bant">
+        <div>
+          <h1 class="af-h1">Satış Ortaklığı Raporu &amp; Reklam Stratejisi</h1>
+          <p class="af-alt" id="afDonemAlt">
+            Hangi gün kim hangi mağazaya tıkladı, komisyonlu / anlaşmasız oranları, kaynak CTR performansı ve veriye dayalı büyüme planı.
+          </p>
+        </div>
+        <div class="af-aksiyon-grup af-no-print">
+          <button type="button" class="ikincil-btn af-btn" id="afYenileBtn" title="Veriyi yenile">↻ Yenile</button>
+          <button type="button" class="ikincil-btn af-btn" id="afCsvBtn" title="Excel uyumlu CSV indir">📥 CSV İndir</button>
+          <button type="button" class="ikincil-btn af-btn" id="afMdKopyalaBtn" title="Özet raporu Markdown olarak kopyala">📋 Raporu Kopyala</button>
+          <button type="button" class="ikincil-btn af-btn" id="afYazdirBtn" title="Yazdır veya PDF kaydet">🖨️ Yazdır / PDF</button>
+        </div>
+      </section>
+
+      <div id="afDurumBant" class="af-durum-bant" role="status" aria-live="polite" hidden></div>
+
+      <!-- 🎛️ Filtre Çubuğu -->
+      <section class="af-filtre-kart af-no-print" aria-label="Rapor filtreleri">
+        <div class="af-filtre-ust">
+          <div class="af-donem-haplar" role="group" aria-label="Dönem seçimi">
+            <button type="button" class="af-hap" data-gun-sayi="7">7 gün</button>
+            <button type="button" class="af-hap" data-gun-sayi="14">14 gün</button>
+            <button type="button" class="af-hap aktif" data-gun-sayi="30">30 gün</button>
+            <button type="button" class="af-hap" data-gun-sayi="90">90 gün</button>
+            <button type="button" class="af-hap" data-gun-sayi="365">Tümü (365g)</button>
+          </div>
+          <div class="af-gun-sec">
+            <label for="afGunInput">Tek gün:</label>
+            <input type="date" id="afGunInput" />
+            <button type="button" class="af-temizle-btn" id="afGunTemizle" hidden title="Gün filtresini kaldır">✕ Tüm günler</button>
+          </div>
+        </div>
+
+        <div class="af-filtre-grid">
+          <label class="af-alan">
+            <span>Pazar</span>
+            <select id="afPazarSelect">
+              <option value="tumu">Tüm pazarlar</option>
+              <option value="TR">🇹🇷 Türkiye (TR)</option>
+              <option value="GLOBAL_ALL">🌍 Tüm Global (TR hariç)</option>
+              <option value="US">🇺🇸 ABD (US)</option>
+              <option value="FR">🇫🇷 Fransa (FR)</option>
+              <option value="EU">🇪🇺 Avrupa (EU)</option>
+              <option value="JP">🇯🇵 Japonya (JP)</option>
+              <option value="Global">🌐 Global Araçlar</option>
+            </select>
+          </label>
+          <label class="af-alan">
+            <span>Ortaklık Durumu</span>
+            <select id="afDurumSelect">
+              <option value="tumu">Tümü</option>
+              <option value="komisyonlu">✅ Komisyonlu (Aktif)</option>
+              <option value="anlasmasiz">⚠️ Anlaşmasız (Kaçan)</option>
+            </select>
+          </label>
+          <label class="af-alan">
+            <span>Mağaza</span>
+            <select id="afMagazaSelect">
+              <option value="tumu">Tüm mağazalar</option>
+            </select>
+          </label>
+          <label class="af-alan">
+            <span>Trafik Kaynağı</span>
+            <select id="afKaynakSelect">
+              <option value="tumu">Tüm kaynaklar</option>
+            </select>
+          </label>
+          <label class="af-alan af-alan-ara">
+            <span>Ara (Z-kod, ürün, sayfa, UTM, IP)</span>
+            <input type="search" id="afAramaInput" placeholder="ör. Z-A1B2C3, polymaker, filament, facebook…" autocomplete="off" />
+          </label>
+        </div>
+
+        <div class="af-filtre-alt">
+          <label class="af-check">
+            <input type="checkbox" id="afBotGizle" checked />
+            <span>Botları gizle</span>
+          </label>
+          <label class="af-check">
+            <input type="checkbox" id="afKendiHaric" />
+            <span>Kendi tıklamalarımı gizle <code id="afKendiVidKod"></code></span>
+          </label>
+          <label class="af-check">
+            <input type="checkbox" id="afEskiOzet" checked />
+            <span>Eski özet sayaç kayıtlarını dahil et</span>
+          </label>
+          <button type="button" class="af-sifirla-link" id="afFiltreSifirla">Filtreleri sıfırla</button>
+        </div>
+      </section>
+
+      <!-- 📈 Üst KPI Şeridi -->
+      <section class="af-kpi-izgara" aria-label="Satış ortaklığı özet metrikleri">
+        <div class="af-kpi-kart">
+          <div class="af-kpi-etiket">Toplam Tıklama</div>
+          <div class="af-kpi-deger" id="afKpiToplam">—</div>
+          <div class="af-kpi-alt" id="afKpiToplamAlt">Yükleniyor…</div>
+        </div>
+        <div class="af-kpi-kart af-kpi-yesil">
+          <div class="af-kpi-etiket">Komisyonlu (Aktif)</div>
+          <div class="af-kpi-deger" id="afKpiKomisyonlu">—</div>
+          <div class="af-kpi-alt" id="afKpiKomisyonluAlt">—</div>
+        </div>
+        <div class="af-kpi-kart af-kpi-uyari">
+          <div class="af-kpi-etiket">Anlaşmasız (Kaçan)</div>
+          <div class="af-kpi-deger" id="afKpiKacan">—</div>
+          <div class="af-kpi-alt" id="afKpiKacanAlt">—</div>
+        </div>
+        <div class="af-kpi-kart">
+          <div class="af-kpi-etiket">Tekil Kişi &amp; CTR</div>
+          <div class="af-kpi-deger" id="afKpiTekil">—</div>
+          <div class="af-kpi-alt" id="afKpiTekilAlt">—</div>
+        </div>
+        <div class="af-kpi-kart">
+          <div class="af-kpi-etiket">En Güçlü Zaman</div>
+          <div class="af-kpi-deger" id="afKpiZaman">—</div>
+          <div class="af-kpi-alt" id="afKpiZamanAlt">—</div>
+        </div>
+        <div class="af-kpi-kart af-kpi-tiklanir" id="afKpiGelirKart" title="Gelir simülatörünü aç">
+          <div class="af-kpi-etiket">Potansiyel Senaryo*</div>
+          <div class="af-kpi-deger" id="afKpiGelir">—</div>
+          <div class="af-kpi-alt" id="afKpiGelirAlt">%2,5 dönüşüm tahmini</div>
+        </div>
+      </section>
+
+      <!-- 🗂️ Sayfa İçi Sekmeler -->
+      <nav class="admin-sekme-bar af-no-print" role="tablist" aria-label="Rapor bölümleri">
+        <button type="button" class="admin-sekme-btn aktif" data-af-sekme="ozet" role="tab" aria-selected="true">📊 Genel Bakış &amp; Grafikler</button>
+        <button type="button" class="admin-sekme-btn" data-af-sekme="kim" role="tab" aria-selected="false">🕵️ Hangi Gün Kim Tıkladı?</button>
+        <button type="button" class="admin-sekme-btn" data-af-sekme="strateji" role="tab" aria-selected="false">🚀 Reklam Stratejisi &amp; Plan</button>
+        <button type="button" class="admin-sekme-btn" data-af-sekme="araclar" role="tab" aria-selected="false">🔗 UTM Link &amp; Simülatör</button>
+      </nav>
+
+      <!-- ================================================================ -->
+      <!-- SEKME 1: 📊 GENEL BAKIŞ & GRAFİKLER                              -->
+      <!-- ================================================================ -->
+      <section class="af-panel" data-af-panel="ozet">
+        <div class="af-grid-2-1">
+          <div class="ayar-kart af-kart">
+            <div class="af-kart-ust">
+              <div>
+                <h2>📅 Günlük Tıklama Trendi</h2>
+                <p class="alt-not" style="margin:2px 0 0">Komisyonlu (yeşil) vs anlaşmasız (amber) tıklamalar. Bir güne tıklayarak tabloyu o güne filtreleyin.</p>
+              </div>
+              <span class="af-mini-ipucu" id="afTrendBilgi"></span>
+            </div>
+            <div class="af-grafik-kap af-grafik-uzun">
+              <canvas id="afTrendCanvas" aria-label="Günlük tıklama trendi grafiği"></canvas>
+            </div>
+          </div>
+
+          <div class="ayar-kart af-kart">
+            <div class="af-kart-ust">
+              <div>
+                <h2>⏰ Saatlik Yoğunluk (TSİ)</h2>
+                <p class="alt-not" style="margin:2px 0 0">Zaman damgalı detaylı tıklamalar.</p>
+              </div>
+            </div>
+            <div class="af-grafik-kap">
+              <canvas id="afSaatCanvas" aria-label="Saatlik tıklama dağılımı"></canvas>
+            </div>
+            <div id="afHaftaGunuBar" class="af-hafta-serit"></div>
+          </div>
+        </div>
+
+        <!-- 7x24 Isı Haritası -->
+        <div class="ayar-kart af-kart">
+          <div class="af-kart-ust">
+            <div>
+              <h2>🔥 Gün × Saat Satın Alma Isı Haritası</h2>
+              <p class="alt-not" style="margin:2px 0 0">Paylaşım ve reklam zamanlaması için en yoğun gün–saat kesişimleri (İstanbul saati).</p>
+            </div>
+            <div class="af-isi-lejant" aria-hidden="true">
+              <span>Az</span>
+              <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>
+              <span>Yoğun</span>
+            </div>
+          </div>
+          <div id="afIsiHaritasi" class="af-isi-sar"></div>
+        </div>
+
+        <!-- Mağaza Performans Matrisi -->
+        <div class="ayar-kart af-kart">
+          <div class="af-kart-ust">
+            <div>
+              <h2>🏬 Mağaza Performans &amp; Gelir Fırsat Matrisi</h2>
+              <p class="alt-not" style="margin:2px 0 0">Hangi mağaza tıklanıyor, hangisinde komisyon aktif, hangisinde anlaşma yapılarak gelir kazanılabilir? Mağaza adına tıklayıp filtreleyebilirsiniz.</p>
+            </div>
+          </div>
+          <div id="afMagazaTablo" class="admin-tablo-sar"><p class="alt-not" style="padding:12px">Yükleniyor…</p></div>
+        </div>
+
+        <!-- Kaynak & Sayfa Attribution -->
+        <div class="af-grid-2">
+          <div class="ayar-kart af-kart">
+            <h2>🌐 Trafik Kaynağı &amp; Dönüşüm (CTR)</h2>
+            <p class="alt-not">Hangi kanaldan gelen ziyaretçi mağaza linkine daha çok tıklıyor?</p>
+            <div id="afKaynakTablo" class="admin-tablo-sar"></div>
+            <div id="afUtmAlani" style="margin-top:14px"></div>
+          </div>
+
+          <div class="ayar-kart af-kart">
+            <h2>📄 En Çok Tıklama Üreten Sayfalar</h2>
+            <p class="alt-not">Kullanıcıların mağazaya çıkış yaptığı site içi sayfalar ve CTR oranları.</p>
+            <div id="afSayfaTablo" class="admin-tablo-sar"></div>
+          </div>
+        </div>
+
+        <!-- Ülke, Cihaz, Ürün -->
+        <div class="af-grid-3">
+          <div class="ayar-kart af-kart">
+            <h2>🗺️ Ülke Dağılımı</h2>
+            <div id="afUlkeListe"></div>
+          </div>
+          <div class="ayar-kart af-kart">
+            <h2>📱 Cihaz &amp; Tarayıcı</h2>
+            <div id="afCihazListe"></div>
+            <div id="afTarayiciListe" style="margin-top:12px"></div>
+          </div>
+          <div class="ayar-kart af-kart">
+            <h2>📦 En Çok Tıklanan Ürünler</h2>
+            <div id="afUrunListe"></div>
+          </div>
+        </div>
+
+        <!-- Hızlı Önizleme: Son Tıklamalar + İlk Strateji Hamleleri -->
+        <div class="af-grid-2 af-no-print">
+          <div class="ayar-kart af-kart">
+            <div class="af-kart-ust">
+              <h2>🕵️ Son Tıklamalar (Önizleme)</h2>
+              <button type="button" class="af-link-btn" data-af-git="kim">Tümünü gör →</button>
+            </div>
+            <div id="afSonTikOnizleme"></div>
+          </div>
+          <div class="ayar-kart af-kart">
+            <div class="af-kart-ust">
+              <h2>🚀 Öncelikli 3 Strateji Hamlesi</h2>
+              <button type="button" class="af-link-btn" data-af-git="strateji">Tam planı aç →</button>
+            </div>
+            <div id="afStratejiOnizleme"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SEKME 2: 🕵️ HANGİ GÜN KİM TIKLADI?                               -->
+      <!-- ================================================================ -->
+      <section class="af-panel" data-af-panel="kim" hidden>
+        <div class="ayar-kart af-kart">
+          <div class="af-kart-ust">
+            <div>
+              <h2>🕵️ Hangi Gün Kim Tıkladı?</h2>
+              <p class="alt-not" style="margin:2px 0 0">
+                Her ziyaretçi anonim <code>Z-XXXXXX</code> kodu ve maskeli IP (<code>88.241.x.x</code>) ile ayrıştırılır.
+                Bir <code>Z-XXXXXX</code> koduna tıklayarak o kişinin gün boyu hangi sayfalara baktığını ve ne aradığını görün.
+              </p>
+            </div>
+            <div class="af-gorunum-grup af-no-print" role="group" aria-label="Liste görünümü">
+              <button type="button" class="af-hap aktif" data-kim-mod="akis">📋 Kronolojik Akış</button>
+              <button type="button" class="af-hap" data-kim-mod="gun">📅 Gün Gün Gruplu</button>
+              <button type="button" class="af-hap" data-kim-mod="alici">🔥 Sıcak Alıcılar</button>
+            </div>
+          </div>
+
+          <div id="afEskiNot" class="af-bilgi-not" hidden></div>
+          <div id="afKimIcerik"><p class="alt-not" style="padding:12px">Yükleniyor…</p></div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SEKME 3: 🚀 REKLAM STRATEJİSİ & PLAN                             -->
+      <!-- ================================================================ -->
+      <section class="af-panel" data-af-panel="strateji" hidden>
+        <div id="afOlgunlukBant" class="af-olgunluk-bant"></div>
+
+        <!-- Öncelikli Aksiyonlar -->
+        <div class="ayar-kart af-kart">
+          <div class="af-kart-ust">
+            <div>
+              <h2>🎯 Veriye Dayalı Öncelikli Aksiyonlar</h2>
+              <p class="alt-not" style="margin:2px 0 0">Aşağıdaki öneriler seçili dönemdeki gerçek tıklama, ortaklık durumu ve ziyaretçi verilerinden otomatik üretilir.</p>
+            </div>
+            <button type="button" class="kaydet-btn af-btn af-no-print" id="afAiStratejiBtn">🤖 YZ ile Derin Strateji &amp; Metin Üret</button>
+          </div>
+          <div id="afAiSonucAlani" class="af-ai-kutu" hidden></div>
+          <div id="afAksiyonGrid" class="af-aksiyon-grid"></div>
+        </div>
+
+        <!-- Kanal Planı + İnteraktif Bütçe Dağıtıcı -->
+        <div class="ayar-kart af-kart">
+          <div class="af-kart-ust">
+            <div>
+              <h2>📣 Kanal Bazlı Reklam Planı &amp; Bütçe Dağıtımı</h2>
+              <p class="alt-not" style="margin:2px 0 0">Aylık bütçenizi girin (0 girerseniz tamamen organik efor dağılımı baz alınır); kanallara göre önerilen dağılım ve hazır UTM kancaları güncellensin.</p>
+            </div>
+            <div class="af-butce-giris af-no-print">
+              <label for="afButceTutar">Aylık bütçe:</label>
+              <input type="number" id="afButceTutar" min="0" max="500000" step="250" value="3000" />
+              <select id="afButceBirim" aria-label="Para birimi">
+                <option value="TRY">TL</option>
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+              </select>
+            </div>
+          </div>
+          <div id="afKanalTablo" class="admin-tablo-sar"></div>
+        </div>
+
+        <!-- 7 Günlük Uygulama Takvimi -->
+        <div class="ayar-kart af-kart">
+          <h2>📆 Haftalık 7 Günlük Yayın &amp; Reklam Takvimi</h2>
+          <p class="alt-not">TR (hızlı topluluk/trafik) ve Global EN/FR (yüksek USD/EUR komisyon) dengeli haftalık çalışma planı.</p>
+          <div id="afTakvimGrid" class="af-takvim-grid"></div>
+        </div>
+
+        <!-- Partner Uyumluluk Kuralları -->
+        <div class="ayar-kart af-kart af-kural-kart">
+          <h2>⚖️ İş Ortağı &amp; Platform Uyumluluk Kuralları (Ban / İptal Koruması)</h2>
+          <ul id="afKuralListe" class="af-kural-liste"></ul>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SEKME 4: 🔗 UTM LİNK OLUŞTURUCU & GELİR SİMÜLATÖRÜ               -->
+      <!-- ================================================================ -->
+      <section class="af-panel" data-af-panel="araclar" hidden>
+        <div class="af-grid-2">
+          <!-- Canlı Gelir Simülatörü -->
+          <div class="ayar-kart af-kart">
+            <h2>🧮 Canlı Gelir &amp; Kaçan Kazanç Simülatörü</h2>
+            <p class="alt-not">Gerçek tıklama sayılarınız üzerinde farklı dönüşüm oranı ve ortalama sepet senaryolarını test edin. <b>Gerçek satış verisi değildir</b>; kesin tutar ağ panelinizdedir.</p>
+
+            <div class="af-sim-kontroller">
+              <label class="af-sim-satir">
+                <span>Dönüşüm oranı (tık → satış): <b id="afSimCrVal">%2,5</b></span>
+                <input type="range" id="afSimCr" min="0.5" max="10" step="0.5" value="2.5" />
+              </label>
+              <label class="af-sim-satir">
+                <span>TR ort. sepet (TL): <b id="afSimTrSepetVal">1.450 TL</b></span>
+                <input type="range" id="afSimTrSepet" min="350" max="15000" step="50" value="1450" />
+              </label>
+              <label class="af-sim-satir">
+                <span>Global ort. sepet ($): <b id="afSimUsSepetVal">$65</b></span>
+                <input type="range" id="afSimUsSepet" min="15" max="450" step="5" value="65" />
+              </label>
+              <label class="af-sim-satir">
+                <span>Hedef aylık tıklama çarpanı: <b id="afSimCarpanVal">1× (mevcut)</b></span>
+                <input type="range" id="afSimCarpan" min="1" max="50" step="1" value="1" />
+              </label>
+            </div>
+            <div id="afSimSonuc" class="af-sim-sonuc"></div>
+          </div>
+
+          <!-- Hazır UTM Link Oluşturucu -->
+          <div class="ayar-kart af-kart">
+            <h2>🔗 Hazır UTM Reklam Linki Oluşturucu</h2>
+            <p class="alt-not">Her reklam ve grup paylaşımında UTM kullanın ki bu rapor size <b>hangi gönderinin kaç affiliate tık getirdiğini</b> net göstersin.</p>
+
+            <div class="af-sablon-butonlar">
+              <button type="button" class="af-hap" data-utm-sablon="fb_tr">FB TR Borsa</button>
+              <button type="button" class="af-hap" data-utm-sablon="fb_poly">FB US Polymaker -%15</button>
+              <button type="button" class="af-hap" data-utm-sablon="reddit_en">Reddit EN Maliyet</button>
+              <button type="button" class="af-hap" data-utm-sablon="reels">Reels / Shorts</button>
+              <button type="button" class="af-hap" data-utm-sablon="telegram">Telegram Kanal</button>
+            </div>
+
+            <div class="af-utm-form">
+              <label class="af-alan">
+                <span>Hedef Sayfa</span>
+                <select id="afUtmSayfa">
+                  <option value="/en">Global Ana Sayfa (/en — USD ortaklar)</option>
+                  <option value="/en/cost-calculator">Global STL Maliyet Aracı (/en/cost-calculator)</option>
+                  <option value="/borsa">TR Canlı Borsa (/borsa)</option>
+                  <option value="/maliyet.html">TR STL Maliyet Aracı (/maliyet.html)</option>
+                  <option value="/">TR Ana Sayfa (/)</option>
+                  <option value="/sepet.html">TR Sepet Optimizasyonu (/sepet.html)</option>
+                  <option value="/en/basket">Global Sepet (/en/basket)</option>
+                  <option value="/en/guides/meshy-vs-hi3d-3d-printing-cost">EN Meshy vs Hi3D Rehberi</option>
+                  <option value="/rehber/meshy-vs-hi3d-3d-baski-maliyeti">TR Meshy vs Hi3D Rehberi</option>
+                  <option value="/fr">Fransa Ana Sayfa (/fr — EUR)</option>
+                  <option value="/ja">Japonya Ana Sayfa (/ja — JPY)</option>
+                </select>
+              </label>
+              <div class="af-grid-2-tight">
+                <label class="af-alan">
+                  <span>utm_source (Kanal)</span>
+                  <input type="text" id="afUtmSource" value="facebook" placeholder="facebook, reddit, reels…" />
+                </label>
+                <label class="af-alan">
+                  <span>utm_medium (Tür)</span>
+                  <input type="text" id="afUtmMedium" value="group_post" placeholder="group_post, short_video, cpc…" />
+                </label>
+              </div>
+              <label class="af-alan">
+                <span>utm_campaign (Kampanya adı)</span>
+                <input type="text" id="afUtmCampaign" value="polymaker-erdalkeskin-15" placeholder="ör. polymaker-15-indirim" />
+              </label>
+              <div class="af-utm-cikti-kap">
+                <code id="afUtmCikti" class="af-utm-cikti"></code>
+                <button type="button" class="kaydet-btn af-btn" id="afUtmKopyalaBtn">📋 Kopyala</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aktif Ortaklar Envanteri -->
+        <div class="ayar-kart af-kart">
+          <div class="af-kart-ust">
+            <div>
+              <h2>🤝 Aktif Satış Ortaklığı Envanteri (0 Tıklananlar Dahil)</h2>
+              <p class="alt-not" style="margin:2px 0 0">Onaylı ve linki hazır tüm ortaklarınız. <b>0 tık</b> alanlar tanıtılmayı bekleyen hazır gelir kanallarıdır.</p>
+            </div>
+            <a href="/admin.html#gelir" class="ikincil-btn af-btn" style="text-decoration:none">⚙️ Yeni Ortak Ekle</a>
+          </div>
+          <div id="afOrtakEnvanter" class="admin-tablo-sar"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 🪪 Ziyaretçi Oturum Yolculuğu Modalı -->
+  <div id="afZiyaretciModal" class="af-modal" role="dialog" aria-modal="true" aria-labelledby="afModalBaslik" hidden>
+    <div class="af-modal-perde" data-modal-kapat></div>
+    <div class="af-modal-kutu">
+      <div class="af-modal-ust">
+        <h2 id="afModalBaslik">Ziyaretçi Yolculuğu</h2>
+        <button type="button" class="af-modal-kapat" data-modal-kapat aria-label="Kapat">✕</button>
+      </div>
+      <div id="afModalIcerik" class="af-modal-icerik">Yükleniyor…</div>
+    </div>
+  </div>
+
+  <footer class="altbilgi af-no-print">
+    <div class="kap">
+      <span class="alt-marka"><img src="/logo.png" alt="Baskı Hesap" width="22" height="18" /><b>baskihesap.tech</b></span>
+      <p>Satış Ortaklığı Raporu — Arama motorlarına kapalıdır (<code>noindex</code>). Tam IP adresi saklanmaz; fiyat sıralaması tarafsızdır.</p>
+    </div>
+  </footer>
+
+  <script src="/vendor/chart.umd.min.js"></script>
+  <script src="/tema.js"></script>
+  <script src="/admin-afiliye.js"></script>
+</body>
+</html>

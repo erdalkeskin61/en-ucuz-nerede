@@ -26,7 +26,9 @@ import { startTelegramBot } from './src/telegramBot.js';
 import { saglayiciDurumu } from './src/scraper.js';
 import { saglayiciKredileri } from './src/kredi.js';
 import { getKuponlar, tumunuTopla, tazelemeGerekli } from './src/kuponlar.js';
-import { afiliyeOzet, afiliyeKaydet, afiliyeKayitTablosu, tiklaKaydet, tiklaOzet, afiliyeLink } from './src/afiliye.js';
+import { afiliyeOzet, afiliyeKaydet, afiliyeKayitTablosu, tiklaKaydet, tiklaOzet, afiliyeLink, bilinenPartnerSiteleri } from './src/afiliye.js';
+import { afiliyeTiklamaKaydet, afiliyeDetayRaporu, afiliyeBirlesikOzet30g, afiliyeCsvUret } from './src/afiliyeAnalitik.js';
+import { afiliyeStratejiYorumla } from './src/ai.js';
 import { sepetKuponAnalizi } from './src/kuponSepeti.js';
 import {
   saglikKontrolu, saglikDurumu, saglikNobetcisiBaslat,
@@ -268,6 +270,9 @@ app.use((req, res, next) => {
     || req.path === '/widget/git'
     || req.path === '/yonlendir'
     || req.path === '/borsa-kart.html'
+    || req.path === '/admin-afiliye.html'
+    || req.path === '/admin-afiliye'
+    || req.path === '/admin/afiliye'
   ) {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   } else if (req.query && (req.query.url || req.query.sorgu)) {
@@ -436,6 +441,12 @@ app.get(['/admin', '/admin.html'], (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'admin.html'));
 });
 
+app.get(['/admin/afiliye', '/admin-afiliye', '/admin-afiliye.html'], (req, res) => {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.setHeader('Cache-Control', 'no-store');
+  res.sendFile(path.join(__dirname, 'public', 'admin-afiliye.html'));
+});
+
 app.get('/api/admin/oturum', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.json({
@@ -483,7 +494,7 @@ app.get('/api/admin/ozet', adminGerekli, (req, res) => {
     const sponsorlar = store.sponsorRapor();
     const dogrulanmis = store.dogrulanmisMagazalariGetir();
     const afiliye = afiliyeOzet(adapters.map(a => a.id));
-    const tikla = tiklaOzet(30);
+    const tikla = afiliyeBirlesikOzet30g(adapters);
     const tracked = store.getTracked();
     const db = dbBoyutlari();
     const firsat = firsatIstatistik();
@@ -499,7 +510,14 @@ app.get('/api/admin/ozet', adminGerekli, (req, res) => {
         tiklama: sponsorlar.reduce((t, s) => t + (s.tiklamaSayisi || 0), 0),
       },
       dogrulanmisSayisi: dogrulanmis.length,
-      afiliye: { durum: afiliye.durum, etkin: afiliye.etkin, tiklama30g: tikla.toplamTiklama || 0 },
+      afiliye: {
+        durum: afiliye.durum,
+        etkin: afiliye.etkin,
+        tiklama30g: tikla.toplamTiklama || 0,
+        komisyonlu30g: tikla.komisyonluTiklama || 0,
+        bugunTiklama: tikla.bugunTiklama || 0,
+        tekilTiklayan30g: tikla.tekilTiklayan || 0,
+      },
       takipSayisi: tracked.length,
       dbMb: db.dbMb,
       walMb: db.walMb,
@@ -3319,11 +3337,21 @@ app.get('/widget/git', (req, res) => {
     if (!veri.bulundu || !veri.hedef) {
       return res.status(404).send('Ürün bulunamadı ya da fiyat kaydı yok.');
     }
+    const wRef = refTemizle(req.query.ref);
     widgetTiklamaKaydet({
-      ref: refTemizle(req.query.ref),
+      ref: wRef,
       katalogId: veri.urun?.id,
       siteId: veri.urun?.siteId,
     });
+    if (veri.urun?.siteId) {
+      afiliyeTiklamaKaydet(req, {
+        site: veri.urun.siteId,
+        yol: '/widget/git',
+        tamYol: `/widget/git?utm_source=widget&utm_campaign=${encodeURIComponent(wRef || 'embed')}`,
+        urun: veri.urun?.ad || veri.urun?.title || null,
+        hedef: veri.hedef,
+      }, adapters);
+    }
     res.setHeader('Cache-Control', 'no-store');
     return res.redirect(302, veri.hedef);
   } catch {
@@ -3378,6 +3406,15 @@ app.get('/yonlendir', (req, res) => {
       katalogId: kayit.urun?.id,
       siteId: kayit.urun?.siteId,
     });
+    if (kayit.urun?.siteId) {
+      afiliyeTiklamaKaydet(req, {
+        site: kayit.urun.siteId,
+        yol: '/yonlendir',
+        tamYol: `/yonlendir?utm_source=slicer&utm_campaign=${encodeURIComponent(kaynakHam || 'eklenti')}`,
+        urun: kayit.urun?.ad || kayit.urun?.title || null,
+        hedef: kayit.hedef,
+      }, adapters);
+    }
     res.setHeader('Cache-Control', 'no-store');
     return res.redirect(302, kayit.hedef);
   } catch {
@@ -4218,15 +4255,107 @@ app.post('/api/afiliye', adminGerekli, (req, res) => {
 app.post('/api/afiliye/tikla', (req, res) => {
   // Fire-and-forget: kullanıcıyı bekletmemek için her durumda hızlı 204 döner.
   try {
-    const site = String(req.body?.site || '');
-    // Yalnızca bilinen site kimlikleri sayılır (serbest metin dosyaya yazılmaz).
-    if (adapters.some(a => a.id === site)) tiklaKaydet(site);
+    let govde = req.body;
+    if (typeof govde === 'string') {
+      try { govde = JSON.parse(govde); } catch { govde = {}; }
+    }
+    if (!govde || typeof govde !== 'object') govde = {};
+    const site = String(govde.site || '').trim().toLowerCase();
+    const gecerli = site && (adapters.some(a => a.id === site) || bilinenPartnerSiteleri().has(site));
+    if (gecerli) {
+      const detay = afiliyeTiklamaKaydet(req, {
+        site,
+        vid: govde.vid,
+        yol: govde.yol,
+        tamYol: govde.tamYol,
+        ref: govde.ref,
+        ekran: govde.ekran,
+        dil: govde.dil,
+        urun: govde.urun || govde.etiket,
+        hedef: govde.hedef,
+      }, adapters);
+      if (detay && !detay.cerezden && detay.ziyaretciId) {
+        res.append('Set-Cookie', `bh_vid=${detay.ziyaretciId}; Path=/; Max-Age=15552000; SameSite=Lax`);
+      }
+      if (!detay?.tekrar) tiklaKaydet(site);
+    }
   } catch { /* sayaç hatası kullanıcıyı etkilemez */ }
   res.status(204).end();
 });
 
 app.get('/api/afiliye/tikla', adminGerekli, (req, res) => {
   res.json(tiklaOzet(30));
+});
+
+function afiliyeRaporSorguCoz(req) {
+  const hamCerez = String(req.headers.cookie || '').match(/(?:^|;\s*)bh_vid=(Z-[A-Z0-9]{6,12})/i);
+  const kendiVid = (req.query.kendiVid ? String(req.query.kendiVid) : '') || (hamCerez ? hamCerez[1] : '');
+  return {
+    gunSayisi: Number(req.query.gunSayisi) || 30,
+    seciliGun: req.query.gun ? String(req.query.gun) : null,
+    site: req.query.site ? String(req.query.site) : 'tumu',
+    pazar: req.query.pazar ? String(req.query.pazar) : 'tumu',
+    durum: req.query.durum ? String(req.query.durum) : 'tumu',
+    kaynak: req.query.kaynak ? String(req.query.kaynak) : 'tumu',
+    arama: req.query.arama ? String(req.query.arama) : '',
+    botDahil: req.query.bot === '1' || req.query.bot === 'true',
+    kendiVid,
+    kendiHaric: req.query.kendiHaric === '1' || req.query.kendiHaric === 'true',
+    eskiOzetDahil: req.query.eskiOzet !== '0' && req.query.eskiOzet !== 'false',
+    adapters,
+  };
+}
+
+/** GET /api/admin/afiliye-rapor → kim hangi gün tıkladı, mağaza/kaynak/sayfa CTR, ısı haritası ve reklam stratejisi. */
+app.get('/api/admin/afiliye-rapor', adminGerekli, (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    res.json(afiliyeDetayRaporu(afiliyeRaporSorguCoz(req)));
+  } catch (e) {
+    res.status(500).json({ ok: false, hata: 'Satış ortaklığı raporu oluşturulamadı: ' + e.message });
+  }
+});
+
+/** GET /api/admin/afiliye-rapor.csv → Türkçe Excel uyumlu UTF-8 BOM CSV dışa aktarımı. */
+app.get('/api/admin/afiliye-rapor.csv', adminGerekli, (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const rapor = afiliyeDetayRaporu(afiliyeRaporSorguCoz(req));
+    const csv = afiliyeCsvUret(rapor);
+    const ad = `baskihesap-afiliye-${rapor.seciliGun || (rapor.gunSayisi + 'g')}-${rapor.bugun}.csv`;
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${ad}"`);
+    res.send(csv);
+  } catch (e) {
+    res.status(500).json({ ok: false, hata: 'CSV üretilemedi: ' + e.message });
+  }
+});
+
+/** POST /api/admin/afiliye-strateji-ai → isteğe bağlı EVREN YZ reklam stratejisi yorumu (kişisel veri gönderilmez). */
+app.post('/api/admin/afiliye-strateji-ai', adminGerekli, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const gunSayisi = Math.max(7, Math.min(365, Number(req.body?.gunSayisi) || 30));
+    const rapor = afiliyeDetayRaporu({ gunSayisi, adapters });
+    const anonimOzet = {
+      donemGun: rapor.gunSayisi,
+      ozet: rapor.ozet,
+      enCokTiklananMagazalar: rapor.magazalar.slice(0, 12).map((m) => ({
+        magaza: m.magazaAd, pazar: m.pazar, tiklama: m.tiklama, komisyonlu: m.komisyonluMu, ag: m.agEtiket, kupon: m.kuponKodu,
+      })),
+      sifirTikAktifOrtaklar: rapor.aktifOrtaklar.filter((o) => o.tiklama === 0).map((o) => `${o.magazaAd} (${o.pazar}${o.kuponKodu ? ', kod: ' + o.kuponKodu : ''})`),
+      kaynaklar: rapor.kaynaklar.slice(0, 8),
+      sayfalar: rapor.sayfalar.slice(0, 8),
+      ulkeler: rapor.ulkeler.slice(0, 8),
+      cihazlar: rapor.cihazlar,
+      utmKampanyalar: rapor.utmKampanyalar.slice(0, 8),
+    };
+    const sonuc = await afiliyeStratejiYorumla(anonimOzet);
+    if (!sonuc.ok) return res.status(503).json(sonuc);
+    res.json({ ok: true, model: sonuc.model, metin: sonuc.metin, olusturulma: new Date().toISOString() });
+  } catch (e) {
+    res.status(503).json({ ok: false, hata: 'YZ strateji şu an üretilemedi: ' + String(e.message || e) });
+  }
 });
 
 // Sağlayıcı kredi panosu (Yönetici paneli). Ücretsiz hesap uçlarından okur,

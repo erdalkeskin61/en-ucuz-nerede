@@ -230,6 +230,8 @@ try {
       '/api/admin/ozet',
       '/api/admin/sponsor-rapor',
       '/api/admin/ziyaretciler',
+      '/api/admin/afiliye-rapor',
+      '/api/admin/afiliye-rapor.csv',
       '/api/kredi',
       '/api/db/bakim',
     ];
@@ -237,6 +239,17 @@ try {
       const r = await fetch(`${BASE}${yol}`);
       assert.equal(r.status, 401, `GET ${yol} yetkisizken 401 vermedi (aldı: ${r.status})`);
     }
+
+    const postAi = await fetch(`${BASE}/api/admin/afiliye-strateji-ai`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ gunSayisi: 30 }),
+    });
+    assert.equal(postAi.status, 401, 'POST /api/admin/afiliye-strateji-ai 401 vermedi');
+
+    const afSayfa = await fetch(`${BASE}/admin-afiliye.html`);
+    assert.equal(afSayfa.status, 200, 'GET /admin-afiliye.html 200 dönmedi');
+    assert.match(afSayfa.headers.get('x-robots-tag') || '', /noindex/i, '/admin-afiliye.html X-Robots-Tag noindex eksik');
 
     const postAyar = await fetch(`${BASE}/api/settings`, {
       method: 'POST',
@@ -268,10 +281,27 @@ try {
     const oturumOk = await fetch(`${BASE}/api/admin/oturum`, { headers: { Cookie: cookieHeader } });
     assert.equal((await oturumOk.json()).yetkili, true);
 
-    for (const yol of ['/api/admin/ozet', '/api/admin/ziyaretciler', '/api/settings', '/api/afiliye', '/api/admin/sponsor-rapor', '/api/db/bakim']) {
+    for (const yol of ['/api/admin/ozet', '/api/admin/ziyaretciler', '/api/admin/afiliye-rapor', '/api/settings', '/api/afiliye', '/api/admin/sponsor-rapor', '/api/db/bakim']) {
       const r = await fetch(`${BASE}${yol}`, { headers: { Cookie: cookieHeader } });
       assert.equal(r.status, 200, `Yetkili GET ${yol} 200 dönmedi (aldı: ${r.status})`);
     }
+
+    const afRapor = await (await fetch(`${BASE}/api/admin/afiliye-rapor?gunSayisi=30`, { headers: { Cookie: cookieHeader } })).json();
+    assert.equal(afRapor.ok, true);
+    assert.equal(afRapor.gunlukTrend?.length, 30);
+    assert.equal(afRapor.isiHaritasi?.length, 7);
+    assert.equal(afRapor.strateji?.haftalikTakvim?.length, 7);
+
+    const afCsvRes = await fetch(`${BASE}/api/admin/afiliye-rapor.csv?gunSayisi=30`, { headers: { Cookie: cookieHeader } });
+    assert.equal(afCsvRes.status, 200);
+    assert.match(afCsvRes.headers.get('content-type') || '', /text\/csv/i);
+    const afCsvBuf = new Uint8Array(await afCsvRes.arrayBuffer());
+    assert.ok(
+      afCsvBuf.length >= 3 && afCsvBuf[0] === 0xef && afCsvBuf[1] === 0xbb && afCsvBuf[2] === 0xbf,
+      'CSV UTF-8 BOM baytları (EF BB BF) eksik',
+    );
+    const afCsvTxt = new TextDecoder('utf-8').decode(afCsvBuf);
+    assert.ok(afCsvTxt.includes('Tarih;Saat;Kayıt Tipi'), 'CSV başlık satırı eksik');
 
     const ziyaret = await (await fetch(`${BASE}/api/admin/ziyaretciler`, { headers: { Cookie: cookieHeader } })).json();
     assert.equal(ziyaret.ok, true);

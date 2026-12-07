@@ -1236,10 +1236,31 @@ document.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('click', (e) => {
   const a = e.target instanceof Element ? e.target.closest('a[data-afiliye-site]') : null;
   if (!a) return;
-  const site = a.dataset.afiliyeSite;
+  const site = (a.dataset.afiliyeSite || '').trim().toLowerCase();
   if (!site) return;
   try {
-    const govde = JSON.stringify({ site });
+    const simdi = Date.now();
+    window.__bhSonAffTik = { site, ts: simdi };
+    let vid = '';
+    try { vid = localStorage.getItem('bh_vid') || ''; } catch { /* yok say */ }
+    const kart = a.closest('tr, .offer-card, .sonuc-kart, .vitrin-kart, .kart, .bento-kart, .fomo-kart');
+    const urunHam = a.getAttribute('title')
+      || kart?.querySelector?.('.kart-baslik, .vitrin-urun, .urun-ad, .model-adi, h3, h2')?.textContent
+      || a.textContent
+      || '';
+    const urun = String(urunHam).replace(/\s+/g, ' ').trim().slice(0, 140);
+    const ekran = (window.screen?.width && window.screen?.height) ? `${window.screen.width}x${window.screen.height}` : '';
+    const govde = JSON.stringify({
+      site,
+      vid: vid || undefined,
+      urun: urun || undefined,
+      hedef: (a.getAttribute('href') || '').slice(0, 320) || undefined,
+      yol: String(location.pathname || '/'),
+      tamYol: String(location.pathname || '/') + String(location.search || ''),
+      ref: document.referrer || '',
+      ekran: ekran || undefined,
+      dil: (document.documentElement.lang || navigator.language || 'tr').slice(0, 2).toLowerCase(),
+    });
     // Erişim anahtarı fetch'e otomatik eklenir ama sendBeacon başlık gönderemez;
     // bu yüzden anahtar sorgu parametresi olarak eklenir (sunucu ikisini de kabul eder).
     let anahtar = '';
