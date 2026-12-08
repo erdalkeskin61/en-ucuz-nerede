@@ -2905,6 +2905,17 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
     const ts = Number(enIyiTeklif?.guncellemeTs || u.sonTs) || simdi;
     if (ts > guncelleme) guncelleme = ts;
 
+    const ikinciTeklif = (uygunTeklifler && uygunTeklifler.length >= 2)
+      ? uygunTeklifler.find(t => Number(t?.fiyat) > fiyat + 0.01)
+      : null;
+    const ikinciFiyatRaw = ikinciTeklif ? Number(ikinciTeklif.fiyat) : null;
+    const ikinciGecerli = ikinciFiyatRaw != null && Number.isFinite(ikinciFiyatRaw)
+      && ikinciFiyatRaw > fiyat && (ikinciFiyatRaw / fiyat) <= 1.55;
+    const ikinciFark = ikinciGecerli ? Math.round((ikinciFiyatRaw - fiyat) * 100) / 100 : 0;
+    const ikinciFarkYuzde = (ikinciFark > 0 && ikinciFiyatRaw > 0)
+      ? Math.round((ikinciFark / ikinciFiyatRaw) * 100)
+      : 0;
+
     const kartKupon = magazaIndirimKodu(enIyiTeklif?.siteId || null, dil, url);
     const kart = {
       id: u.id || u.slug,
@@ -2926,6 +2937,11 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
       gercekFirsat: false,
       indirimYuzde,
       tasarruf,
+      ikinciFiyat: ikinciGecerli ? ikinciFiyatRaw : null,
+      ikinciSite: ikinciGecerli ? (ikinciTeklif?.site || null) : null,
+      ikinciFark,
+      ikinciFarkYuzde,
+      stokluSayisi: uygunTeklifler?.length || Number(u.stokluSayisi) || null,
       degisim: null,
       seri: [],
       ts,

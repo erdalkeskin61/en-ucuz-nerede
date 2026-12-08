@@ -1172,6 +1172,15 @@ function trVitrinVerisiGetir({ limit = 24, kategori = null } = {}) {
       baz.seri = (k.seri?.length || 0) > (m.seri?.length || 0) ? k.seri : m.seri;
       if ((Number(k.tasarruf) || 0) > (Number(baz.tasarruf) || 0)) baz.tasarruf = k.tasarruf;
       if ((Number(k.indirimYuzde) || 0) > (Number(baz.indirimYuzde) || 0)) baz.indirimYuzde = k.indirimYuzde;
+      if (!(Number(baz.ikinciFark) > 0) && Number(k.ikinciFark) > 0) {
+        baz.ikinciFiyat = k.ikinciFiyat;
+        baz.ikinciSite = k.ikinciSite;
+        baz.ikinciFark = k.ikinciFark;
+        baz.ikinciFarkYuzde = k.ikinciFarkYuzde;
+      }
+      if (!baz.stokluSayisi || (Number(k.stokluSayisi) || 0) > Number(baz.stokluSayisi)) {
+        baz.stokluSayisi = k.stokluSayisi || baz.stokluSayisi || null;
+      }
       birlesik[mevcutIdx] = baz;
       return;
     }

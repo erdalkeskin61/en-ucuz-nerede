@@ -2442,6 +2442,16 @@ export function vitrinVerisi(opts = {}) {
     const guvenliKategori = Object.prototype.hasOwnProperty.call(VITRIN_KOTA, kategori)
       ? kategori : 'genel';
 
+    const ikinci = Array.isArray(d.digerleri)
+      ? d.digerleri.find(x => Number(x?.fiyat) > fiyat + 0.01)
+      : null;
+    const ikinciFiyatRaw = ikinci && Number.isFinite(Number(ikinci.fiyat)) ? Number(ikinci.fiyat) : null;
+    const ikinciGecerli = ikinciFiyatRaw != null && ikinciFiyatRaw > fiyat && (ikinciFiyatRaw / fiyat) <= 1.55;
+    const ikinciFark = ikinciGecerli ? Math.round((ikinciFiyatRaw - fiyat) * 100) / 100 : 0;
+    const ikinciFarkYuzde = (ikinciFark > 0 && ikinciFiyatRaw > 0)
+      ? Math.round((ikinciFark / ikinciFiyatRaw) * 100)
+      : 0;
+
     kartlar.push({
       id,
       ad: d.ad || r.katalogAd || r.urun || 'Ürün',
@@ -2467,6 +2477,11 @@ export function vitrinVerisi(opts = {}) {
       gercekFirsat: d.sahteIndirim?.gercekFirsat === true,
       indirimYuzde,
       tasarruf: Number.isFinite(tasarruf) ? tasarruf : 0,
+      ikinciFiyat: ikinciGecerli ? ikinciFiyatRaw : null,
+      ikinciSite: ikinciGecerli ? (ikinci.site || null) : null,
+      ikinciFark,
+      ikinciFarkYuzde,
+      stokluSayisi: Number(d.stokluSayisi) || null,
       degisim,
       seri: seri.slice(-Math.max(2, seriNokta)),
       ts: Number(r.ts) || null,

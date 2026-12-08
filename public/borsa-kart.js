@@ -111,16 +111,17 @@
       urunBirim: (n) => `${n} ÜRÜN`,
       kpi1: 'TARANAN MAĞAZA',
       kpi2: '#1 EN AVANTAJLI',
-      kpi3: 'EN YÜKSEK MAĞAZA FARKI',
+      kpi3: '2. EN UCUZ İLE FARK',
       kpi3Dusus: 'EN YÜKSEK GERÇEK DÜŞÜŞ',
       canliStok: 'CANLI STOK',
       stokluDip: 'STOKLU DİP',
       enDip: (d) => `EN DİP · -%${d}`,
       dusus: (d) => `-%${d} DÜŞÜŞ`,
-      farkKisa: (d) => `%${d} MAĞAZA FARKI`,
-      fark: (para, d) => `${para} FARK (${d ? `%${d}` : 'STOKLU'})`,
+      farkKisa: (d) => `2.YE GÖRE -%${d}`,
+      fark: (para, d) => `-${para}${d ? ` (%${d})` : ' AVANTAJ'}`,
       pct: (d) => `-%${d}`,
-      farkPct: (d) => `%${d} fark`,
+      farkPct: (d) => `2. ile -%${d}`,
+      ikinciEk: (site, fiyat) => ` · 2. ${site ? `${site} ` : ''}${fiyat}`,
       altSlogan: 'STOKLU · KARGO DAHİL · ÜCRETSİZ →',
       pay: (y) => `%${y} PAY`,
       kuponRozet: (kodu, y) => `İLK SİPARİŞ -%${y} · ${kodu}`,
@@ -137,16 +138,17 @@
       urunBirim: (n) => `${n} LISTINGS`,
       kpi1: 'STORES TRACKED',
       kpi2: '#1 BEST OFFER',
-      kpi3: 'TOP STORE SPREAD',
+      kpi3: 'GAP VS #2 STORE',
       kpi3Dusus: 'TOP REAL DROP TODAY',
       canliStok: 'IN STOCK',
       stokluDip: 'LOWEST SEEN',
       enDip: (d) => `LOWEST · -${d}%`,
       dusus: (d) => `-${d}% DROP`,
-      farkKisa: (d) => `${d}% STORE SPREAD`,
-      fark: (para, d) => `SAVE ${para} (${d ? `${d}%` : 'IN STOCK'})`,
+      farkKisa: (d) => `-${d}% VS #2`,
+      fark: (para, d) => `-${para}${d ? ` (${d}%)` : ' VS #2'}`,
       pct: (d) => `-${d}%`,
-      farkPct: (d) => `${d}% spread`,
+      farkPct: (d) => `-${d}% vs #2`,
+      ikinciEk: (site, fiyat) => ` · #2 ${site ? `${site} ` : ''}${fiyat}`,
       altSlogan: 'IN STOCK · SHIPPING INCLUDED · FREE →',
       pay: (y) => `${y}% SHARE`,
       kuponRozet: (kodu, y) => `1ST ORDER -${y}% · ${kodu}`,
@@ -163,16 +165,17 @@
       urunBirim: (n) => `${n} OFFRES`,
       kpi1: 'BOUTIQUES SUIVIES',
       kpi2: '#1 MEILLEURE OFFRE',
-      kpi3: 'ÉCART MAX BOUTIQUES',
+      kpi3: 'ÉCART VS 2E PRIX',
       kpi3Dusus: 'PLUS FORTE BAISSE RÉELLE',
       canliStok: 'EN STOCK',
       stokluDip: 'PRIX PLANCHER',
       enDip: (d) => `PLANCHER · -${d} %`,
       dusus: (d) => `-${d} % BAISSE`,
-      farkKisa: (d) => `ÉCART ${d} %`,
-      fark: (para, d) => `ÉCONOMIE ${para} (${d ? `${d} %` : 'EN STOCK'})`,
+      farkKisa: (d) => `-${d} % VS 2E`,
+      fark: (para, d) => `-${para}${d ? ` (${d} %)` : ' VS 2E'}`,
       pct: (d) => `-${d} %`,
-      farkPct: (d) => `écart ${d} %`,
+      farkPct: (d) => `-${d} % vs 2e`,
+      ikinciEk: (site, fiyat) => ` · 2e ${site ? `${site} ` : ''}${fiyat}`,
       altSlogan: 'EN STOCK · LIVRAISON INCLUSE · GRATUIT →',
       pay: (y) => `${y} % PART`,
       kuponRozet: (kodu, y) => `1RE COMMANDE -${y}% · ${kodu}`,
@@ -189,16 +192,17 @@
       urunBirim: (n) => `${n} 件`,
       kpi1: '対象ストア',
       kpi2: '#1 最安値',
-      kpi3: '最大店舗価格差',
+      kpi3: '2番手ストアとの差',
       kpi3Dusus: '本日の実値下がり率',
       canliStok: '在庫あり',
       stokluDip: '最安値更新',
       enDip: (d) => `最安 · -${d}%`,
       dusus: (d) => `-${d}% 値下がり`,
-      farkKisa: (d) => `店舗差 ${d}%`,
-      fark: (para, d) => `${para} 差 (${d ? `${d}%` : '在庫あり'})`,
+      farkKisa: (d) => `2位比 -${d}%`,
+      fark: (para, d) => `-${para}${d ? ` (${d}%)` : ''}`,
       pct: (d) => `-${d}%`,
-      farkPct: (d) => `店舗差 ${d}%`,
+      farkPct: (d) => `2位比 -${d}%`,
+      ikinciEk: (site, fiyat) => ` · 2位 ${site ? `${site} ` : ''}${fiyat}`,
       altSlogan: '在庫あり · 送料込み · 無料比較 →',
       pay: (y) => `${y}% 比率`,
       kuponRozet: (kodu, y) => `初回 -${y}% · ${kodu}`,
@@ -374,8 +378,29 @@
     return (oran >= 3 && oran <= 45) ? oran : 0;
   }
 
-  /** Stokta olan mağazalar arasındaki gerçek fiyat makası (%) — "düşüş" değildir. */
+  /** En ucuz mağaza ile 2. en ucuz mağaza arasındaki gerçek fark (yüksek fiyattan şişirilmez). */
+  function ikinciFarkTutari(u) {
+    if (u?.ikinciFark != null) {
+      const f = Number(u.ikinciFark);
+      return Number.isFinite(f) && f > 0 ? f : 0;
+    }
+    const tasarruf = Number(u?.tasarruf);
+    return Number.isFinite(tasarruf) && tasarruf > 0 ? tasarruf : 0;
+  }
+
+  /** En ucuz ile 2. en ucuz mağaza arasındaki gerçek fiyat makası (%). */
   function magazaFarkYuzde(u) {
+    if (u?.ikinciFark != null) {
+      const y = Number(u.ikinciFarkYuzde);
+      if (Number.isFinite(y) && y >= 1 && y <= 45) return Math.round(y);
+      const fiyat = Number(u?.fiyat);
+      const ikinci = Number(u?.ikinciFiyat);
+      if (Number.isFinite(ikinci) && ikinci > fiyat && fiyat > 0) {
+        const g = Math.round(((ikinci - fiyat) / ikinci) * 100);
+        return (g >= 1 && g <= 45) ? g : 0;
+      }
+      return 0;
+    }
     const ind = Number(u?.indirimYuzde);
     if (Number.isFinite(ind) && ind >= 1 && ind <= 45) return Math.round(ind);
     const fiyat = Number(u?.fiyat);
@@ -430,7 +455,7 @@
       + (u.gercekFirsat ? 35 : 0)
       + (u.dip ? 24 : 0)
       + Math.min(20, magazaFarkYuzde(u) * 0.6)
-      + (Number(u.tasarruf) > 0 ? 6 : 0)
+      + (ikinciFarkTutari(u) > 0 ? 6 : 0)
       + kuponBonus;
     return baz > 0 ? baz + anaKatBonus : 0;
   }
@@ -460,11 +485,11 @@
       return sonuc;
     }
     if (sablon === 'fark_radari') {
-      sonuc = stoklu.filter((u) => Number(u.tasarruf) > 0 && magazaFarkYuzde(u) >= 3);
+      sonuc = stoklu.filter((u) => ikinciFarkTutari(u) > 0 && (magazaFarkYuzde(u) >= 1 || ikinciFarkTutari(u) >= 15));
       if (siralama === 'ucuz') {
         sonuc.sort((a, b) => etkinFiyat(a) - etkinFiyat(b));
       } else {
-        sonuc.sort((a, b) => (Number(b.tasarruf || 0) - Number(a.tasarruf || 0)) || (magazaFarkYuzde(b) - magazaFarkYuzde(a)));
+        sonuc.sort((a, b) => (ikinciFarkTutari(b) - ikinciFarkTutari(a)) || (magazaFarkYuzde(b) - magazaFarkYuzde(a)));
       }
       return sonuc;
     }
@@ -602,13 +627,14 @@
       };
     }
     if (sablon === 'fark_radari') {
+      const ilkFark = ilk ? ikinciFarkTutari(ilk) : 0;
       return {
         b1: 'MAĞAZA FARKI RADARI',
         b2: 'AYNI ÜRÜNE FAZLA ÖDEME',
-        alt: `${tarih} · Aynı stoklu üründe mağazalar arası gerçek fiyat makası`,
-        vurgu: ilk && Number(ilk.tasarruf) > 0
-          ? `${kisaAd(ilk.ad, 24)}: Doğru mağazada ${paraBicimle(ilk.tasarruf, pazarKod)} daha ucuz`
-          : 'Sahte indirim değil — mağazalar arası net fiyat farkı',
+        alt: `${tarih} · 1. ve 2. en ucuz stoklu mağaza arasındaki gerçek fark`,
+        vurgu: ilk && ilkFark > 0
+          ? `${kisaAd(ilk.ad, 24)}: 2. en ucuzdan ${paraBicimle(ilkFark, pazarKod)} daha ucuz`
+          : 'En yüksek değil — en yakın rakip mağazaya göre net fiyat farkı',
       };
     }
     if (sablon === 'maliyet_borsa') {
@@ -703,16 +729,19 @@
       const fiyat = kupon ? etkinFiyat(u) : normalFiyat;
       const gercekDus = gercekDususYuzde(u);
       const farkPct = magazaFarkYuzde(u);
-      const tasarruf = Number(u.tasarruf);
+      const gercekFark = ikinciFarkTutari(u);
       const kargo = u.kargo && !/bilinmiyor|unknown|inconnue|不明/i.test(u.kargo) ? ` · ${u.kargo}` : '';
+      const ikinciEk = (gercekFark > 0 && Number(u.ikinciFiyat) > 0 && typeof k.ikinciEk === 'function')
+        ? k.ikinciEk(u.ikinciSite || '', paraBicimle(u.ikinciFiyat, pazarKod))
+        : '';
       const magazaEtiket = kupon?.host || u.site;
       const sag = paraBicimle(fiyat, pazarKod);
       const eskiFiyat = kupon && fiyat < normalFiyat ? paraBicimle(normalFiyat, pazarKod) : '';
       let rozet = '';
       if (kupon) {
         rozet = k.kuponRozet(kupon.kodu, kupon.yuzde);
-      } else if (aktifSablon === 'fark_radari' && tasarruf > 0 && farkPct >= 3) {
-        rozet = k.fark(paraBicimle(tasarruf, pazarKod), farkPct);
+      } else if (aktifSablon === 'fark_radari' && gercekFark > 0) {
+        rozet = k.fark(paraBicimle(gercekFark, pazarKod), farkPct);
       } else if (u.dip && gercekDus > 0) {
         rozet = k.enDip(gercekDus);
       } else if (gercekDus > 0) {
@@ -726,7 +755,7 @@
       }
       return {
         baslik: u.ad,
-        alt: `${magazaEtiket}${kargo}`,
+        alt: `${magazaEtiket}${kargo}${ikinciEk}`,
         magaza: magazaEtiket,
         url: u.url || '',
         sag,
@@ -1820,6 +1849,15 @@
         birlesik.kupon = birlesik.kupon || u.kupon || mevcut.kupon || null;
         if ((Number(u.tasarruf) || 0) > (Number(birlesik.tasarruf) || 0)) birlesik.tasarruf = u.tasarruf;
         if ((Number(u.indirimYuzde) || 0) > (Number(birlesik.indirimYuzde) || 0)) birlesik.indirimYuzde = u.indirimYuzde;
+        if (!(Number(birlesik.ikinciFark) > 0) && Number(u.ikinciFark) > 0) {
+          birlesik.ikinciFiyat = u.ikinciFiyat;
+          birlesik.ikinciSite = u.ikinciSite;
+          birlesik.ikinciFark = u.ikinciFark;
+          birlesik.ikinciFarkYuzde = u.ikinciFarkYuzde;
+        }
+        if (!birlesik.stokluSayisi || (Number(u.stokluSayisi) || 0) > Number(birlesik.stokluSayisi)) {
+          birlesik.stokluSayisi = u.stokluSayisi || birlesik.stokluSayisi || null;
+        }
         birlesik.seri = (u.seri?.length || 0) > (mevcut.seri?.length || 0) ? u.seri : mevcut.seri;
         map.set(anahtar, birlesik);
       }
