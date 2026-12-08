@@ -74,6 +74,7 @@ const BEKLENEN = {
   filamenteria: { fee: 100, freeOver: 2000 },
   bigbang3d: { fee: 149, freeOver: 2000 },
   robottr: { fee: 120, freeOver: 2000 },
+  proff3d: { fee: 170, freeOver: 2000 },
 };
 for (const [site, b] of Object.entries(BEKLENEN)) {
   const k = SITE_KARGO_VARSAYILANLARI[site];

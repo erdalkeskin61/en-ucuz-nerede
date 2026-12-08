@@ -446,6 +446,12 @@ export const SITE_KARGO_VARSAYILANLARI = {
     applies: true,
     note: 'Kargo 120 TL · 2.000 TL ve üzeri ücretsiz',
   },
+  'proff3d': {
+    fee: 170,
+    freeOver: 2000,
+    applies: true,
+    note: 'Kargo 170 TL · 2.000 TL ve üzeri ücretsiz',
+  },
 };
 
 /**

@@ -657,4 +657,9 @@ export const yeniSiteler2 = [
     hosts: ['robottr.com.tr', 'www.robottr.com.tr'], base: 'https://www.robottr.com.tr',
     tema: 'url',
   }),
+  ticimaxSite({
+    id: 'proff3d', name: 'Proff 3D',
+    hosts: ['proff3d.com', 'www.proff3d.com'], base: 'https://proff3d.com',
+    aramaYolu: '/Arama?kelime=',
+  }),
 ];

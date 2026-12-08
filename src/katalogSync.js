@@ -97,6 +97,7 @@ export const KATALOG_HEDEFLERI = [
   { siteId: 'robitshop', tur: 'sitemap', base: 'https://www.robitshop.com', cocukDeseni: /product/i },
   { siteId: '3dcim', tur: 'sitemap', base: 'https://3dcim.com', cocukDeseni: /products\//i },
   { siteId: '3dhocasi', tur: 'sitemap', base: 'https://www.3dhocasi.com', cocukDeseni: /products\//i },
+  { siteId: 'proff3d', tur: 'sitemap', base: 'https://proff3d.com', cocukDeseni: /products\//i },
   { siteId: 'kirpilab', tur: 'sitemap', base: 'https://kirpilab.com', cocukDeseni: /product/i },
   { siteId: 'efilament', tur: 'sitemap', base: 'https://efilament.com', cocukDeseni: /product/i },
   { siteId: 'matersan', tur: 'sitemap', base: 'https://matersan.com.tr', cocukDeseni: /product/i },
