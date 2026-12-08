@@ -60,7 +60,7 @@ import { onerileriGetir } from './src/oneriler.js';
 import { hizliKaynakUrunBul, KIRILGAN_KAYNAK_SITELER } from './src/urunArama.js';
 import {
   SEO_KATEGORILER, seoUrunListesi, seoUrunBul, seoUrunYedekCoz, sitemapKayitlari,
-  urunSayfasiHtml, kategoriSayfasiHtml, katalogDiziniHtml, ga4HeadSnip,
+  urunSayfasiHtml, kategoriSayfasiHtml, katalogDiziniHtml, ga4HeadSnip, FOOTER_HUB_HTML,
   seoOnbelleginiTemizle, slugYap,
   globalKatalogDiziniHtml, globalKategoriSayfasiHtml, globalKategoriSlugCoz, globalVitrinVerisi,
 } from './src/seoSayfalar.js';
@@ -75,7 +75,7 @@ import { aiModelPartnerLinkleri } from './src/afiliye.js';
 import {
   globalAracSayfasiBul, globalAracSitemapKayitlari, globalKategoriSitemapKayitlari, globalAracAlternatifHaritasi,
   globalEmbedSitemapKayitlari,
-  GLOBAL_ANA_YOLLARI, GLOBAL_BORSA_YOLLARI, GLOBAL_MALIYET_YOLLARI, GLOBAL_SEPET_YOLLARI, GLOBAL_SLICER_YOLLARI,
+  GLOBAL_ANA_YOLLARI, GLOBAL_BORSA_YOLLARI, GLOBAL_MALIYET_YOLLARI, GLOBAL_SEPET_YOLLARI, GLOBAL_SLICER_YOLLARI, GLOBAL_AYARLAR_YOLLARI,
 } from './src/globalAracSayfalar.js';
 import { guvenSayfasiBul, guvenSayfaSitemapKayitlari } from './src/guvenSayfalar.js';
 import { anaSayfaKampanyaBannerHtml, kampanyaApiVerisi } from './src/kampanyalar.js';
@@ -1459,6 +1459,7 @@ function borsaSsrHazirla(html, tamKok) {
   }).join('');
 
   let cikti = html
+    .replace(/<script type="application\/ld\+json">\s*\{\s*"@context":\s*"https:\/\/schema\.org",\s*"@type":\s*"FAQPage"[\s\S]*?<\/script>\s*/i, '')
     .replace('<html lang="tr" data-theme="light">', '<html lang="tr" data-theme="light" data-borsa-odak="1">')
     .replace(/<title>[\s\S]*?<\/title>/, '<title>Canlı Filament &amp; 3D Yazıcı Borsası — Baskı Hesap</title>')
     .replace(/<meta name="description" content="[^"]*" \/>/, '<meta name="description" content="80+ Türkiye mağazasında stokta olan en ucuz 3D filamentler, 3D yazıcılar ve günlük fiyat düşüşleri. Kargo dahil canlı borsa ekranı." />')
@@ -1467,6 +1468,7 @@ function borsaSsrHazirla(html, tamKok) {
     .replace(/<meta property="og:image:alt" content="[^"]*" \/>/, '<meta property="og:image:alt" content="Canlı Filament ve 3D Yazıcı Borsası — Baskı Hesap" />')
     .replace(/<meta name="twitter:title" content="[^"]*" \/>/, '<meta name="twitter:title" content="Canlı Filament &amp; 3D Yazıcı Borsası — Baskı Hesap" />')
     .replace(/<meta name="twitter:description" content="[^"]*" \/>/, '<meta name="twitter:description" content="Stokta en ucuz 1 kg PLA/PETG filamentler ve 3D yazıcılar. Günlük canlı fiyat takibi." />')
+    .replace(/<meta name="twitter:image:alt" content="[^"]*" \/>/, '<meta name="twitter:image:alt" content="Canlı Filament ve 3D Yazıcı Borsası — Baskı Hesap" />')
     .replace('<h1>3D yazıcı ve filamentte <b>gerçek en ucuz</b> fiyatı bul</h1>', '<h2>3D yazıcı ve filamentte <b>gerçek en ucuz</b> fiyatı bul</h2>')
     .replace('<section id="vitrinAlani" class="vitrin" aria-labelledby="vitrinBaslik" hidden>', '<section id="vitrinAlani" class="vitrin" aria-labelledby="vitrinBaslik">')
     .replace('<h2 id="vitrinBaslik" class="bolum-baslik">', '<h1 id="vitrinBaslik" class="bolum-baslik">')
@@ -1540,6 +1542,14 @@ function statikHtmlSun(req, res, next, dosyaAdi, { anaSayfa = false, borsaOdak =
             `<link rel="alternate" hreflang="ja" href="${tamKok}${GLOBAL_SEPET_YOLLARI.ja}" />`,
             `<link rel="alternate" hreflang="x-default" href="${tamKok}${GLOBAL_SEPET_YOLLARI.en}" />`,
           ].join('\n  ');
+        } else if (req.path === '/ayarlar.html') {
+          ekAlternates = '\n  ' + [
+            `<link rel="alternate" hreflang="tr" href="${tamKok}/ayarlar.html" />`,
+            `<link rel="alternate" hreflang="en" href="${tamKok}${GLOBAL_AYARLAR_YOLLARI.en}" />`,
+            `<link rel="alternate" hreflang="fr" href="${tamKok}${GLOBAL_AYARLAR_YOLLARI.fr}" />`,
+            `<link rel="alternate" hreflang="ja" href="${tamKok}${GLOBAL_AYARLAR_YOLLARI.ja}" />`,
+            `<link rel="alternate" hreflang="x-default" href="${tamKok}${GLOBAL_AYARLAR_YOLLARI.en}" />`,
+          ].join('\n  ');
         } else if (borsaOdak) {
           ekAlternates = '\n  ' + [
             `<link rel="alternate" hreflang="tr" href="${tamKok}/borsa" />`,
@@ -1584,6 +1594,7 @@ function statikHtmlSun(req, res, next, dosyaAdi, { anaSayfa = false, borsaOdak =
         );
       }
     }
+    cikti = cikti.replace(/<nav class="footer-hub"[\s\S]*?<\/nav>/, FOOTER_HUB_HTML.trim());
     if (ga4Snip) {
       cikti = cikti.replace('</head>', `  ${ga4Snip}\n</head>`);
     }
@@ -1611,7 +1622,7 @@ app.get('/borsa', (req, res, next) => (
   statikHtmlSun(req, res, next, 'index.html', { borsaOdak: true })
 ));
 
-app.get(['/maliyet.html', '/sepet.html', '/slicer.html'], (req, res, next) => (
+app.get(['/maliyet.html', '/sepet.html', '/slicer.html', '/ayarlar.html'], (req, res, next) => (
   statikHtmlSun(req, res, next, path.basename(req.path))
 ));
 

@@ -59,6 +59,12 @@ Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
 Allow: /borsa
+Allow: /en/exchange
+Allow: /fr/bourse
+Allow: /ja/exchange
+Allow: /en/campaigns
+Allow: /fr/campagnes
+Allow: /ja/campaigns
 Disallow: /admin
 Disallow: /api/
 Disallow: /*?url=

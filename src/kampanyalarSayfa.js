@@ -17,7 +17,7 @@ export const KAMPANYA_YOLLARI = Object.freeze({
 const KOPYA = Object.freeze({
   tr: {
     title: 'Kampanyalar — 3D Yazıcı & Filament Resmî Fırsatları | Baskı Hesap',
-    desc: 'Creality, ELEGOO, Longer ve Polymaker resmî mağazalarının aktif yılbaşı kampanyaları, ön sipariş fırsatları ve indirim kodları.',
+    desc: 'Türkiye bölgesi 3D yazıcı ve filament resmî mağaza kampanyaları, aktif indirim kodları ve ön sipariş fırsatları.',
     anaSayfa: 'Ana Sayfa',
     sayfaAdi: 'Kampanyalar',
     h1: 'Kampanyalar',
@@ -127,23 +127,33 @@ export function kampanyalarSayfasiHtml(dil = 'tr', tabanUrl = '') {
   const jsonLdList = [
     {
       '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: c.h1,
+      description: c.desc,
+      url: canonicalUrl,
+      inLanguage: kod,
+      numberOfItems: liste.length,
+    },
+    {
+      '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: c.anaSayfa, item: `${tamKok}${anaYol}` },
         { '@type': 'ListItem', position: 2, name: c.sayfaAdi, item: canonicalUrl },
       ],
     },
-    {
+    ...(liste.length ? [{
       '@context': 'https://schema.org',
       '@type': 'ItemList',
       name: c.h1,
+      numberOfItems: liste.length,
       itemListElement: liste.map((k, idx) => ({
         '@type': 'ListItem',
         position: idx + 1,
         name: k.alt,
         url: k.url,
       })),
-    },
+    }] : []),
   ];
 
   const genisHtml = genisler.map((k) => `

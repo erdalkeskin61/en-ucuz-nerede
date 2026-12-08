@@ -1181,6 +1181,8 @@ export function sayfaIskeleti({ title, description, canonicalUrl, ogImage, ogTyp
   <meta name="twitter:title" content="${safeTitle}" />
   <meta name="twitter:description" content="${safeDesc}" />
   <meta name="twitter:image" content="${safeImg}" />
+  <meta name="twitter:image:alt" content="${safeTitle}" />
+  <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/ikon-192.png" />
   <link rel="apple-touch-icon" href="/ikon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2447,7 +2449,7 @@ const GLOBAL_KAT_CEVIRI = Object.freeze({
     },
   },
   fr: {
-    title: 'Catalogue Imprimantes 3D, Filaments & Résines — Meilleurs Prix EUR | Baski Hesap',
+    title: 'Catalogue Imprimantes 3D & Filaments — Prix EUR | Baski Hesap',
     desc: 'Catalogue européen de comparaison en direct pour imprimantes 3D, filaments PLA/PETG/TPU, résines UV et pièces détachées port compris en EUR (€).',
     yolAna: 'Accueil',
     yolKatalog: 'Catalogue Produits',

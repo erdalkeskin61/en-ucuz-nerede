@@ -18,7 +18,8 @@ import {
 import {
   rehberSitemapKayitlari, rehberDiziniHtml, globalRehberDiziniHtml,
 } from '../src/rehberSayfalar.js';
-import { globalKategoriSitemapKayitlari, globalAracSitemapKayitlari, globalAnaSayfaHtml } from '../src/globalAracSayfalar.js';
+import { globalKategoriSitemapKayitlari, globalAracSitemapKayitlari, globalAnaSayfaHtml, globalAracSayfasiBul } from '../src/globalAracSayfalar.js';
+import { kampanyalarSayfasiHtml } from '../src/kampanyalarSayfa.js';
 import { closeDatabase } from '../src/store.js';
 
 let gecen = 0; let toplam = 0;
@@ -187,12 +188,35 @@ console.log('\n6) 📊 Canlı Borsa (/borsa) SEO, Schema.org & /borsa-kart.html 
 
   for (const [dil, borsaYol] of [['en', '/en/exchange'], ['fr', '/fr/bourse'], ['ja', '/ja/exchange']]) {
     const gsm = globalAracSitemapKayitlari(dil);
-    kontrol(`${dil.toUpperCase()} sitemap, footer, robots ve SSR ${borsaYol} içerir`,
+    const borsaHtml = globalAnaSayfaHtml(dil, KOK, { borsaOdak: true });
+    const anaHtml = globalAnaSayfaHtml(dil, KOK);
+    kontrol(`${dil.toUpperCase()} sitemap, footer, robots ve SSR ${borsaYol} içerir (Türkçe JSON-LD sızıntısı yok)`,
       gsm.some(x => x.yol === borsaYol)
       && footerHubHtml(dil).includes(`href="${borsaYol}"`)
       && robots.includes(`Allow: ${borsaYol}`)
-      && globalAnaSayfaHtml(dil, KOK, { borsaOdak: true }).includes('data-borsa-odak="1"'));
+      && borsaHtml.includes('data-borsa-odak="1"')
+      && !/60\+\s*mağazada|Baskı Hesap fiyatları nasıl hesaplar/i.test(borsaHtml)
+      && !/60\+\s*mağazada|Baskı Hesap fiyatları nasıl hesaplar/i.test(anaHtml));
   }
+
+  for (const yol of ['/en/cost-calculator', '/fr/calculateur-cout', '/ja/cost-calculator', '/en/basket', '/en/slicer', '/en/alerts']) {
+    const h = globalAracSayfasiBul(yol).olustur(KOK);
+    kontrol(`${yol} canonical, og:url ve tam URL og:image taşır`,
+      h.includes(`<link rel="canonical" href="${KOK}${yol}" />`)
+      && h.includes(`<meta property="og:url" content="${KOK}${yol}" />`)
+      && h.includes(`content="${KOK}/og-gorsel.png"`));
+  }
+
+  const trKampHtml = kampanyalarSayfasiHtml('tr', KOK);
+  kontrol('/kampanyalar (TR) boş ItemList JSON-LD üretmez, CollectionPage taşır',
+    trKampHtml.includes('"@type":"CollectionPage"') && !trKampHtml.includes('"itemListElement":[]'));
+
+  const llms = llmsTxtOlustur(KOK);
+  kontrol('llms.txt global borsa ve kampanya merkezlerini içerir',
+    llms.includes(`${KOK}/en/exchange`)
+    && llms.includes(`${KOK}/fr/bourse`)
+    && llms.includes(`${KOK}/ja/exchange`)
+    && llms.includes(`${KOK}/en/campaigns`));
 }
 
 try { closeDatabase(); } catch { /* kapalı */ }

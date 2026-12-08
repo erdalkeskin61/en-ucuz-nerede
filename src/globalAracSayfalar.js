@@ -516,14 +516,21 @@ function ortakKlonSayfaHazirla(sablon, {
 }) {
   const sz = sozlukGetir(kod);
   const nav = navYollariGetir(kod);
-  const canonicalUrl = `${tabanUrl}${yolHaritasi[kod]}`;
+  const tamKok = String(tabanUrl || 'https://baskihesap.tech').replace(/\/+$/, '');
+  const canonicalUrl = `${tamKok}${yolHaritasi[kod]}`;
+  const ogGorselUrl = `${tamKok}/og-gorsel.png`;
   const temizBaslik = String(title || '').replace(/&amp;/g, '&').replace(/\s*[—|–-]\s*Bask[ıi]\s*Hesap\s*$/i, '').trim();
   let cikti = String(sablon)
     .replace(/<html lang="tr"( data-theme="light")?>/, `<html lang="${htmlKacis(kod)}" data-theme="light">`)
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`)
     .replace(/<meta name="description" content="[^"]*"\s*\/>/, `<meta name="description" content="${htmlKacis(desc)}" />`)
+    .replace(/<meta property="og:locale" content="[^"]*"\s*\/>/, `<meta property="og:locale" content="${htmlKacis(sz.meta.ogLocale)}" />`)
     .replace(/<meta property="og:title" content="[^"]*"\s*\/>/, `<meta property="og:title" content="${ogTitle || title}" />`)
-    .replace(/<meta property="og:description" content="[^"]*"\s*\/>/, `<meta property="og:description" content="${htmlKacis(ogDesc || desc)}" />`);
+    .replace(/<meta property="og:description" content="[^"]*"\s*\/>/, `<meta property="og:description" content="${htmlKacis(ogDesc || desc)}" />`)
+    .replace(/<meta property="og:image:alt" content="[^"]*"\s*\/>/, `<meta property="og:image:alt" content="${ogTitle || title}" />`)
+    .replace(/<meta name="twitter:title" content="[^"]*"\s*\/>/, `<meta name="twitter:title" content="${ogTitle || title}" />`)
+    .replace(/<meta name="twitter:description" content="[^"]*"\s*\/>/, `<meta name="twitter:description" content="${htmlKacis(ogDesc || desc)}" />`)
+    .replace(/<meta name="twitter:image:alt" content="[^"]*"\s*\/>/, `<meta name="twitter:image:alt" content="${ogTitle || title}" />`);
 
   let faqIslendi = false;
   cikti = cikti.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, (tam, icerik) => {
@@ -531,6 +538,8 @@ function ortakKlonSayfaHazirla(sablon, {
       const veri = JSON.parse(icerik);
       if (veri?.['@type'] === 'SoftwareApplication') {
         veri.name = temizBaslik || veri.name;
+        veri.url = canonicalUrl;
+        veri.inLanguage = kod;
         if (desc) veri.description = String(desc);
         if (veri.offers && typeof veri.offers === 'object') {
           veri.offers.priceCurrency = sz.para.kod;
@@ -566,12 +575,33 @@ function ortakKlonSayfaHazirla(sablon, {
     cikti = cikti.replace('</head>', `  ${faqScript}\n</head>`);
   }
 
-  if (tabanUrl) {
-    cikti = cikti.replace(/content="\/og-gorsel\.png"/g, `content="${htmlKacis(tabanUrl)}/og-gorsel.png"`);
+  cikti = cikti.replace(/content="\/og-gorsel\.png"/g, `content="${htmlKacis(ogGorselUrl)}"`);
+  const eksikMeta = [];
+  if (!/<meta\s+name="description"/i.test(cikti) && desc) {
+    eksikMeta.push(`<meta name="description" content="${htmlKacis(desc)}" />`);
+  }
+  if (!/<meta\s+property="og:image"\b/i.test(cikti)) {
+    eksikMeta.push(`<meta property="og:type" content="website" />`);
+    eksikMeta.push(`<meta property="og:site_name" content="${htmlKacis(sz.meta.siteAdi)}" />`);
+    eksikMeta.push(`<meta property="og:locale" content="${htmlKacis(sz.meta.ogLocale)}" />`);
+    eksikMeta.push(`<meta property="og:title" content="${ogTitle || title}" />`);
+    eksikMeta.push(`<meta property="og:description" content="${htmlKacis(ogDesc || desc)}" />`);
+    eksikMeta.push(`<meta property="og:image" content="${htmlKacis(ogGorselUrl)}" />`);
+    eksikMeta.push(`<meta property="og:image:width" content="1200" />`);
+    eksikMeta.push(`<meta property="og:image:height" content="630" />`);
+    eksikMeta.push(`<meta property="og:image:alt" content="${ogTitle || title}" />`);
+  }
+  if (!/<meta\s+name="twitter:image"\b/i.test(cikti)) {
+    eksikMeta.push(`<meta name="twitter:card" content="summary_large_image" />`);
+    eksikMeta.push(`<meta name="twitter:title" content="${ogTitle || title}" />`);
+    eksikMeta.push(`<meta name="twitter:description" content="${htmlKacis(ogDesc || desc)}" />`);
+    eksikMeta.push(`<meta name="twitter:image" content="${htmlKacis(ogGorselUrl)}" />`);
   }
   const ekHead = [
+    ...eksikMeta,
     canonicalUrl ? `<link rel="canonical" href="${htmlKacis(canonicalUrl)}" />` : '',
-    hreflangEtiketleri(tabanUrl, yolHaritasi),
+    canonicalUrl ? `<meta property="og:url" content="${htmlKacis(canonicalUrl)}" />` : '',
+    hreflangEtiketleri(tamKok, yolHaritasi),
     ga4HeadSnip(),
   ].filter(Boolean).join('\n  ');
   cikti = cikti.replace('</head>', `  ${ekHead}\n</head>`);
@@ -1277,7 +1307,7 @@ const ANA_KOPYA = Object.freeze({
   fr: {
     market: 'fr',
     currency: 'EUR',
-    title: 'Baski Hesap France — Trouvez le Vrai Meilleur Prix Imprimantes 3D &amp; Filaments',
+    title: 'Comparateur Prix Imprimantes 3D &amp; Filaments — Baski Hesap',
     desc: 'Comparez en direct les prix TTC en euros (€) chez les fabricants et boutiques françaises (Creality FR, Arianeplast, Francofil, Atome3D, Makershop, Polyfab3D).',
     rozet: 'Impression 3D &amp; Makers · Stock en direct &amp; prix réels (EUR)',
     h1: 'Trouvez le <b>vrai meilleur prix</b> imprimante 3D &amp; filament',
@@ -2242,7 +2272,8 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
   const bm = GLOBAL_BORSA_META[kod];
   const aktifYolHaritasi = borsaOdak ? BORSA_YOL_HARITASI : ANA_YOL_HARITASI;
   const canonicalYol = borsaOdak ? GLOBAL_BORSA_YOLLARI[kod] : GLOBAL_ANA_YOLLARI[kod];
-  const canonicalUrl = `${tabanUrl}${canonicalYol}`;
+  const tamKok = String(tabanUrl || 'https://baskihesap.tech').replace(/\/+$/, '');
+  const canonicalUrl = `${tamKok}${canonicalYol}`;
   const sayfaBaslik = borsaOdak ? bm.title : c.title;
   const sayfaDesc = borsaOdak ? bm.desc : c.desc;
   const bolgeMagazalari = taramaAdaptersByMarket(c.market);
@@ -2266,28 +2297,63 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
 
   let cikti = indexSablonOku();
 
-  // 1) Dil, meta etiketleri, canonical, hreflang ve GA4
+  // 1) Türkçe statik JSON-LD bloklarını temizle; yerelleştirilmiş meta, canonical, hreflang ve Schema.org üret
   cikti = cikti
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/g, '')
     .replace('<html lang="tr" data-theme="light">', `<html lang="${htmlKacis(kod)}" data-theme="light"${borsaOdak ? ' data-borsa-odak="1"' : ''}>`)
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${sayfaBaslik}</title>`)
     .replace(/<meta name="description" content="[^"]*"\s*\/>/, `<meta name="description" content="${htmlKacis(sayfaDesc)}" />`)
     .replace(/<meta property="og:locale" content="[^"]*"\s*\/>/, `<meta property="og:locale" content="${htmlKacis(sz.meta.ogLocale)}" />`)
     .replace(/<meta property="og:title" content="[^"]*"\s*\/>/, `<meta property="og:title" content="${sayfaBaslik}" />`)
     .replace(/<meta property="og:description" content="[^"]*"\s*\/>/, `<meta property="og:description" content="${htmlKacis(sayfaDesc)}" />`)
+    .replace(/<meta property="og:image:alt" content="[^"]*"\s*\/>/, `<meta property="og:image:alt" content="${sayfaBaslik}" />`)
     .replace(/<meta name="twitter:title" content="[^"]*"\s*\/>/, `<meta name="twitter:title" content="${sayfaBaslik}" />`)
-    .replace(/<meta name="twitter:description" content="[^"]*"\s*\/>/, `<meta name="twitter:description" content="${htmlKacis(sayfaDesc)}" />`);
+    .replace(/<meta name="twitter:description" content="[^"]*"\s*\/>/, `<meta name="twitter:description" content="${htmlKacis(sayfaDesc)}" />`)
+    .replace(/<meta name="twitter:image:alt" content="[^"]*"\s*\/>/, `<meta name="twitter:image:alt" content="${sayfaBaslik}" />`)
+    .replace(/content="\/og-gorsel\.png"/g, `content="${htmlKacis(tamKok)}/og-gorsel.png"`);
 
-  if (tabanUrl) {
-    cikti = cikti.replace(/content="\/og-gorsel\.png"/g, `content="${htmlKacis(tabanUrl)}/og-gorsel.png"`);
-  }
   const ga4Snip = ga4HeadSnip();
-  let borsaLdScript = '';
+  const anaFaqHarita = {
+    en: [
+      { q: 'Are shipping costs included in the comparison?', a: 'Yes. Whenever store shipping rates or free-shipping thresholds are published, we compute the real delivered total; checkout-calculated stores are explicitly labeled.' },
+      { q: 'How is filament price per kg ($/kg) compared?', a: 'Spool weights and resin volumes (500 g, 1 kg, 2.5 kg, 1 L) are parsed automatically so every listing is normalized to $/kg or $/L.' },
+    ],
+    fr: [
+      { q: 'Les frais de livraison sont-ils inclus dans les prix ?', a: 'Oui. Dès que les frais ou seuils de livraison gratuite sont connus, la livraison est intégrée au total TTC en euros (€).' },
+      { q: 'Comment le prix au kilo (€/kg) est-il calculé ?', a: 'Le poids net (500 g, 1 kg, 2,5 kg) est extrait automatiquement pour classer les bobines par €/kg réel.' },
+    ],
+    ja: [
+      { q: '表示価格に送料は含まれていますか？', a: 'はい。送料や送料無料ラインが公開されているストアでは送料込みの実質総額を計算して比較します。' },
+      { q: 'フィラメントのkg単価（¥/kg）はどう比較されますか？', a: '容量（500g・1kg・2.5kg・1L等）を自動判別し ¥/kg・¥/L 単位で正規化して比較します。' },
+    ],
+  }[kod];
+
+  const websiteLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: sz.meta.siteAdi,
+    alternateName: 'baskihesap.tech',
+    url: `${tamKok}${nav.ana}`,
+    inLanguage: kod,
+    publisher: {
+      '@type': 'Organization',
+      name: sz.meta.siteAdi,
+      url: `${tamKok}/`,
+      logo: `${tamKok}/ikon-512.png`,
+    },
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${tamKok}${nav.ana}?url={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  };
+
+  let sayfaLdScripts = `<script type="application/ld+json">${JSON.stringify(websiteLd).replace(/</g, '\\u003c')}</script>`;
   let borsaVerisi = null;
   if (borsaOdak) {
     try {
       borsaVerisi = globalVitrinVerisi({ limit: 48, market: c.market });
     } catch { borsaVerisi = { urunler: [], toplam: 0 }; }
-    const tamKok = String(tabanUrl || 'https://baskihesap.tech').replace(/\/+$/, '');
     const borsaTamUrl = `${tamKok}${GLOBAL_BORSA_YOLLARI[kod]}`;
     const urunler = Array.isArray(borsaVerisi?.urunler) ? borsaVerisi.urunler : [];
     const bugun = new Date().toISOString().slice(0, 10);
@@ -2333,13 +2399,24 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
         }] : []),
       ],
     };
-    borsaLdScript = `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+    sayfaLdScripts += `\n  <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+  } else {
+    const faqLd = {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: anaFaqHarita.map((x) => ({
+        '@type': 'Question',
+        name: x.q,
+        acceptedAnswer: { '@type': 'Answer', text: x.a },
+      })),
+    };
+    sayfaLdScripts += `\n  <script type="application/ld+json">${JSON.stringify(faqLd).replace(/</g, '\\u003c')}</script>`;
   }
   const ekHead = [
     `<link rel="canonical" href="${htmlKacis(canonicalUrl)}" />`,
     `<meta property="og:url" content="${htmlKacis(canonicalUrl)}" />`,
-    hreflangEtiketleri(tabanUrl, aktifYolHaritasi),
-    borsaLdScript,
+    hreflangEtiketleri(tamKok, aktifYolHaritasi),
+    sayfaLdScripts,
     ga4Snip,
   ].filter(Boolean).join('\n  ');
   cikti = cikti.replace('</head>', `  ${ekHead}\n</head>`);
@@ -2559,7 +2636,7 @@ export function globalAyarlarSayfasiHtml(dil = 'en', tabanUrl = '') {
 
   let cikti = ortakKlonSayfaHazirla(ayarlarSablonOku(), {
     kod, tabanUrl, yolHaritasi: AYARLAR_YOL_HARITASI, aktifNav: 'ayarlar',
-    title: c.title, desc: sz.meta.anaDesc, ogTitle: c.title, ogDesc: sz.meta.anaDesc,
+    title: c.title, desc: c.p2, ogTitle: c.title, ogDesc: c.p2,
   });
 
   cikti = cikti
