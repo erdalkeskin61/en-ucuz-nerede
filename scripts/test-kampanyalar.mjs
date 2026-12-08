@@ -48,12 +48,13 @@ test('4 saatte bir tüm kampanyalar sırayla döner', () => {
   assert.equal(ayni.index, aktifKampanyaSloti(baz).index, 'Aynı 4 saatlik pencerede indeks sabit kalmalı');
 });
 
-test('Ana sayfa banner HTML ve API verisi tüm dillerde temiz üretilir', () => {
+test('Ana sayfa banner HTML yalnızca temiz orijinal görseli gösterir, rotasyon yazısı göstermez', () => {
   for (const dil of ['tr', 'en', 'fr', 'ja']) {
     const h = anaSayfaKampanyaBannerHtml(dil, Date.now());
     assert.ok(h.includes('id="crealityKampanyaAlani"'));
     assert.ok(h.includes('data-afiliye-site='));
     assert.ok(h.includes('rel="noopener sponsored nofollow"'));
+    assert.ok(!/4 saatte bir|8\/8|Rotates every/i.test(h), 'Son kullanıcıya rotasyon metni gösterilmemeli');
     assert.ok(!/<a\b(?:(?!<\/a>)[\s\S])*<a\b/i.test(h), 'İç içe <a> etiketi olmamalı');
     const api = kampanyaApiVerisi(dil);
     assert.equal(api.ok, true);
