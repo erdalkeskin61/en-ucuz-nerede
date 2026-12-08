@@ -242,6 +242,48 @@ html[data-theme="dark"] .bk-satir-rozet.fark {
   flex-shrink: 0;
 }
 
+.bk-kampanya-ayar {
+  background: rgba(245, 158, 11, 0.09);
+  border: 1px solid rgba(245, 158, 11, 0.34);
+  border-radius: 8px;
+  padding: 7px 9px;
+  margin-bottom: 8px;
+}
+
+.bk-kampanya-ayar[hidden],
+.bk-sablon-btn[hidden] {
+  display: none !important;
+}
+
+.bk-kampanya-ust {
+  display: flex !important;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--metin) !important;
+  margin-bottom: 6px !important;
+  cursor: pointer;
+}
+
+.bk-kampanya-ust input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.bk-kampanya-secimler {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.bk-kampanya-secimler select {
+  min-width: 0;
+  padding: 6px 8px !important;
+  font-size: 11.5px !important;
+}
+
 .bk-satir-eski {
   font-size: 11px;
   color: var(--ikincil);

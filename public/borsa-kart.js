@@ -98,11 +98,11 @@
   };
 
   const PAZAR_AYARLARI = {
-    tr: { market: 'tr', dil: 'tr', locale: 'tr-TR', currency: 'TRY', varsayilanUrl: 'baskihesap.tech/borsa', tamUrl: 'https://baskihesap.tech/borsa', magazaSayi: '86 MAĞAZA', varsayilanKg: 575, amortisman: 12.4, kwhBirim: 2.6 },
-    us: { market: 'us', dil: 'en', locale: 'en-US', currency: 'USD', varsayilanUrl: 'baskihesap.tech/en/exchange', tamUrl: 'https://baskihesap.tech/en/exchange', magazaSayi: '42+ STORES', varsayilanKg: 18, amortisman: 0.45, kwhBirim: 0.16 },
-    fr: { market: 'fr', dil: 'fr', locale: 'fr-FR', currency: 'EUR', varsayilanUrl: 'baskihesap.tech/fr/bourse', tamUrl: 'https://baskihesap.tech/fr/bourse', magazaSayi: '23+ BOUTIQUES', varsayilanKg: 18, amortisman: 0.42, kwhBirim: 0.25 },
-    eu: { market: 'eu', dil: 'en', locale: 'de-DE', currency: 'EUR', varsayilanUrl: 'baskihesap.tech/en/exchange', tamUrl: 'https://baskihesap.tech/en/exchange', magazaSayi: '15+ EU STORES', varsayilanKg: 18, amortisman: 0.42, kwhBirim: 0.25 },
-    jp: { market: 'jp', dil: 'ja', locale: 'ja-JP', currency: 'JPY', varsayilanUrl: 'baskihesap.tech/ja/exchange', tamUrl: 'https://baskihesap.tech/ja/exchange', magazaSayi: '12+ ストア', varsayilanKg: 2600, amortisman: 65, kwhBirim: 31 },
+    tr: { market: 'tr', dil: 'tr', locale: 'tr-TR', currency: 'TRY', varsayilanUrl: 'baskihesap.tech/borsa', tamUrl: 'https://baskihesap.tech/borsa', kampanyaYol: '/kampanyalar', magazaSayi: '86 MAĞAZA', varsayilanKg: 575, amortisman: 12.4, kwhBirim: 2.6 },
+    us: { market: 'us', dil: 'en', locale: 'en-US', currency: 'USD', varsayilanUrl: 'baskihesap.tech/en/exchange', tamUrl: 'https://baskihesap.tech/en/exchange', kampanyaYol: '/en/campaigns', magazaSayi: '42+ STORES', varsayilanKg: 18, amortisman: 0.45, kwhBirim: 0.16 },
+    fr: { market: 'fr', dil: 'fr', locale: 'fr-FR', currency: 'EUR', varsayilanUrl: 'baskihesap.tech/fr/bourse', tamUrl: 'https://baskihesap.tech/fr/bourse', kampanyaYol: '/fr/campagnes', magazaSayi: '23+ BOUTIQUES', varsayilanKg: 18, amortisman: 0.42, kwhBirim: 0.25 },
+    eu: { market: 'eu', dil: 'en', locale: 'de-DE', currency: 'EUR', varsayilanUrl: 'baskihesap.tech/en/exchange', tamUrl: 'https://baskihesap.tech/en/exchange', kampanyaYol: '/en/campaigns', magazaSayi: '15+ EU STORES', varsayilanKg: 18, amortisman: 0.42, kwhBirim: 0.25 },
+    jp: { market: 'jp', dil: 'ja', locale: 'ja-JP', currency: 'JPY', varsayilanUrl: 'baskihesap.tech/ja/exchange', tamUrl: 'https://baskihesap.tech/ja/exchange', kampanyaYol: '/ja/campaigns', magazaSayi: '12+ ストア', varsayilanKg: 2600, amortisman: 65, kwhBirim: 31 },
   };
 
   const DIZELER = {
@@ -214,6 +214,8 @@
 
   let aktifSablon = 'en_ucuz_filament';
   let vitrinVeri = { ok: false, urunler: [], toplam: 0, guncelleme: null };
+  let kampanyaVeri = { ok: false, aktifIndex: -1, kampanyalar: [] };
+  const gorselOnbellek = new Map();
   let mevcutAdaylar = [];
   let seciliAnahtarlar = new Set();
   let altVurguManuel = false;
@@ -221,6 +223,96 @@
   const el = (id) => document.getElementById(id);
   const pazarAyar = (pazarKod = el('bkPazar').value) => PAZAR_AYARLARI[pazarKod] || PAZAR_AYARLARI.tr;
   const dilKopya = (pazarKod = el('bkPazar').value) => DIZELER[pazarAyar(pazarKod).dil] || DIZELER.en;
+
+  function kampanyaListesi() {
+    return Array.isArray(kampanyaVeri?.kampanyalar) ? kampanyaVeri.kampanyalar : [];
+  }
+
+  function kampanyaSayfaUrlAl(pazarKod = el('bkPazar').value) {
+    return `https://baskihesap.tech${pazarAyar(pazarKod).kampanyaYol || '/kampanyalar'}`;
+  }
+
+  function kampanyaAktifSecim() {
+    const liste = kampanyaListesi();
+    if (!liste.length) return null;
+    const secim = el('bkKampanyaSec')?.value || 'aktif';
+    if (secim && secim !== 'aktif') {
+      const bulunan = liste.find((x) => x.id === secim);
+      if (bulunan) return bulunan;
+    }
+    const idx = Number(kampanyaVeri?.aktifIndex);
+    return (idx >= 0 && liste[idx]) ? liste[idx] : liste[0];
+  }
+
+  function kampanyaEnjekteEtkinMi() {
+    if (!kampanyaListesi().length) return false;
+    if (aktifSablon === 'marka_kampanya') return true;
+    return Boolean(el('bkKampanyaUygula')?.checked);
+  }
+
+  function kampanyaHedefLinki(k, pazarKod = el('bkPazar').value) {
+    const tip = el('bkKampanyaLinkTip')?.value || 'site';
+    if (tip === 'direkt' && k?.url) return k.url;
+    return kampanyaSayfaUrlAl(pazarKod);
+  }
+
+  function kampanyaVurguMetni(altMetin = '') {
+    const m = String(altMetin || '');
+    const es = m.match(/(?:Up to\s+)?\$[\d,]+(?:\s*(?:Off|AUD))?/i)
+      || m.match(/\d+\s*(?:Days|Surprises|%|€)/i);
+    if (es) return es[0].toUpperCase();
+    if (/noël/i.test(m)) return 'OFFRE NOËL';
+    if (/セール|クリスマス/i.test(m)) return '公式セール';
+    return 'OFFICIAL DEAL';
+  }
+
+  function kampanyaGorselGetir(src) {
+    if (!src) return null;
+    const cached = gorselOnbellek.get(src);
+    if (cached) return cached;
+    const img = new Image();
+    img.onload = () => {
+      if (aktifSablon === 'marka_kampanya') kartCiz();
+    };
+    img.src = src;
+    gorselOnbellek.set(src, img);
+    return img;
+  }
+
+  function kampanyaArayuzuGuncelle() {
+    const liste = kampanyaListesi();
+    const varMi = liste.length > 0;
+    const kutu = el('bkKampanyaKutu');
+    const sablonBtn = el('bkSablonKampanyaBtn');
+    if (kutu) kutu.hidden = !varMi;
+    if (sablonBtn) sablonBtn.hidden = !varMi;
+
+    const sel = el('bkKampanyaSec');
+    if (sel) {
+      const onceki = sel.value;
+      sel.innerHTML = '';
+      if (varMi) {
+        const idx = Number(kampanyaVeri?.aktifIndex);
+        const aktif = (idx >= 0 && liste[idx]) ? liste[idx] : liste[0];
+        const optAuto = document.createElement('option');
+        optAuto.value = 'aktif';
+        optAuto.textContent = `🔄 Aktif Slot: ${aktif.marka} (${aktif.bolge})`;
+        sel.appendChild(optAuto);
+
+        liste.forEach((k) => {
+          const opt = document.createElement('option');
+          opt.value = k.id;
+          opt.textContent = `${k.marka} — ${k.alt.slice(0, 40)}`;
+          sel.appendChild(opt);
+        });
+        if (onceki && [...sel.options].some((o) => o.value === onceki)) sel.value = onceki;
+      }
+    }
+
+    if (!varMi && aktifSablon === 'marka_kampanya') {
+      aktifSablon = 'en_ucuz_filament';
+    }
+  }
 
   function paraBicimle(tutar, pazarKod = el('bkPazar').value) {
     const p = pazarAyar(pazarKod);
@@ -397,6 +489,43 @@
     const ilkKupon = ilk && kuponUygulaniyorMu() ? kuponBilgisi(ilk) : null;
     const ilkSite = ilk ? (ilkKupon?.host || ilk.site) : '';
     const ilkEk = ilkKupon ? ` · ${ilkKupon.kodu} -${ilkKupon.yuzde}%` : '';
+    const kamp = kampanyaAktifSecim();
+    const kampEnjekte = sablon !== 'marka_kampanya' && kamp && Boolean(el('bkKampanyaUygula')?.checked);
+    const kampBonusEk = kampEnjekte ? ` · 🎉 ${kisaAd(kamp.alt, 38)}` : '';
+
+    if (sablon === 'marka_kampanya' && kamp) {
+      const nKamp = kampanyaListesi().length;
+      if (p.dil === 'en') {
+        return {
+          b1: 'OFFICIAL 3D BRAND PROMOS',
+          b2: 'VERIFIED SEASONAL DEALS',
+          alt: `${tarih} · ${nKamp} active regional brand offers · Verified official stores`,
+          vurgu: `Featured: ${kamp.alt} → baskihesap.tech${p.kampanyaYol}`,
+        };
+      }
+      if (p.dil === 'fr') {
+        return {
+          b1: 'PROMOS OFFICIELLES 3D',
+          b2: 'OFFRES DE SAISON ACTIVES',
+          alt: `${tarih} · ${nKamp} offres officielles vérifiées`,
+          vurgu: `À la une : ${kamp.alt} → baskihesap.tech${p.kampanyaYol}`,
+        };
+      }
+      if (p.dil === 'ja') {
+        return {
+          b1: '公式3Dプリンターセール',
+          b2: 'メーカー開催中キャンペーン',
+          alt: `${tarih} · 認証済み公式プロモ ${nKamp} 件`,
+          vurgu: `注目: ${kamp.alt} → baskihesap.tech${p.kampanyaYol}`,
+        };
+      }
+      return {
+        b1: 'RESMÎ MARKA KAMPANYALARI',
+        b2: 'GÜNCEL ÜLKE FIRSATLARI',
+        alt: `${tarih} · ${nKamp} resmî marka fırsatı`,
+        vurgu: `Öne çıkan: ${kamp.alt} → baskihesap.tech${p.kampanyaYol}`,
+      };
+    }
 
     if (p.dil === 'en') {
       const enBasliklar = {
@@ -411,8 +540,8 @@
         b2: enBasliklar[1],
         alt: `${tarih} · ${toplam} live listings · Real stock & shipping included`,
         vurgu: ilk
-          ? `#1 Today: ${kisaAd(ilk.ad, 24)} → ${paraBicimle(ilkFiyat, pazarKod)} (${ilkSite}${ilkEk})`
-          : 'Live market tracking updated daily — free, no sign-up',
+          ? `#1 Today: ${kisaAd(ilk.ad, 24)} → ${paraBicimle(ilkFiyat, pazarKod)} (${ilkSite}${ilkEk})${kampBonusEk}`
+          : `Live market tracking updated daily — free, no sign-up${kampBonusEk}`,
       };
     }
 
@@ -429,8 +558,8 @@
         b2: frBasliklar[1],
         alt: `${tarih} · ${toplam} offres suivies · Stock réel & livraison incluse`,
         vurgu: ilk
-          ? `#1 du jour : ${kisaAd(ilk.ad, 22)} → ${paraBicimle(ilkFiyat, pazarKod)} (${ilkSite}${ilkEk})`
-          : 'Suivi quotidien gratuit des prix en stock — sans inscription',
+          ? `#1 du jour : ${kisaAd(ilk.ad, 22)} → ${paraBicimle(ilkFiyat, pazarKod)} (${ilkSite}${ilkEk})${kampBonusEk}`
+          : `Suivi quotidien gratuit des prix en stock — sans inscription${kampBonusEk}`,
       };
     }
 
@@ -447,8 +576,8 @@
         b2: jaBasliklar[1],
         alt: `${tarih} · ${toplam} 件追跡中 · 在庫あり＆送料込み比較`,
         vurgu: ilk
-          ? `本日の最安: ${kisaAd(ilk.ad, 20)} → ${paraBicimle(ilkFiyat, pazarKod)} (${ilkSite}${ilkEk})`
-          : '毎日更新のリアルタイム価格比較 — 登録不要・無料',
+          ? `本日の最安: ${kisaAd(ilk.ad, 20)} → ${paraBicimle(ilkFiyat, pazarKod)} (${ilkSite}${ilkEk})${kampBonusEk}`
+          : `毎日更新のリアルタイム価格比較 — 登録不要・無料${kampBonusEk}`,
       };
     }
 
@@ -541,6 +670,28 @@
   function kartSatirlariniOlustur() {
     const pazarKod = el('bkPazar').value;
     const k = dilKopya(pazarKod);
+    if (aktifSablon === 'marka_kampanya') {
+      const liste = kampanyaListesi();
+      const secili = kampanyaAktifSecim();
+      const sirali = secili
+        ? [secili, ...liste.filter((x) => x.id !== secili.id)].slice(0, 5)
+        : liste.slice(0, 5);
+      return sirali.map((km, idx) => ({
+        baslik: km.alt.includes('—') ? km.alt.split('—').slice(1).join('—').trim() : km.alt,
+        alt: `${km.marka} · ${km.bolge}`,
+        magaza: km.marka,
+        url: km.url || '',
+        gorsel: km.gorsel || '',
+        gorselImg: kampanyaGorselGetir(km.gorsel),
+        sag: kampanyaVurguMetni(km.alt),
+        eskiFiyat: '',
+        kupon: null,
+        rozet: `${String(km.marka || '').toUpperCase()} · ${km.bolge}`,
+        uyari: false,
+        seri: null,
+        vurgu: idx === 0,
+      }));
+    }
     if (aktifSablon === 'maliyet_borsa') {
       return maliyetSatirlariOlustur(etkinFiyat(mevcutAdaylar[0]));
     }
@@ -727,11 +878,39 @@
         ctx.fillStyle = birinci ? p.siraBirinciYazi : p.siraYazi;
         ctx.fillText(`#${idx + 1}`, siraX + siraBoy / 2, siraY + siraBoy / 2 + 1);
 
+        let thumbSonX = siraX + siraBoy;
+        if (s.gorselImg && s.gorselImg.complete && s.gorselImg.naturalWidth > 0) {
+          const thumbH = Math.max(40, kartH - 22);
+          const thumbW = Math.min(148, Math.round(thumbH * 1.65));
+          const thumbX = siraX + siraBoy + 12;
+          const thumbY = cy + (kartH - thumbH) / 2;
+          ctx.save();
+          yuvarlakDikdortgen(ctx, thumbX, thumbY, thumbW, thumbH, 8);
+          ctx.clip();
+          const imgRatio = s.gorselImg.naturalWidth / s.gorselImg.naturalHeight;
+          const boxRatio = thumbW / thumbH;
+          if (imgRatio > boxRatio * 2.1) {
+            ctx.fillStyle = p.kpiBg;
+            ctx.fillRect(thumbX, thumbY, thumbW, thumbH);
+            const dw = thumbW - 8;
+            const dh = dw / imgRatio;
+            ctx.drawImage(s.gorselImg, thumbX + 4, thumbY + (thumbH - dh) / 2, dw, dh);
+          } else {
+            const oran = Math.max(thumbW / s.gorselImg.naturalWidth, thumbH / s.gorselImg.naturalHeight);
+            const dw = s.gorselImg.naturalWidth * oran;
+            const dh = s.gorselImg.naturalHeight * oran;
+            ctx.drawImage(s.gorselImg, thumbX + (thumbW - dw) / 2, thumbY + (thumbH - dh) / 2, dw, dh);
+          }
+          ctx.restore();
+          thumbSonX = thumbX + thumbW;
+        }
+
         const sagX = listeX + listeW - 20;
         const fiyatY = cy + (dikey || yatay ? 48 : 38);
         ctx.textAlign = 'right';
         ctx.textBaseline = 'alphabetic';
-        ctx.font = `900 ${dikey || yatay ? 34 : 28}px Inter, system-ui, sans-serif`;
+        const sagFont = s.gorsel ? (dikey || yatay ? 25 : 22) : (dikey || yatay ? 34 : 28);
+        ctx.font = `900 ${sagFont}px Inter, system-ui, sans-serif`;
         const sagW = ctx.measureText(s.sag).width;
         ctx.fillStyle = birinci ? p.fiyatBirinci : p.fiyatYazi;
         ctx.fillText(s.sag, sagX, fiyatY);
@@ -770,9 +949,9 @@
           sparklineCiz(ctx, s.seri, rozetX - sparkW - 14, rozetY - 6, sparkW, rozetH + 6, p.sparkCizgi, p.sparkAlt);
         }
 
-        const metinX = siraX + siraBoy + 16;
-        const maxAltW = Math.max(180, rozetX - (s.seri ? sparkW + 28 : 18) - metinX);
-        const maxBaslikW = Math.max(180, Math.min(maxAltW, sagUstSolSinir - metinX));
+        const metinX = thumbSonX + 16;
+        const maxAltW = Math.max(140, rozetX - (s.seri ? sparkW + 28 : 18) - metinX);
+        const maxBaslikW = Math.max(140, Math.min(maxAltW, sagUstSolSinir - metinX));
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';
         ctx.font = `800 ${dikey || yatay ? 25 : 22}px Inter, system-ui, sans-serif`;
@@ -1026,6 +1205,119 @@
     sayac.classList.toggle('asim', len > 280);
   }
 
+  function kampanyaMetinleriniUret({ satirlar, pazarKod, p, tarih, degerSet }) {
+    const kList = kampanyaListesi();
+    const aktif = kampanyaAktifSecim();
+    const kampSayfa = kampanyaSayfaUrlAl(pazarKod);
+    const linkTip = el('bkKampanyaLinkTip')?.value || 'site';
+    const mdTemiz = (txt) => String(txt || '').replace(/\|/g, '/').trim();
+    const hedefLink = (km) => (linkTip === 'direkt' && km?.url ? km.url : kampSayfa);
+    const baslikIlk = aktif ? aktif.alt : (satirlar[0]?.baslik || 'Official Promos');
+
+    if (p.dil === 'en') {
+      const liste = kList.slice(0, 5).map((km, i) => `${i + 1}. ${km.marka} (${km.bolge}) — ${km.alt}${linkTip === 'direkt' ? ` → ${km.url}` : ''}`).join('\n');
+      degerSet('bkMetinRedditBaslik', `[Official 3D Deals] Active brand promos (${tarih}) — ${baslikIlk}`);
+      const tablo = [
+        '| # | Brand | Region | Promotion |',
+        '| :---: | :--- | :--- | :--- |',
+        ...kList.slice(0, 5).map((km, i) => `| ${i + 1} | **${mdTemiz(km.marka)}** | ${mdTemiz(km.bolge)} | ${mdTemiz(km.alt)} |`),
+      ].join('\n');
+      degerSet('bkMetinReddit',
+        `Active official manufacturer promos for this region (${tarih}):\n\n${tablo}\n\n`
+        + (linkTip === 'direkt' && aktif ? `Featured promo link: ${aktif.url}\n\n` : '')
+        + `All verified brand banners & live stock comparison: ${kampSayfa}`);
+      const dcListe = kList.slice(0, 5).map((km, i) => `**${i + 1}. ${km.marka}** _(${km.bolge})_ — ${km.alt}\n   🔗 <${hedefLink(km)}>`).join('\n');
+      degerSet('bkMetinDiscord', `🎉 **Official 3D Printing Brand Promos (${tarih})**\n\n${dcListe}\n\n📌 All active campaigns: <${kampSayfa}>`);
+      let xMet = `🎉 Official 3D Printer & Filament Promos (${tarih}):\n• ${kisaAd(baslikIlk, 78)}\n\n🔗 ${hedefLink(aktif)}\n#3DPrinting #3DPrinter`;
+      if (xMet.length > 280) xMet = `🎉 Official 3D Promos:\n• ${kisaAd(baslikIlk, 65)}\n\n🔗 ${kampSayfa}\n#3DPrinting #3DPrinter`;
+      degerSet('bkMetinX', xMet);
+      degerSet('bkMetinGrup', `🎉 Official 3D Brand Promos (${tarih}):\n\n${liste}\n\n👉 All campaign banners & store links in the first comment!`);
+      degerSet('bkMetinYorum', `🔗 All official promos & live price check: ${hedefLink(aktif)}`);
+      degerSet('bkMetinDirekt', `🎉 Official 3D Brand Promos (${tarih})\n\n${liste}\n\n👉 See all active offers: ${hedefLink(aktif)}`);
+      degerSet('bkMetinTelegram', `🎉 **Official 3D Brand Promos (${tarih})**\n\n${liste}\n\n👉 ${hedefLink(aktif)}`);
+      degerSet('bkMetinWhatsApp', `🎉 *Official 3D Brand Promos (${tarih})*\n\n${liste}\n\n👉 ${hedefLink(aktif)}`);
+      xSayacGuncelle();
+      return;
+    }
+
+    if (p.dil === 'fr') {
+      const liste = kList.slice(0, 5).map((km, i) => `${i + 1}. ${km.marka} (${km.bolge}) — ${km.alt}`).join('\n');
+      degerSet('bkMetinRedditBaslik', `[Promos Officielles] Offres 3D actives (${tarih}) — ${baslikIlk}`);
+      const tablo = ['| # | Marque | Zone | Offre |', '| :---: | :--- | :--- | :--- |', ...kList.slice(0, 5).map((km, i) => `| ${i + 1} | **${mdTemiz(km.marka)}** | ${mdTemiz(km.bolge)} | ${mdTemiz(km.alt)} |`)].join('\n');
+      degerSet('bkMetinReddit', `Promotions officielles vérifiées (${tarih}) :\n\n${tablo}\n\nToutes les campagnes : ${kampSayfa}`);
+      degerSet('bkMetinDiscord', `🎉 **Promos Officielles 3D (${tarih})**\n\n${kList.slice(0, 5).map((km, i) => `**${i + 1}. ${km.marka}** — ${km.alt} · <${hedefLink(km)}>`).join('\n')}`);
+      degerSet('bkMetinX', `🎉 Promos Officielles 3D :\n• ${kisaAd(baslikIlk, 70)}\n\n🔗 ${hedefLink(aktif)}\n#Impression3D`);
+      degerSet('bkMetinGrup', `🎉 Offres officielles 3D (${tarih}) :\n\n${liste}\n\n👉 Liens en premier commentaire 👇`);
+      degerSet('bkMetinYorum', `🔗 Toutes les campagnes officielles : ${hedefLink(aktif)}`);
+      degerSet('bkMetinDirekt', `🎉 Offres officielles 3D (${tarih})\n\n${liste}\n\n👉 ${hedefLink(aktif)}`);
+      degerSet('bkMetinTelegram', `🎉 Promos Officielles 3D (${tarih})\n\n${liste}\n\n👉 ${hedefLink(aktif)}`);
+      degerSet('bkMetinWhatsApp', `🎉 *Promos Officielles 3D (${tarih})*\n\n${liste}\n\n👉 ${hedefLink(aktif)}`);
+      xSayacGuncelle();
+      return;
+    }
+
+    if (p.dil === 'ja') {
+      const liste = kList.slice(0, 5).map((km, i) => `${i + 1}. ${km.marka} (${km.bolge}) — ${km.alt}`).join('\n');
+      degerSet('bkMetinRedditBaslik', `[Official Promos] Japan 3D Deals (${tarih}) — ${baslikIlk}`);
+      degerSet('bkMetinReddit', `メーカー公式キャンペーン（${tarih}）：\n\n${liste}\n\n詳細: ${kampSayfa}`);
+      degerSet('bkMetinDiscord', `🎉 **公式3Dプリンターキャンペーン (${tarih})**\n\n${kList.slice(0, 5).map((km, i) => `**${i + 1}. ${km.marka}** — ${km.alt} · <${hedefLink(km)}>`).join('\n')}`);
+      degerSet('bkMetinX', `🎉 公式3Dプリンターセール：\n• ${kisaAd(baslikIlk, 55)}\n\n🔗 ${hedefLink(aktif)}\n#3Dプリンター`);
+      degerSet('bkMetinGrup', `🎉 公式キャンペーン情報 (${tarih})：\n\n${liste}\n\n👉 詳細は最初のコメントへ 👇`);
+      degerSet('bkMetinYorum', `🔗 公式キャンペーン一覧: ${hedefLink(aktif)}`);
+      degerSet('bkMetinDirekt', `🎉 公式キャンペーン情報 (${tarih})\n\n${liste}\n\n👉 ${hedefLink(aktif)}`);
+      degerSet('bkMetinTelegram', `🎉 公式キャンペーン (${tarih})\n\n${liste}\n\n👉 ${hedefLink(aktif)}`);
+      degerSet('bkMetinWhatsApp', `🎉 *公式キャンペーン (${tarih})*\n\n${liste}\n\n👉 ${hedefLink(aktif)}`);
+      xSayacGuncelle();
+      return;
+    }
+
+    const trListe = kList.slice(0, 5).map((km, i) => `${i + 1}. ${km.marka} — ${km.alt}`).join('\n');
+    degerSet('bkMetinRedditBaslik', `[Resmî Kampanyalar] Güncel 3D Yazıcı & Filament Fırsatları (${tarih})`);
+    degerSet('bkMetinReddit', `Aktif marka kampanyaları:\n\n${trListe}\n\nTüm kampanyalar: ${kampSayfa}`);
+    degerSet('bkMetinDiscord', `🎉 **Resmî Marka Kampanyaları (${tarih})**\n\n${trListe}\n\n🔗 <${hedefLink(aktif)}>`);
+    degerSet('bkMetinX', `🎉 Resmî 3D Baskı Kampanyaları:\n• ${kisaAd(baslikIlk, 65)}\n\n🔗 ${hedefLink(aktif)}\n#3DBaskı`);
+    degerSet('bkMetinGrup', `🎉 Resmî Marka Kampanyaları (${tarih}):\n\n${trListe}\n\n👉 Linkler ilk yorumda 👇`);
+    degerSet('bkMetinYorum', `🔗 Tüm resmî kampanyalar: ${hedefLink(aktif)}`);
+    degerSet('bkMetinDirekt', `🎉 Resmî Marka Kampanyaları (${tarih})\n\n${trListe}\n\n👉 ${hedefLink(aktif)}`);
+    degerSet('bkMetinTelegram', `🎉 Resmî Kampanyalar (${tarih})\n\n${trListe}\n\n👉 ${hedefLink(aktif)}`);
+    degerSet('bkMetinWhatsApp', `🎉 *Resmî Kampanyalar (${tarih})*\n\n${trListe}\n\n👉 ${hedefLink(aktif)}`);
+    xSayacGuncelle();
+  }
+
+  function kampanyaBonusuEkle({ pazarKod, p }) {
+    if (aktifSablon === 'marka_kampanya' || !el('bkKampanyaUygula')?.checked) return;
+    const km = kampanyaAktifSecim();
+    if (!km) return;
+    const siteUrl = kampanyaSayfaUrlAl(pazarKod);
+    const hedefUrl = kampanyaHedefLinki(km, pazarKod);
+    const ekle = (id, satir) => {
+      const node = el(id);
+      if (node && node.value) node.value += `\n${satir}`;
+    };
+
+    const etiketMap = {
+      en: { reddit: 'Bonus Official Brand Promo:', diger: '🎉 Official Promo:' },
+      fr: { reddit: 'Promo officielle du moment :', diger: '🎉 Offre officielle :' },
+      ja: { reddit: '開催中の公式キャンペーン:', diger: '🎉 公式セール:' },
+      tr: { reddit: 'Günün Resmî Marka Kampanyası:', diger: '🎉 Resmî Kampanya:' },
+    };
+    const lb = etiketMap[p.dil] || etiketMap.en;
+    const redditUrl = (el('bkKampanyaLinkTip')?.value === 'direkt' && km.url) ? km.url : siteUrl;
+
+    ekle('bkMetinReddit', `\n*${lb.reddit}* **${km.marka}** — ${km.alt} (${redditUrl})`);
+    ekle('bkMetinDiscord', `${lb.diger} **${km.marka}** — ${km.alt} → <${hedefUrl}>`);
+    ekle('bkMetinYorum', `${lb.diger} ${km.alt} → ${hedefUrl}`);
+    ekle('bkMetinDirekt', `${lb.diger} ${km.alt} → ${hedefUrl}`);
+    ekle('bkMetinTelegram', `${lb.diger} ${km.alt} → ${hedefUrl}`);
+    ekle('bkMetinWhatsApp', `${lb.diger} ${km.alt} → ${hedefUrl}`);
+
+    const xNode = el('bkMetinX');
+    if (xNode && xNode.value) {
+      const xAday = `${xNode.value}\n🎉 ${kisaAd(km.alt, 45)}`;
+      if (xAday.length <= 280) xNode.value = xAday;
+    }
+  }
+
   function metinleriGuncelle(satirlar) {
     const pazarKod = el('bkPazar').value;
     const p = pazarAyar(pazarKod);
@@ -1045,6 +1337,11 @@
       const node = el(id);
       if (node) node.value = val;
     };
+
+    if (aktifSablon === 'marka_kampanya' && kampanyaListesi().length) {
+      kampanyaMetinleriniUret({ satirlar, pazarKod, p, tarih, degerSet });
+      return;
+    }
 
     if (p.dil === 'en') {
       const liste = satirlar.map((s, i) => satirFormatla(s, i, 'reg.')).join('\n');
@@ -1109,6 +1406,7 @@
       degerSet('bkMetinWhatsApp',
         `📊 *Live 3D Printing Board (${tarih})*\n\n${liste}${kuponNotu ? `\n${kuponNotu}` : ''}\n\n👉 Live board: ${tamUrl}`);
 
+      kampanyaBonusuEkle({ pazarKod, p });
       xSayacGuncelle();
       return;
     }
@@ -1157,6 +1455,7 @@
       degerSet('bkMetinTelegram', `📊 Bourse Impression 3D (${tarih})\n\n${liste}\n\n👉 ${tamUrl}`);
       degerSet('bkMetinWhatsApp', `📊 *Bourse Impression 3D (${tarih})*\n\n${liste}\n\n👉 ${tamUrl}`);
 
+      kampanyaBonusuEkle({ pazarKod, p });
       xSayacGuncelle();
       return;
     }
@@ -1200,6 +1499,7 @@
       degerSet('bkMetinTelegram', `📊 本日の3Dプリント相場 (${tarih})\n\n${liste}\n\n👉 ${tamUrl}`);
       degerSet('bkMetinWhatsApp', `📊 *本日の3Dプリント相場 (${tarih})*\n\n${liste}\n\n👉 ${tamUrl}`);
 
+      kampanyaBonusuEkle({ pazarKod, p });
       xSayacGuncelle();
       return;
     }
@@ -1282,6 +1582,7 @@
       `*${kanca.replace(/\s*👇$/, '')}*\n\n${satirMetin}${trKuponNotu ? `\n${trKuponNotu}` : ''}\n\n`
       + `📊 Canlı Borsa: ${tamUrl}`);
 
+    kampanyaBonusuEkle({ pazarKod, p });
     xSayacGuncelle();
   }
 
@@ -1290,6 +1591,12 @@
     const sayac = el('bkSatirSayac');
     const pazarKod = el('bkPazar').value;
     const k = dilKopya(pazarKod);
+    if (aktifSablon === 'marka_kampanya') {
+      const n = kampanyaListesi().length;
+      kap.innerHTML = `<p class="alt-not" style="margin:0">Bu şablon seçili ülkenin <b>${n} resmî marka kampanyasını</b> görsel önizlemeleriyle birlikte kart ve sosyal metne dönüştürür. Yukarıdaki kutudan öne çıkan kampanyayı seçebilirsiniz.</p>`;
+      sayac.textContent = `(${n} kampanya)`;
+      return;
+    }
     if (aktifSablon === 'maliyet_borsa') {
       kap.innerHTML = '<p class="alt-not" style="margin:0">Bu şablon günün en ucuz canlı PLA fiyatını otomatik alıp 50 g baskı maliyet dağılımını hesaplar.</p>';
       sayac.textContent = '';
@@ -1453,9 +1760,14 @@
         fetch(`/api/vitrin?limit=48&market=${m}${d}`).then((r) => (r.ok ? r.json() : null)),
         fetch(`/api/vitrin?limit=48&kategori=filament&market=${m}`).then((r) => (r.ok ? r.json() : null)),
         fetch(`/api/vitrin?limit=48&kategori=yazici&market=${m}`).then((r) => (r.ok ? r.json() : null)),
+        fetch(`/api/kampanyalar?dil=${encodeURIComponent(p.dil)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       ];
       const yanitlar = await Promise.all(istekler);
-      const veri = havuzlariBirlestir(yanitlar);
+      kampanyaVeri = yanitlar[3] && yanitlar[3].ok
+        ? yanitlar[3]
+        : { ok: false, aktifIndex: -1, kampanyalar: [] };
+      kampanyaArayuzuGuncelle();
+      const veri = havuzlariBirlestir(yanitlar.slice(0, 3));
       if (!veri.ok) throw new Error(yanitlar[0]?.hata || 'Canlı vitrin verisi boş döndü');
       vitrinVeri = veri;
       const tarih = veri.guncelleme ? new Date(veri.guncelleme).toLocaleString('tr-TR') : 'şimdi';
@@ -1483,6 +1795,13 @@
     el('bkSatirAra')?.addEventListener('input', satirSeciciCiz);
     el('bkSatirSirala')?.addEventListener('change', () => sablonaGec(aktifSablon, { metniDoldur: true }));
     el('bkKuponUygula')?.addEventListener('change', () => sablonaGec(aktifSablon, { metniDoldur: true }));
+    ['bkKampanyaUygula', 'bkKampanyaSec', 'bkKampanyaLinkTip'].forEach((id) => {
+      el(id)?.addEventListener('change', () => {
+        altVurguSenkronizeEt();
+        if (aktifSablon === 'marka_kampanya') sablonaGec('marka_kampanya', { metniDoldur: true });
+        else kartCiz();
+      });
+    });
 
     el('bkPazar')?.addEventListener('change', () => veriyiYukle({ dogrula: false }));
     el('bkVeriYenileBtn')?.addEventListener('click', () => veriyiYukle({ dogrula: true }));

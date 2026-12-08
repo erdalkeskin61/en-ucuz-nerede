@@ -75,6 +75,10 @@
               🧮 50 g PLA Parçanın Maliyeti Nereye Gidiyor?
               <small>Elektrik vs malzeme kırılımı + günün en ucuz PLA makarası</small>
             </button>
+            <button type="button" class="bk-sablon-btn" data-sablon="marka_kampanya" id="bkSablonKampanyaBtn" hidden>
+              🎉 Resmî Marka Kampanyaları (Ülkeye Özel)
+              <small>Seçili ülkenin aktif marka kampanyaları &amp; görsel vitrini</small>
+            </button>
           </div>
         </div>
 
@@ -137,6 +141,19 @@
             <input type="checkbox" id="bkKuponUygula" checked />
             <span>🎁 İlk sipariş kod indirimini fiyata &amp; sıralamaya uygula (<code>shop.polymaker.com</code> · <code>ERDALKESKIN</code> -%15)</span>
           </label>
+          <div class="bk-kampanya-ayar" id="bkKampanyaKutu" hidden>
+            <label class="bk-kampanya-ust">
+              <input type="checkbox" id="bkKampanyaUygula" checked />
+              <span>🎉 Resmî marka kampanyasını karta &amp; metne enjekte et</span>
+            </label>
+            <div class="bk-kampanya-secimler">
+              <select id="bkKampanyaSec" aria-label="Kampanya seçimi"></select>
+              <select id="bkKampanyaLinkTip" aria-label="Kampanya link türü">
+                <option value="site" selected>🛡️ Siteme Çek (Reddit/FB güvenli)</option>
+                <option value="direkt">🚀 Direkt Partner Linki</option>
+              </select>
+            </div>
+          </div>
           <div class="bk-secici-arac">
             <input type="text" id="bkSatirAra" placeholder="Ürün veya mağaza ara…" autocomplete="off" />
             <select id="bkSatirSirala" aria-label="Liste sıralaması">
