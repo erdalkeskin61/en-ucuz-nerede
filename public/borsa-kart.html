@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Günlük Facebook Borsa Kartı Stüdyosu — Baskı Hesap</title>
+  <title>Sosyal Medya Borsa Kartı Stüdyosu — Baskı Hesap</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -39,9 +39,9 @@
   <main class="kap bk-sayfa">
     <div class="bk-ust">
       <div>
-        <h1>📣 Günlük Facebook Borsa Kartı &amp; Paylaşım Stüdyosu</h1>
+        <h1>📣 Sosyal Medya Borsa Kartı &amp; Paylaşım Stüdyosu</h1>
         <p>
-          Canlı <b>Filament &amp; 3D Yazıcı Borsası</b> verisinden tek tıkla infografik PNG görsel ve Facebook grup metni üretin.
+          Canlı <b>Filament &amp; 3D Yazıcı Borsası</b> verisinden Reddit, Discord, X, Facebook ve Telegram/WhatsApp için infografik PNG ve platforma özel paylaşım metni üretin.
         </p>
       </div>
       <div class="bk-ust-linkler">
@@ -82,8 +82,9 @@
           <div>
             <label for="bkBoyut">Görsel Boyutu</label>
             <select id="bkBoyut">
-              <option value="1080x1350" selected>Facebook Dikey (1080×1350)</option>
-              <option value="1080x1080">Kare (1080×1080)</option>
+              <option value="1600x900">Reddit / Discord / X Yatay (1600×900)</option>
+              <option value="1080x1350" selected>Facebook / IG Dikey (1080×1350)</option>
+              <option value="1080x1080">Kare / Genel (1080×1080)</option>
             </select>
           </div>
           <div>
@@ -164,28 +165,103 @@
         </div>
         <p class="bk-durum" id="bkDurum">Veri bekleniyor…</p>
 
-        <div class="bk-metin-kartlar">
+        <div class="bk-platform-ust">
+          <div>
+            <h3 style="margin:0; font-size:14.5px">3. Platforma Özel Paylaşım Metinleri</h3>
+            <p class="bk-alt-ipucu" id="bkPlatformIpucu">Reddit için Markdown tablosu ve moderatör dostu başlık hazır.</p>
+          </div>
+          <button type="button" class="bk-kucuk-btn" id="bkOnerilenBoyutBtn">📐 Önerilen Boyuta Geç</button>
+        </div>
+
+        <div class="bk-sekmeler" id="bkPlatformSekmeler" role="tablist" aria-label="Sosyal medya platformu">
+          <button type="button" class="bk-sekme aktif" data-platform="reddit" role="tab" aria-selected="true">👽 Reddit</button>
+          <button type="button" class="bk-sekme" data-platform="discord" role="tab" aria-selected="false">🎮 Discord</button>
+          <button type="button" class="bk-sekme" data-platform="x" role="tab" aria-selected="false">𝕏 X / Threads</button>
+          <button type="button" class="bk-sekme" data-platform="facebook" role="tab" aria-selected="false">📘 Facebook</button>
+          <button type="button" class="bk-sekme" data-platform="telegram" role="tab" aria-selected="false">✈️ Telegram / WA</button>
+        </div>
+
+        <div class="bk-platform-panel aktif" data-panel="reddit">
           <div class="bk-metin-kutu">
             <div class="bk-metin-kutu-ust">
-              <strong>📌 Grup Dostu Metin (Erişim Dostu)</strong>
-              <button type="button" class="bk-kucuk-btn" data-kopyala="bkMetinGrup">📋 Metni Kopyala</button>
+              <strong>👽 Reddit Gönderi Başlığı (r/3Dprinting · r/3DPrintingDeal)</strong>
+              <button type="button" class="bk-kucuk-btn" data-kopyala="bkMetinRedditBaslik">📋 Başlığı Kopyala</button>
             </div>
-            <textarea id="bkMetinGrup"></textarea>
-            <div class="bk-ilk-yorum">
+            <input type="text" id="bkMetinRedditBaslik" class="bk-tek-satir-input" />
+            <div class="bk-metin-kutu-ust" style="margin-top:10px">
+              <strong>📊 Reddit Markdown Tablosu &amp; Açıklama (Linkler Temiz)</strong>
+              <button type="button" class="bk-kucuk-btn" data-kopyala="bkMetinReddit">📋 Gövdeyi Kopyala</button>
+            </div>
+            <textarea id="bkMetinReddit" class="bk-uzun-alan"></textarea>
+          </div>
+        </div>
+
+        <div class="bk-platform-panel" data-panel="discord">
+          <div class="bk-metin-kutu">
+            <div class="bk-metin-kutu-ust">
+              <strong>🎮 Discord Kanal / Sunucu Metni (Embed Önizlemesi Şişirmez)</strong>
+              <button type="button" class="bk-kucuk-btn" data-kopyala="bkMetinDiscord">📋 Discord Metnini Kopyala</button>
+            </div>
+            <textarea id="bkMetinDiscord" class="bk-uzun-alan"></textarea>
+            <p class="bk-alt-ipucu" style="margin-top:8px">
+              💡 İpucu: Üstten <b>Görseli Kopyala</b> deyip Discord kanalına doğrudan <code>Ctrl+V</code> yapıştırabilir, hemen altına bu metni bırakabilirsiniz.
+            </p>
+          </div>
+        </div>
+
+        <div class="bk-platform-panel" data-panel="x">
+          <div class="bk-metin-kutu">
+            <div class="bk-metin-kutu-ust">
+              <strong>𝕏 X (Twitter) / Bluesky / Threads Metni <span id="bkXSayac" class="bk-sayac-hap">0/280</span></strong>
+              <button type="button" class="bk-kucuk-btn" data-kopyala="bkMetinX">📋 Gönderiyi Kopyala</button>
+            </div>
+            <textarea id="bkMetinX"></textarea>
+          </div>
+        </div>
+
+        <div class="bk-platform-panel" data-panel="facebook">
+          <div class="bk-metin-kartlar" style="margin-top:0">
+            <div class="bk-metin-kutu">
               <div class="bk-metin-kutu-ust">
-                <strong>💬 İlk Yorum (Linki Buraya At)</strong>
-                <button type="button" class="bk-kucuk-btn" data-kopyala="bkMetinYorum">📋 Yorumu Kopyala</button>
+                <strong>📌 Grup Dostu Metin (Erişim Dostu)</strong>
+                <button type="button" class="bk-kucuk-btn" data-kopyala="bkMetinGrup">📋 Metni Kopyala</button>
               </div>
-              <textarea id="bkMetinYorum"></textarea>
+              <textarea id="bkMetinGrup"></textarea>
+              <div class="bk-ilk-yorum">
+                <div class="bk-metin-kutu-ust">
+                  <strong>💬 İlk Yorum (Linki Buraya At)</strong>
+                  <button type="button" class="bk-kucuk-btn" data-kopyala="bkMetinYorum">📋 Yorumu Kopyala</button>
+                </div>
+                <textarea id="bkMetinYorum"></textarea>
+              </div>
+            </div>
+
+            <div class="bk-metin-kutu">
+              <div class="bk-metin-kutu-ust">
+                <strong>🔗 Sayfa / Doğrudan Linkli Metin</strong>
+                <button type="button" class="bk-kucuk-btn" data-kopyala="bkMetinDirekt">📋 Metni Kopyala</button>
+              </div>
+              <textarea id="bkMetinDirekt"></textarea>
             </div>
           </div>
+        </div>
 
-          <div class="bk-metin-kutu">
-            <div class="bk-metin-kutu-ust">
-              <strong>🔗 Sayfa / Doğrudan Linkli Metin</strong>
-              <button type="button" class="bk-kucuk-btn" data-kopyala="bkMetinDirekt">📋 Metni Kopyala</button>
+        <div class="bk-platform-panel" data-panel="telegram">
+          <div class="bk-metin-kartlar" style="margin-top:0">
+            <div class="bk-metin-kutu">
+              <div class="bk-metin-kutu-ust">
+                <strong>✈️ Telegram Kanal / Grup Metni</strong>
+                <button type="button" class="bk-kucuk-btn" data-kopyala="bkMetinTelegram">📋 Telegram Kopyala</button>
+              </div>
+              <textarea id="bkMetinTelegram"></textarea>
             </div>
-            <textarea id="bkMetinDirekt"></textarea>
+            <div class="bk-metin-kutu">
+              <div class="bk-metin-kutu-ust">
+                <strong>🟢 WhatsApp Kanal / Grup Metni</strong>
+                <button type="button" class="bk-kucuk-btn" data-kopyala="bkMetinWhatsApp">📋 WhatsApp Kopyala</button>
+              </div>
+              <textarea id="bkMetinWhatsApp"></textarea>
+            </div>
           </div>
         </div>
       </section>

@@ -98,11 +98,11 @@
   };
 
   const PAZAR_AYARLARI = {
-    tr: { market: 'tr', dil: 'tr', locale: 'tr-TR', currency: 'TRY', varsayilanUrl: 'baskihesap.tech/borsa', tamUrl: 'https://baskihesap.tech/borsa', magazaSayi: '81 MAĞAZA', varsayilanKg: 575, amortisman: 12.4, kwhBirim: 2.6 },
-    us: { market: 'us', dil: 'en', locale: 'en-US', currency: 'USD', varsayilanUrl: 'baskihesap.tech/en', tamUrl: 'https://baskihesap.tech/en', magazaSayi: '42+ STORES', varsayilanKg: 18, amortisman: 0.45, kwhBirim: 0.16 },
-    fr: { market: 'fr', dil: 'fr', locale: 'fr-FR', currency: 'EUR', varsayilanUrl: 'baskihesap.tech/fr', tamUrl: 'https://baskihesap.tech/fr', magazaSayi: '23+ BOUTIQUES', varsayilanKg: 18, amortisman: 0.42, kwhBirim: 0.25 },
-    eu: { market: 'eu', dil: 'en', locale: 'de-DE', currency: 'EUR', varsayilanUrl: 'baskihesap.tech/en', tamUrl: 'https://baskihesap.tech/en', magazaSayi: '15+ EU STORES', varsayilanKg: 18, amortisman: 0.42, kwhBirim: 0.25 },
-    jp: { market: 'jp', dil: 'ja', locale: 'ja-JP', currency: 'JPY', varsayilanUrl: 'baskihesap.tech/ja', tamUrl: 'https://baskihesap.tech/ja', magazaSayi: '12+ ストア', varsayilanKg: 2600, amortisman: 65, kwhBirim: 31 },
+    tr: { market: 'tr', dil: 'tr', locale: 'tr-TR', currency: 'TRY', varsayilanUrl: 'baskihesap.tech/borsa', tamUrl: 'https://baskihesap.tech/borsa', magazaSayi: '86 MAĞAZA', varsayilanKg: 575, amortisman: 12.4, kwhBirim: 2.6 },
+    us: { market: 'us', dil: 'en', locale: 'en-US', currency: 'USD', varsayilanUrl: 'baskihesap.tech/en/exchange', tamUrl: 'https://baskihesap.tech/en/exchange', magazaSayi: '42+ STORES', varsayilanKg: 18, amortisman: 0.45, kwhBirim: 0.16 },
+    fr: { market: 'fr', dil: 'fr', locale: 'fr-FR', currency: 'EUR', varsayilanUrl: 'baskihesap.tech/fr/bourse', tamUrl: 'https://baskihesap.tech/fr/bourse', magazaSayi: '23+ BOUTIQUES', varsayilanKg: 18, amortisman: 0.42, kwhBirim: 0.25 },
+    eu: { market: 'eu', dil: 'en', locale: 'de-DE', currency: 'EUR', varsayilanUrl: 'baskihesap.tech/en/exchange', tamUrl: 'https://baskihesap.tech/en/exchange', magazaSayi: '15+ EU STORES', varsayilanKg: 18, amortisman: 0.42, kwhBirim: 0.25 },
+    jp: { market: 'jp', dil: 'ja', locale: 'ja-JP', currency: 'JPY', varsayilanUrl: 'baskihesap.tech/ja/exchange', tamUrl: 'https://baskihesap.tech/ja/exchange', magazaSayi: '12+ ストア', varsayilanKg: 2600, amortisman: 65, kwhBirim: 31 },
   };
 
   const DIZELER = {
@@ -576,6 +576,8 @@
       return {
         baslik: u.ad,
         alt: `${magazaEtiket}${kargo}`,
+        magaza: magazaEtiket,
+        url: u.url || '',
         sag,
         eskiFiyat,
         kupon,
@@ -659,7 +661,8 @@
     const satirlar = kartSatirlariniOlustur();
     const padX = 56;
     const icerikW = W - padX * 2;
-    const dikey = H > 1100;
+    const yatay = W > H;
+    const dikey = !yatay && H > 1100;
 
     // 1. Arka plan + teknik CAD koordinat ızgarası
     ctx.fillStyle = p.zemin;
@@ -678,54 +681,13 @@
     }
     ctx.stroke();
 
-    // 2. Üst canlı borsa durum barı (dile göre tam uyumlu)
     const toplam = vitrinVeri.toplam || mevcutAdaylar.length || 0;
-    ctx.textBaseline = 'middle';
-
-    ctx.font = '800 18px Inter, system-ui, sans-serif';
-    const ustRozetW = Math.ceil(ctx.measureText(k.ustRozet).width) + 58;
-    ctx.fillStyle = p.rozetBg;
-    yuvarlakDikdortgen(ctx, padX, 40, ustRozetW, 38, 19);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(padX + 22, 59, 6, 0, Math.PI * 2);
-    ctx.fillStyle = p.baslik2;
-    ctx.fill();
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = p.rozetYazi;
-    ctx.fillText(k.ustRozet, padX + 38, 60);
-
-    ctx.textAlign = 'right';
-    ctx.font = '700 19px Inter, system-ui, sans-serif';
-    ctx.fillStyle = p.altMetin;
-    ctx.fillText(`${bugunTarihi(pazarKod)} · ${k.urunBirim(toplam)}`, W - padX, 60);
-
-    // 3. Başlık Bloğu
     const baslik1 = el('bkBaslik1').value || k.ustRozet;
     const baslik2 = el('bkBaslik2').value || '';
     const altBaslik = el('bkAltBaslik').value || '';
     const altVurgu = el('bkAltVurgu').value || '';
     const altUrl = el('bkAltUrl').value || pa.varsayilanUrl;
 
-    ctx.textAlign = 'left';
-    ctx.font = `900 ${dikey ? 52 : 44}px Inter, system-ui, sans-serif`;
-    ctx.fillStyle = p.baslik1;
-    ctx.fillText(sigdirMetin(ctx, baslik1, icerikW), padX, dikey ? 128 : 116);
-
-    ctx.font = `900 ${dikey ? 48 : 40}px Inter, system-ui, sans-serif`;
-    ctx.fillStyle = p.baslik2;
-    ctx.fillText(sigdirMetin(ctx, baslik2, icerikW), padX, dikey ? 184 : 164);
-
-    ctx.font = '500 21px Inter, system-ui, sans-serif';
-    ctx.fillStyle = p.altMetin;
-    ctx.fillText(sigdirMetin(ctx, altBaslik, icerikW), padX, dikey ? 232 : 206);
-
-    // 4. Mini Borsa KPI Şeridi (3 kutu — dile tam uyumlu)
-    const kpiY = dikey ? 266 : 234;
-    const kpiH = dikey ? 74 : 62;
-    const kpiGap = 14;
-    const kpiW = (icerikW - kpiGap * 2) / 3;
     const maxDus = Math.max(0, ...mevcutAdaylar.slice(0, 12).map((u) => gercekDususYuzde(u)));
     const maxFark = Math.max(0, ...mevcutAdaylar.slice(0, 12).map((u) => magazaFarkYuzde(u)));
     const enUcuzF = satirlar[0]?.sag || '—';
@@ -735,122 +697,282 @@
       { etiket: k.kpi2, deger: enUcuzF },
       {
         etiket: gosterDususKpi ? k.kpi3Dusus : k.kpi3,
-        deger: gosterDususKpi ? k.pct(maxDus) : (maxFark > 0 ? `%${maxFark}` : k.canliStok),
+        deger: gosterDususKpi ? k.pct(maxDus) : (maxFark > 0 ? (pa.dil === 'tr' ? `%${maxFark}` : `${maxFark}%`) : k.canliStok),
       },
     ];
-    kpiVeri.forEach((kv, i) => {
-      const kx = padX + i * (kpiW + kpiGap);
-      ctx.fillStyle = p.kpiBg;
-      ctx.strokeStyle = p.kpiKenar;
-      ctx.lineWidth = 1.5;
-      yuvarlakDikdortgen(ctx, kx, kpiY, kpiW, kpiH, 12);
-      ctx.fill();
-      ctx.stroke();
 
-      ctx.textAlign = 'left';
-      ctx.font = '700 14px Inter, system-ui, sans-serif';
-      ctx.fillStyle = p.altMetin;
-      ctx.fillText(sigdirMetin(ctx, kv.etiket, kpiW - 24), kx + 14, kpiY + (dikey ? 23 : 19));
+    function tickerKartlariCiz(listeX, listeW, listeBasY, listeBitY, gap = 14) {
+      const kartAdet = Math.max(1, satirlar.length);
+      const kartH = Math.min(yatay ? 138 : (dikey ? 142 : 104), (listeBitY - listeBasY - gap * (kartAdet - 1)) / kartAdet);
+      satirlar.forEach((s, idx) => {
+        const cy = listeBasY + idx * (kartH + gap);
+        const birinci = idx === 0;
 
-      ctx.font = `900 ${dikey ? 25 : 22}px Inter, system-ui, sans-serif`;
-      ctx.fillStyle = i === 1 ? p.baslik2 : p.baslik1;
-      ctx.fillText(sigdirMetin(ctx, kv.deger, kpiW - 24), kx + 14, kpiY + (dikey ? 52 : 44));
-    });
-
-    // 5. Borsa Ticker Kartları
-    const altBantH = 92;
-    const listeBasY = kpiY + kpiH + (dikey ? 22 : 16);
-    const listeBitY = H - altBantH - (dikey ? 86 : 70);
-    const kartAdet = Math.max(1, satirlar.length);
-    const kartGap = dikey ? 14 : 10;
-    const kartH = Math.min(dikey ? 142 : 104, (listeBitY - listeBasY - kartGap * (kartAdet - 1)) / kartAdet);
-
-    satirlar.forEach((s, idx) => {
-      const cy = listeBasY + idx * (kartH + kartGap);
-      const birinci = idx === 0;
-
-      ctx.fillStyle = birinci ? p.kartBirinci : p.kart;
-      ctx.strokeStyle = birinci ? p.kartBirinciKenar : p.kartKenar;
-      ctx.lineWidth = birinci ? 2.5 : 1.5;
-      yuvarlakDikdortgen(ctx, padX, cy, icerikW, kartH, 14);
-      ctx.fill();
-      ctx.stroke();
-
-      const siraBoy = dikey ? 46 : 38;
-      const siraX = padX + 18;
-      const siraY = cy + (kartH - siraBoy) / 2;
-      ctx.fillStyle = birinci ? p.siraBirinciBg : p.siraBg;
-      yuvarlakDikdortgen(ctx, siraX, siraY, siraBoy, siraBoy, 10);
-      ctx.fill();
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = `900 ${dikey ? 22 : 18}px Inter, system-ui, sans-serif`;
-      ctx.fillStyle = birinci ? p.siraBirinciYazi : p.siraYazi;
-      ctx.fillText(`#${idx + 1}`, siraX + siraBoy / 2, siraY + siraBoy / 2 + 1);
-
-      const sagX = W - padX - 20;
-      const fiyatY = cy + (dikey ? 48 : 38);
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'alphabetic';
-      ctx.font = `900 ${dikey ? 34 : 28}px Inter, system-ui, sans-serif`;
-      const sagW = ctx.measureText(s.sag).width;
-      ctx.fillStyle = birinci ? p.fiyatBirinci : p.fiyatYazi;
-      ctx.fillText(s.sag, sagX, fiyatY);
-
-      let sagUstSolSinir = sagX - sagW - 18;
-      if (s.eskiFiyat) {
-        ctx.font = `600 ${dikey ? 19 : 16}px Inter, system-ui, sans-serif`;
-        const eskiW = ctx.measureText(s.eskiFiyat).width;
-        const eskiSagX = sagX - sagW - 10;
-        ctx.fillStyle = p.altMetin;
-        ctx.fillText(s.eskiFiyat, eskiSagX, fiyatY - 1);
-        ctx.strokeStyle = p.altMetin;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(eskiSagX - eskiW - 2, fiyatY - (dikey ? 7 : 6));
-        ctx.lineTo(eskiSagX + 2, fiyatY - (dikey ? 7 : 6));
+        ctx.fillStyle = birinci ? p.kartBirinci : p.kart;
+        ctx.strokeStyle = birinci ? p.kartBirinciKenar : p.kartKenar;
+        ctx.lineWidth = birinci ? 2.5 : 1.5;
+        yuvarlakDikdortgen(ctx, listeX, cy, listeW, kartH, 14);
+        ctx.fill();
         ctx.stroke();
-        sagUstSolSinir = eskiSagX - eskiW - 18;
+
+        const siraBoy = dikey || yatay ? 46 : 38;
+        const siraX = listeX + 18;
+        const siraY = cy + (kartH - siraBoy) / 2;
+        ctx.fillStyle = birinci ? p.siraBirinciBg : p.siraBg;
+        yuvarlakDikdortgen(ctx, siraX, siraY, siraBoy, siraBoy, 10);
+        ctx.fill();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `900 ${dikey || yatay ? 22 : 18}px Inter, system-ui, sans-serif`;
+        ctx.fillStyle = birinci ? p.siraBirinciYazi : p.siraYazi;
+        ctx.fillText(`#${idx + 1}`, siraX + siraBoy / 2, siraY + siraBoy / 2 + 1);
+
+        const sagX = listeX + listeW - 20;
+        const fiyatY = cy + (dikey || yatay ? 48 : 38);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = `900 ${dikey || yatay ? 34 : 28}px Inter, system-ui, sans-serif`;
+        const sagW = ctx.measureText(s.sag).width;
+        ctx.fillStyle = birinci ? p.fiyatBirinci : p.fiyatYazi;
+        ctx.fillText(s.sag, sagX, fiyatY);
+
+        let sagUstSolSinir = sagX - sagW - 18;
+        if (s.eskiFiyat) {
+          ctx.font = `600 ${dikey || yatay ? 19 : 16}px Inter, system-ui, sans-serif`;
+          const eskiW = ctx.measureText(s.eskiFiyat).width;
+          const eskiSagX = sagX - sagW - 10;
+          ctx.fillStyle = p.altMetin;
+          ctx.fillText(s.eskiFiyat, eskiSagX, fiyatY - 1);
+          ctx.strokeStyle = p.altMetin;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(eskiSagX - eskiW - 2, fiyatY - (dikey || yatay ? 7 : 6));
+          ctx.lineTo(eskiSagX + 2, fiyatY - (dikey || yatay ? 7 : 6));
+          ctx.stroke();
+          sagUstSolSinir = eskiSagX - eskiW - 18;
+        }
+
+        ctx.font = `800 ${dikey || yatay ? 16 : 14}px Inter, system-ui, sans-serif`;
+        const rozetW = Math.min(310, Math.max(96, Math.ceil(ctx.measureText(s.rozet).width) + 24));
+        const rozetH = dikey || yatay ? 28 : 24;
+        const rozetX = sagX - rozetW;
+        const rozetY = cy + kartH - rozetH - (dikey || yatay ? 18 : 13);
+        ctx.fillStyle = s.uyari ? p.deltaUyariBg : p.deltaBg;
+        yuvarlakDikdortgen(ctx, rozetX, rozetY, rozetW, rozetH, rozetH / 2);
+        ctx.fill();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = s.uyari ? p.deltaUyariYazi : p.deltaYazi;
+        ctx.fillText(sigdirMetin(ctx, s.rozet, rozetW - 10), rozetX + rozetW / 2, rozetY + rozetH / 2 + 1);
+
+        const sparkW = dikey || yatay ? 92 : 76;
+        if (s.seri && kartH >= 96) {
+          sparklineCiz(ctx, s.seri, rozetX - sparkW - 14, rozetY - 6, sparkW, rozetH + 6, p.sparkCizgi, p.sparkAlt);
+        }
+
+        const metinX = siraX + siraBoy + 16;
+        const maxAltW = Math.max(180, rozetX - (s.seri ? sparkW + 28 : 18) - metinX);
+        const maxBaslikW = Math.max(180, Math.min(maxAltW, sagUstSolSinir - metinX));
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = `800 ${dikey || yatay ? 25 : 22}px Inter, system-ui, sans-serif`;
+        ctx.fillStyle = p.baslik1;
+        ctx.fillText(sigdirMetin(ctx, s.baslik, maxBaslikW), metinX, cy + (dikey || yatay ? 46 : 38));
+
+        ctx.font = `600 ${dikey || yatay ? 18 : 16}px Inter, system-ui, sans-serif`;
+        ctx.fillStyle = p.altMetin;
+        ctx.fillText(sigdirMetin(ctx, s.alt, maxAltW), metinX, cy + kartH - (dikey || yatay ? 22 : 16));
+      });
+    }
+
+    const altBantH = yatay ? 74 : 92;
+
+    if (yatay) {
+      // 16:9 Reddit / Discord / X Yatay Infografik Yerleşimi
+      const solW = 540;
+      const sagX = padX + solW + 42;
+      const sagW = W - padX - sagX;
+
+      ctx.textBaseline = 'middle';
+      ctx.font = '800 17px Inter, system-ui, sans-serif';
+      const ustRozetW = Math.ceil(ctx.measureText(k.ustRozet).width) + 54;
+      ctx.fillStyle = p.rozetBg;
+      yuvarlakDikdortgen(ctx, padX, 44, ustRozetW, 36, 18);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(padX + 20, 62, 6, 0, Math.PI * 2);
+      ctx.fillStyle = p.baslik2;
+      ctx.fill();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = p.rozetYazi;
+      ctx.fillText(k.ustRozet, padX + 35, 63);
+
+      ctx.font = '700 17px Inter, system-ui, sans-serif';
+      ctx.fillStyle = p.altMetin;
+      ctx.fillText(`${bugunTarihi(pazarKod)} · ${k.urunBirim(toplam)}`, padX, 108);
+
+      ctx.textBaseline = 'alphabetic';
+      let b1Size = 40;
+      ctx.font = `900 ${b1Size}px Inter, system-ui, sans-serif`;
+      while (b1Size > 28 && ctx.measureText(baslik1).width > solW) {
+        b1Size -= 2;
+        ctx.font = `900 ${b1Size}px Inter, system-ui, sans-serif`;
+      }
+      ctx.fillStyle = p.baslik1;
+      ctx.fillText(sigdirMetin(ctx, baslik1, solW), padX, 166);
+
+      let b2Size = 38;
+      ctx.font = `900 ${b2Size}px Inter, system-ui, sans-serif`;
+      while (b2Size > 26 && ctx.measureText(baslik2).width > solW) {
+        b2Size -= 2;
+        ctx.font = `900 ${b2Size}px Inter, system-ui, sans-serif`;
+      }
+      ctx.fillStyle = p.baslik2;
+      ctx.fillText(sigdirMetin(ctx, baslik2, solW), padX, 214);
+
+      ctx.font = '500 18px Inter, system-ui, sans-serif';
+      ctx.fillStyle = p.altMetin;
+      const altKelimeler = String(altBaslik || '').split(/\s+/).filter(Boolean);
+      let altS1 = '';
+      let altS2 = '';
+      for (const klm of altKelimeler) {
+        const aday = altS1 ? `${altS1} ${klm}` : klm;
+        if (!altS2 && ctx.measureText(aday).width <= solW) altS1 = aday;
+        else altS2 = altS2 ? `${altS2} ${klm}` : klm;
+      }
+      if (altS2) {
+        ctx.fillText(altS1, padX, 248);
+        ctx.fillText(sigdirMetin(ctx, altS2, solW), padX, 272);
+      } else {
+        ctx.fillText(sigdirMetin(ctx, altS1 || altBaslik, solW), padX, 256);
       }
 
-      ctx.font = `800 ${dikey ? 16 : 14}px Inter, system-ui, sans-serif`;
-      const rozetW = Math.min(310, Math.max(96, Math.ceil(ctx.measureText(s.rozet).width) + 24));
-      const rozetH = dikey ? 28 : 24;
-      const rozetX = sagX - rozetW;
-      const rozetY = cy + kartH - rozetH - (dikey ? 18 : 13);
-      ctx.fillStyle = s.uyari ? p.deltaUyariBg : p.deltaBg;
-      yuvarlakDikdortgen(ctx, rozetX, rozetY, rozetW, rozetH, rozetH / 2);
+      // Dikey KPI şeritleri (sol sütun)
+      const kpiBasY = 304;
+      const kpiSatirH = 66;
+      const kpiAra = 12;
+      kpiVeri.forEach((kv, i) => {
+        const ky = kpiBasY + i * (kpiSatirH + kpiAra);
+        ctx.fillStyle = p.kpiBg;
+        ctx.strokeStyle = p.kpiKenar;
+        ctx.lineWidth = 1.5;
+        yuvarlakDikdortgen(ctx, padX, ky, solW, kpiSatirH, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.font = '700 15px Inter, system-ui, sans-serif';
+        ctx.fillStyle = p.altMetin;
+        ctx.fillText(sigdirMetin(ctx, kv.etiket, solW * 0.52), padX + 18, ky + kpiSatirH / 2 + 1);
+
+        ctx.textAlign = 'right';
+        ctx.font = '900 24px Inter, system-ui, sans-serif';
+        ctx.fillStyle = i === 1 ? p.baslik2 : p.baslik1;
+        ctx.fillText(sigdirMetin(ctx, kv.deger, solW * 0.42), padX + solW - 18, ky + kpiSatirH / 2 + 1);
+      });
+
+      // Sol alt çıkarım kutusu
+      const vurguY = kpiBasY + 3 * (kpiSatirH + kpiAra) + 18;
+      const vurguH = Math.max(82, H - altBantH - 36 - vurguY);
+      ctx.fillStyle = p.rozetBg;
+      yuvarlakDikdortgen(ctx, padX, vurguY, solW, vurguH, 12);
       ctx.fill();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.font = '700 19px Inter, system-ui, sans-serif';
+      ctx.fillStyle = p.baslik1;
+      const kelimeler = String(altVurgu || '').split(/\s+/).filter(Boolean);
+      let s1 = '';
+      let s2 = '';
+      for (const klm of kelimeler) {
+        const aday = s1 ? `${s1} ${klm}` : klm;
+        if (!s2 && ctx.measureText(aday).width <= solW - 36) s1 = aday;
+        else s2 = s2 ? `${s2} ${klm}` : klm;
+      }
+      if (s2) {
+        ctx.fillText(s1, padX + 18, vurguY + vurguH / 2 - 14);
+        ctx.fillStyle = p.baslik2;
+        ctx.fillText(sigdirMetin(ctx, s2, solW - 36), padX + 18, vurguY + vurguH / 2 + 15);
+      } else {
+        ctx.fillText(sigdirMetin(ctx, s1 || altVurgu, solW - 36), padX + 18, vurguY + vurguH / 2);
+      }
+
+      // Sağ sütun: 5 Ticker Kartı
+      tickerKartlariCiz(sagX, sagW, 44, H - altBantH - 34, 14);
+    } else {
+      // 2. Üst canlı borsa durum barı (dikey / kare)
+      ctx.textBaseline = 'middle';
+      ctx.font = '800 18px Inter, system-ui, sans-serif';
+      const ustRozetW = Math.ceil(ctx.measureText(k.ustRozet).width) + 58;
+      ctx.fillStyle = p.rozetBg;
+      yuvarlakDikdortgen(ctx, padX, 40, ustRozetW, 38, 19);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(padX + 22, 59, 6, 0, Math.PI * 2);
+      ctx.fillStyle = p.baslik2;
+      ctx.fill();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = p.rozetYazi;
+      ctx.fillText(k.ustRozet, padX + 38, 60);
+
+      ctx.textAlign = 'right';
+      ctx.font = '700 19px Inter, system-ui, sans-serif';
+      ctx.fillStyle = p.altMetin;
+      ctx.fillText(`${bugunTarihi(pazarKod)} · ${k.urunBirim(toplam)}`, W - padX, 60);
+
+      // 3. Başlık Bloğu
+      ctx.textAlign = 'left';
+      ctx.font = `900 ${dikey ? 52 : 44}px Inter, system-ui, sans-serif`;
+      ctx.fillStyle = p.baslik1;
+      ctx.fillText(sigdirMetin(ctx, baslik1, icerikW), padX, dikey ? 128 : 116);
+
+      ctx.font = `900 ${dikey ? 48 : 40}px Inter, system-ui, sans-serif`;
+      ctx.fillStyle = p.baslik2;
+      ctx.fillText(sigdirMetin(ctx, baslik2, icerikW), padX, dikey ? 184 : 164);
+
+      ctx.font = '500 21px Inter, system-ui, sans-serif';
+      ctx.fillStyle = p.altMetin;
+      ctx.fillText(sigdirMetin(ctx, altBaslik, icerikW), padX, dikey ? 232 : 206);
+
+      // 4. Mini Borsa KPI Şeridi
+      const kpiY = dikey ? 266 : 234;
+      const kpiH = dikey ? 74 : 62;
+      const kpiGap = 14;
+      const kpiW = (icerikW - kpiGap * 2) / 3;
+      kpiVeri.forEach((kv, i) => {
+        const kx = padX + i * (kpiW + kpiGap);
+        ctx.fillStyle = p.kpiBg;
+        ctx.strokeStyle = p.kpiKenar;
+        ctx.lineWidth = 1.5;
+        yuvarlakDikdortgen(ctx, kx, kpiY, kpiW, kpiH, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.font = '700 14px Inter, system-ui, sans-serif';
+        ctx.fillStyle = p.altMetin;
+        ctx.fillText(sigdirMetin(ctx, kv.etiket, kpiW - 24), kx + 14, kpiY + (dikey ? 23 : 19));
+
+        ctx.font = `900 ${dikey ? 25 : 22}px Inter, system-ui, sans-serif`;
+        ctx.fillStyle = i === 1 ? p.baslik2 : p.baslik1;
+        ctx.fillText(sigdirMetin(ctx, kv.deger, kpiW - 24), kx + 14, kpiY + (dikey ? 52 : 44));
+      });
+
+      // 5. Borsa Ticker Kartları
+      const listeBasY = kpiY + kpiH + (dikey ? 22 : 16);
+      const listeBitY = H - altBantH - (dikey ? 86 : 70);
+      tickerKartlariCiz(padX, icerikW, listeBasY, listeBitY, dikey ? 14 : 10);
+
+      // 6. Alt özet cümlesi
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = s.uyari ? p.deltaUyariYazi : p.deltaYazi;
-      ctx.fillText(sigdirMetin(ctx, s.rozet, rozetW - 10), rozetX + rozetW / 2, rozetY + rozetH / 2 + 1);
-
-      const sparkW = dikey ? 92 : 76;
-      if (s.seri && kartH >= 96) {
-        sparklineCiz(ctx, s.seri, rozetX - sparkW - 14, rozetY - 6, sparkW, rozetH + 6, p.sparkCizgi, p.sparkAlt);
-      }
-
-      const metinX = siraX + siraBoy + 16;
-      const maxAltW = Math.max(200, rozetX - (s.seri ? sparkW + 28 : 18) - metinX);
-      const maxBaslikW = Math.max(200, Math.min(maxAltW, sagUstSolSinir - metinX));
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'alphabetic';
-      ctx.font = `800 ${dikey ? 25 : 22}px Inter, system-ui, sans-serif`;
+      ctx.font = `700 ${dikey ? 23 : 20}px Inter, system-ui, sans-serif`;
       ctx.fillStyle = p.baslik1;
-      ctx.fillText(sigdirMetin(ctx, s.baslik, maxBaslikW), metinX, cy + (dikey ? 46 : 38));
-
-      ctx.font = `600 ${dikey ? 18 : 16}px Inter, system-ui, sans-serif`;
-      ctx.fillStyle = p.altMetin;
-      ctx.fillText(sigdirMetin(ctx, s.alt, maxAltW), metinX, cy + kartH - (dikey ? 22 : 16));
-    });
-
-    // 6. Alt özet cümlesi
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = `700 ${dikey ? 23 : 20}px Inter, system-ui, sans-serif`;
-    ctx.fillStyle = p.baslik1;
-    ctx.fillText(sigdirMetin(ctx, altVurgu, icerikW), W / 2, H - altBantH - (dikey ? 46 : 36));
+      ctx.fillText(sigdirMetin(ctx, altVurgu, icerikW), W / 2, H - altBantH - (dikey ? 46 : 36));
+    }
 
     // 7. İmza Alt URL Bandı (dile tam uyumlu)
     ctx.fillStyle = p.altBant;
@@ -858,29 +980,70 @@
     ctx.fillStyle = p.altBantCizgi;
     ctx.fillRect(0, H - altBantH, W, 4);
 
+    ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.font = '900 32px Inter, system-ui, sans-serif';
+    ctx.font = `900 ${yatay ? 28 : 32}px Inter, system-ui, sans-serif`;
     ctx.fillStyle = p.altBantYazi;
     ctx.fillText(sigdirMetin(ctx, altUrl, icerikW * 0.48), padX, H - altBantH / 2 + 2);
 
     ctx.textAlign = 'right';
-    ctx.font = '700 19px Inter, system-ui, sans-serif';
+    ctx.font = `700 ${yatay ? 17 : 19}px Inter, system-ui, sans-serif`;
     ctx.fillStyle = p.altBantVurgu;
     ctx.fillText(sigdirMetin(ctx, k.altSlogan, icerikW * 0.50), W - padX, H - altBantH / 2 + 2);
 
     metinleriGuncelle(satirlar);
   }
 
+  const PLATFORM_IPUCLARI = {
+    reddit: {
+      ipucu: 'Reddit için moderatör dostu Markdown tablosu ve net başlık hazırlandı (1600×900 önerilir).',
+      boyut: '1600x900',
+    },
+    discord: {
+      ipucu: 'Discord sunucularında embed şişirmeyen `<link>` biçimi kullanıldı (1600×900 önerilir).',
+      boyut: '1600x900',
+    },
+    x: {
+      ipucu: 'X / Bluesky / Threads için 280 karakter sınırına uyarlı özet hazırlandı (1600×900 önerilir).',
+      boyut: '1600x900',
+    },
+    facebook: {
+      ipucu: 'Facebook gruplarında erişimi düşürmemek için link ilk yoruma ayrıldı (1080×1350 önerilir).',
+      boyut: '1080x1350',
+    },
+    telegram: {
+      ipucu: 'Telegram ve WhatsApp kanal/grupları için tek tıkla yapıştırılabilir biçim (1080×1080 veya 1080×1350).',
+      boyut: '1080x1080',
+    },
+  };
+
+  function xSayacGuncelle() {
+    const alan = el('bkMetinX');
+    const sayac = el('bkXSayac');
+    if (!alan || !sayac) return;
+    const len = (alan.value || '').length;
+    sayac.textContent = `${len}/280`;
+    sayac.classList.toggle('asim', len > 280);
+  }
+
   function metinleriGuncelle(satirlar) {
     const pazarKod = el('bkPazar').value;
     const p = pazarAyar(pazarKod);
     const tamUrl = p.tamUrl;
+    const tarih = bugunTarihi(pazarKod);
     const toplam = vitrinVeri.toplam || mevcutAdaylar.length || 0;
     const kuponluSatir = satirlar.find((s) => s.kupon);
+    const ilk = satirlar[0];
+    const mdTemiz = (txt) => String(txt || '').replace(/\|/g, '/').trim();
     const satirFormatla = (s, i, normalEtiket) => {
-      const magaza = s.alt.split(' · ')[0];
+      const magaza = s.magaza || s.alt.split(' · ')[0];
       const fiyatEk = s.eskiFiyat ? ` (${normalEtiket}: ${s.eskiFiyat})` : '';
       return `${i + 1}. ${s.baslik} → ${s.sag}${fiyatEk} (${s.rozet} · ${magaza})`;
+    };
+
+    const degerSet = (id, val) => {
+      const node = el(id);
+      if (node) node.value = val;
     };
 
     if (p.dil === 'en') {
@@ -888,14 +1051,65 @@
       const kuponNotu = kuponluSatir
         ? `\n🎁 First order at https://shop.polymaker.com/ — ${kuponluSatir.kupon.yuzde}% OFF with code ${kuponluSatir.kupon.kodu}`
         : '';
-      el('bkMetinGrup').value =
-        `📊 Today's Live Filament & 3D Printer Board (${bugunTarihi(pazarKod)}):\n\n${liste}\n\n`
-        + `Checked across ${toplam} live tracked listings with real stock & shipping.${kuponNotu}\n👉 Full live board & store links in the first comment!`;
-      el('bkMetinYorum').value =
+
+      // Facebook
+      degerSet('bkMetinGrup',
+        `📊 Today's Live Filament & 3D Printer Board (${tarih}):\n\n${liste}\n\n`
+        + `Checked across ${toplam} live tracked listings with real stock & shipping.${kuponNotu}\n👉 Full live board & store links in the first comment!`);
+      degerSet('bkMetinYorum',
         `🔗 Live stock & price board (free, no sign-up): ${tamUrl}`
-        + (kuponluSatir ? `\n🎁 Polymaker 1st order ${kuponluSatir.kupon.yuzde}% OFF code: ${kuponluSatir.kupon.kodu} → https://shop.polymaker.com/` : '');
-      el('bkMetinDirekt').value =
-        `📊 Live Filament & 3D Printer Board (${bugunTarihi(pazarKod)})\n\n${liste}${kuponNotu ? `\n${kuponNotu}` : ''}\n\n👉 Track live drops & compare stores: ${tamUrl}`;
+        + (kuponluSatir ? `\n🎁 Polymaker 1st order ${kuponluSatir.kupon.yuzde}% OFF code: ${kuponluSatir.kupon.kodu} → https://shop.polymaker.com/` : ''));
+      degerSet('bkMetinDirekt',
+        `📊 Live Filament & 3D Printer Board (${tarih})\n\n${liste}${kuponNotu ? `\n${kuponNotu}` : ''}\n\n👉 Track live drops & compare stores: ${tamUrl}`);
+
+      // Reddit
+      const redditKonu = {
+        en_ucuz_filament: 'Cheapest in-stock 1kg filaments',
+        dip_fiyatlar: 'Biggest real price drops (filaments & printers)',
+        yazici_borsasi: 'Lowest verified in-stock 3D printers',
+        fark_radari: 'Same 3D printing item, real store price spread',
+        maliyet_borsa: '50g PLA part cost breakdown using today’s cheapest live spool',
+      }[aktifSablon] || 'Live 3D printing & filament price board';
+      degerSet('bkMetinRedditBaslik',
+        ilk
+          ? `[Live Stock Check] ${redditKonu} (${tarih}) — ${kisaAd(ilk.baslik, 42)} at ${ilk.sag}`
+          : `[Live Stock Check] ${redditKonu} (${tarih})`);
+      const redditTablo = [
+        '| # | Product | Store | Total Price | Signal |',
+        '| :---: | :--- | :--- | ---: | :--- |',
+        ...satirlar.map((s, i) => `| ${i + 1} | **${mdTemiz(s.baslik)}** | ${mdTemiz(s.magaza || s.alt.split(' · ')[0])} | ${mdTemiz(s.sag)} | ${mdTemiz(s.rozet)} |`),
+      ].join('\n');
+      degerSet('bkMetinReddit',
+        `Tracked **${toplam} live listings** across ${p.magazaSayi.toLowerCase()} today (**in-stock only**, shipping included):\n\n`
+        + `${redditTablo}\n\n`
+        + (kuponluSatir ? `*Note: Polymaker price above reflects first-order promo code \`${kuponluSatir.kupon.kodu}\` (-${kuponluSatir.kupon.yuzde}%) on shop.polymaker.com.*\n\n` : '')
+        + `Full live comparison table & price history (free, no login): ${tamUrl}`);
+
+      // Discord
+      const dcListe = satirlar.map((s, i) => `**${i + 1}.** ${s.baslik} — \`${s.sag}\` _(${s.rozet} · ${s.magaza || s.alt.split(' · ')[0]})_`).join('\n');
+      degerSet('bkMetinDiscord',
+        `📊 **Live Filament & 3D Printer Board (${tarih})**\n\n${dcListe}\n\n`
+        + (kuponluSatir ? `🎁 **Promo:** Code \`${kuponluSatir.kupon.kodu}\` gives **${kuponluSatir.kupon.yuzde}% OFF** 1st order on <https://shop.polymaker.com/>\n` : '')
+        + `✅ Only verified in-stock offers (shipping included) across ${toplam} tracked listings.\n`
+        + `🔗 Full live board: <${tamUrl}>`);
+
+      // X / Bluesky (280 char aware)
+      const xHashtag = '#3DPrinting #3DPrinter #Filament';
+      let xListe = satirlar.slice(0, 3).map((s) => `• ${kisaAd(s.baslik, 24)} → ${s.sag}`).join('\n');
+      let xMetin = `📊 Live 3D Printing Deals (${tarih}):\n${xListe}\n\n🔗 ${tamUrl}\n${xHashtag}`;
+      if (xMetin.length > 280) {
+        xListe = satirlar.slice(0, 2).map((s) => `• ${kisaAd(s.baslik, 24)} → ${s.sag}`).join('\n');
+        xMetin = `📊 Live 3D Printing Deals:\n${xListe}\n\n🔗 ${tamUrl}\n${xHashtag}`;
+      }
+      degerSet('bkMetinX', xMetin);
+
+      // Telegram & WhatsApp
+      degerSet('bkMetinTelegram',
+        `📊 **Live 3D Printing Board (${tarih})**\n\n${liste}${kuponNotu ? `\n${kuponNotu}` : ''}\n\n👉 Compare all stores live: ${tamUrl}`);
+      degerSet('bkMetinWhatsApp',
+        `📊 *Live 3D Printing Board (${tarih})*\n\n${liste}${kuponNotu ? `\n${kuponNotu}` : ''}\n\n👉 Live board: ${tamUrl}`);
+
+      xSayacGuncelle();
       return;
     }
 
@@ -904,14 +1118,46 @@
       const kuponNotu = kuponluSatir
         ? `\n🎁 1re commande sur https://shop.polymaker.com/ : -${kuponluSatir.kupon.yuzde}% avec le code ${kuponluSatir.kupon.kodu}`
         : '';
-      el('bkMetinGrup').value =
-        `📊 Bourse Filaments & Imprimantes 3D en direct (${bugunTarihi(pazarKod)}) :\n\n${liste}\n\n`
-        + `Relevé en temps réel sur ${toplam} offres en stock (livraison comprise).${kuponNotu}\n👉 Tableau complet et liens boutiques en premier commentaire 👇`;
-      el('bkMetinYorum').value =
+
+      degerSet('bkMetinGrup',
+        `📊 Bourse Filaments & Imprimantes 3D en direct (${tarih}) :\n\n${liste}\n\n`
+        + `Relevé en temps réel sur ${toplam} offres en stock (livraison comprise).${kuponNotu}\n👉 Tableau complet et liens boutiques en premier commentaire 👇`);
+      degerSet('bkMetinYorum',
         `🔗 Bourse des prix en direct (gratuit, sans inscription) : ${tamUrl}`
-        + (kuponluSatir ? `\n🎁 Offre 1re commande -${kuponluSatir.kupon.yuzde}% (code ${kuponluSatir.kupon.kodu}) : https://shop.polymaker.com/` : '');
-      el('bkMetinDirekt').value =
-        `📊 Bourse Filaments & Imprimantes 3D (${bugunTarihi(pazarKod)})\n\n${liste}${kuponNotu ? `\n${kuponNotu}` : ''}\n\n👉 Comparer les prix en direct : ${tamUrl}`;
+        + (kuponluSatir ? `\n🎁 Offre 1re commande -${kuponluSatir.kupon.yuzde}% (code ${kuponluSatir.kupon.kodu}) : https://shop.polymaker.com/` : ''));
+      degerSet('bkMetinDirekt',
+        `📊 Bourse Filaments & Imprimantes 3D (${tarih})\n\n${liste}${kuponNotu ? `\n${kuponNotu}` : ''}\n\n👉 Comparer les prix en direct : ${tamUrl}`);
+
+      degerSet('bkMetinRedditBaslik',
+        ilk
+          ? `[Cours en direct] Meilleures offres 3D en stock (${tarih}) — ${kisaAd(ilk.baslik, 38)} à ${ilk.sag}`
+          : `[Cours en direct] Bourse Filaments & Imprimantes 3D (${tarih})`);
+      const frTablo = [
+        '| # | Produit | Boutique | Prix TTC | Signal |',
+        '| :---: | :--- | :--- | ---: | :--- |',
+        ...satirlar.map((s, i) => `| ${i + 1} | **${mdTemiz(s.baslik)}** | ${mdTemiz(s.magaza || s.alt.split(' · ')[0])} | ${mdTemiz(s.sag)} | ${mdTemiz(s.rozet)} |`),
+      ].join('\n');
+      degerSet('bkMetinReddit',
+        `Relevé sur **${toplam} offres suivies** (en stock uniquement, livraison incluse) :\n\n${frTablo}\n\n`
+        + `Tableau complet sans inscription : ${tamUrl}`);
+
+      const dcFr = satirlar.map((s, i) => `**${i + 1}.** ${s.baslik} — \`${s.sag}\` _(${s.rozet} · ${s.magaza || s.alt.split(' · ')[0]})_`).join('\n');
+      degerSet('bkMetinDiscord',
+        `📊 **Bourse Impression 3D (${tarih})**\n\n${dcFr}\n\n`
+        + (kuponluSatir ? `🎁 Code \`${kuponluSatir.kupon.kodu}\` : **-${kuponluSatir.kupon.yuzde}%** sur <https://shop.polymaker.com/>\n` : '')
+        + `🔗 Tableau complet : <${tamUrl}>`);
+
+      let xFrListe = satirlar.slice(0, 3).map((s) => `• ${kisaAd(s.baslik, 24)} → ${s.sag}`).join('\n');
+      let xFr = `📊 Bons plans Impression 3D (${tarih}) :\n${xFrListe}\n\n🔗 ${tamUrl}\n#Impression3D #Filament`;
+      if (xFr.length > 280) {
+        xFrListe = satirlar.slice(0, 2).map((s) => `• ${kisaAd(s.baslik, 24)} → ${s.sag}`).join('\n');
+        xFr = `📊 Bons plans Impression 3D :\n${xFrListe}\n\n🔗 ${tamUrl}\n#Impression3D #Filament`;
+      }
+      degerSet('bkMetinX', xFr);
+      degerSet('bkMetinTelegram', `📊 Bourse Impression 3D (${tarih})\n\n${liste}\n\n👉 ${tamUrl}`);
+      degerSet('bkMetinWhatsApp', `📊 *Bourse Impression 3D (${tarih})*\n\n${liste}\n\n👉 ${tamUrl}`);
+
+      xSayacGuncelle();
       return;
     }
 
@@ -920,17 +1166,45 @@
       const kuponNotu = kuponluSatir
         ? `\n🎁 https://shop.polymaker.com/ 初回注文限定：コード ${kuponluSatir.kupon.kodu} で ${kuponluSatir.kupon.yuzde}% OFF`
         : '';
-      el('bkMetinGrup').value =
-        `📊 本日のフィラメント＆3Dプリンター価格相場（${bugunTarihi(pazarKod)}）：\n\n${liste}\n\n`
-        + `追跡中の ${toplam} 件から在庫あり＆送料込みの最安値を抽出しました。${kuponNotu}\n👉 全リストとストアリンクは最初のコメントに掲載しています 👇`;
-      el('bkMetinYorum').value =
+
+      degerSet('bkMetinGrup',
+        `📊 本日のフィラメント＆3Dプリンター価格相場（${tarih}）：\n\n${liste}\n\n`
+        + `追跡中の ${toplam} 件から在庫あり＆送料込みの最安値を抽出しました。${kuponNotu}\n👉 全リストとストアリンクは最初のコメントに掲載しています 👇`);
+      degerSet('bkMetinYorum',
         `🔗 リアルタイム価格比較ボード（無料・登録不要）: ${tamUrl}`
-        + (kuponluSatir ? `\n🎁 初回 ${kuponluSatir.kupon.yuzde}% OFF クーポン (${kuponluSatir.kupon.kodu}): https://shop.polymaker.com/` : '');
-      el('bkMetinDirekt').value =
-        `📊 フィラメント＆3Dプリンター価格相場（${bugunTarihi(pazarKod)}）\n\n${liste}${kuponNotu ? `\n${kuponNotu}` : ''}\n\n👉 全ストアの価格を比較: ${tamUrl}`;
+        + (kuponluSatir ? `\n🎁 初回 ${kuponluSatir.kupon.yuzde}% OFF クーポン (${kuponluSatir.kupon.kodu}): https://shop.polymaker.com/` : ''));
+      degerSet('bkMetinDirekt',
+        `📊 フィラメント＆3Dプリンター価格相場（${tarih}）\n\n${liste}${kuponNotu ? `\n${kuponNotu}` : ''}\n\n👉 全ストアの価格を比較: ${tamUrl}`);
+
+      degerSet('bkMetinRedditBaslik',
+        ilk
+          ? `[Live Price Check] Japan 3D Printing Board (${tarih}) — ${kisaAd(ilk.baslik, 34)} (${ilk.sag})`
+          : `[Live Price Check] Japan 3D Printing Board (${tarih})`);
+      const jaTablo = [
+        '| # | 製品 | ストア | 最安値(送料込) | 状況 |',
+        '| :---: | :--- | :--- | ---: | :--- |',
+        ...satirlar.map((s, i) => `| ${i + 1} | **${mdTemiz(s.baslik)}** | ${mdTemiz(s.magaza || s.alt.split(' · ')[0])} | ${mdTemiz(s.sag)} | ${mdTemiz(s.rozet)} |`),
+      ].join('\n');
+      degerSet('bkMetinReddit', `在庫あり ${toplam} 件の最新比較結果:\n\n${jaTablo}\n\nライブ比較ボード: ${tamUrl}`);
+
+      const dcJa = satirlar.map((s, i) => `**${i + 1}.** ${s.baslik} — \`${s.sag}\` _(${s.rozet} · ${s.magaza || s.alt.split(' · ')[0]})_`).join('\n');
+      degerSet('bkMetinDiscord', `📊 **本日の3Dプリント相場 (${tarih})**\n\n${dcJa}\n\n🔗 リアルタイム比較: <${tamUrl}>`);
+
+      let xJaListe = satirlar.slice(0, 3).map((s) => `• ${kisaAd(s.baslik, 20)} → ${s.sag}`).join('\n');
+      let xJa = `📊 本日の3Dプリント最安相場 (${tarih})\n${xJaListe}\n\n🔗 ${tamUrl}\n#3Dプリンター #フィラメント`;
+      if (xJa.length > 280) {
+        xJaListe = satirlar.slice(0, 2).map((s) => `• ${kisaAd(s.baslik, 20)} → ${s.sag}`).join('\n');
+        xJa = `📊 本日の3Dプリント最安相場\n${xJaListe}\n\n🔗 ${tamUrl}\n#3Dプリンター #フィラメント`;
+      }
+      degerSet('bkMetinX', xJa);
+      degerSet('bkMetinTelegram', `📊 本日の3Dプリント相場 (${tarih})\n\n${liste}\n\n👉 ${tamUrl}`);
+      degerSet('bkMetinWhatsApp', `📊 *本日の3Dプリント相場 (${tarih})*\n\n${liste}\n\n👉 ${tamUrl}`);
+
+      xSayacGuncelle();
       return;
     }
 
+    // Türkçe (TR)
     const satirMetin = satirlar.map((s, i) => satirFormatla(s, i, 'normali')).join('\n');
     const trKuponNotu = kuponluSatir
       ? `\n🎁 https://shop.polymaker.com/ mağazasında ${kuponluSatir.kupon.kodu} koduyla ilk siparişte %${kuponluSatir.kupon.yuzde} indirim!`
@@ -947,18 +1221,68 @@
       kanca = '🔍 Aynı ürün, aynı gün — sadece doğru mağazayı seçerek ne kadar fark ediyor?';
     }
 
-    el('bkMetinGrup').value =
+    degerSet('bkMetinGrup',
       `${kanca}\n\n${satirMetin}\n\n`
       + `Toplam ${toplam} takip edilen ürün arasında stoklu ve kargo dahil canlı taramadan çekildi.${trKuponNotu}\n`
-      + `Canlı borsa ekranını ve mağaza linklerini ilk yoruma bıraktım 👇`;
+      + `Canlı borsa ekranını ve mağaza linklerini ilk yoruma bıraktım 👇`);
 
-    el('bkMetinYorum').value =
+    degerSet('bkMetinYorum',
       `Canlı Filament & 3D Yazıcı Borsası (ücretsiz, üyelik yok): ${tamUrl}`
-      + (kuponluSatir ? `\n🎁 İlk sipariş %${kuponluSatir.kupon.yuzde} indirim kodu: ${kuponluSatir.kupon.kodu} → https://shop.polymaker.com/` : '');
+      + (kuponluSatir ? `\n🎁 İlk sipariş %${kuponluSatir.kupon.yuzde} indirim kodu: ${kuponluSatir.kupon.kodu} → https://shop.polymaker.com/` : ''));
 
-    el('bkMetinDirekt').value =
+    degerSet('bkMetinDirekt',
       `${kanca}\n\n${satirMetin}${trKuponNotu ? `\n${trKuponNotu}` : ''}\n\n`
-      + `👉 Canlı borsada tüm fiyatları gör: ${tamUrl}`;
+      + `👉 Canlı borsada tüm fiyatları gör: ${tamUrl}`);
+
+    // Reddit (TR)
+    const trRedditKonu = {
+      en_ucuz_filament: 'Bugünün stoktaki en ucuz 1 kg filamentleri',
+      dip_fiyatlar: 'Borsada bugün gerçek düşüş yaşayan ürünler',
+      yazici_borsasi: 'Stoktaki en uygun 3D yazıcı fiyatları',
+      fark_radari: 'Aynı üründe mağazalar arası güncel fiyat farkları',
+      maliyet_borsa: '50 g PLA parça maliyeti — canlı makara hesabıyla',
+    }[aktifSablon] || 'Canlı 3D Baskı & Filament Fiyat Tablosu';
+    degerSet('bkMetinRedditBaslik',
+      ilk
+        ? `[Canlı Stok Kontrolü] ${trRedditKonu} (${tarih}) — ${kisaAd(ilk.baslik, 38)} ${ilk.sag}`
+        : `[Canlı Stok Kontrolü] ${trRedditKonu} (${tarih})`);
+    const trTablo = [
+      '| # | Ürün | Mağaza | Kargo Dahil Fiyat | Durum |',
+      '| :---: | :--- | :--- | ---: | :--- |',
+      ...satirlar.map((s, i) => `| ${i + 1} | **${mdTemiz(s.baslik)}** | ${mdTemiz(s.magaza || s.alt.split(' · ')[0])} | ${mdTemiz(s.sag)} | ${mdTemiz(s.rozet)} |`),
+    ].join('\n');
+    degerSet('bkMetinReddit',
+      `Türkiye’deki **${p.magazaSayi.toLowerCase()}** arasından stokta olan ve kargo dahil **${toplam} takip edilen listeleme** üzerinden bugünün özeti:\n\n`
+      + `${trTablo}\n\n`
+      + `Canlı borsa ekranı ve 30 günlük fiyat grafikleri (ücretsiz, üyelik gerekmez): ${tamUrl}`);
+
+    // Discord (TR)
+    const dcTr = satirlar.map((s, i) => `**${i + 1}.** ${s.baslik} — \`${s.sag}\` _(${s.rozet} · ${s.magaza || s.alt.split(' · ')[0]})_`).join('\n');
+    degerSet('bkMetinDiscord',
+      `📊 **Canlı Filament & 3D Yazıcı Borsası (${tarih})**\n\n${dcTr}\n\n`
+      + (kuponluSatir ? `🎁 **İlk Sipariş Kodu:** \`${kuponluSatir.kupon.kodu}\` ile <https://shop.polymaker.com/> üzerinde **%${kuponluSatir.kupon.yuzde} indirim**\n` : '')
+      + `✅ Kargo dahil, yalnızca stoktaki teklifler (${toplam} takip edilen ürün).\n`
+      + `🔗 Canlı borsa: <${tamUrl}>`);
+
+    // X / Bluesky (TR)
+    const xTrHashtag = '#3DBaskı #3DYazıcı #Filament';
+    let xTrListe = satirlar.slice(0, 3).map((s) => `• ${kisaAd(s.baslik, 24)} → ${s.sag}`).join('\n');
+    let xTr = `📊 Günün Canlı 3D Baskı Borsası (${tarih}):\n${xTrListe}\n\n🔗 ${tamUrl}\n${xTrHashtag}`;
+    if (xTr.length > 280) {
+      xTrListe = satirlar.slice(0, 2).map((s) => `• ${kisaAd(s.baslik, 24)} → ${s.sag}`).join('\n');
+      xTr = `📊 Günün 3D Baskı Borsası:\n${xTrListe}\n\n🔗 ${tamUrl}\n${xTrHashtag}`;
+    }
+    degerSet('bkMetinX', xTr);
+
+    // Telegram & WhatsApp (TR)
+    degerSet('bkMetinTelegram',
+      `${kanca}\n\n${satirMetin}${trKuponNotu ? `\n${trKuponNotu}` : ''}\n\n`
+      + `📊 Canlı Borsa (86 mağaza, kargo dahil): ${tamUrl}`);
+    degerSet('bkMetinWhatsApp',
+      `*${kanca.replace(/\s*👇$/, '')}*\n\n${satirMetin}${trKuponNotu ? `\n${trKuponNotu}` : ''}\n\n`
+      + `📊 Canlı Borsa: ${tamUrl}`);
+
+    xSayacGuncelle();
   }
 
   function satirSeciciCiz() {
@@ -1195,6 +1519,35 @@
           el('bkDurum').textContent = '⚠️ Panoya izin verilmedi — "PNG İndir" butonunu kullanın.';
         }
       }, 'image/png');
+    });
+
+    el('bkMetinX')?.addEventListener('input', xSayacGuncelle);
+
+    let aktifPlatform = 'reddit';
+    const platformGec = (plat) => {
+      aktifPlatform = PLATFORM_IPUCLARI[plat] ? plat : 'reddit';
+      document.querySelectorAll('#bkPlatformSekmeler .bk-sekme').forEach((s) => {
+        const secili = s.dataset.platform === aktifPlatform;
+        s.classList.toggle('aktif', secili);
+        s.setAttribute('aria-selected', secili ? 'true' : 'false');
+      });
+      document.querySelectorAll('.bk-platform-panel').forEach((pan) => {
+        pan.classList.toggle('aktif', pan.dataset.panel === aktifPlatform);
+      });
+      const bilgi = PLATFORM_IPUCLARI[aktifPlatform];
+      if (bilgi && el('bkPlatformIpucu')) el('bkPlatformIpucu').textContent = bilgi.ipucu;
+    };
+
+    document.querySelectorAll('#bkPlatformSekmeler .bk-sekme').forEach((btn) => {
+      btn.addEventListener('click', () => platformGec(btn.dataset.platform));
+    });
+
+    el('bkOnerilenBoyutBtn')?.addEventListener('click', () => {
+      const bilgi = PLATFORM_IPUCLARI[aktifPlatform];
+      if (bilgi && el('bkBoyut')) {
+        el('bkBoyut').value = bilgi.boyut;
+        kartCiz();
+      }
     });
 
     document.querySelectorAll('[data-kopyala]').forEach((btn) => {

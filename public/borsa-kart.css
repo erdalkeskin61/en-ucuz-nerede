@@ -1,6 +1,7 @@
 /* Baskı Hesap — Günlük Facebook Borsa Kartı Stüdyosu */
 
 .bk-sayfa {
+  max-width: 1280px;
   padding-top: 20px;
   padding-bottom: 48px;
 }
@@ -35,7 +36,7 @@
 
 .bk-izgara {
   display: grid;
-  grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
+  grid-template-columns: minmax(300px, 410px) minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }
@@ -48,6 +49,7 @@
 
 .bk-panel,
 .bk-onizleme-kart {
+  min-width: 0;
   background: var(--kart);
   border: 1px solid var(--cizgi);
   border-radius: var(--radius-md);
@@ -151,6 +153,7 @@
   gap: 6px;
   max-height: 280px;
   overflow-y: auto;
+  overflow-x: hidden;
   padding-right: 4px;
 }
 
@@ -158,6 +161,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   padding: 8px 10px;
   border: 1px solid var(--cizgi);
   border-radius: 8px;
@@ -372,4 +376,102 @@ html[data-theme="dark"] .bk-canvas-sar {
 .bk-kucuk-btn:hover {
   border-color: var(--ana);
   color: var(--ana);
+}
+
+.bk-platform-ust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  margin-bottom: 10px;
+}
+
+.bk-alt-ipucu {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--ikincil);
+}
+
+.bk-sekmeler {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.bk-sekme {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--cizgi);
+  background: var(--zemin);
+  color: var(--metin);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s, color 0.14s;
+}
+
+.bk-sekme:hover {
+  border-color: var(--ana);
+}
+
+.bk-sekme.aktif {
+  border-color: var(--ana);
+  background: var(--ana);
+  color: #FFFFFF;
+}
+
+.bk-platform-panel {
+  display: none;
+}
+
+.bk-platform-panel.aktif {
+  display: block;
+}
+
+.bk-tek-satir-input {
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--cizgi);
+  background: var(--kart);
+  color: var(--metin);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bk-uzun-alan {
+  min-height: 220px !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+  font-size: 12px !important;
+}
+
+.bk-sayac-hap {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+.bk-sayac-hap.asim {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+html[data-theme="dark"] .bk-sayac-hap {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6EE7B7;
+}
+
+html[data-theme="dark"] .bk-sayac-hap.asim {
+  background: rgba(239, 68, 68, 0.2);
+  color: #FCA5A5;
 }
