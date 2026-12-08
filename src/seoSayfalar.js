@@ -1145,6 +1145,8 @@ export function sayfaIskeleti({ title, description, canonicalUrl, ogImage, ogTyp
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="Takeads-verification" content="25d0f656-5702-44e2-87df-5677a9773117">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5290089711270021"
+       crossorigin="anonymous"></script>
   <title>${safeTitle}</title>
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="description" content="${safeDesc}" />
