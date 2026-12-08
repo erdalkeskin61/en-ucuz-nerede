@@ -14,6 +14,10 @@ Allow: /urun/
 Allow: /kategori/
 Allow: /rehber
 Allow: /rehber/
+Allow: /kampanyalar
+Allow: /en/campaigns
+Allow: /fr/campagnes
+Allow: /ja/campaigns
 Allow: /karsilastir/
 Allow: /maliyet.html
 Allow: /sepet.html

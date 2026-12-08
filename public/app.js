@@ -868,9 +868,82 @@ function borsaGoster(kaydir = true) {
   vitrinYukle({ sessiz: true });
 }
 
+// 🎉 Resmî kampanya vitrini: 4 saatte bir sırayla dönen banner + manuel gezinme
+let _kampanyaDurum = null;
+let _kampanyaIndex = 0;
+
+function kampanyaKartiUygula(idx) {
+  const alan = document.getElementById('crealityKampanyaAlani');
+  if (!alan || !_kampanyaDurum?.kampanyalar?.length) return;
+  const liste = _kampanyaDurum.kampanyalar;
+  const toplam = liste.length;
+  const i = ((idx % toplam) + toplam) % toplam;
+  _kampanyaIndex = i;
+  const k = liste[i];
+  const dil = alan.dataset.kampanyaDil || BASKI_ORTAM.dil || 'tr';
+  const slotMetin = {
+    tr: `Kampanya ${i + 1}/${toplam} · 4 saatte bir güncellenir`,
+    en: `Deal ${i + 1}/${toplam} · Rotates every 4h`,
+    fr: `Offre ${i + 1}/${toplam} · Rotation toutes les 4h`,
+    ja: `特集 ${i + 1}/${toplam} · 4時間ごとに自動切替`,
+  }[dil] || `Deal ${i + 1}/${toplam}`;
+
+  alan.className = `partner-kampanya-banner pk-tip-${k.tip} pk-tema-${k.tema}`;
+  alan.dataset.kampanyaId = k.id;
+  alan.dataset.kampanyaIndex = String(i);
+  alan.setAttribute('aria-label', k.baslik);
+
+  const $id = (id) => document.getElementById(id);
+  const link = $id('pkAnaLink');
+  if (link) {
+    link.href = k.url;
+    link.setAttribute('data-afiliye-site', k.siteId);
+  }
+  const img = $id('pkGorsel');
+  if (img) {
+    img.src = k.gorsel;
+    img.alt = k.alt;
+    img.width = k.width;
+    img.height = k.height;
+  }
+  if ($id('pkSlotBilgi')) $id('pkSlotBilgi').textContent = slotMetin;
+  if ($id('pkRozet')) $id('pkRozet').textContent = k.rozet;
+  if ($id('pkBaslik')) $id('pkBaslik').textContent = k.baslik;
+  if ($id('pkAciklama')) $id('pkAciklama').textContent = k.aciklama;
+  if ($id('pkCta')) $id('pkCta').textContent = k.cta;
+}
+
+async function partnerKampanyaBaslat() {
+  const alan = document.getElementById('crealityKampanyaAlani');
+  if (!alan) return;
+  const dil = alan.dataset.kampanyaDil || BASKI_ORTAM.dil || 'tr';
+  try {
+    const res = await fetch('/api/kampanyalar?dil=' + encodeURIComponent(dil), { credentials: 'same-origin' });
+    const d = await res.json().catch(() => null);
+    if (!res.ok || !d?.ok || !Array.isArray(d.kampanyalar) || !d.kampanyalar.length) return;
+    _kampanyaDurum = d;
+    const mevcutIdx = Number(alan.dataset.kampanyaIndex);
+    const aktifSlotIdx = Math.floor(Date.now() / (4 * 3600000)) % d.kampanyalar.length;
+    _kampanyaIndex = aktifSlotIdx;
+    if (mevcutIdx !== aktifSlotIdx) {
+      kampanyaKartiUygula(aktifSlotIdx);
+    }
+
+    document.getElementById('pkOncekiBtn')?.addEventListener('click', () => kampanyaKartiUygula(_kampanyaIndex - 1));
+    document.getElementById('pkSonrakiBtn')?.addEventListener('click', () => kampanyaKartiUygula(_kampanyaIndex + 1));
+
+    const kalanMs = Math.max(15000, Math.min(4 * 3600000 + 2000, (d.sonrakiDegisimTs || (Date.now() + 4 * 3600000)) - Date.now() + 1000));
+    setTimeout(() => {
+      const yeniIdx = Math.floor(Date.now() / (4 * 3600000)) % d.kampanyalar.length;
+      kampanyaKartiUygula(yeniIdx);
+    }, kalanMs);
+  } catch { /* sunucu HTML'i zaten aktif slotta kalır */ }
+}
+
 // ⭐ Sponsorlu vitrin + doğrulanmış mağaza rozetleri (2026-11-08)
 // Ana sayfa dışındaki sayfalarda ilgili alan yoksa fonksiyon sessizce çıkar.
 document.addEventListener('DOMContentLoaded', () => {
+  partnerKampanyaBaslat();
   sponsorVitrinYukle();
   dogrulanmisMagazalariYukle();
 });

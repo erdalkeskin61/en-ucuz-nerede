@@ -78,6 +78,8 @@ import {
   GLOBAL_ANA_YOLLARI, GLOBAL_MALIYET_YOLLARI, GLOBAL_SEPET_YOLLARI, GLOBAL_SLICER_YOLLARI,
 } from './src/globalAracSayfalar.js';
 import { guvenSayfasiBul, guvenSayfaSitemapKayitlari } from './src/guvenSayfalar.js';
+import { anaSayfaKampanyaBannerHtml, kampanyaApiVerisi } from './src/kampanyalar.js';
+import { kampanyalarSayfasiHtml, kampanyalarSitemapKayitlari } from './src/kampanyalarSayfa.js';
 import {
   llmsTxtOlustur, llmsFullTxtOlustur, piyasaEndeksiSayfasiHtml, geoSitemapKayitlari,
 } from './src/geo.js';
@@ -406,6 +408,7 @@ if (config.erisimAnahtari) {
     // 📊 Ana sayfa canlı borsa vitrini: yalnızca herkese açık fiyat alanları
     // döner (token/sohbet/PID yok). Ziyaretçi anahtar girmeden piyasayı görür.
     if (req.method === 'GET' && req.path === '/api/vitrin') return next();
+    if (req.method === 'GET' && req.path === '/api/kampanyalar') return next();
     // 👥 Anonim ziyaretçi & tıklama telemetrisi (yalnızca yazma, kişisel veri yok)
     if (req.method === 'POST' && req.path === '/api/izleme') return next();
     // 🔌 Widget: harici bloglara gömülür ve ziyaretçi anahtarı olamaz.
@@ -809,8 +812,8 @@ app.get('/sitemap-:dil.xml', (req, res, next) => {
   try {
     const taban = yayinKoku(req);
     const sayfalar = dil === 'tr'
-      ? [...sitemapKayitlari(), ...rehberSitemapKayitlari(), ...blogSitemapKayitlari('tr'), ...guvenSayfaSitemapKayitlari('tr'), ...geoSitemapKayitlari('tr')]
-      : [...globalAracSitemapKayitlari(dil), ...globalEmbedSitemapKayitlari(dil), ...globalRehberSitemapKayitlari(dil), ...blogSitemapKayitlari(dil), ...globalKategoriSitemapKayitlari(dil), ...guvenSayfaSitemapKayitlari(dil), ...geoSitemapKayitlari(dil)];
+      ? [...sitemapKayitlari(), ...kampanyalarSitemapKayitlari().filter(x => x.dil === 'tr'), ...rehberSitemapKayitlari(), ...blogSitemapKayitlari('tr'), ...guvenSayfaSitemapKayitlari('tr'), ...geoSitemapKayitlari('tr')]
+      : [...globalAracSitemapKayitlari(dil), ...kampanyalarSitemapKayitlari().filter(x => x.dil === dil), ...globalEmbedSitemapKayitlari(dil), ...globalRehberSitemapKayitlari(dil), ...blogSitemapKayitlari(dil), ...globalKategoriSitemapKayitlari(dil), ...guvenSayfaSitemapKayitlari(dil), ...geoSitemapKayitlari(dil)];
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=1800');
     res.send(sitemapUrlSetXml(taban, sayfalar));
@@ -835,6 +838,7 @@ app.get('/api/admin/indexnow', adminGerekli, (req, res) => {
 function tumIndexNowYollari() {
   const ham = [
     ...sitemapKayitlari(),
+    ...kampanyalarSitemapKayitlari(),
     ...rehberSitemapKayitlari(),
     ...globalAracSitemapKayitlari(),
     ...globalEmbedSitemapKayitlari(),
@@ -1495,6 +1499,9 @@ function statikHtmlSun(req, res, next, dosyaAdi, { anaSayfa = false, borsaOdak =
     if (borsaOdak) {
       cikti = borsaSsrHazirla(cikti, tamKok);
     }
+    if (anaSayfa || borsaOdak) {
+      cikti = cikti.replace(/<section id="crealityKampanyaAlani"[\s\S]*?<\/section>/, anaSayfaKampanyaBannerHtml('tr'));
+    }
     if (canonicalEkle && tamKok) {
       cikti = cikti.replace(/content="\/og-gorsel\.png"/g, `content="${tamKok}/og-gorsel.png"`);
       if (anaSayfa) {
@@ -1633,6 +1640,23 @@ app.get([
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'private, no-cache');
   res.send(kayit.olustur(yayinKoku(req)));
+});
+
+app.get(['/kampanyalar', '/en/campaigns', '/fr/campagnes', '/ja/campaigns'], (req, res) => {
+  try {
+    const p = String(req.path || '').toLowerCase();
+    const dil = p.startsWith('/en') ? 'en' : (p.startsWith('/fr') ? 'fr' : (p.startsWith('/ja') ? 'ja' : 'tr'));
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=60');
+    res.send(kampanyalarSayfasiHtml(dil, yayinKoku(req)));
+  } catch {
+    res.status(500).type('text/plain').send('Kampanyalar sayfası yüklenemedi');
+  }
+});
+
+app.get('/api/kampanyalar', (req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=60');
+  res.json(kampanyaApiVerisi(String(req.query.dil || 'tr').toLowerCase()));
 });
 
 app.get('/sepet-paylas.html', (req, res, next) => (
