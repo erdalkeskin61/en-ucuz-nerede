@@ -938,8 +938,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const alan = document.getElementById('vitrinAlani');
   if (!alan) return;
   const qs = new URLSearchParams(window.location.search);
+  const borsaYollari = new Set(['/borsa', '/en/exchange', '/fr/bourse', '/ja/exchange']);
+  const anaYollari = new Set(['/', '/en', '/fr', '/ja']);
   const borsaOdak = document.documentElement.dataset.borsaOdak === '1'
-    || window.location.pathname === '/borsa'
+    || borsaYollari.has(window.location.pathname.replace(/\/+$/, '') || '/')
     || qs.has('borsa')
     || window.location.hash === '#borsa';
   if (borsaOdak) {
@@ -951,19 +953,20 @@ document.addEventListener('DOMContentLoaded', () => {
     alan.hidden = false;
     document.querySelectorAll('.menu a').forEach((a) => {
       const href = a.getAttribute('href');
-      if (href === '/borsa') a.classList.add('etkin');
-      else if (href === '/') a.classList.remove('etkin');
+      if (borsaYollari.has(href)) a.classList.add('etkin');
+      else if (anaYollari.has(href)) a.classList.remove('etkin');
     });
     altNavAktif('borsa');
   }
   document.getElementById('borsaPaylasBtn')?.addEventListener('click', async () => {
     const btn = document.getElementById('borsaPaylasBtn');
-    const url = `${window.location.origin}/borsa`;
+    const yol = BASKI_ORTAM.borsaYolu || '/borsa';
+    const url = `${window.location.origin}${yol}`;
+    const dil = BASKI_ORTAM.dil || 'tr';
     try {
       if (navigator.share) {
         await navigator.share({
-          title: 'Canlı Filament & 3D Yazıcı Borsası — Baskı Hesap',
-          text: 'Stokta olan en ucuz 3D filament ve yazıcı fiyatları (kargo dahil canlı takip):',
+          title: document.title || 'Canlı Filament & 3D Yazıcı Borsası — Baskı Hesap',
           url,
         });
         return;
@@ -971,7 +974,7 @@ document.addEventListener('DOMContentLoaded', () => {
       await navigator.clipboard.writeText(url);
       if (btn) {
         const eski = btn.textContent;
-        btn.textContent = '✓ Link Kopyalandı';
+        btn.textContent = dil === 'fr' ? '✓ Lien copié' : (dil === 'ja' ? '✓ コピー済み' : (dil === 'en' ? '✓ Link Copied' : '✓ Link Kopyalandı'));
         setTimeout(() => { btn.textContent = eski; }, 1800);
       }
     } catch { /* paylaşım iptal edildiyse sessiz geç */ }

@@ -75,7 +75,7 @@ import { aiModelPartnerLinkleri } from './src/afiliye.js';
 import {
   globalAracSayfasiBul, globalAracSitemapKayitlari, globalKategoriSitemapKayitlari, globalAracAlternatifHaritasi,
   globalEmbedSitemapKayitlari,
-  GLOBAL_ANA_YOLLARI, GLOBAL_MALIYET_YOLLARI, GLOBAL_SEPET_YOLLARI, GLOBAL_SLICER_YOLLARI,
+  GLOBAL_ANA_YOLLARI, GLOBAL_BORSA_YOLLARI, GLOBAL_MALIYET_YOLLARI, GLOBAL_SEPET_YOLLARI, GLOBAL_SLICER_YOLLARI,
 } from './src/globalAracSayfalar.js';
 import { guvenSayfasiBul, guvenSayfaSitemapKayitlari } from './src/guvenSayfalar.js';
 import { anaSayfaKampanyaBannerHtml, kampanyaApiVerisi } from './src/kampanyalar.js';
@@ -1543,7 +1543,10 @@ function statikHtmlSun(req, res, next, dosyaAdi, { anaSayfa = false, borsaOdak =
         } else if (borsaOdak) {
           ekAlternates = '\n  ' + [
             `<link rel="alternate" hreflang="tr" href="${tamKok}/borsa" />`,
-            `<link rel="alternate" hreflang="x-default" href="${tamKok}/borsa" />`,
+            `<link rel="alternate" hreflang="en" href="${tamKok}${GLOBAL_BORSA_YOLLARI.en}" />`,
+            `<link rel="alternate" hreflang="fr" href="${tamKok}${GLOBAL_BORSA_YOLLARI.fr}" />`,
+            `<link rel="alternate" hreflang="ja" href="${tamKok}${GLOBAL_BORSA_YOLLARI.ja}" />`,
+            `<link rel="alternate" hreflang="x-default" href="${tamKok}${GLOBAL_BORSA_YOLLARI.en}" />`,
           ].join('\n  ');
         }
         cikti = cikti.replace(
@@ -1619,6 +1622,9 @@ app.get([
   '/fr/',
   '/ja',
   '/ja/',
+  '/en/exchange',
+  '/fr/bourse',
+  '/ja/exchange',
   '/en/cost-calculator',
   '/fr/calculateur-cout',
   '/ja/cost-calculator',

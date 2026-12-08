@@ -18,7 +18,7 @@ import {
 import {
   rehberSitemapKayitlari, rehberDiziniHtml, globalRehberDiziniHtml,
 } from '../src/rehberSayfalar.js';
-import { globalKategoriSitemapKayitlari } from '../src/globalAracSayfalar.js';
+import { globalKategoriSitemapKayitlari, globalAracSitemapKayitlari, globalAnaSayfaHtml } from '../src/globalAracSayfalar.js';
 import { closeDatabase } from '../src/store.js';
 
 let gecen = 0; let toplam = 0;
@@ -184,6 +184,15 @@ console.log('\n6) 📊 Canlı Borsa (/borsa) SEO, Schema.org & /borsa-kart.html 
     && srv.includes("'@type': 'BreadcrumbList'")
     && srv.includes("'@type': 'ItemList'")
     && srv.includes("req.path === '/borsa-kart.html'"));
+
+  for (const [dil, borsaYol] of [['en', '/en/exchange'], ['fr', '/fr/bourse'], ['ja', '/ja/exchange']]) {
+    const gsm = globalAracSitemapKayitlari(dil);
+    kontrol(`${dil.toUpperCase()} sitemap, footer, robots ve SSR ${borsaYol} içerir`,
+      gsm.some(x => x.yol === borsaYol)
+      && footerHubHtml(dil).includes(`href="${borsaYol}"`)
+      && robots.includes(`Allow: ${borsaYol}`)
+      && globalAnaSayfaHtml(dil, KOK, { borsaOdak: true }).includes('data-borsa-odak="1"'));
+  }
 }
 
 try { closeDatabase(); } catch { /* kapalı */ }

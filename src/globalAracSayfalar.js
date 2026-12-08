@@ -23,9 +23,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   htmlKacis, sayfaIskeleti, dilSeciciHtml, ga4HeadSnip, temaDugmesiHtml,
-  GLOBAL_KATALOG_YOLLARI, GLOBAL_REHBER_YOLLARI, GLOBAL_SEPET_YOLLARI,
-  footerHubHtml, navYollariGetir, SEO_KATEGORILER, kategoriYoluGetir,
+  GLOBAL_KATALOG_YOLLARI, GLOBAL_REHBER_YOLLARI, GLOBAL_SEPET_YOLLARI, BORSA_YOLLARI,
+  footerHubHtml, navYollariGetir, SEO_KATEGORILER, kategoriYoluGetir, globalVitrinVerisi,
 } from './seoSayfalar.js';
+import { formatPara } from './util.js';
 import { normalizeDil, sozlukGetir } from './i18n/index.js';
 import { afiliyeLink, afiliyeAyarlari, aiModelPartnerLinkleri } from './afiliye.js';
 import { adaptersByMarket, taramaAdaptersByMarket } from './sites/index.js';
@@ -70,6 +71,14 @@ export const GLOBAL_ANA_YOLLARI = Object.freeze({
   fr: '/fr',
   ja: '/ja',
 });
+
+export const GLOBAL_BORSA_YOLLARI = Object.freeze({
+  en: BORSA_YOLLARI.en,
+  fr: BORSA_YOLLARI.fr,
+  ja: BORSA_YOLLARI.ja,
+});
+
+export const BORSA_YOL_HARITASI = BORSA_YOLLARI;
 
 export const GLOBAL_MALIYET_YOLLARI = Object.freeze({
   en: '/en/cost-calculator',
@@ -576,6 +585,7 @@ function ortakKlonSayfaHazirla(sablon, {
       </a>
       <nav class="menu">
         <a href="${htmlKacis(nav.ana)}"${aktifNav === 'karsilastir' ? ' class="etkin"' : ''}>${htmlKacis(sz.nav.karsilastir)}</a>
+        <a href="${htmlKacis(nav.borsa)}"${aktifNav === 'borsa' ? ' class="etkin"' : ''}>${htmlKacis(nav.borsaAd)}</a>
         <a href="${htmlKacis(nav.katalog)}"${aktifNav === 'katalog' ? ' class="etkin"' : ''}>${htmlKacis(sz.nav.katalog)}</a>
         <a href="${htmlKacis(nav.rehber)}"${aktifNav === 'rehber' ? ' class="etkin"' : ''}>${htmlKacis(sz.nav.rehberler)}</a>
         <a href="${htmlKacis(nav.kampanyalar)}"${aktifNav === 'kampanyalar' ? ' class="etkin"' : ''}>${htmlKacis(nav.kampanyaAd)}</a>
@@ -1871,6 +1881,7 @@ function anaBolumleriYerellestirHtml(kod, nav, cikti) {
           <p class="vitrin-alt" id="vitrinGuncelleme">${b.vitrinAlt}</p>
         </div>
         <div class="vitrin-eylemler">
+          <button type="button" class="vitrin-cip" id="borsaPaylasBtn" title="${htmlKacis(b.vitrinPaylasTitle || b.vitrinPaylas || 'Share')}">${b.vitrinPaylas || (kod === 'fr' ? 'Partager' : (kod === 'ja' ? '共有' : 'Share Exchange'))}</button>
           <a class="vitrin-cip" href="${htmlKacis(nav.katalog)}" style="text-decoration:none">${b.vitrinKatalog}</a>
           <button type="button" class="vitrin-cip" data-firsat-ac>${b.vitrinFirsat}</button>
           <button type="button" class="vitrin-yenile" id="vitrinYenile"
@@ -2187,11 +2198,53 @@ function anaBolumleriYerellestirHtml(kod, nav, cikti) {
     .replace('<button type="button" class="alt-modal-kapat" data-modal-kapat aria-label="Kapat">✕</button>', `<button type="button" class="alt-modal-kapat" data-modal-kapat aria-label="${htmlKacis(b.modalKapatAria)}">✕</button>`);
 }
 
-export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '') {
+const GLOBAL_BORSA_META = Object.freeze({
+  en: {
+    title: 'Live 3D Printer &amp; Filament Exchange — Baski Hesap Global',
+    desc: 'Live in-stock lowest 3D filament ($/kg) and 3D printer prices across US stores with shipping included.',
+    h1: 'Live Filament &amp; 3D Printer Exchange',
+    ozetPrefix: 'Live Market Summary:',
+    endeksLink: 'Price Index →',
+    stokta: 'In Stock',
+    dipRozet: 'Best Drop',
+    stokRozet: 'In Stock',
+    anaAd: 'Home',
+  },
+  fr: {
+    title: 'Bourse Filaments &amp; Imprimantes 3D en Direct — Baski Hesap',
+    desc: 'Cours en direct des filaments (€/kg) et imprimantes 3D en stock en France et UE, livraison incluse.',
+    h1: 'Bourse Filaments &amp; Imprimantes 3D',
+    ozetPrefix: 'Résumé du marché :',
+    endeksLink: 'Indice Prix →',
+    stokta: 'En stock',
+    dipRozet: 'Meilleur prix',
+    stokRozet: 'En stock',
+    anaAd: 'Accueil',
+  },
+  ja: {
+    title: 'ライブ 3Dプリンター・フィラメント相場ボード — Baski Hesap',
+    desc: '国内ストアの在庫あり最安フィラメント（¥/kg）＆3Dプリンター相場を送料込みでリアルタイム比較。',
+    h1: 'ライブ 3Dプリンター・フィラメント相場ボード',
+    ozetPrefix: 'ライブ相場サマリー:',
+    endeksLink: '価格インデックス →',
+    stokta: '在庫あり',
+    dipRozet: '最安値水準',
+    stokRozet: '在庫あり',
+    anaAd: 'ホーム',
+  },
+});
+
+export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = false } = {}) {
   const kod = ['en', 'fr', 'ja'].includes(normalizeDil(dil)) ? normalizeDil(dil) : 'en';
   const c = ANA_KOPYA[kod];
   const sz = sozlukGetir(kod);
-  const canonicalUrl = `${tabanUrl}${GLOBAL_ANA_YOLLARI[kod]}`;
+  const nav = navYollariGetir(kod);
+  const bm = GLOBAL_BORSA_META[kod];
+  const aktifYolHaritasi = borsaOdak ? BORSA_YOL_HARITASI : ANA_YOL_HARITASI;
+  const canonicalYol = borsaOdak ? GLOBAL_BORSA_YOLLARI[kod] : GLOBAL_ANA_YOLLARI[kod];
+  const canonicalUrl = `${tabanUrl}${canonicalYol}`;
+  const sayfaBaslik = borsaOdak ? bm.title : c.title;
+  const sayfaDesc = borsaOdak ? bm.desc : c.desc;
   const bolgeMagazalari = taramaAdaptersByMarket(c.market);
   const taramaMagazalari = bolgeMagazalari;
   const ortakSiteler = taramaMagazalari.map(m => ({ id: m.id, ad: m.name }));
@@ -2199,6 +2252,8 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '') {
     market: c.market,
     currency: c.currency,
     dil: kod,
+    anaYolu: nav.ana,
+    borsaYolu: nav.borsa,
     maliyetYolu: GLOBAL_MALIYET_YOLLARI[kod],
     slicerYolu: GLOBAL_SLICER_YOLLARI[kod],
     placeholders: {
@@ -2213,29 +2268,83 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '') {
 
   // 1) Dil, meta etiketleri, canonical, hreflang ve GA4
   cikti = cikti
-    .replace('<html lang="tr" data-theme="light">', `<html lang="${htmlKacis(kod)}" data-theme="light">`)
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${c.title}</title>`)
-    .replace(/<meta name="description" content="[^"]*"\s*\/>/, `<meta name="description" content="${htmlKacis(c.desc)}" />`)
+    .replace('<html lang="tr" data-theme="light">', `<html lang="${htmlKacis(kod)}" data-theme="light"${borsaOdak ? ' data-borsa-odak="1"' : ''}>`)
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${sayfaBaslik}</title>`)
+    .replace(/<meta name="description" content="[^"]*"\s*\/>/, `<meta name="description" content="${htmlKacis(sayfaDesc)}" />`)
     .replace(/<meta property="og:locale" content="[^"]*"\s*\/>/, `<meta property="og:locale" content="${htmlKacis(sz.meta.ogLocale)}" />`)
-    .replace(/<meta property="og:title" content="[^"]*"\s*\/>/, `<meta property="og:title" content="${c.title}" />`)
-    .replace(/<meta property="og:description" content="[^"]*"\s*\/>/, `<meta property="og:description" content="${htmlKacis(c.desc)}" />`)
-    .replace(/<meta name="twitter:title" content="[^"]*"\s*\/>/, `<meta name="twitter:title" content="${c.title}" />`)
-    .replace(/<meta name="twitter:description" content="[^"]*"\s*\/>/, `<meta name="twitter:description" content="${htmlKacis(c.desc)}" />`);
+    .replace(/<meta property="og:title" content="[^"]*"\s*\/>/, `<meta property="og:title" content="${sayfaBaslik}" />`)
+    .replace(/<meta property="og:description" content="[^"]*"\s*\/>/, `<meta property="og:description" content="${htmlKacis(sayfaDesc)}" />`)
+    .replace(/<meta name="twitter:title" content="[^"]*"\s*\/>/, `<meta name="twitter:title" content="${sayfaBaslik}" />`)
+    .replace(/<meta name="twitter:description" content="[^"]*"\s*\/>/, `<meta name="twitter:description" content="${htmlKacis(sayfaDesc)}" />`);
 
   if (tabanUrl) {
     cikti = cikti.replace(/content="\/og-gorsel\.png"/g, `content="${htmlKacis(tabanUrl)}/og-gorsel.png"`);
   }
   const ga4Snip = ga4HeadSnip();
+  let borsaLdScript = '';
+  let borsaVerisi = null;
+  if (borsaOdak) {
+    try {
+      borsaVerisi = globalVitrinVerisi({ limit: 48, market: c.market });
+    } catch { borsaVerisi = { urunler: [], toplam: 0 }; }
+    const tamKok = String(tabanUrl || 'https://baskihesap.tech').replace(/\/+$/, '');
+    const borsaTamUrl = `${tamKok}${GLOBAL_BORSA_YOLLARI[kod]}`;
+    const urunler = Array.isArray(borsaVerisi?.urunler) ? borsaVerisi.urunler : [];
+    const bugun = new Date().toISOString().slice(0, 10);
+    const ld = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          name: bm.h1.replace(/&amp;/g, '&'),
+          description: sayfaDesc.replace(/&amp;/g, '&'),
+          url: borsaTamUrl,
+          inLanguage: kod,
+          dateModified: bugun,
+          numberOfItems: Number(borsaVerisi?.toplam || urunler.length || 0),
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: bm.anaAd, item: `${tamKok}${nav.ana}` },
+            { '@type': 'ListItem', position: 2, name: nav.borsaAd, item: borsaTamUrl },
+          ],
+        },
+        ...(urunler.length ? [{
+          '@type': 'ItemList',
+          name: bm.h1.replace(/&amp;/g, '&'),
+          numberOfItems: urunler.length,
+          itemListElement: urunler.map((u, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            item: {
+              '@type': 'Product',
+              name: String(u.ad || ''),
+              url: String(u.url || borsaTamUrl),
+              offers: {
+                '@type': 'Offer',
+                priceCurrency: c.currency,
+                price: Number(u.fiyat || 0).toFixed(2),
+                availability: 'https://schema.org/InStock',
+                ...(u.site ? { seller: { '@type': 'Organization', name: String(u.site) } } : {}),
+              },
+            },
+          })),
+        }] : []),
+      ],
+    };
+    borsaLdScript = `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+  }
   const ekHead = [
     `<link rel="canonical" href="${htmlKacis(canonicalUrl)}" />`,
     `<meta property="og:url" content="${htmlKacis(canonicalUrl)}" />`,
-    hreflangEtiketleri(tabanUrl, ANA_YOL_HARITASI),
+    hreflangEtiketleri(tabanUrl, aktifYolHaritasi),
+    borsaLdScript,
     ga4Snip,
   ].filter(Boolean).join('\n  ');
   cikti = cikti.replace('</head>', `  ${ekHead}\n</head>`);
 
   // 2) Üst menü & bölgesel dil seçici (TR nav yerine seçili dilin rotaları)
-  const nav = navYollariGetir(kod);
   cikti = cikti.replace(
     /<header class="ustbar">[\s\S]*?<\/header>/,
     `<header class="ustbar">
@@ -2244,7 +2353,8 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '') {
         <img class="logo-gorsel" src="/logo.png" alt="${htmlKacis(sz.meta.siteAdi)}" width="36" height="30" decoding="async" />
       </a>
       <nav class="menu">
-        <a href="${htmlKacis(nav.ana)}" class="etkin">${htmlKacis(sz.nav.karsilastir)}</a>
+        <a href="${htmlKacis(nav.ana)}"${borsaOdak ? '' : ' class="etkin"'}>${htmlKacis(sz.nav.karsilastir)}</a>
+        <a href="${htmlKacis(nav.borsa)}"${borsaOdak ? ' class="etkin"' : ''}>${htmlKacis(nav.borsaAd)}</a>
         <a href="${htmlKacis(nav.katalog)}">${htmlKacis(sz.nav.katalog)}</a>
         <a href="${htmlKacis(nav.rehber)}">${htmlKacis(sz.nav.rehberler)}</a>
         <a href="${htmlKacis(nav.kampanyalar)}">${htmlKacis(nav.kampanyaAd)}</a>
@@ -2253,7 +2363,7 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '') {
         <a href="${htmlKacis(nav.slicer)}">${htmlKacis(sz.nav.eklenti)}</a>
         <a href="${htmlKacis(nav.ayarlar)}">${htmlKacis(sz.nav.alarmlar)}</a>
       </nav>
-      ${dilSeciciHtml(kod, ANA_YOL_HARITASI)}
+      ${dilSeciciHtml(kod, aktifYolHaritasi)}
       ${temaDugmesiHtml(kod)}
     </div>
   </header>`,
@@ -2265,13 +2375,14 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '') {
     fr: { baslik: 'Méthode de Calcul', etiket: 'En Direct', r1k: 'Total Réel', r1v: 'Prix − Promo + Port', r2k: 'Coût Unitaire', r2v: '€/kg · $/kg normalisés', r3k: 'Moteur STL / 3MF', r3v: 'Local · 0 o envoyé' },
     ja: { baslik: '実質価格の算出ロジック', etiket: 'ライブ確認', r1k: '実質総額', r1v: '本体 − 割引 + 送料', r2k: '単価比較', r2v: '¥/kg・¥/L 正規化', r3k: 'STL / 3MF 解析', r3v: 'ブラウザ完結 · 送信なし' },
   }[kod];
+  const heroEtiket = borsaOdak ? 'h2' : 'h1';
   cikti = cikti.replace(
     /<section class="hero">[\s\S]*?<\/section>/,
     `<section class="hero">
       <div class="hero-ic hero-ic-split">
         <div class="hero-sol">
           <span class="hero-rozet">${c.rozet}</span>
-          <h1>${c.h1}</h1>
+          <${heroEtiket}>${c.h1}</${heroEtiket}>
           <p>${c.alt}</p>
           <div class="hero-istatistik">
             <span><b id="heroSiteSayisi">${taramaMagazalari.length}</b> ${c.statMagaza}</span>
@@ -2358,6 +2469,27 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '') {
   );
 
   cikti = anaBolumleriYerellestirHtml(kod, nav, cikti);
+
+  if (borsaOdak) {
+    const urunler = Array.isArray(borsaVerisi?.urunler) ? borsaVerisi.urunler : [];
+    const ssrKartlar = urunler.map((u) => {
+      const fiyatStr = Number.isFinite(Number(u.fiyat)) ? formatPara(u.fiyat, c.currency, sz.para.yerel) : '—';
+      const href = htmlKacis(u.url || nav.borsa);
+      return `<a class="vitrin-kart" href="${href}" target="_blank" rel="noopener sponsored">`
+        + `<div class="vitrin-kart-ust"><span class="vitrin-site">${htmlKacis(u.site || '')}</span>`
+        + `<span class="vitrin-rozet">${u.dip ? bm.dipRozet : bm.stokRozet}</span></div>`
+        + `<div class="vitrin-urun">${htmlKacis(u.ad || '')}</div>`
+        + `<div class="vitrin-fiyat-satir"><strong class="vitrin-fiyat">${htmlKacis(fiyatStr)}</strong>`
+        + `<span class="vitrin-kargo">${htmlKacis(u.birimMetni || u.kargo || bm.stokta)}</span></div>`
+        + `</a>`;
+    }).join('');
+
+    cikti = cikti
+      .replace('<section id="vitrinAlani" class="vitrin" aria-labelledby="vitrinBaslik" hidden>', '<section id="vitrinAlani" class="vitrin" aria-labelledby="vitrinBaslik">')
+      .replace('<h2 id="vitrinBaslik" class="bolum-baslik">', '<h1 id="vitrinBaslik" class="bolum-baslik">')
+      .replace(new RegExp(`${ANA_BOLUM_KOPYA[kod].vitrinBaslik.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*</h2>`), `${bm.h1}\n          </h1>`)
+      .replace('<div id="vitrinGrid" class="vitrin-grid" aria-busy="false" aria-live="polite"></div>', `<div id="vitrinGrid" class="vitrin-grid" aria-busy="false" aria-live="polite">${ssrKartlar}</div>`);
+  }
 
   // 5) Gerçek app.js ortam nesnesi + dinamik UI çevirmeni
   cikti = cikti.replace(
@@ -2767,6 +2899,9 @@ export function globalAracSayfasiBul(yol) {
   for (const [dil, rYol] of Object.entries(GLOBAL_ANA_YOLLARI)) {
     if (rYol === temiz) return { dil, tur: 'ana', olustur: (tabanUrl) => globalAnaSayfaHtml(dil, tabanUrl) };
   }
+  for (const [dil, rYol] of Object.entries(GLOBAL_BORSA_YOLLARI)) {
+    if (rYol === temiz) return { dil, tur: 'borsa', olustur: (tabanUrl) => globalAnaSayfaHtml(dil, tabanUrl, { borsaOdak: true }) };
+  }
   for (const [dil, rYol] of Object.entries(GLOBAL_MALIYET_YOLLARI)) {
     if (rYol === temiz) return { dil, tur: 'maliyet', olustur: (tabanUrl) => globalMaliyetSayfasiHtml(dil, tabanUrl) };
   }
@@ -2795,6 +2930,7 @@ export const GLOBAL_AI_REHBER_YOLLARI = Object.freeze({
 /** Çok dilli alternatif haritası (TR + EN + FR + JA + x-default). */
 export function globalAracAlternatifHaritasi() {
   const ana = { ...ANA_YOL_HARITASI, 'x-default': '/' };
+  const borsa = { ...BORSA_YOL_HARITASI, 'x-default': GLOBAL_BORSA_YOLLARI.en };
   const maliyet = { ...MALIYET_YOL_HARITASI, 'x-default': GLOBAL_MALIYET_YOLLARI.en };
   const sepet = { ...SEPET_YOL_HARITASI, 'x-default': GLOBAL_SEPET_YOLLARI.en };
   const slicer = { ...SLICER_YOL_HARITASI, 'x-default': GLOBAL_SLICER_YOLLARI.en };
@@ -2808,6 +2944,10 @@ export function globalAracAlternatifHaritasi() {
     '/en': ana,
     '/fr': ana,
     '/ja': ana,
+    '/borsa': borsa,
+    '/en/exchange': borsa,
+    '/fr/bourse': borsa,
+    '/ja/exchange': borsa,
     '/maliyet.html': maliyet,
     '/en/cost-calculator': maliyet,
     '/fr/calculateur-cout': maliyet,
@@ -2851,6 +2991,7 @@ export function globalAracSitemapKayitlari(dil = null) {
   );
   const gruplar = [
     { yollar: GLOBAL_ANA_YOLLARI, oncelik: '0.95', siklik: 'daily' },
+    { yollar: GLOBAL_BORSA_YOLLARI, oncelik: '0.95', siklik: 'daily' },
     { yollar: yalnizGlobal(GLOBAL_KATALOG_YOLLARI), oncelik: '0.90', siklik: 'daily' },
     { yollar: yalnizGlobal(GLOBAL_REHBER_YOLLARI), oncelik: '0.85', siklik: 'weekly' },
     { yollar: GLOBAL_MALIYET_YOLLARI, oncelik: '0.85', siklik: 'weekly' },

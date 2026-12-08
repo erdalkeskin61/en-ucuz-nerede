@@ -7,6 +7,9 @@ Allow: /ads.txt
 Allow: /llms.txt
 Allow: /llms-full.txt
 Allow: /borsa
+Allow: /en/exchange
+Allow: /fr/bourse
+Allow: /ja/exchange
 Allow: /piyasa-endeksi
 Allow: /en/market-index
 Allow: /urunler
