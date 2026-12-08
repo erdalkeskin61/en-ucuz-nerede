@@ -135,6 +135,64 @@ const MARKA_GENEL = new Set([
   'yeni', 'orijinal', 'original',
 ]);
 
+const GENEL_CEKIRDEK = new Set([
+  'filament', 'pla', 'pla+', 'epla', 'xpla', 'hpla', 'petg', 'abs', 'tpu', 'asa',
+  'pc', 'pa', 'pa6', 'pa12', 'hips', 'pva', 'pp', 'resin', 'recine', '3d',
+]);
+
+const GENEL_NITELEYICI = new Set([
+  '1kg', '2kg', '3kg', '5kg', '10kg', '250g', '500g', '750g', '1000g', 'kg', 'gr', 'gram',
+  '1l', '500ml', '250ml', 'ml', '1.75', '1.75mm', '2.85', '2.85mm', 'mm',
+  'spool', 'makara', 'refill', 'matte', 'mat', 'silk', 'ipek', 'glossy', 'parlak',
+  'translucent', 'transparent', 'seffaf', 'high', 'speed', 'yuksek', 'hizli',
+  'rapid', 'fast', 'hf', 'hs', 'pro', 'plus', 'cf', 'gf', 'carbon', 'fiber', 'karbon',
+  'glow', 'marble', 'wood', 'ahsap', 'rainbow', 'gokkusagi', 'tough', 'hard',
+  'flexible', 'esnek', 'water', 'washable', 'standard', 'standart', 'basic', 'temel',
+  'like', '8k', '4k', '12k', '14k', '16k', '85a', '90a', '95a', '98a',
+  'yazici', 'printer', 'baski', 'renk', 'color', 'pack', 'bundle', 'set',
+]);
+
+/**
+ * Sorgu tekil bir marka/model değil, "PETG", "PLA", "Black PETG", "TPU 95A"
+ * gibi genel bir 3D malzeme/kategori araması mı?
+ *
+ * Tekil marka/model içeren aramalar ("eSun PETG", "Polymaker PLA", "Bambu Lab P1S")
+ * false döner ve mevcut tek-ürün kimlik eşleştirmesinden geçer.
+ */
+export function genelKategoriSorgusuMu(sorgu) {
+  const ham = String(sorgu || '').trim();
+  if (ham.length < 2 || /^https?:\/\//i.test(ham)) return false;
+  if (dogalDilTavsiyeMi(ham)) return false;
+
+  const kelimeler = katla(ham)
+    .replace(/[^a-z0-9.+_-]+/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .map(w => w.replace(/^[._-]+|[._-]+$/g, ''))
+    .filter(Boolean);
+  if (!kelimeler.length || kelimeler.length > 6) return false;
+
+  let cekirdekVar = false;
+  let ucdVar = false;
+  let yaziciVar = false;
+  for (const w of kelimeler) {
+    const parcalar = w.includes('-') ? w.split('-').filter(Boolean) : [w];
+    for (const p of parcalar) {
+      if (GENEL_CEKIRDEK.has(p)) {
+        if (p === '3d') ucdVar = true;
+        else cekirdekVar = true;
+      } else if (GENEL_NITELEYICI.has(p)) {
+        if (p === 'yazici' || p === 'printer') yaziciVar = true;
+      } else if (extractColors(p).length > 0) {
+        // Sadece saf renk kelimesi kabul (ör. "black petg", "siyah pla")
+      } else {
+        return false;
+      }
+    }
+  }
+  return cekirdekVar || (ucdVar && yaziciVar);
+}
+
 function katla(s) {
   return toLowerTr(String(s || ''))
     .replace(/[ıİ]/g, 'i').replace(/[şŞ]/g, 's').replace(/[ğĞ]/g, 'g')
@@ -174,6 +232,71 @@ export function aksesuarAdayMi(sorgu, adayBaslik) {
   if (parcaMi(sorgu) || AKSESUAR_REGEX.test(String(sorgu || ''))) return false;
   // Sorgu ana ürün (yazıcı/filament) ise, başlığında parça geçen aday elenir.
   return parcaMi(baslik) || AKSESUAR_REGEX.test(baslik);
+}
+
+const GENEL_GURULTU_REGEX = /\b(dryer|dry\s*box|kurutma|kurutucu|vacuum\s*bag|vakum|silica|desiccant|nem\s*alici|swatch|sample(?:\s*(?:pack|kit|spool|coil|roll))?|mini\s*spool|numune|glue|yapistirici|build\s*plate|pei\s*plate|enclosure|kabin|rack|raf|shelf|holder|tutucu|adapter|adaptor|connector|conduit|sensor|hub|ams\s*(?:lite|2\s*pro)?\s*mount)\b/i;
+const YAZICI_BUNDLE_REGEX = /\b(3d\s*printer|fdm\s*printer|resin\s*printer|sla\s*printer|lcd\s*printer|3d\s*yazici)\b/i;
+
+/**
+ * Genel malzeme/kategori aramalarında ("PETG", "PLA", "TPU") adayın
+ * alakasız parça, kurutucu, vakum poşeti veya alt-string çakışması
+ * ("Build Plate" içindeki "pla") olup olmadığını kontrol eder.
+ */
+export function genelAdayUygunMu(sorgu, adayBaslik) {
+  const baslik = String(adayBaslik || '').trim();
+  if (!baslik) return false;
+  if (aksesuarAdayMi(sorgu, baslik)) return false;
+
+  const qKat = katla(String(sorgu || ''));
+  const bKat = katla(baslik);
+
+  if (!GENEL_GURULTU_REGEX.test(qKat) && GENEL_GURULTU_REGEX.test(bKat)) return false;
+  if (!yaziciSorgusuMu(sorgu) && YAZICI_BUNDLE_REGEX.test(bKat)) return false;
+
+  // Sorgudaki anlamlı malzeme/kelimeler başlıkta kelime sınırı içinde geçmeli
+  // (ör. "PLA" araması "Build Plate" veya "Plastic" ile eşleşmesin).
+  const qTokens = qKat
+    .replace(/[^a-z0-9.+_-]+/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(t => t.length >= 2);
+  const bTokens = new Set(
+    bKat
+      .replace(/[^a-z0-9+]+/g, ' ')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean),
+  );
+
+  for (const qt of qTokens) {
+    if (qt === 'filament' || qt === 'resin' || qt === 'recine') {
+      if (!bTokens.has(qt) && !bKat.includes(qt)) return false;
+      continue;
+    }
+    if (qt === 'pla+' || qt === 'pla') {
+      const plaEsles = bTokens.has('pla') || bTokens.has('pla+')
+        || bTokens.has('epla') || bTokens.has('hpla') || bTokens.has('xpla')
+        || /\bpla(?:\+|cf|gf|matte|silk|pro)?\b/.test(bKat);
+      if (!plaEsles) return false;
+      continue;
+    }
+    const parcalar = qt.includes('-') ? qt.split('-').filter(Boolean) : [qt];
+    for (const p of parcalar) {
+      if (extractColors(p).length > 0) continue; // renk ayrıca soft-tercih/filtre olarak ele alınabilir
+      const escP = p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(`(?:^|[^a-z0-9])${escP}(?:$|[^a-z0-9])`);
+      if (!re.test(bKat)) return false;
+    }
+  }
+
+  // Eğer kullanıcı açık renk yazdıysa ("black petg"), başlıkta bambaşka bir renk geçmesin.
+  const qRenk = extractColors(String(sorgu || ''));
+  const bRenk = extractColors(baslik);
+  if (qRenk.length && bRenk.length && !qRenk.some(r => bRenk.includes(r))) {
+    return false;
+  }
+
+  return true;
 }
 
 export function kaynakEslesirMi(sorgu, aday) {

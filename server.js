@@ -12,7 +12,7 @@ import './src/httpPool.js';
 import { warmUpHosts, getDnsCacheStats } from './src/httpPool.js';
 import { config, secretProblems } from './src/config.js';
 import { SITE_KARGO_VARSAYILANLARI } from './src/kargo.js';
-import { runComparison, runComparisonByQuery } from './src/pipeline.js';
+import { runComparison, runComparisonByQuery, runBroadCategoryComparison } from './src/pipeline.js';
 import { detectSite, adapters, adaptersByMarket, taramaAdaptersByMarket, adapterById, adapterMarket, adapterCurrency, normalizeMarket } from './src/sites/index.js';
 import { parcaMi, kritikVaryantCakismasi, modelSerisiCakismasi, dominantColor, renkAyni, hatCakismasi } from './src/util.js';
 import { ulkeVeyaIstekDiliCoz } from './src/i18n/index.js';
@@ -61,7 +61,7 @@ import { baskiApiBagla } from './src/baskiApi.js';
 import { linkCoz } from './src/linkArama.js';
 import { pushDurum, pushGonder } from './src/push.js';
 import { onerileriGetir } from './src/oneriler.js';
-import { hizliKaynakUrunBul, KIRILGAN_KAYNAK_SITELER } from './src/urunArama.js';
+import { hizliKaynakUrunBul, genelKategoriSorgusuMu, KIRILGAN_KAYNAK_SITELER } from './src/urunArama.js';
 import {
   SEO_KATEGORILER, seoUrunListesi, seoUrunBul, seoUrunYedekCoz, sitemapKayitlari,
   urunSayfasiHtml, kategoriSayfasiHtml, katalogDiziniHtml, ga4HeadSnip, FOOTER_HUB_HTML,
@@ -2183,8 +2183,11 @@ function karsilastirmaCalistir(url, job, formatSonuc, { arananSorgu = null } = {
       }
     },
   };
+  const genelKategori = !url && !!etkinSorgu && genelKategoriSorgusuMu(etkinSorgu);
   const calisma = (!url && arananSorgu)
-    ? runComparisonByQuery(arananSorgu, secenekler)
+    ? (genelKategori
+      ? runBroadCategoryComparison(etkinSorgu, secenekler)
+      : runComparisonByQuery(arananSorgu, secenekler))
     : runComparison(url, secenekler);
   return calisma
     .then(result => {
@@ -2256,7 +2259,7 @@ function karsilastirmaCalistir(url, job, formatSonuc, { arananSorgu = null } = {
         && !result.ozet?.iptalEdildi
         && !(result.ozet?.taranmayanSiteSayisi > 0);
       const bulunanVar = (result.sonuclar || []).some(s => s.status === 'found' && s.product);
-      if (tamTarama && bulunanVar && kayitUrl) anlikYaz(kayitUrl, result);
+      if (tamTarama && bulunanVar && kayitUrl && !genelKategori) anlikYaz(kayitUrl, result);
       return result;
     });
 }
@@ -2448,7 +2451,10 @@ app.post('/api/compare', async (req, res) => {
       const kayitRenk = kayit?.payload?.kaynak?.color;
       return !kayitRenk || renkAyni(kayitRenk, sorguRengi);
     };
-    const sorguAnlikHam = tazeZorla ? null : sorgudanAnlikAl(arananSorgu, { maxYasMs: swrMaxYasMs });
+    const genelKategoriArama = genelKategoriSorgusuMu(arananSorgu);
+    const sorguAnlikHam = (tazeZorla || genelKategoriArama)
+      ? null
+      : sorgudanAnlikAl(arananSorgu, { maxYasMs: swrMaxYasMs });
     const anlikMarket = sorguAnlikHam?.kaynakUrl && detectSite(sorguAnlikHam.kaynakUrl)
       ? adapterMarket(detectSite(sorguAnlikHam.kaynakUrl))
       : 'tr';
@@ -2491,6 +2497,24 @@ app.post('/api/compare', async (req, res) => {
       const simdi = () => Date.now();
       const fazAyarla = (faz, not) => { job.faz = faz; job.fazNotu = not || null; };
       try {
+        if (genelKategoriArama) {
+          job.katman = 0;
+          job.site = null;
+          job.url = null;
+          job.kaynakAd = arananSorgu;
+          fazAyarla('tarama', 'Mağazalar kategoriye göre taranıyor…');
+          const result = await karsilastirmaCalistir(null, job, formatSonuc, { arananSorgu });
+          if (result?.kaynak) {
+            job.url = result.kaynak.url || null;
+            job.site = result.kaynak.site || null;
+            job.kaynakAd = result.kaynak.urun || arananSorgu;
+          }
+          job.status = 'done';
+          job.result = result;
+          fazAyarla('bitti', null);
+          return;
+        }
+
         fazAyarla('cozum', 'Ürün aranıyor…');
 
         // 🧭 Katman 0: yerel katalog/geçmiş (kırılgan olmayan mağaza varsa)

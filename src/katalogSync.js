@@ -515,28 +515,89 @@ export function sorguKelimeleri(sorgu) {
 export function katalogUrunleriAra(sorgu, opts = {}) {
   const kelimeler = sorguKelimeleri(sorgu);
   if (!kelimeler.length) return [];
-  const limit = Math.max(1, Math.min(50, Number(opts.limit) || 12));
+  const limit = Math.max(1, Math.min(800, Number(opts.limit) || 12));
   const ttl = Number.isFinite(opts.ttlMs) ? opts.ttlMs : KATALOG_TTL_MS;
   const esik = ttl > 0 ? Date.now() - ttl : 0;
 
   try {
     const db = dbBaglantisi();
-    const kosullar = kelimeler.map(() => 'temizBaslik LIKE ?');
-    const parametreler = kelimeler.map(w => '%' + w + '%');
-    let sql = `SELECT siteId, urunUrl, baslik, temizBaslik, marka, fiyat, stokta,
-                      gorselUrl, paraBirimi, kaynakTur, guncellemeTs
-               FROM katalog_urunleri WHERE guncellemeTs >= ?`;
-    if (opts.siteId) { sql += ' AND siteId = ?'; }
-    sql += ' AND ' + kosullar.join(' AND ');
-    sql += ' LIMIT 400';
-    const args = [esik];
-    if (opts.siteId) args.push(String(opts.siteId));
-    args.push(...parametreler);
-
-    const satirlar = db.prepare(sql).all(...args);
     const etkinMarket = opts.market ? normalizeMarket(opts.market) : null;
     const pazarFiltresi = (!opts.siteId && etkinMarket) ? marketSiteIds(etkinMarket) : null;
     const beklenenPara = (!opts.siteId && etkinMarket) ? PAZARLAR[etkinMarket]?.currency : null;
+    const kosullar = [];
+    const parametreler = [];
+    for (const w of kelimeler) {
+      if (opts.kelimeSiniri === true) {
+        // Tam kelime / varyant sınırı: "pla" araması "build plate", "replacement", "labs" ile dolmasın.
+        kosullar.push(`(
+          (' ' || temizBaslik || ' ') LIKE ?
+          OR (' ' || temizBaslik || ' ') LIKE ?
+          OR (' ' || temizBaslik || ' ') LIKE ?
+          OR (' ' || temizBaslik || ' ') LIKE ?
+        )`);
+        parametreler.push(`% ${w} %`, `% ${w}+%`, `% ${w}-%`, `% ${w}/%`);
+      } else {
+        kosullar.push('temizBaslik LIKE ?');
+        parametreler.push('%' + w + '%');
+      }
+    }
+    let sql = `SELECT siteId, urunUrl, baslik, temizBaslik, marka, fiyat, stokta,
+                      gorselUrl, paraBirimi, kaynakTur, guncellemeTs
+               FROM katalog_urunleri WHERE guncellemeTs >= ?`;
+    const args = [esik];
+    if (opts.siteId) {
+      sql += ' AND siteId = ?';
+      args.push(String(opts.siteId));
+    } else if (pazarFiltresi && pazarFiltresi.size > 0) {
+      const siteListesi = [...pazarFiltresi];
+      const ph = siteListesi.map(() => '?').join(',');
+      if (etkinMarket === 'tr') {
+        sql += ` AND (siteId IN (${ph}) OR paraBirimi = 'TRY')`;
+      } else {
+        sql += ` AND siteId IN (${ph})`;
+      }
+      args.push(...siteListesi);
+    } else if (pazarFiltresi && pazarFiltresi.size === 0 && etkinMarket !== 'tr') {
+      return [];
+    }
+    if (beklenenPara) {
+      sql += ' AND (paraBirimi IS NULL OR paraBirimi = ?)';
+      args.push(beklenenPara);
+    }
+    if (opts.stokta === true) {
+      sql += ' AND (stokta IS NULL OR stokta != 0)';
+    }
+    sql += ' AND ' + kosullar.join(' AND ');
+    args.push(...parametreler);
+    const perSiteLimit = Number(opts.perSiteLimit) > 0 ? Math.min(25, Math.floor(Number(opts.perSiteLimit))) : 0;
+    const sqlLimit = Math.max(400, Math.min(5000, limit * (opts.kelimeSiniri ? 25 : 15)));
+    let satirlar;
+    if (perSiteLimit > 0) {
+      const wrappedSql = `SELECT siteId, urunUrl, baslik, temizBaslik, marka, fiyat, stokta,
+                                 gorselUrl, paraBirimi, kaynakTur, guncellemeTs
+                          FROM (
+                            SELECT siteId, urunUrl, baslik, temizBaslik, marka, fiyat, stokta,
+                                   gorselUrl, paraBirimi, kaynakTur, guncellemeTs,
+                                   ROW_NUMBER() OVER (
+                                     PARTITION BY siteId
+                                     ORDER BY CASE WHEN stokta = 1 THEN 0 WHEN stokta IS NULL THEN 1 ELSE 2 END,
+                                              (fiyat IS NOT NULL AND fiyat > 0) DESC,
+                                              COALESCE(fiyat, 999999999) ASC,
+                                              guncellemeTs DESC
+                                   ) AS rn
+                            FROM (${sql})
+                          )
+                          WHERE rn <= ?
+                          LIMIT ?`;
+      satirlar = db.prepare(wrappedSql).all(...args, perSiteLimit, sqlLimit);
+    } else {
+      sql += ` ORDER BY CASE WHEN stokta = 1 THEN 0 WHEN stokta IS NULL THEN 1 ELSE 2 END,
+                        (fiyat IS NOT NULL AND fiyat > 0) DESC,
+                        guncellemeTs DESC
+               LIMIT ?`;
+      args.push(sqlLimit);
+      satirlar = db.prepare(sql).all(...args);
+    }
     const pazarSatirlari = pazarFiltresi
       ? satirlar.filter(s => (pazarFiltresi.has(s.siteId) || (!adapterById(s.siteId) && etkinMarket === 'tr'))
         && (!beklenenPara || !s.paraBirimi || s.paraBirimi === beklenenPara))
