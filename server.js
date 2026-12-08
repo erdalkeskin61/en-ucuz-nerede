@@ -1138,17 +1138,31 @@ function vitrinOgeUygunMu(k, { simdi = Date.now(), bayatEsikMs = VITRIN_BAYAT_RA
   return true;
 }
 
+function vitrinUrunTekilAnahtari(ad, kategori = '') {
+  let temiz = String(ad || '').toLocaleLowerCase('tr-TR')
+    .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
+    .replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+  if (kategori === 'yazici') {
+    temiz = temiz
+      .replace(/\b(?:3d\s*yazici|3d\s*printer|yazici|printer|recine|resin|fdm|msla|sla|lcd|yuksek\s*hizli|high\s*speed)\b/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  return temiz;
+}
+
 /** TR canlı borsa verisini radar + katalog havuzundan tekilleştirip fırsat/fiyat verisini birleştirerek toplar. */
 function trVitrinVerisiGetir({ limit = 24, kategori = null } = {}) {
   const simdi = Date.now();
-  const radarVeri = vitrinVerisi({ limit: 48, market: 'tr' });
   const katParcalar = kategori
-    ? [globalVitrinVerisi({ limit: 48, market: 'tr', kategori, markaSiniri: kategori === 'filament' ? 8 : 3, ucuzDahil: kategori === 'filament' })]
+    ? [globalVitrinVerisi({ limit: 48, market: 'tr', kategori, markaSiniri: (kategori === 'filament' || kategori === 'yazici') ? 8 : 3, ucuzDahil: kategori === 'filament' || kategori === 'yazici' })]
     : [
         globalVitrinVerisi({ limit: 48, market: 'tr', kategori: 'filament', markaSiniri: 6, ucuzDahil: true }),
-        globalVitrinVerisi({ limit: 48, market: 'tr', kategori: 'yazici', markaSiniri: 3 }),
+        globalVitrinVerisi({ limit: 48, market: 'tr', kategori: 'yazici', markaSiniri: 6, ucuzDahil: true }),
         globalVitrinVerisi({ limit: 24, market: 'tr', kategori: 'genel', markaSiniri: 2 }),
       ];
+  const radarVeri = vitrinVerisi({ limit: 48, market: 'tr' });
   const indeksByAd = new Map();
   const indeksByUrl = new Map();
   const birlesik = [];
@@ -1156,14 +1170,24 @@ function trVitrinVerisiGetir({ limit = 24, kategori = null } = {}) {
   const ekleVeyaBirlestir = (k, bayatEsikMs) => {
     if (!vitrinOgeUygunMu(k, { simdi, bayatEsikMs })) return;
     if (kategori && k.kategori !== kategori) return;
-    const anahtar = String(k.ad || '').toLowerCase().replace(/[^a-z0-9çğıöşü]+/g, ' ').trim();
+    const anahtar = vitrinUrunTekilAnahtari(k.ad, k.kategori);
     const urlAnahtar = vitrinUrlAnahtar(k.url);
     if (!anahtar) return;
     const mevcutIdx = indeksByAd.get(anahtar) ?? (urlAnahtar ? indeksByUrl.get(urlAnahtar) : undefined);
     if (mevcutIdx != null) {
       const m = birlesik[mevcutIdx];
       const yeniUcuz = Number(k.fiyat) < Number(m.fiyat);
+      const pahali = yeniUcuz ? m : k;
       const baz = yeniUcuz ? { ...k } : { ...m };
+      // Aynı ürünün farklı ad yazımlarından gelen 2. en ucuz teklif bilgisini koru/daralt
+      if (Number(pahali.fiyat) > Number(baz.fiyat) + 0.01 && (Number(pahali.fiyat) / Number(baz.fiyat)) <= 1.55) {
+        if (!(Number(baz.ikinciFiyat) > 0) || Number(pahali.fiyat) < Number(baz.ikinciFiyat)) {
+          baz.ikinciFiyat = Number(pahali.fiyat);
+          baz.ikinciSite = pahali.site || baz.ikinciSite || null;
+          baz.ikinciFark = Math.round((Number(pahali.fiyat) - Number(baz.fiyat)) * 100) / 100;
+          baz.ikinciFarkYuzde = Math.round((baz.ikinciFark / Number(pahali.fiyat)) * 100);
+        }
+      }
       // İki kaynaktan gelen en güçlü gerçek fırsat sinyallerini ve geçmiş serisini birleştir
       baz.dip = Boolean(m.dip || k.dip);
       baz.gercekFirsat = Boolean(m.gercekFirsat || k.gercekFirsat);
@@ -1220,10 +1244,9 @@ function trVitrinVerisiGetir({ limit = 24, kategori = null } = {}) {
     toplam: birlesik.length,
   });
 
-  // Borsa stüdyosu (/api/vitrin?limit=48&kategori=filament) "En Ucuz 1kg Makaralar"
-  // kartını üretirken çoklu-mağaza farkı olan pahalı modeller ucuz tek-mağaza
-  // filamentlerini (ör. Porima xPLA) havuzdan düşürmesin.
-  if (kategori === 'filament' && limit >= 36) {
+  // Borsa stüdyosu (/api/vitrin?limit=48&kategori=filament|yazici) en ucuz
+  // stoklu teklifleri çoklu-mağaza farkı olan pahalı/bundle modellere ezdirmesin.
+  if ((kategori === 'filament' || kategori === 'yazici') && limit >= 36) {
     const enUcuzlar = [...birlesik]
       .filter(k => k.stokta === true && Number(k.fiyat) > 0)
       .sort((a, b) => Number(a.fiyat) - Number(b.fiyat));
@@ -1231,16 +1254,19 @@ function trVitrinVerisiGetir({ limit = 24, kategori = null } = {}) {
     const gorulen = new Set();
     const ekle = (k) => {
       if (!k || secilen.length >= limit) return;
-      const anahtar = vitrinUrlAnahtar(k.url) || String(k.id);
+      const anahtar = vitrinUrlAnahtariOrAd(k);
       if (gorulen.has(anahtar)) return;
       gorulen.add(anahtar);
       secilen.push(k);
     };
+    const vitrinUrlAnahtariOrAd = (k) => vitrinUrlAnahtar(k.url) || String(k.id);
     for (const k of enUcuzlar.slice(0, Math.min(24, limit))) ekle(k);
     for (const k of (firsatSecim.urunler || [])) ekle(k);
     firsatSecim.urunler = secilen;
     firsatSecim.gosterilen = secilen.length;
-    firsatSecim.dagilim = { filament: secilen.length, yazici: 0, genel: 0 };
+    firsatSecim.dagilim = kategori === 'yazici'
+      ? { filament: 0, yazici: secilen.length, genel: 0 }
+      : { filament: secilen.length, yazici: 0, genel: 0 };
   }
 
   return firsatSecim;

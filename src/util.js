@@ -498,6 +498,7 @@ const AKSESUAR_KELIMELERI = [
   'ekran', 'ekrani', 'ekran modulu', 'dokunmatik ekran', 'lcd', 'modul', 'modulu',
   'kamera', 'kamerasi', 'kasa kamerasi', 'anten', 'anteni',
   'arka panel', 'yan panel', 'on kapak', 'kapagi', 'baski kafasi', 'isitma tablasi',
+  'koruma plakasi', 'montaj grubu', 'x ekseni', 'y ekseni', 'z ekseni', 'lazer modulu',
   'fpc kablo', 'fpc kablosu', 'kayisi', 'disli', 'dislisi', 'kasnagi', 'rulman', 'rulmani', 'kaplin',
   'ekstruderi', 'extruderi', 'hotendi', 'hotend kiti',
   'bltouch', 'crtouch', 'cr touch', 'sensor', 'sensoru', 'prob', 'probu', 'filament sensoru',

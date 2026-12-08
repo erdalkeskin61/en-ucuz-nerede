@@ -475,12 +475,10 @@
     }
     if (sablon === 'yazici_borsasi') {
       sonuc = stoklu.filter((u) => u.kategori === 'yazici');
-      if (siralama === 'ucuz') {
-        sonuc.sort((a, b) => etkinFiyat(a) - etkinFiyat(b));
-      } else if (siralama === 'firsat') {
+      if (siralama === 'firsat') {
         sonuc.sort((a, b) => (firsatGucu(b) - firsatGucu(a)) || (etkinFiyat(a) - etkinFiyat(b)));
       } else {
-        sonuc.sort((a, b) => (firsatGucu(b) - firsatGucu(a)) || (etkinFiyat(a) - etkinFiyat(b)));
+        sonuc.sort((a, b) => etkinFiyat(a) - etkinFiyat(b));
       }
       return sonuc;
     }
@@ -1836,14 +1834,34 @@
       if (ts > sonTarih) sonTarih = ts;
       for (const u of (v.urunler || [])) {
         if (!u || !u.url || !(Number(u.fiyat) > 0) || u.stokta === false) continue;
-        const anahtar = `${u.kategori || ''}|${String(u.ad || '').toLocaleLowerCase('tr-TR').replace(/[^a-z0-9çğıöşü]+/g, ' ').trim()}`;
+        let temizAd = String(u.ad || '')
+          .toLocaleLowerCase('tr-TR')
+          .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
+          .replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
+          .replace(/[^a-z0-9]+/g, ' ').trim();
+        if (u.kategori === 'yazici') {
+          temizAd = temizAd
+            .replace(/\b(?:3d\s*yazici|3d\s*printer|yazici|printer|recine|resin|fdm|msla|sla|lcd|yuksek\s*hizli|high\s*speed)\b/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+        }
+        const anahtar = `${u.kategori || ''}|${temizAd}`;
         const mevcut = map.get(anahtar);
         if (!mevcut) {
           map.set(anahtar, { ...u });
           continue;
         }
         const yeniUcuz = etkinFiyat(u) < etkinFiyat(mevcut);
+        const pahali = yeniUcuz ? mevcut : u;
         const birlesik = yeniUcuz ? { ...u } : { ...mevcut };
+        if (Number(pahali.fiyat) > Number(birlesik.fiyat) + 0.01 && (Number(pahali.fiyat) / Number(birlesik.fiyat)) <= 1.55) {
+          if (!(Number(birlesik.ikinciFiyat) > 0) || Number(pahali.fiyat) < Number(birlesik.ikinciFiyat)) {
+            birlesik.ikinciFiyat = Number(pahali.fiyat);
+            birlesik.ikinciSite = pahali.site || birlesik.ikinciSite || null;
+            birlesik.ikinciFark = Math.round((Number(pahali.fiyat) - Number(birlesik.fiyat)) * 100) / 100;
+            birlesik.ikinciFarkYuzde = Math.round((birlesik.ikinciFark / Number(pahali.fiyat)) * 100);
+          }
+        }
         birlesik.dip = Boolean(mevcut.dip || u.dip);
         birlesik.gercekFirsat = Boolean(mevcut.gercekFirsat || u.gercekFirsat);
         birlesik.kupon = birlesik.kupon || u.kupon || mevcut.kupon || null;
