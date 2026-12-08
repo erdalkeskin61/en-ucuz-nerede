@@ -117,6 +117,84 @@ function kobiV3Site({ id, name, hosts, base }) {
   };
 }
 
+/** Efortek e-ticaret altyapısı (`/kategori?ara=...`, `/urun/...`, `.fiyat-son`) — BigBang3D. */
+function efortekSite({ id, name, hosts, base }) {
+  return {
+    id,
+    name,
+    hosts,
+    isProductUrl(url) {
+      const p = url.pathname;
+      return p.startsWith('/urun/') && !p.startsWith('/urun/git/') && p.length > 7;
+    },
+    searchUrl(q) {
+      return `${base}/kategori?ara=${encodeURIComponent(q)}`;
+    },
+    async searchProducts(query, ctx) {
+      const r = await fetchPage(this.searchUrl(query), { site: this.id, purpose: 'arama', signal: ctx?.signal });
+      if (ctx) ctx.spend += r.requestsSpent;
+      const html = String(r.body || '');
+      const gorulen = new Map();
+      const bloklar = html.split(/<div class="col-12">\s*<div class="foto">/i).slice(1);
+      for (const b of bloklar) {
+        const linkM = b.match(/<div class="baslik[^"]*">\s*<a[^>]+href="([^"]+)"[^>]*>([\s\S]{3,220}?)<\/a>/i)
+          || b.match(/<a[^>]+href="(\/urun\/[^"]+)"[^>]*>[\s\S]{0,400}?alt="([^"]{3,220})"/i);
+        if (!linkM) continue;
+        const url = absUrl(base, linkM[1]);
+        if (!url || gorulen.has(url)) continue;
+        const title = decodeEntities(linkM[2].replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+        if (!title || title.length < 4) continue;
+        const fiyatM = b.match(/class="[^"]*indirimli-fiyat[^"]*"[^>]*>\s*([\d.,]+)\s*(?:TL|₺)/i);
+        gorulen.set(url, {
+          title,
+          url,
+          price: fiyatM ? parseNum(fiyatM[1]) : null,
+        });
+      }
+      return [...gorulen.values()].slice(0, 30);
+    },
+    async getProduct(url, ctx, opts = {}) {
+      const r = await fetchPage(url, { site: this.id, purpose: 'urun', fresh: !!opts.fresh, signal: ctx?.signal });
+      if (ctx) ctx.spend += r.requestsSpent;
+      const html = String(r.body || '');
+      const h1 = html.match(/<h1[^>]*>([\s\S]{3,220}?)<\/h1>/i)?.[1]
+        || html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']{3,200})["']/i)?.[1] || '';
+      const title = decodeEntities(h1.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+      const hamFiyat = html.match(/class="[^"]*fiyat-son[^"]*"[^>]*>[\s\S]{0,120}?([\d.,]+)\s*(?:TL|₺)/i)?.[1]
+        || html.match(/class="[^"]*indirimli-fiyat[^"]*"[^>]*>\s*([\d.,]+)\s*(?:TL|₺)/i)?.[1];
+      const sellingPrice = hamFiyat ? parseNum(hamFiyat) : (extractSelfHealingPrice(html)?.price || null);
+      if (!title || !(sellingPrice > 0)) return null;
+      const listHam = html.match(/class="[^"]*eski-fiyat[^"]*"[^>]*>\s*([\d.,]+)\s*(?:TL|₺)/i)?.[1]
+        || html.match(/<del[^>]*>\s*([\d.,]+)\s*(?:TL|₺)/i)?.[1];
+      const listPrice = listHam ? parseNum(listHam) : null;
+      const temiz = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ');
+      const inStock = /class="[^"]*sepete-ekle-detay|>\s*Sepete Ekle\s*<\/a>/i.test(temiz)
+        && !/Gelince Haber Ver|Stokta Yok|Tükendi|Temin Edilemiyor/i.test(temiz);
+      const image = absUrl(base, html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1] || extractSelfHealingImage(html) || '') || null;
+      const markaHam = html.match(/Marka:\s*<\/span>\s*<span[^>]*>\s*<a[^>]*>([^<]{2,60})<\/a>/i)?.[1];
+      const brand = markaHam ? decodeEntities(markaHam).trim() : (extractSelfHealingBrand(html) || null);
+      return {
+        site: this.id,
+        siteName: this.name,
+        url,
+        title,
+        brand,
+        modelCode: null,
+        barcode: null,
+        color: dominantColor(title),
+        listPrice: listPrice && listPrice > sellingPrice ? listPrice : null,
+        sellingPrice,
+        currency: 'TRY',
+        inStock,
+        seller: null,
+        image,
+        campaigns: [],
+        shipping: kargoCikar(html, this.id),
+      };
+    },
+  };
+}
+
 export const yeniSiteler2 = [
   // ---- Yeni Eklenen Siteler (2026-10-26) ----
   ticimaxSite({
@@ -560,4 +638,23 @@ export const yeniSiteler2 = [
       };
     },
   },
+  // ---- Kullanıcı isteğiyle eklenen mağazalar (2026-12-08) ----
+  ticimaxSite({
+    id: '3dhocasi', name: '3D Hocası',
+    hosts: ['3dhocasi.com', 'www.3dhocasi.com'], base: 'https://www.3dhocasi.com',
+    aramaYolu: '/Arama?kelime=',
+  }),
+  shopifySite({
+    id: 'filamenteria', name: 'Filamenteria',
+    hosts: ['filamenteria.com', 'www.filamenteria.com'], base: 'https://www.filamenteria.com',
+  }),
+  efortekSite({
+    id: 'bigbang3d', name: 'BigBang3D',
+    hosts: ['bigbang3d.com', 'www.bigbang3d.com'], base: 'https://www.bigbang3d.com',
+  }),
+  tsoftSite({
+    id: 'robottr', name: 'RobotTR',
+    hosts: ['robottr.com.tr', 'www.robottr.com.tr'], base: 'https://www.robottr.com.tr',
+    tema: 'url',
+  }),
 ];

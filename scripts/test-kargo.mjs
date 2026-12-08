@@ -69,6 +69,11 @@ const BEKLENEN = {
   porima3d: { fee: 300, freeOver: 1500 },
   '3dteknomarket': { fee: 100, freeOver: 1500 },
   matersan: { fee: 159.99, freeOver: 2000 },
+  // 2026-12-08 kullanıcı bildirimi
+  '3dhocasi': { fee: 110, freeOver: 2500 },
+  filamenteria: { fee: 100, freeOver: 2000 },
+  bigbang3d: { fee: 149, freeOver: 2000 },
+  robottr: { fee: 120, freeOver: 2000 },
 };
 for (const [site, b] of Object.entries(BEKLENEN)) {
   const k = SITE_KARGO_VARSAYILANLARI[site];

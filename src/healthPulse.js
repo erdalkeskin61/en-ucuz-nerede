@@ -80,6 +80,8 @@ export function sorguGrubu(siteId) {
     'kirpilab', '3dteknobiz', 'makerpazar', 'efilament', 'zzrobot3d', 'sermenkreatif', 'metatechtr', 'rfturkiye',
     // 2026-11-29: Yeni eklenen Türkiye mağazaları
     'turbexa3d', 'robomil', '3dream', 'flexis3d', 'hobimekatronik', 'filetto3d', '3eksen', 'bilgitoptan', 'egcteknoloji', 'polimer3d', 'bizimhangar',
+    // 2026-12-08: Kullanıcı isteğiyle eklenen mağazalar
+    '3dhocasi', 'filamenteria', 'bigbang3d', 'robottr',
     // 2026-11-23: Global (US / FR / EU / JP) 3D yazıcı & filament mağazaları
     ...GLOBAL_MAGAZA_TANIMLARI.map(m => m.id),
     'creality_us', 'creality_fr', 'creality_eu', 'creality_jp',

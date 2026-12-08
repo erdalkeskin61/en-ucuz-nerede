@@ -421,6 +421,31 @@ export const SITE_KARGO_VARSAYILANLARI = {
     applies: true,
     note: 'Kargo 159,99 TL · 2.000 TL ve üzeri ücretsiz',
   },
+  // ---- 2026-12-08 (kullanıcı bildirimi) ----
+  '3dhocasi': {
+    fee: 110,
+    freeOver: 2500,
+    applies: true,
+    note: 'Kargo 110 TL · 2.500 TL ve üzeri ücretsiz',
+  },
+  'filamenteria': {
+    fee: 100,
+    freeOver: 2000,
+    applies: true,
+    note: 'Kargo 100 TL · 2.000 TL ve üzeri ücretsiz',
+  },
+  'bigbang3d': {
+    fee: 149,
+    freeOver: 2000,
+    applies: true,
+    note: 'Kargo 149 TL · 2.000 TL ve üzeri ücretsiz',
+  },
+  'robottr': {
+    fee: 120,
+    freeOver: 2000,
+    applies: true,
+    note: 'Kargo 120 TL · 2.000 TL ve üzeri ücretsiz',
+  },
 };
 
 /**
