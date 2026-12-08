@@ -1,9 +1,9 @@
 /**
- * 🎉 Resmî Marka Kampanyaları & 4 Saatlik Otomatik Ana Sayfa Rotasyonu — 2026-12-08
+ * 🎉 Resmî Marka Kampanyaları & 4 Saatlik Otomatik Ülke Bazlı Rotasyon — 2026-12-08
  *
- * Tüm banner görselleri `/public` altında yerel barındırılır; orijinal görsel
- * oldukları gibi (ek yapay metin/çeviri olmadan) gösterilir ve her giden
- * bağlantı `rel="noopener sponsored nofollow"` + `data-afiliye-site` taşır.
+ * Her ülke/dil (`tr`, `en`, `fr`, `ja`) yalnızca kendi pazarına uygun
+ * kampanyaları görür. Tüm görseller `/public` altında yerel barındırılır ve
+ * her giden bağlantı `rel="noopener sponsored nofollow"` + `data-afiliye-site` taşır.
  */
 
 export const KAMPANYA_ROTASYON_MS = 4 * 60 * 60 * 1000;
@@ -15,6 +15,7 @@ export const KAMPANYALAR = Object.freeze([
     marka: 'Longer',
     siteId: 'longer_us',
     bolge: 'Global',
+    diller: ['tr', 'en', 'fr', 'ja'],
     tip: 'wide',
     gorsel: '/kampanyalar/longer-christmas.jpg',
     width: 1024,
@@ -28,6 +29,7 @@ export const KAMPANYALAR = Object.freeze([
     marka: 'Creality',
     siteId: 'creality',
     bolge: 'AU / Global',
+    diller: ['tr', 'en'],
     tip: 'wide',
     gorsel: '/kampanyalar/creality-k3-preorder.jpg',
     width: 800,
@@ -40,7 +42,8 @@ export const KAMPANYALAR = Object.freeze([
     sira: 3,
     marka: 'ELEGOO',
     siteId: 'elegoo_us',
-    bolge: 'US / Global',
+    bolge: 'US',
+    diller: ['en'],
     tip: 'strip',
     gorsel: '/kampanyalar/elegoo-en-us-728.png',
     width: 728,
@@ -54,6 +57,7 @@ export const KAMPANYALAR = Object.freeze([
     marka: 'ELEGOO',
     siteId: 'elegoo_eu',
     bolge: 'FR',
+    diller: ['fr'],
     tip: 'strip',
     gorsel: '/kampanyalar/elegoo-fr-728.png',
     width: 728,
@@ -67,6 +71,7 @@ export const KAMPANYALAR = Object.freeze([
     marka: 'ELEGOO',
     siteId: 'elegoo_eu',
     bolge: 'EU',
+    diller: ['tr', 'en'],
     tip: 'strip',
     gorsel: '/kampanyalar/elegoo-eu-728.png',
     width: 728,
@@ -80,6 +85,7 @@ export const KAMPANYALAR = Object.freeze([
     marka: 'ELEGOO',
     siteId: 'elegoo_jp',
     bolge: 'JP',
+    diller: ['ja'],
     tip: 'strip',
     gorsel: '/kampanyalar/elegoo-jp-728.png',
     width: 728,
@@ -93,6 +99,7 @@ export const KAMPANYALAR = Object.freeze([
     marka: 'ELEGOO',
     siteId: 'elegoo_us',
     bolge: 'Global',
+    diller: ['tr', 'en'],
     tip: 'compact',
     gorsel: '/kampanyalar/elegoo-180.png',
     width: 180,
@@ -106,6 +113,7 @@ export const KAMPANYALAR = Object.freeze([
     marka: 'Creality',
     siteId: 'creality',
     bolge: 'Global',
+    diller: ['tr', 'en', 'fr', 'ja'],
     tip: 'wide',
     gorsel: '/creality-kampanya.jpg',
     width: 800,
@@ -124,12 +132,19 @@ function esc(s) {
     .replace(/'/g, '&#39;');
 }
 
+/** Verilen ülke/dil (`tr`, `en`, `fr`, `ja`) için geçerli kampanyaları döndürür. */
+export function kampanyalarDilIcin(dil = 'tr') {
+  const kod = ['tr', 'en', 'fr', 'ja'].includes(dil) ? dil : 'tr';
+  const secilen = KAMPANYALAR.filter((k) => !Array.isArray(k.diller) || k.diller.includes(kod));
+  return secilen.length ? secilen : KAMPANYALAR;
+}
+
 /**
- * Verilen zaman damgası için aktif 4 saatlik kampanya slotunu döndürür.
- * Sırayla 1 → 8 → 1 döner (arka planda sessiz rotasyon).
+ * Verilen ülke/dil ve zaman damgası için aktif 4 saatlik kampanya slotunu döndürür.
  */
-export function aktifKampanyaSloti(ts = Date.now(), offset = 0) {
-  const toplam = KAMPANYALAR.length;
+export function aktifKampanyaSloti(ts = Date.now(), dil = 'tr', offset = 0) {
+  const liste = kampanyalarDilIcin(dil);
+  const toplam = liste.length;
   const hamSlot = Math.floor(Number(ts || Date.now()) / KAMPANYA_ROTASYON_MS);
   const index = (((hamSlot + (Number(offset) || 0)) % toplam) + toplam) % toplam;
   const sonrakiDegisimTs = (hamSlot + 1) * KAMPANYA_ROTASYON_MS;
@@ -140,17 +155,17 @@ export function aktifKampanyaSloti(ts = Date.now(), offset = 0) {
     toplam,
     sonrakiDegisimTs,
     kalanMs,
-    kampanya: KAMPANYALAR[index],
+    kampanya: liste[index],
   };
 }
 
 /**
  * Ana sayfa (`/`, `/borsa`, `/en`, `/fr`, `/ja`) üzerindeki 4 saatte bir sessizce
- * dönen `#crealityKampanyaAlani` orijinal banner HTML bloğunu üretir.
+ * o ülkenin kampanyaları arasında dönen `#crealityKampanyaAlani` HTML bloğunu üretir.
  */
 export function anaSayfaKampanyaBannerHtml(dil = 'tr', ts = Date.now()) {
   const kod = ['tr', 'en', 'fr', 'ja'].includes(dil) ? dil : 'tr';
-  const { index, kampanya: k } = aktifKampanyaSloti(ts);
+  const { index, kampanya: k } = aktifKampanyaSloti(ts, kod);
 
   return `<section id="crealityKampanyaAlani"
          class="partner-kampanya-banner pk-tip-${esc(k.tip)}"
@@ -173,16 +188,19 @@ export function anaSayfaKampanyaBannerHtml(dil = 'tr', ts = Date.now()) {
     </section>`;
 }
 
-/** İstemci/API için hafif kampanya rotasyon verisi döndürür. */
-export function kampanyaApiVerisi(_dil = 'tr', ts = Date.now()) {
-  const s = aktifKampanyaSloti(ts);
+/** İstemci/API için seçili ülkeye özel kampanya rotasyon verisi döndürür. */
+export function kampanyaApiVerisi(dil = 'tr', ts = Date.now()) {
+  const kod = ['tr', 'en', 'fr', 'ja'].includes(dil) ? dil : 'tr';
+  const liste = kampanyalarDilIcin(kod);
+  const s = aktifKampanyaSloti(ts, kod);
   return {
     ok: true,
+    dil: kod,
     rotasyonSaat: 4,
     aktifIndex: s.index,
     toplam: s.toplam,
     sonrakiDegisimTs: s.sonrakiDegisimTs,
-    kampanyalar: KAMPANYALAR.map((k) => ({
+    kampanyalar: liste.map((k) => ({
       id: k.id,
       sira: k.sira,
       marka: k.marka,

@@ -901,8 +901,9 @@ function kampanyaKartiUygula(idx) {
 async function partnerKampanyaBaslat() {
   const alan = document.getElementById('crealityKampanyaAlani');
   if (!alan) return;
+  const dil = alan.dataset.kampanyaDil || BASKI_ORTAM.dil || 'tr';
   try {
-    const res = await fetch('/api/kampanyalar', { credentials: 'same-origin' });
+    const res = await fetch('/api/kampanyalar?dil=' + encodeURIComponent(dil), { credentials: 'same-origin' });
     const d = await res.json().catch(() => null);
     if (!res.ok || !d?.ok || !Array.isArray(d.kampanyalar) || !d.kampanyalar.length) return;
     _kampanyaDurum = d;

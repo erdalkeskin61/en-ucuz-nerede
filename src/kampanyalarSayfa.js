@@ -2,7 +2,7 @@
  * 🎉 /kampanyalar (ve /en/campaigns, /fr/campagnes, /ja/campaigns)
  * Resmî Marka Kampanyaları Sayfası — 2026-12-08
  */
-import { KAMPANYALAR } from './kampanyalar.js';
+import { kampanyalarDilIcin } from './kampanyalar.js';
 import { sayfaIskeleti, htmlKacis } from './seoSayfalar.js';
 import { PARTNER_KUPONLARI, afiliyeLink } from './afiliye.js';
 
@@ -107,10 +107,11 @@ export function kampanyalarSayfasiHtml(dil = 'tr', tabanUrl = '') {
   const yol = KAMPANYA_YOLLARI[kod];
   const canonicalUrl = `${tamKok}${yol}`;
 
-  const markalar = [...new Set(KAMPANYALAR.map((k) => k.marka))];
-  const genisler = KAMPANYALAR.filter((k) => k.tip === 'wide');
-  const seritler = KAMPANYALAR.filter((k) => k.tip === 'strip');
-  const kompaktlar = KAMPANYALAR.filter((k) => k.tip === 'compact');
+  const liste = kampanyalarDilIcin(kod);
+  const markalar = [...new Set(liste.map((k) => k.marka))];
+  const genisler = liste.filter((k) => k.tip === 'wide');
+  const seritler = liste.filter((k) => k.tip === 'strip');
+  const kompaktlar = liste.filter((k) => k.tip === 'compact');
 
   const polyKupon = PARTNER_KUPONLARI.polymaker_us;
   const polyUrl = afiliyeLink('polymaker_us', 'https://shop.polymaker.com/') || 'https://shop.polymaker.com/ERDALKESKIN';
@@ -128,7 +129,7 @@ export function kampanyalarSayfasiHtml(dil = 'tr', tabanUrl = '') {
       '@context': 'https://schema.org',
       '@type': 'ItemList',
       name: c.h1,
-      itemListElement: KAMPANYALAR.map((k, idx) => ({
+      itemListElement: liste.map((k, idx) => ({
         '@type': 'ListItem',
         position: idx + 1,
         name: k.alt,
