@@ -31,6 +31,8 @@ const KOPYA = Object.freeze({
     polyGit: 'shop.polymaker.com ↗',
     seffafNot: 'Bağlantılar resmî iş ortaklığı referansı içerebilir; ek maliyet yüklemez ve fiyat karşılaştırma sıralamasını değiştirmez.',
     anaSayfaBtn: '← Ana Sayfaya Dön',
+    bosBaslik: 'Şu anda Türkiye için aktif kampanya bulunmuyor',
+    bosAciklama: 'Türkiye (TR) bölgesine ait aktif resmî marka kampanyası şu an tanımlı değil. Eklendiğinde burada görüntülenecektir.',
   },
   en: {
     title: 'Campaigns — Official 3D Printer & Filament Deals | Baskı Hesap',
@@ -48,14 +50,16 @@ const KOPYA = Object.freeze({
     polyGit: 'shop.polymaker.com ↗',
     seffafNot: 'Links may contain official partner referral parameters at zero extra cost to you.',
     anaSayfaBtn: '← Back to Home',
+    bosBaslik: 'No active campaigns right now',
+    bosAciklama: 'There are no active brand campaigns for this region at the moment.',
   },
   fr: {
     title: 'Promotions — Offres Officielles Impression 3D | Baskı Hesap',
-    desc: 'Campagnes officielles et codes promo de Creality, ELEGOO, Longer et Polymaker.',
+    desc: 'Campagnes officielles et codes promo pour la France.',
     anaSayfa: 'Accueil',
     sayfaAdi: 'Promotions',
     h1: 'Promotions',
-    alt: 'Campagnes officielles de Creality, ELEGOO, Longer et Polymaker.',
+    alt: 'Campagnes officielles pour la région France.',
     filtreHepsi: 'Tout',
     polyRozet: '🎁 -15 % 1re Commande · Code : ERDALKESKIN',
     polyBaslik: 'Polymaker (shop.polymaker.com)',
@@ -65,14 +69,16 @@ const KOPYA = Object.freeze({
     polyGit: 'shop.polymaker.com ↗',
     seffafNot: 'Les liens peuvent contenir un paramètre partenaire officiel sans aucun surcoût.',
     anaSayfaBtn: '← Retour à l’accueil',
+    bosBaslik: 'Aucune campagne active pour le moment',
+    bosAciklama: 'Aucune campagne de marque active n’est disponible pour cette région actuellement.',
   },
   ja: {
     title: 'キャンペーン一覧 — 3Dプリンター＆フィラメント公式オファー | Baskı Hesap',
-    desc: 'Creality・ELEGOO・Longer・Polymaker 公式ストアのセール・クーポン情報。',
+    desc: '日本向けの3Dプリンター＆フィラメント公式キャンペーン情報。',
     anaSayfa: 'ホーム',
     sayfaAdi: 'キャンペーン',
     h1: 'キャンペーン一覧',
-    alt: 'Creality・ELEGOO・Longer・Polymaker の公式キャンペーン。',
+    alt: '日本地域向けの公式キャンペーン。',
     filtreHepsi: 'すべて',
     polyRozet: '🎁 初回注文15%OFF · コード: ERDALKESKIN',
     polyBaslik: 'Polymaker (shop.polymaker.com)',
@@ -82,6 +88,8 @@ const KOPYA = Object.freeze({
     polyGit: 'shop.polymaker.com ↗',
     seffafNot: 'リンクには公式パートナーパラメータが含まれる場合がありますが、追加費用はありません。',
     anaSayfaBtn: '← トップへ戻る',
+    bosBaslik: '現在開催中のキャンペーンはありません',
+    bosAciklama: '現在この地域向けのアクティブな公式キャンペーンはありません。',
   },
 });
 
@@ -206,27 +214,32 @@ export function kampanyalarSayfasiHtml(dil = 'tr', tabanUrl = '') {
       <div class="kp-hero-ust">
         <div>
           <h1>${htmlKacis(c.h1)}</h1>
-          <p class="kp-hero-alt">${htmlKacis(c.alt)}</p>
+          <p class="kp-hero-alt">${htmlKacis(liste.length ? c.alt : c.bosAciklama)}</p>
         </div>
-        <div class="kp-filtre-bar" role="group" aria-label="${htmlKacis(c.filtreHepsi)}">
+        ${markalar.length > 1 ? `<div class="kp-filtre-bar" role="group" aria-label="${htmlKacis(c.filtreHepsi)}">
           <button type="button" class="kp-filtre-btn aktif" data-kp-filtre="hepsi">${htmlKacis(c.filtreHepsi)}</button>
           ${markalar.map((m) => `<button type="button" class="kp-filtre-btn" data-kp-filtre="${htmlKacis(m)}">${htmlKacis(m)}</button>`).join('')}
-        </div>
+        </div>` : ''}
       </div>
     </section>
 
-    <section class="kp-bolum" aria-label="${htmlKacis(c.sayfaAdi)}">
+    ${!liste.length ? `<section class="kp-bos-durum" aria-live="polite">
+      <h2>${htmlKacis(c.bosBaslik)}</h2>
+      <p>${htmlKacis(c.bosAciklama)}</p>
+      <a class="kp-cta" href="${htmlKacis(anaYol)}">${htmlKacis(c.anaSayfaBtn)}</a>
+    </section>` : `
+    ${genisler.length ? `<section class="kp-bolum" aria-label="${htmlKacis(c.sayfaAdi)}">
       <div class="kp-izgara">
         ${genisHtml}
       </div>
-    </section>
+    </section>` : ''}
 
-    <section class="kp-serit-bolum" id="kpSeritBolum" aria-label="ELEGOO">
+    ${(seritler.length + kompaktlar.length) ? `<section class="kp-serit-bolum" id="kpSeritBolum" aria-label="ELEGOO">
       <div class="kp-serit-liste">
         ${seritHtml}
         ${kompaktHtml}
       </div>
-    </section>
+    </section>` : ''}
 
     <section class="kp-poly-kart" aria-label="Polymaker ERDALKESKIN">
       <div class="kp-poly-sol">
@@ -273,7 +286,7 @@ export function kampanyalarSayfasiHtml(dil = 'tr', tabanUrl = '') {
           });
         }
       })();
-    </script>
+    </script>`}
   `;
 
   return sayfaIskeleti({

@@ -5653,6 +5653,16 @@ html[data-theme="dark"] .sponsor-hero-banner {
 }
 .kp-seffaf-not a { color: var(--ana); font-weight: 700; text-decoration: none; }
 .kp-seffaf-not a:hover { text-decoration: underline; }
+.kp-bos-durum {
+  background: var(--kart);
+  border: 1px solid var(--cizgi);
+  border-radius: 14px;
+  padding: 28px 24px;
+  margin-top: 12px;
+  text-align: center;
+}
+.kp-bos-durum h2 { margin: 0 0 8px; font-size: 18px; color: var(--metin); }
+.kp-bos-durum p { margin: 0 0 18px; font-size: 14px; color: var(--gri-metin); }
 html[data-theme="dark"] .sponsor-gorsel-sar {
   background: #fff;
   border-color: var(--cizgi);

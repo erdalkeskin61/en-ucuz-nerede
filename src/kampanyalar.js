@@ -14,8 +14,8 @@ export const KAMPANYALAR = Object.freeze([
     sira: 1,
     marka: 'Longer',
     siteId: 'longer_us',
-    bolge: 'Global',
-    diller: ['tr', 'en', 'fr', 'ja'],
+    bolge: 'Global / EN',
+    diller: ['en'],
     tip: 'wide',
     gorsel: '/kampanyalar/longer-christmas.jpg',
     width: 1024,
@@ -28,8 +28,8 @@ export const KAMPANYALAR = Object.freeze([
     sira: 2,
     marka: 'Creality',
     siteId: 'creality',
-    bolge: 'AU / Global',
-    diller: ['tr', 'en'],
+    bolge: 'AU / EN',
+    diller: ['en'],
     tip: 'wide',
     gorsel: '/kampanyalar/creality-k3-preorder.jpg',
     width: 800,
@@ -71,7 +71,7 @@ export const KAMPANYALAR = Object.freeze([
     marka: 'ELEGOO',
     siteId: 'elegoo_eu',
     bolge: 'EU',
-    diller: ['tr', 'en'],
+    diller: ['en'],
     tip: 'strip',
     gorsel: '/kampanyalar/elegoo-eu-728.png',
     width: 728,
@@ -98,8 +98,8 @@ export const KAMPANYALAR = Object.freeze([
     sira: 7,
     marka: 'ELEGOO',
     siteId: 'elegoo_us',
-    bolge: 'Global',
-    diller: ['tr', 'en'],
+    bolge: 'Global / EN',
+    diller: ['en'],
     tip: 'compact',
     gorsel: '/kampanyalar/elegoo-180.png',
     width: 180,
@@ -112,8 +112,8 @@ export const KAMPANYALAR = Object.freeze([
     sira: 8,
     marka: 'Creality',
     siteId: 'creality',
-    bolge: 'Global',
-    diller: ['tr', 'en', 'fr', 'ja'],
+    bolge: 'Global / EN',
+    diller: ['en'],
     tip: 'wide',
     gorsel: '/creality-kampanya.jpg',
     width: 800,
@@ -132,19 +132,20 @@ function esc(s) {
     .replace(/'/g, '&#39;');
 }
 
-/** Verilen ülke/dil (`tr`, `en`, `fr`, `ja`) için geçerli kampanyaları döndürür. */
+/** Verilen ülke/dil (`tr`, `en`, `fr`, `ja`) için geçerli kampanyaları döndürür. Ülkede kampanya yoksa boş dizi döner. */
 export function kampanyalarDilIcin(dil = 'tr') {
   const kod = ['tr', 'en', 'fr', 'ja'].includes(dil) ? dil : 'tr';
-  const secilen = KAMPANYALAR.filter((k) => !Array.isArray(k.diller) || k.diller.includes(kod));
-  return secilen.length ? secilen : KAMPANYALAR;
+  return KAMPANYALAR.filter((k) => Array.isArray(k.diller) && k.diller.includes(kod));
 }
 
 /**
  * Verilen ülke/dil ve zaman damgası için aktif 4 saatlik kampanya slotunu döndürür.
+ * İlgili ülkede kampanya yoksa `null` döner.
  */
 export function aktifKampanyaSloti(ts = Date.now(), dil = 'tr', offset = 0) {
   const liste = kampanyalarDilIcin(dil);
   const toplam = liste.length;
+  if (!toplam) return null;
   const hamSlot = Math.floor(Number(ts || Date.now()) / KAMPANYA_ROTASYON_MS);
   const index = (((hamSlot + (Number(offset) || 0)) % toplam) + toplam) % toplam;
   const sonrakiDegisimTs = (hamSlot + 1) * KAMPANYA_ROTASYON_MS;
@@ -162,10 +163,13 @@ export function aktifKampanyaSloti(ts = Date.now(), dil = 'tr', offset = 0) {
 /**
  * Ana sayfa (`/`, `/borsa`, `/en`, `/fr`, `/ja`) üzerindeki 4 saatte bir sessizce
  * o ülkenin kampanyaları arasında dönen `#crealityKampanyaAlani` HTML bloğunu üretir.
+ * İlgili ülkede aktif kampanya yoksa boş string (`''`) döndürür.
  */
 export function anaSayfaKampanyaBannerHtml(dil = 'tr', ts = Date.now()) {
   const kod = ['tr', 'en', 'fr', 'ja'].includes(dil) ? dil : 'tr';
-  const { index, kampanya: k } = aktifKampanyaSloti(ts, kod);
+  const slotBilgi = aktifKampanyaSloti(ts, kod);
+  if (!slotBilgi) return '';
+  const { index, kampanya: k } = slotBilgi;
 
   return `<section id="crealityKampanyaAlani"
          class="partner-kampanya-banner pk-tip-${esc(k.tip)}"
@@ -193,13 +197,14 @@ export function kampanyaApiVerisi(dil = 'tr', ts = Date.now()) {
   const kod = ['tr', 'en', 'fr', 'ja'].includes(dil) ? dil : 'tr';
   const liste = kampanyalarDilIcin(kod);
   const s = aktifKampanyaSloti(ts, kod);
+  const sonrakiDegisimTs = s?.sonrakiDegisimTs || (Math.floor(Date.now() / KAMPANYA_ROTASYON_MS) + 1) * KAMPANYA_ROTASYON_MS;
   return {
     ok: true,
     dil: kod,
     rotasyonSaat: 4,
-    aktifIndex: s.index,
-    toplam: s.toplam,
-    sonrakiDegisimTs: s.sonrakiDegisimTs,
+    aktifIndex: s ? s.index : -1,
+    toplam: liste.length,
+    sonrakiDegisimTs,
     kampanyalar: liste.map((k) => ({
       id: k.id,
       sira: k.sira,

@@ -36,14 +36,21 @@ test('8 kampanya ve yerel görsel dosyalarının tamamı mevcut', () => {
   }
 });
 
-test('4 saatte bir her dil kendi kampanyaları arasında sırayla döner', () => {
+test('4 saatte bir her ülke yalnızca kendi kampanyaları arasında sırayla döner (TR kampanyasızsa null)', () => {
   const baz = 1700000000000 - (1700000000000 % KAMPANYA_ROTASYON_MS);
-  for (const dil of ['tr', 'en', 'fr', 'ja']) {
+  assert.equal(kampanyalarDilIcin('tr').length, 0, 'TR için tanımlı kampanya yokken boş dizi dönmeli');
+  assert.equal(aktifKampanyaSloti(baz, 'tr'), null, 'TR kampanyasızken aktif slot null dönmeli');
+
+  assert.equal(kampanyalarDilIcin('en').length, 6, 'EN için 6 İngilizce kampanya olmalı');
+  assert.deepEqual(kampanyalarDilIcin('fr').map((k) => k.id), ['elegoo-fr-728']);
+  assert.deepEqual(kampanyalarDilIcin('ja').map((k) => k.id), ['elegoo-jp-728']);
+
+  for (const dil of ['en', 'fr', 'ja']) {
     const liste = kampanyalarDilIcin(dil);
-    assert.ok(liste.length >= 3, `${dil}: en az 3 kampanya olmalı`);
     const gorulen = new Set();
     for (let i = 0; i < liste.length; i++) {
       const s = aktifKampanyaSloti(baz + i * KAMPANYA_ROTASYON_MS, dil);
+      assert.ok(s && s.kampanya, `${dil}: slot dönmeli`);
       gorulen.add(s.kampanya.id);
       assert.ok(liste.some((k) => k.id === s.kampanya.id), `${dil}: yabancı kampanya döndü (${s.kampanya.id})`);
     }
@@ -53,8 +60,14 @@ test('4 saatte bir her dil kendi kampanyaları arasında sırayla döner', () =>
   }
 });
 
-test('Ana sayfa banner HTML yalnızca temiz orijinal görseli gösterir ve ülkeye göre filtreler', () => {
-  for (const dil of ['tr', 'en', 'fr', 'ja']) {
+test('Ana sayfa banner HTML TR kampanyasızken boş döner; diğer ülkelerde yalnızca kendi orijinal görseli gösterir', () => {
+  assert.equal(anaSayfaKampanyaBannerHtml('tr', Date.now()), '', 'TR ana sayfada yabancı kampanya gösterilmemeli');
+  const trApi = kampanyaApiVerisi('tr');
+  assert.equal(trApi.ok, true);
+  assert.equal(trApi.toplam, 0);
+  assert.equal(trApi.kampanyalar.length, 0);
+
+  for (const dil of ['en', 'fr', 'ja']) {
     const beklenen = kampanyalarDilIcin(dil);
     const h = anaSayfaKampanyaBannerHtml(dil, Date.now());
     assert.ok(h.includes('id="crealityKampanyaAlani"'));
@@ -68,15 +81,17 @@ test('Ana sayfa banner HTML yalnızca temiz orijinal görseli gösterir ve ülke
     assert.equal(api.rotasyonSaat, 4);
     assert.equal(api.kampanyalar.length, beklenen.length);
   }
-  assert.ok(kampanyalarDilIcin('fr').some((k) => k.id === 'elegoo-fr-728'));
-  assert.ok(!kampanyalarDilIcin('fr').some((k) => k.id === 'elegoo-jp-728' || k.id === 'elegoo-en-us-728'));
-  assert.ok(kampanyalarDilIcin('ja').some((k) => k.id === 'elegoo-jp-728'));
-  assert.ok(!kampanyalarDilIcin('ja').some((k) => k.id === 'elegoo-fr-728'));
-  assert.ok(!kampanyalarDilIcin('tr').some((k) => k.id === 'elegoo-fr-728' || k.id === 'elegoo-jp-728'));
 });
 
-test('/kampanyalar sayfası 4 dilde yalnızca kendi ülkesinin kampanyalarını gösterir', () => {
-  for (const dil of ['tr', 'en', 'fr', 'ja']) {
+test('/kampanyalar sayfası TR’de boş durum gösterir; EN/FR/JA kendi ülkesinin kampanyalarını gösterir', () => {
+  const trHtml = kampanyalarSayfasiHtml('tr', 'https://baskihesap.tech');
+  assert.ok(trHtml.includes('kp-bos-durum'), 'TR boş durum mesajı olmalı');
+  assert.ok(!trHtml.includes('ERDALKESKIN'), 'TR kampanyasızken yabancı mağaza kodu göstermemeli');
+  for (const k of KAMPANYALAR) {
+    assert.ok(!trHtml.includes(k.gorsel), `TR’de yabancı kampanya görseli sızmış (${k.id})`);
+  }
+
+  for (const dil of ['en', 'fr', 'ja']) {
     const html = kampanyalarSayfasiHtml(dil, 'https://baskihesap.tech');
     const izinli = kampanyalarDilIcin(dil);
     const haric = KAMPANYALAR.filter((k) => !izinli.some((x) => x.id === k.id));

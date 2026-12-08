@@ -905,7 +905,11 @@ async function partnerKampanyaBaslat() {
   try {
     const res = await fetch('/api/kampanyalar?dil=' + encodeURIComponent(dil), { credentials: 'same-origin' });
     const d = await res.json().catch(() => null);
-    if (!res.ok || !d?.ok || !Array.isArray(d.kampanyalar) || !d.kampanyalar.length) return;
+    if (!res.ok || !d?.ok || !Array.isArray(d.kampanyalar) || !d.kampanyalar.length) {
+      alan.hidden = true;
+      alan.innerHTML = '';
+      return;
+    }
     _kampanyaDurum = d;
     const mevcutIdx = Number(alan.dataset.kampanyaIndex);
     const aktifSlotIdx = Math.floor(Date.now() / (4 * 3600000)) % d.kampanyalar.length;
@@ -913,6 +917,7 @@ async function partnerKampanyaBaslat() {
       kampanyaKartiUygula(aktifSlotIdx);
     }
 
+    if (d.kampanyalar.length <= 1) return;
     const kalanMs = Math.max(15000, Math.min(4 * 3600000 + 2000, (d.sonrakiDegisimTs || (Date.now() + 4 * 3600000)) - Date.now() + 1000));
     setTimeout(() => {
       const yeniIdx = Math.floor(Date.now() / (4 * 3600000)) % d.kampanyalar.length;
