@@ -200,16 +200,33 @@
 
         <div class="bk-platform-panel aktif" data-panel="reddit">
           <div class="bk-metin-kutu">
+            <div class="bk-reddit-guvenlik">
+              <label for="bkRedditMod">🛡️ Reddit Spam &amp; Ban Koruma Modu:</label>
+              <select id="bkRedditMod">
+                <option value="saf" selected>🛡️ Saf Topluluk Modu (0 Link / 0 Kupon · En Güvenli)</option>
+                <option value="firsat">🏷️ r/3DPrintingDeal Modu (Tek Temiz Site Linki)</option>
+              </select>
+            </div>
             <div class="bk-metin-kutu-ust">
-              <strong>👽 Reddit Gönderi Başlığı (r/3DPrintingDeal · r/3DPrintingTools · r/3dprintingdeals)</strong>
+              <strong>👽 Reddit Gönderi Başlığı (r/3DPrintingDeal · r/3DPrintingTools · r/3DPrintingBusiness)</strong>
               <button type="button" class="bk-kucuk-btn" data-kopyala="bkMetinRedditBaslik">📋 Başlığı Kopyala</button>
             </div>
             <input type="text" id="bkMetinRedditBaslik" class="bk-tek-satir-input" />
             <div class="bk-metin-kutu-ust" style="margin-top:10px">
-              <strong>📊 Reddit Markdown Tablosu &amp; Açıklama (Markdown Editor’de yapıştırın)</strong>
+              <strong>📊 Reddit Gövde Metni (Önce Markdown Editor’e geçip yapıştırın)</strong>
               <button type="button" class="bk-kucuk-btn" data-kopyala="bkMetinReddit">📋 Gövdeyi Kopyala</button>
             </div>
             <textarea id="bkMetinReddit" class="bk-uzun-alan"></textarea>
+            <div class="bk-ilk-yorum">
+              <div class="bk-metin-kutu-ust">
+                <strong>💬 Yorum Cevabı (Biri "Link / Source?" diye sorarsa bunu at)</strong>
+                <button type="button" class="bk-kucuk-btn" data-kopyala="bkMetinRedditYorum">📋 Yorumu Kopyala</button>
+              </div>
+              <textarea id="bkMetinRedditYorum"></textarea>
+            </div>
+            <p class="bk-alt-ipucu" style="margin-top:8px">
+              ⏱️ <b>Reddit Kuralı:</b> Günde en fazla <b>1</b> paylaşım yapın; gönderide asla takip linki (<code>sjv.io</code>/<code>pxf.io</code>) kullanmayın. Tablo için editörde önce <b>Markdown Editor</b>’e geçip yapıştırın, sonra Rich Text’e dönüp kontrol edin.
+            </p>
           </div>
         </div>
 
@@ -220,8 +237,16 @@
               <button type="button" class="bk-kucuk-btn" data-kopyala="bkMetinDiscord">📋 Discord Metnini Kopyala</button>
             </div>
             <textarea id="bkMetinDiscord" class="bk-uzun-alan"></textarea>
-            <p class="bk-alt-ipucu" style="margin-top:8px">
-              💡 İpucu: Üstten <b>Görseli Kopyala</b> deyip Discord kanalına doğrudan <code>Ctrl+V</code> yapıştırabilir, hemen altına bu metni bırakabilirsiniz.
+            <div class="bk-discord-gonder-bar">
+              <select id="bkDiscordKanal" aria-label="Hedef Discord kanalı">
+                <option value="borsa" selected>📊 #daily-filament-board (Borsa Kanalı)</option>
+                <option value="kampanya">🎉 #brand-campaigns (Kampanya Kanalı)</option>
+                <option value="genel">📉 #live-price-drops (Ana Kanal)</option>
+              </select>
+              <button type="button" class="kaydet-btn" id="bkDiscordGonderBtn">🚀 Discord’a Gönder (PNG + Metin)</button>
+            </div>
+            <p class="bk-alt-ipucu" id="bkDiscordGonderDurum" style="margin-top:6px">
+              💡 Admin Paneli’nde Discord Webhook URL kayıtlıysa tek tıkla PNG görseli + metni kendi sunucunuza gönderir; başka sunucular için üstten <b>Görseli Kopyala → Ctrl+V</b> kullanın.
             </p>
           </div>
         </div>

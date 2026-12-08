@@ -42,6 +42,10 @@ import {
   firsatlariTara, firsatZamanlayiciDurdur, firsatKapat, FIRSAT_VARSAYILAN,
 } from './src/firsatKanali.js';
 import {
+  startDiscordScheduler, discordIstatistik, discordTestGonder,
+  discordFirsatTara, discordKartGonder, discordWebhookMaskele, DISCORD_VARSAYILAN,
+} from './src/discordKanal.js';
+import {
   startRadarScheduler, radarDurum, radarBaslat, radarTara,
   radarZamanlayiciDurdur, radarKapat, katalogGetir, katalogEkle, katalogSil, katalogSifirla,
   terfiAdaylariGetir, terfiAdayiReddet,
@@ -3076,6 +3080,16 @@ function ayarGorunumu(s) {
         tokenVar: Boolean(s.whatsapp.token),
       }
       : s.whatsapp,
+    // 🎮 Discord: webhook URL'leri gizlidir; yalnızca maskeli özet ve varlığı döner.
+    discord: s.discord
+      ? {
+        ...s.discord,
+        webhookUrl: discordWebhookMaskele(s.discord.webhookUrl),
+        borsaWebhookUrl: discordWebhookMaskele(s.discord.borsaWebhookUrl),
+        kampanyaWebhookUrl: discordWebhookMaskele(s.discord.kampanyaWebhookUrl),
+        webhookVar: Boolean(s.discord.webhookUrl),
+      }
+      : s.discord,
     webpush,
   };
 }
@@ -3113,6 +3127,10 @@ app.post('/api/settings', adminGerekli, (req, res) => {
     // 🎯 Otonom radar: aralık/açık-kapalı değişince yeniden planlanır.
     try { startRadarScheduler(); } catch (e) {
       console.warn('[radar] zamanlayıcı güncellenemedi:', String(e.message || e).slice(0, 120));
+    }
+    // 🎮 Global Discord kanalı: ayar değişince yeniden planlanır.
+    try { startDiscordScheduler(); } catch (e) {
+      console.warn('[discord] zamanlayıcı güncellenemedi:', String(e.message || e).slice(0, 120));
     }
   });
   res.json(ayarGorunumu(s));
@@ -3299,6 +3317,57 @@ app.post('/api/firsat/calistir', adminGerekli, async (req, res) => {
     res.json(r);
   } catch (e) {
     res.status(500).json({ hata: e.message });
+  }
+});
+
+// ---- 🎮 Global Discord Fırsat & Borsa Kartı Kanalı (US / EU — 2026-12-08) ----
+app.get('/api/discord/durum', adminGerekli, (req, res) => {
+  res.json({ ...discordIstatistik(), varsayilan: DISCORD_VARSAYILAN });
+});
+
+app.post('/api/discord/ayar', adminGerekli, (req, res) => {
+  try {
+    const b = req.body || {};
+    store.saveSettings({ discord: b });
+    setImmediate(() => {
+      try { startDiscordScheduler(); } catch { /* sessiz */ }
+    });
+    res.json({ ok: true, ...discordIstatistik() });
+  } catch (e) {
+    res.status(400).json({ hata: e.message });
+  }
+});
+
+app.post('/api/discord/test', adminGerekli, async (req, res) => {
+  try {
+    const { webhookUrl } = req.body || {};
+    const r = await discordTestGonder({ webhookUrl });
+    res.json(r);
+  } catch (e) {
+    res.status(400).json({ hata: e.message });
+  }
+});
+
+app.post('/api/discord/calistir', adminGerekli, async (req, res) => {
+  try {
+    const r = await discordFirsatTara({
+      zorla: true,
+      saatKuraliAtla: req.body?.saatKuraliAtla === true,
+      siteKok: yayinKoku(req),
+    });
+    res.json(r);
+  } catch (e) {
+    res.status(500).json({ hata: e.message });
+  }
+});
+
+app.post('/api/discord/kart-gonder', adminGerekli, express.json({ limit: '8mb' }), async (req, res) => {
+  try {
+    const { content, pngBase64, dosyaAdi, kanal } = req.body || {};
+    const r = await discordKartGonder({ content, pngBase64, dosyaAdi, kanal });
+    res.json(r);
+  } catch (e) {
+    res.status(400).json({ hata: e.message });
   }
 });
 
@@ -4507,6 +4576,12 @@ app.listen(config.port, config.host, () => {
     startFirsatScheduler();
   } catch (e) {
     console.warn('[firsat] zamanlayıcı başlatılamadı:', String(e.message || e).slice(0, 120));
+  }
+  // 🎮 Global Discord Fırsat Kanalı: US/EU saat planıyla spamsız dip fiyat + kampanya.
+  try {
+    startDiscordScheduler();
+  } catch (e) {
+    console.warn('[discord] zamanlayıcı başlatılamadı:', String(e.message || e).slice(0, 120));
   }
   // 🎯 Otonom fiyat radarı: katalogu her `radar.saatAraligi` saatte tarar.
   // Kapalıysa hiçbir şey yapmaz; "Şimdi çalıştır" butonu yine de çalışır.

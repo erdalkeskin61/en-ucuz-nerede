@@ -98,6 +98,7 @@ async function adminPaneliBaslat() {
     kredileriYukle(false),
     kuponlariYukle(),
     firsatDurumuYukle(),
+    discordDurumuYukle(),
     dbBakimDurumYukle(),
     radarDurumuYukle(),
     katalogSyncYukle(),
@@ -854,6 +855,7 @@ $('#kaydetBtn')?.addEventListener('click', async () => {
     if ($('#smtpPass')) $('#smtpPass').value = '';
     mesaj('Ayarlar kaydedildi.');
     firsatDurumuYukle();
+    discordDurumuYukle();
     ozetYukle();
   } catch (e) {
     mesaj(e.message, false);
@@ -1137,6 +1139,7 @@ async function firsatAyarlariniKaydet() {
     if ($('#firsatSaatAraligi') && f.saatAraligi != null) $('#firsatSaatAraligi').value = f.saatAraligi;
     firsatKaydetMesaji(f.enabled ? '✅ Kaydedildi — kanal paylaşımı AÇIK' : '✅ Kaydedildi — kanal paylaşımı kapalı', 'ok');
     firsatDurumuYukle();
+    discordDurumuYukle();
     ozetYukle();
   } catch (e) {
     firsatKaydetMesaji('❌ ' + e.message, 'hata');
@@ -1172,6 +1175,139 @@ window.addEventListener('pagehide', () => {
       keepalive: true,
     });
   } catch { /* yoksay */ }
+});
+
+/* ======================================================================
+   🎮 Discord Global Fırsat & Borsa Kartı Kanalı (US / EU)
+   ====================================================================== */
+function discordMesaji(metin, tur = '') {
+  const el = $('#discordKaydetMesaj');
+  if (!el) return;
+  el.textContent = metin;
+  el.className = 'durum-mesaji' + (tur ? ' ' + tur : '');
+}
+
+function discordFormDegeri() {
+  const govde = {
+    enabled: $('#discordEnabled')?.checked === true,
+    davetUrl: $('#discordDavetUrl')?.value.trim() || '',
+    market: $('#discordMarket')?.value || 'us',
+    minIndirim: Number($('#discordMinIndirim')?.value) || 15,
+    gunlukMax: Number($('#discordGunlukMax')?.value) || 6,
+    saatAraligi: Number($('#discordSaatAraligi')?.value) || 3,
+  };
+  const ana = $('#discordWebhookUrl')?.value.trim();
+  const borsa = $('#discordBorsaWebhookUrl')?.value.trim();
+  const kamp = $('#discordKampanyaWebhookUrl')?.value.trim();
+  if (ana) govde.webhookUrl = ana;
+  if (borsa) govde.borsaWebhookUrl = borsa;
+  if (kamp) govde.kampanyaWebhookUrl = kamp;
+  return govde;
+}
+
+async function discordDurumuYukle() {
+  const el = $('#discordDurum');
+  if (!el) return;
+  try {
+    const res = await fetch('/api/discord/durum');
+    if (!res.ok) return;
+    const d = await res.json();
+    const a = d.ayar || {};
+    if ($('#discordEnabled')) $('#discordEnabled').checked = !!a.enabled;
+    if ($('#discordMarket') && a.market) $('#discordMarket').value = a.market;
+    if ($('#discordMinIndirim') && a.minIndirim != null) $('#discordMinIndirim').value = a.minIndirim;
+    if ($('#discordGunlukMax') && a.gunlukMax != null) $('#discordGunlukMax').value = a.gunlukMax;
+    if ($('#discordSaatAraligi') && a.saatAraligi != null) $('#discordSaatAraligi').value = a.saatAraligi;
+    if ($('#discordDavetUrl') && document.activeElement !== $('#discordDavetUrl')) {
+      $('#discordDavetUrl').value = a.davetUrl || '';
+    }
+    const hint = $('#discordWebhookHint');
+    if (hint) {
+      hint.textContent = d.webhookKayitli
+        ? `✅ Kayıtlı ana webhook: ${a.webhookMaskeli}` + (d.borsaWebhookKayitli ? ' · Borsa özel ✓' : '') + (d.kampanyaWebhookKayitli ? ' · Kampanya özel ✓' : '')
+        : '⚠️ Henüz Discord Webhook URL kaydedilmedi (Discord Kanal Ayarları → Entegrasyonlar → Webhook).';
+    }
+    const yp = d.yayinPlani || {};
+    const ap = yp.aktifPencere || {};
+    const son = (d.son || [])[0];
+    el.innerHTML =
+      `Bugün paylaşılan: <b>${d.bugun ?? 0}</b> / ${a.gunlukMax ?? 6} · ` +
+      `Toplam: <b>${d.toplam ?? 0}</b> · ` +
+      `Durum: ${a.enabled ? '<span style="color:#10b981;font-weight:700">🟢 Açık</span>' : '<span style="color:#64748b;font-weight:700">⚪ Kapalı</span>'}` +
+      (ap.etiket ? `<br>🕒 Pencere (<b>${esc(yp.saatMetni || '')} ET</b>): <b>${esc(ap.etiket)}</b> — ${esc(ap.neAtilir || '')}`
+        + (yp.kalanCooldownDk > 0 ? ` · Sonraki yayın: <b>${yp.kalanCooldownDk} dk</b> sonra` : ' · Yayın beklemesi: <b>Hazır</b>') : '') +
+      (son ? `<br>Son işlem: [${esc(son.tip || '')}] ${esc(son.baslik || '')}` : '');
+  } catch { /* sessiz */ }
+}
+
+async function discordAyarlariniKaydet() {
+  discordMesaji('Kaydediliyor…');
+  try {
+    const res = await fetch('/api/discord/ayar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(discordFormDegeri()),
+    });
+    const veri = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(veri.hata || 'Kaydedilemedi');
+    if ($('#discordWebhookUrl')) $('#discordWebhookUrl').value = '';
+    if ($('#discordBorsaWebhookUrl')) $('#discordBorsaWebhookUrl').value = '';
+    if ($('#discordKampanyaWebhookUrl')) $('#discordKampanyaWebhookUrl').value = '';
+    discordMesaji(veri.ayar?.enabled ? '✅ Kaydedildi — Discord kanalı AÇIK' : '✅ Discord ayarları kaydedildi', 'ok');
+    discordDurumuYukle();
+  } catch (e) {
+    discordMesaji('❌ ' + String(e.message || e).slice(0, 140), 'hata');
+  }
+}
+
+$('#discordKaydetBtn')?.addEventListener('click', discordAyarlariniKaydet);
+$('#discordEnabled')?.addEventListener('change', discordAyarlariniKaydet);
+
+$('#discordTestBtn')?.addEventListener('click', async () => {
+  const btn = $('#discordTestBtn');
+  btn.disabled = true;
+  discordMesaji('Test mesajı gönderiliyor…');
+  try {
+    await discordAyarlariniKaydet();
+    const res = await fetch('/api/discord/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    const veri = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(veri.hata || 'Test gönderilemedi');
+    discordMesaji('✅ Discord sunucuna test mesajı gönderildi!', 'ok');
+  } catch (e) {
+    discordMesaji('❌ ' + String(e.message || e).slice(0, 160), 'hata');
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$('#discordCalistirBtn')?.addEventListener('click', async () => {
+  const btn = $('#discordCalistirBtn');
+  btn.disabled = true;
+  discordMesaji('Global fırsat taranıyor ve gönderiliyor…');
+  try {
+    const res = await fetch('/api/discord/calistir', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ saatKuraliAtla: true }),
+    });
+    const veri = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(veri.hata || 'Çalıştırılamadı');
+    discordMesaji(
+      veri.gonderilen > 0
+        ? `✅ Paylaşıldı (${veri.tip}): ${String(veri.baslik || '').slice(0, 70)}`
+        : `ℹ️ Paylaşılmadı: ${veri.neden || 'uygun yeni aday yok'}`,
+      veri.gonderilen > 0 ? 'ok' : '',
+    );
+    discordDurumuYukle();
+  } catch (e) {
+    discordMesaji('❌ ' + String(e.message || e).slice(0, 160), 'hata');
+  } finally {
+    btn.disabled = false;
+  }
 });
 
 $('#firsatKaydetBtn')?.addEventListener('click', firsatAyarlariniKaydet);
@@ -1226,6 +1362,7 @@ $('#firsatCalistirBtn')?.addEventListener('click', async () => {
       el.textContent = `✅ Fırsat taraması tamam: ${d.gonderilen ?? 0} paylaşım gönderildi.`;
     }
     firsatDurumuYukle();
+    discordDurumuYukle();
     ozetYukle();
   } catch (e) {
     if (el) { el.className = 'durum-mesaji hata'; el.textContent = '❌ ' + e.message; }

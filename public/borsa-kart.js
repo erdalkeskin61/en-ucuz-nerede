@@ -1161,21 +1161,21 @@
 
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.font = `900 ${yatay ? 28 : 32}px Inter, system-ui, sans-serif`;
+    ctx.font = `900 ${yatay ? 28 : 27}px Inter, system-ui, sans-serif`;
     ctx.fillStyle = p.altBantYazi;
-    ctx.fillText(sigdirMetin(ctx, altUrl, icerikW * 0.48), padX, H - altBantH / 2 + 2);
+    ctx.fillText(sigdirMetin(ctx, altUrl, icerikW * 0.56), padX, H - altBantH / 2 + 2);
 
     ctx.textAlign = 'right';
-    ctx.font = `700 ${yatay ? 17 : 19}px Inter, system-ui, sans-serif`;
+    ctx.font = `700 ${yatay ? 17 : 18}px Inter, system-ui, sans-serif`;
     ctx.fillStyle = p.altBantVurgu;
-    ctx.fillText(sigdirMetin(ctx, k.altSlogan, icerikW * 0.50), W - padX, H - altBantH / 2 + 2);
+    ctx.fillText(sigdirMetin(ctx, k.altSlogan, icerikW * 0.42), W - padX, H - altBantH / 2 + 2);
 
     metinleriGuncelle(satirlar);
   }
 
   const PLATFORM_IPUCLARI = {
     reddit: {
-      ipucu: 'Reddit için moderatör dostu Markdown tablosu ve net başlık hazırlandı (1600×900 önerilir).',
+      ipucu: 'Ban/Spam koruması aktif: Varsayılan Saf Modda gönderide 0 link & 0 kupon bulunur; link sorana Yorum Cevabı kutusunu atın.',
       boyut: '1600x900',
     },
     discord: {
@@ -1205,27 +1205,181 @@
     sayac.classList.toggle('asim', len > 280);
   }
 
+  function redditMetinleriniDoldur({ satirlar, pazarKod, p, tarih, toplam, ilk, kuponluSatir, kampanyaMod = false }) {
+    const mod = el('bkRedditMod')?.value || 'saf';
+    const safMi = mod === 'saf';
+    const tamUrl = p.tamUrl;
+    const kampSayfa = kampanyaSayfaUrlAl(pazarKod);
+    const mdTemiz = (txt) => String(txt || '').replace(/\|/g, '/').trim();
+    const yorumUrl = kampanyaMod ? kampSayfa : tamUrl;
+
+    const degerSet = (id, val) => {
+      const node = el(id);
+      if (node) node.value = val;
+    };
+
+    const kuponSatiri = (dilKod) => {
+      if (!kuponluSatir) return '';
+      if (dilKod === 'en') return `1st-order code \`${kuponluSatir.kupon.kodu}\` (-${kuponluSatir.kupon.yuzde}%) works on shop.polymaker.com.`;
+      if (dilKod === 'fr') return `Le code 1re commande \`${kuponluSatir.kupon.kodu}\` (-${kuponluSatir.kupon.yuzde}%) fonctionne sur shop.polymaker.com.`;
+      if (dilKod === 'ja') return `初回限定コード \`${kuponluSatir.kupon.kodu}\` で ${kuponluSatir.kupon.yuzde}% OFF (shop.polymaker.com).`;
+      return `İlk sipariş kodu \`${kuponluSatir.kupon.kodu}\` (-%${kuponluSatir.kupon.yuzde}) shop.polymaker.com üzerinde geçerli.`;
+    };
+
+    if (kampanyaMod) {
+      const kList = kampanyaListesi().slice(0, 5);
+      const ilkK = kList[0];
+      const baslikHarita = {
+        en: `[Price & Promo Summary] Active regional 3D printing brand promos (${tarih})`,
+        fr: `[Résumé Promos] Offres constructeurs 3D du moment (${tarih})`,
+        ja: `[公式セールまとめ] 開催中3Dプリンターキャンペーン (${tarih})`,
+        tr: `[Marka Kampanyaları] Güncel 3D yazıcı & filament kampanyaları (${tarih})`,
+      };
+      degerSet('bkMetinRedditBaslik', ilkK ? `${baslikHarita[p.dil] || baslikHarita.en} — ${kisaAd(ilkK.alt, 42)}` : (baslikHarita[p.dil] || baslikHarita.en));
+
+      const basHarita = {
+        en: ['| # | Brand | Region | Promotion |', '| :---: | :--- | :--- | :--- |'],
+        fr: ['| # | Marque | Zone | Offre |', '| :---: | :--- | :--- | :--- |'],
+        ja: ['| # | ブランド | 対象地域 | キャンペーン |', '| :---: | :--- | :--- | :--- |'],
+        tr: ['| # | Marka | Bölge | Kampanya |', '| :---: | :--- | :--- | :--- |'],
+      };
+      const hdr = basHarita[p.dil] || basHarita.en;
+      const tablo = [
+        hdr[0],
+        hdr[1],
+        ...kList.map((km, i) => `| ${i + 1} | **${mdTemiz(km.marka)}** | ${mdTemiz(km.bolge)} | ${mdTemiz(km.alt)} |`),
+      ].join('\n');
+
+      const giris = {
+        en: `Quick summary of verified official 3D brand events active right now (${tarih}):`,
+        fr: `Aperçu des offres officielles 3D en cours (${tarih}) :`,
+        ja: `現在開催中のメーカー公式セールまとめ（${tarih}）：`,
+        tr: `Şu an aktif resmî marka kampanyalarının özeti (${tarih}):`,
+      }[p.dil] || `Active brand promos (${tarih}):`;
+
+      const soru = {
+        en: 'Are any of these actually worth grabbing compared to local store deals right now?',
+        fr: 'Est-ce que certaines de ces offres valent vraiment le coup face aux boutiques locales ?',
+        ja: '今回の公式セールで狙い目のモデルはどれだと思いますか？',
+        tr: 'Sizce şu an bunlardan gerçekten fiyat avantajı olan hangisi?',
+      }[p.dil] || 'Worth grabbing?';
+
+      degerSet('bkMetinReddit', safMi
+        ? `${giris}\n\n${tablo}\n\n${soru}`
+        : `${giris}\n\n${tablo}\n\nAll active campaign details & store comparison: ${kampSayfa}`);
+
+      degerSet('bkMetinRedditYorum', {
+        en: `I keep all active regional banners & live in-stock store comparisons updated here (free, no sign-up): ${yorumUrl}`,
+        fr: `Toutes les offres officielles et le comparatif en stock sont ici (gratuit) : ${yorumUrl}`,
+        ja: `公式キャンペーン一覧とリアルタイム価格比較はこちら（登録不要・無料）: ${yorumUrl}`,
+        tr: `Tüm aktif kampanyaları ve stoklu mağaza karşılaştırmasını burada topluyorum: ${yorumUrl}`,
+      }[p.dil]);
+      return;
+    }
+
+    const temizMagaza = (s) => {
+      const m = mdTemiz(s.magaza || s.alt.split(' · ')[0]);
+      return safMi ? m.replace(/^shop\.polymaker\.com$/i, 'Polymaker') : m;
+    };
+    const temizSinyal = (s) => {
+      if (!safMi) return mdTemiz(s.rozet);
+      if (s.kupon) return p.dil === 'tr' ? 'STOKLU · İNDİRİMLİ' : 'IN STOCK · PROMO';
+      return mdTemiz(s.rozet);
+    };
+
+    const konuHarita = {
+      en: {
+        en_ucuz_filament: 'Cheapest in-stock 1kg filaments',
+        dip_fiyatlar: 'Biggest real price drops (filaments & printers)',
+        yazici_borsasi: 'Lowest verified in-stock 3D printers',
+        fark_radari: 'Same 3D printing item, real store price spread',
+        maliyet_borsa: '50g PLA part cost breakdown using today’s cheapest live spool',
+      },
+      fr: {
+        en_ucuz_filament: 'Filaments 1 kg en stock les moins chers',
+        dip_fiyatlar: 'Baisses de prix réelles du jour',
+        yazici_borsasi: 'Imprimantes 3D en stock au meilleur prix',
+        fark_radari: 'Écarts de prix entre boutiques',
+        maliyet_borsa: 'Coût réel d’une pièce PLA 50 g',
+      },
+      ja: {
+        en_ucuz_filament: '在庫あり最安 1kg フィラメント相場',
+        dip_fiyatlar: '本日の実値下がり製品',
+        yazici_borsasi: '在庫あり最安 3D プリンター相場',
+        fark_radari: '同一製品のストア価格差',
+        maliyet_borsa: '50g PLA プリント原価計算',
+      },
+      tr: {
+        en_ucuz_filament: 'Bugünün stoktaki en ucuz 1 kg filamentleri',
+        dip_fiyatlar: 'Borsada bugün gerçek düşüş yaşayan ürünler',
+        yazici_borsasi: 'Stoktaki en uygun 3D yazıcı fiyatları',
+        fark_radari: 'Aynı üründe mağazalar arası güncel fiyat farkları',
+        maliyet_borsa: '50 g PLA parça maliyeti — canlı makara hesabıyla',
+      },
+    };
+    const etiket = konuHarita[p.dil]?.[aktifSablon] || konuHarita.en.dip_fiyatlar;
+    const baslikOnek = safMi
+      ? { en: '[Price Check]', fr: '[Relevé Prix]', ja: '[価格チェック]', tr: '[Canlı Fiyat Özeti]' }
+      : { en: '[Live Stock Check]', fr: '[Cours en direct]', ja: '[リアルタイム相場]', tr: '[Canlı Stok Kontrolü]' };
+    degerSet('bkMetinRedditBaslik',
+      ilk
+        ? `${baslikOnek[p.dil] || baslikOnek.en} ${etiket} (${tarih}) — ${kisaAd(ilk.baslik, 38)} (${ilk.sag})`
+        : `${baslikOnek[p.dil] || baslikOnek.en} ${etiket} (${tarih})`);
+
+    const tabloBas = {
+      en: ['| # | Product | Store | Total Price | Signal |', '| :---: | :--- | :--- | ---: | :--- |'],
+      fr: ['| # | Produit | Boutique | Prix TTC | Signal |', '| :---: | :--- | :--- | ---: | :--- |'],
+      ja: ['| # | 製品 | ストア | 最安値(送料込) | 状況 |', '| :---: | :--- | :--- | ---: | :--- |'],
+      tr: ['| # | Ürün | Mağaza | Kargo Dahil | Durum |', '| :---: | :--- | :--- | ---: | :--- |'],
+    }[p.dil] || ['| # | Product | Store | Total Price | Signal |', '| :---: | :--- | :--- | ---: | :--- |'];
+
+    const tablo = [
+      tabloBas[0],
+      tabloBas[1],
+      ...satirlar.map((s, i) => `| ${i + 1} | **${mdTemiz(s.baslik)}** | ${temizMagaza(s)} | ${mdTemiz(s.sag)} | ${temizSinyal(s)} |`),
+    ].join('\n');
+
+    const ozetGiris = {
+      en: `Snapshot from **${toplam} in-stock listings** across ${p.magazaSayi.toLowerCase()} today (shipping included):`,
+      fr: `Relevé sur **${toplam} offres en stock** (${p.magazaSayi.toLowerCase()}, livraison incluse) :`,
+      ja: `在庫あり **${toplam} 件**（送料込み）の比較スナップショット：`,
+      tr: `**${p.magazaSayi.toLowerCase()}** arasından stoktaki **${toplam} listeleme** üzerinden bugünün özeti (kargo dahil):`,
+    }[p.dil];
+
+    const tartismaSorusu = {
+      en: 'What stores or filament brands have been the best value in your area lately?',
+      fr: 'Quelles boutiques ou marques offrent le meilleur rapport qualité/prix près de chez vous en ce moment ?',
+      ja: '最近コスパが良いと感じるフィラメントやストアはどこですか？',
+      tr: 'Siz son dönemde en uygun fiyatlı stokları hangi mağazalarda yakalıyorsunuz?',
+    }[p.dil];
+
+    const tekLinkSatiri = {
+      en: `Full live comparison table & 30-day price charts (free, no login): ${tamUrl}`,
+      fr: `Tableau comparatif en direct (gratuit, sans inscription) : ${tamUrl}`,
+      ja: `リアルタイム比較ボード（無料・登録不要）: ${tamUrl}`,
+      tr: `Canlı karşılaştırma tablosu ve 30 günlük grafikler (ücretsiz, üyeliksiz): ${tamUrl}`,
+    }[p.dil];
+
+    degerSet('bkMetinReddit', safMi
+      ? `${ozetGiris}\n\n${tablo}\n\n${tartismaSorusu}`
+      : `${ozetGiris}\n\n${tablo}\n\n${tekLinkSatiri}`);
+
+    const kNot = kuponSatiri(p.dil);
+    degerSet('bkMetinRedditYorum', `${tekLinkSatiri}${kNot ? `\n\n${kNot}` : ''}`);
+  }
+
   function kampanyaMetinleriniUret({ satirlar, pazarKod, p, tarih, degerSet }) {
     const kList = kampanyaListesi();
     const aktif = kampanyaAktifSecim();
     const kampSayfa = kampanyaSayfaUrlAl(pazarKod);
     const linkTip = el('bkKampanyaLinkTip')?.value || 'site';
-    const mdTemiz = (txt) => String(txt || '').replace(/\|/g, '/').trim();
     const hedefLink = (km) => (linkTip === 'direkt' && km?.url ? km.url : kampSayfa);
     const baslikIlk = aktif ? aktif.alt : (satirlar[0]?.baslik || 'Official Promos');
 
+    redditMetinleriniDoldur({ satirlar, pazarKod, p, tarih, toplam: 0, ilk: null, kuponluSatir: null, kampanyaMod: true });
+
     if (p.dil === 'en') {
       const liste = kList.slice(0, 5).map((km, i) => `${i + 1}. ${km.marka} (${km.bolge}) — ${km.alt}${linkTip === 'direkt' ? ` → ${km.url}` : ''}`).join('\n');
-      degerSet('bkMetinRedditBaslik', `[Official 3D Deals] Active brand promos (${tarih}) — ${baslikIlk}`);
-      const tablo = [
-        '| # | Brand | Region | Promotion |',
-        '| :---: | :--- | :--- | :--- |',
-        ...kList.slice(0, 5).map((km, i) => `| ${i + 1} | **${mdTemiz(km.marka)}** | ${mdTemiz(km.bolge)} | ${mdTemiz(km.alt)} |`),
-      ].join('\n');
-      degerSet('bkMetinReddit',
-        `Active official manufacturer promos for this region (${tarih}):\n\n${tablo}\n\n`
-        + (linkTip === 'direkt' && aktif ? `Featured promo link: ${aktif.url}\n\n` : '')
-        + `All verified brand banners & live stock comparison: ${kampSayfa}`);
       const dcListe = kList.slice(0, 5).map((km, i) => `**${i + 1}. ${km.marka}** _(${km.bolge})_ — ${km.alt}\n   🔗 <${hedefLink(km)}>`).join('\n');
       degerSet('bkMetinDiscord', `🎉 **Official 3D Printing Brand Promos (${tarih})**\n\n${dcListe}\n\n📌 All active campaigns: <${kampSayfa}>`);
       let xMet = `🎉 Official 3D Printer & Filament Promos (${tarih}):\n• ${kisaAd(baslikIlk, 78)}\n\n🔗 ${hedefLink(aktif)}\n#3DPrinting #3DPrinter`;
@@ -1242,9 +1396,6 @@
 
     if (p.dil === 'fr') {
       const liste = kList.slice(0, 5).map((km, i) => `${i + 1}. ${km.marka} (${km.bolge}) — ${km.alt}`).join('\n');
-      degerSet('bkMetinRedditBaslik', `[Promos Officielles] Offres 3D actives (${tarih}) — ${baslikIlk}`);
-      const tablo = ['| # | Marque | Zone | Offre |', '| :---: | :--- | :--- | :--- |', ...kList.slice(0, 5).map((km, i) => `| ${i + 1} | **${mdTemiz(km.marka)}** | ${mdTemiz(km.bolge)} | ${mdTemiz(km.alt)} |`)].join('\n');
-      degerSet('bkMetinReddit', `Promotions officielles vérifiées (${tarih}) :\n\n${tablo}\n\nToutes les campagnes : ${kampSayfa}`);
       degerSet('bkMetinDiscord', `🎉 **Promos Officielles 3D (${tarih})**\n\n${kList.slice(0, 5).map((km, i) => `**${i + 1}. ${km.marka}** — ${km.alt} · <${hedefLink(km)}>`).join('\n')}`);
       degerSet('bkMetinX', `🎉 Promos Officielles 3D :\n• ${kisaAd(baslikIlk, 70)}\n\n🔗 ${hedefLink(aktif)}\n#Impression3D`);
       degerSet('bkMetinGrup', `🎉 Offres officielles 3D (${tarih}) :\n\n${liste}\n\n👉 Liens en premier commentaire 👇`);
@@ -1258,8 +1409,6 @@
 
     if (p.dil === 'ja') {
       const liste = kList.slice(0, 5).map((km, i) => `${i + 1}. ${km.marka} (${km.bolge}) — ${km.alt}`).join('\n');
-      degerSet('bkMetinRedditBaslik', `[Official Promos] Japan 3D Deals (${tarih}) — ${baslikIlk}`);
-      degerSet('bkMetinReddit', `メーカー公式キャンペーン（${tarih}）：\n\n${liste}\n\n詳細: ${kampSayfa}`);
       degerSet('bkMetinDiscord', `🎉 **公式3Dプリンターキャンペーン (${tarih})**\n\n${kList.slice(0, 5).map((km, i) => `**${i + 1}. ${km.marka}** — ${km.alt} · <${hedefLink(km)}>`).join('\n')}`);
       degerSet('bkMetinX', `🎉 公式3Dプリンターセール：\n• ${kisaAd(baslikIlk, 55)}\n\n🔗 ${hedefLink(aktif)}\n#3Dプリンター`);
       degerSet('bkMetinGrup', `🎉 公式キャンペーン情報 (${tarih})：\n\n${liste}\n\n👉 詳細は最初のコメントへ 👇`);
@@ -1272,8 +1421,6 @@
     }
 
     const trListe = kList.slice(0, 5).map((km, i) => `${i + 1}. ${km.marka} — ${km.alt}`).join('\n');
-    degerSet('bkMetinRedditBaslik', `[Resmî Kampanyalar] Güncel 3D Yazıcı & Filament Fırsatları (${tarih})`);
-    degerSet('bkMetinReddit', `Aktif marka kampanyaları:\n\n${trListe}\n\nTüm kampanyalar: ${kampSayfa}`);
     degerSet('bkMetinDiscord', `🎉 **Resmî Marka Kampanyaları (${tarih})**\n\n${trListe}\n\n🔗 <${hedefLink(aktif)}>`);
     degerSet('bkMetinX', `🎉 Resmî 3D Baskı Kampanyaları:\n• ${kisaAd(baslikIlk, 65)}\n\n🔗 ${hedefLink(aktif)}\n#3DBaskı`);
     degerSet('bkMetinGrup', `🎉 Resmî Marka Kampanyaları (${tarih}):\n\n${trListe}\n\n👉 Linkler ilk yorumda 👇`);
@@ -1302,9 +1449,9 @@
       tr: { reddit: 'Günün Resmî Marka Kampanyası:', diger: '🎉 Resmî Kampanya:' },
     };
     const lb = etiketMap[p.dil] || etiketMap.en;
-    const redditUrl = (el('bkKampanyaLinkTip')?.value === 'direkt' && km.url) ? km.url : siteUrl;
 
-    ekle('bkMetinReddit', `\n*${lb.reddit}* **${km.marka}** — ${km.alt} (${redditUrl})`);
+    // Reddit gönderi gövdesine spam/ban tetikleyebilecek 2. harici linki EKLEME; yalnızca Yorum Cevabı kutusuna ekle.
+    ekle('bkMetinRedditYorum', `${lb.diger} ${km.marka} — ${km.alt} (${siteUrl})`);
     ekle('bkMetinDiscord', `${lb.diger} **${km.marka}** — ${km.alt} → <${hedefUrl}>`);
     ekle('bkMetinYorum', `${lb.diger} ${km.alt} → ${hedefUrl}`);
     ekle('bkMetinDirekt', `${lb.diger} ${km.alt} → ${hedefUrl}`);
@@ -1343,6 +1490,8 @@
       return;
     }
 
+    redditMetinleriniDoldur({ satirlar, pazarKod, p, tarih, toplam, ilk, kuponluSatir, kampanyaMod: false });
+
     if (p.dil === 'en') {
       const liste = satirlar.map((s, i) => satirFormatla(s, i, 'reg.')).join('\n');
       const kuponNotu = kuponluSatir
@@ -1358,29 +1507,6 @@
         + (kuponluSatir ? `\n🎁 Polymaker 1st order ${kuponluSatir.kupon.yuzde}% OFF code: ${kuponluSatir.kupon.kodu} → https://shop.polymaker.com/` : ''));
       degerSet('bkMetinDirekt',
         `📊 Live Filament & 3D Printer Board (${tarih})\n\n${liste}${kuponNotu ? `\n${kuponNotu}` : ''}\n\n👉 Track live drops & compare stores: ${tamUrl}`);
-
-      // Reddit
-      const redditKonu = {
-        en_ucuz_filament: 'Cheapest in-stock 1kg filaments',
-        dip_fiyatlar: 'Biggest real price drops (filaments & printers)',
-        yazici_borsasi: 'Lowest verified in-stock 3D printers',
-        fark_radari: 'Same 3D printing item, real store price spread',
-        maliyet_borsa: '50g PLA part cost breakdown using today’s cheapest live spool',
-      }[aktifSablon] || 'Live 3D printing & filament price board';
-      degerSet('bkMetinRedditBaslik',
-        ilk
-          ? `[Live Stock Check] ${redditKonu} (${tarih}) — ${kisaAd(ilk.baslik, 42)} at ${ilk.sag}`
-          : `[Live Stock Check] ${redditKonu} (${tarih})`);
-      const redditTablo = [
-        '| # | Product | Store | Total Price | Signal |',
-        '| :---: | :--- | :--- | ---: | :--- |',
-        ...satirlar.map((s, i) => `| ${i + 1} | **${mdTemiz(s.baslik)}** | ${mdTemiz(s.magaza || s.alt.split(' · ')[0])} | ${mdTemiz(s.sag)} | ${mdTemiz(s.rozet)} |`),
-      ].join('\n');
-      degerSet('bkMetinReddit',
-        `Tracked **${toplam} live listings** across ${p.magazaSayi.toLowerCase()} today (**in-stock only**, shipping included):\n\n`
-        + `${redditTablo}\n\n`
-        + (kuponluSatir ? `*Note: Polymaker price above reflects first-order promo code \`${kuponluSatir.kupon.kodu}\` (-${kuponluSatir.kupon.yuzde}%) on shop.polymaker.com.*\n\n` : '')
-        + `Full live comparison table & price history (free, no login): ${tamUrl}`);
 
       // Discord
       const dcListe = satirlar.map((s, i) => `**${i + 1}.** ${s.baslik} — \`${s.sag}\` _(${s.rozet} · ${s.magaza || s.alt.split(' · ')[0]})_`).join('\n');
@@ -1426,19 +1552,6 @@
       degerSet('bkMetinDirekt',
         `📊 Bourse Filaments & Imprimantes 3D (${tarih})\n\n${liste}${kuponNotu ? `\n${kuponNotu}` : ''}\n\n👉 Comparer les prix en direct : ${tamUrl}`);
 
-      degerSet('bkMetinRedditBaslik',
-        ilk
-          ? `[Cours en direct] Meilleures offres 3D en stock (${tarih}) — ${kisaAd(ilk.baslik, 38)} à ${ilk.sag}`
-          : `[Cours en direct] Bourse Filaments & Imprimantes 3D (${tarih})`);
-      const frTablo = [
-        '| # | Produit | Boutique | Prix TTC | Signal |',
-        '| :---: | :--- | :--- | ---: | :--- |',
-        ...satirlar.map((s, i) => `| ${i + 1} | **${mdTemiz(s.baslik)}** | ${mdTemiz(s.magaza || s.alt.split(' · ')[0])} | ${mdTemiz(s.sag)} | ${mdTemiz(s.rozet)} |`),
-      ].join('\n');
-      degerSet('bkMetinReddit',
-        `Relevé sur **${toplam} offres suivies** (en stock uniquement, livraison incluse) :\n\n${frTablo}\n\n`
-        + `Tableau complet sans inscription : ${tamUrl}`);
-
       const dcFr = satirlar.map((s, i) => `**${i + 1}.** ${s.baslik} — \`${s.sag}\` _(${s.rozet} · ${s.magaza || s.alt.split(' · ')[0]})_`).join('\n');
       degerSet('bkMetinDiscord',
         `📊 **Bourse Impression 3D (${tarih})**\n\n${dcFr}\n\n`
@@ -1474,17 +1587,6 @@
         + (kuponluSatir ? `\n🎁 初回 ${kuponluSatir.kupon.yuzde}% OFF クーポン (${kuponluSatir.kupon.kodu}): https://shop.polymaker.com/` : ''));
       degerSet('bkMetinDirekt',
         `📊 フィラメント＆3Dプリンター価格相場（${tarih}）\n\n${liste}${kuponNotu ? `\n${kuponNotu}` : ''}\n\n👉 全ストアの価格を比較: ${tamUrl}`);
-
-      degerSet('bkMetinRedditBaslik',
-        ilk
-          ? `[Live Price Check] Japan 3D Printing Board (${tarih}) — ${kisaAd(ilk.baslik, 34)} (${ilk.sag})`
-          : `[Live Price Check] Japan 3D Printing Board (${tarih})`);
-      const jaTablo = [
-        '| # | 製品 | ストア | 最安値(送料込) | 状況 |',
-        '| :---: | :--- | :--- | ---: | :--- |',
-        ...satirlar.map((s, i) => `| ${i + 1} | **${mdTemiz(s.baslik)}** | ${mdTemiz(s.magaza || s.alt.split(' · ')[0])} | ${mdTemiz(s.sag)} | ${mdTemiz(s.rozet)} |`),
-      ].join('\n');
-      degerSet('bkMetinReddit', `在庫あり ${toplam} 件の最新比較結果:\n\n${jaTablo}\n\nライブ比較ボード: ${tamUrl}`);
 
       const dcJa = satirlar.map((s, i) => `**${i + 1}.** ${s.baslik} — \`${s.sag}\` _(${s.rozet} · ${s.magaza || s.alt.split(' · ')[0]})_`).join('\n');
       degerSet('bkMetinDiscord', `📊 **本日の3Dプリント相場 (${tarih})**\n\n${dcJa}\n\n🔗 リアルタイム比較: <${tamUrl}>`);
@@ -1533,28 +1635,6 @@
     degerSet('bkMetinDirekt',
       `${kanca}\n\n${satirMetin}${trKuponNotu ? `\n${trKuponNotu}` : ''}\n\n`
       + `👉 Canlı borsada tüm fiyatları gör: ${tamUrl}`);
-
-    // Reddit (TR)
-    const trRedditKonu = {
-      en_ucuz_filament: 'Bugünün stoktaki en ucuz 1 kg filamentleri',
-      dip_fiyatlar: 'Borsada bugün gerçek düşüş yaşayan ürünler',
-      yazici_borsasi: 'Stoktaki en uygun 3D yazıcı fiyatları',
-      fark_radari: 'Aynı üründe mağazalar arası güncel fiyat farkları',
-      maliyet_borsa: '50 g PLA parça maliyeti — canlı makara hesabıyla',
-    }[aktifSablon] || 'Canlı 3D Baskı & Filament Fiyat Tablosu';
-    degerSet('bkMetinRedditBaslik',
-      ilk
-        ? `[Canlı Stok Kontrolü] ${trRedditKonu} (${tarih}) — ${kisaAd(ilk.baslik, 38)} ${ilk.sag}`
-        : `[Canlı Stok Kontrolü] ${trRedditKonu} (${tarih})`);
-    const trTablo = [
-      '| # | Ürün | Mağaza | Kargo Dahil Fiyat | Durum |',
-      '| :---: | :--- | :--- | ---: | :--- |',
-      ...satirlar.map((s, i) => `| ${i + 1} | **${mdTemiz(s.baslik)}** | ${mdTemiz(s.magaza || s.alt.split(' · ')[0])} | ${mdTemiz(s.sag)} | ${mdTemiz(s.rozet)} |`),
-    ].join('\n');
-    degerSet('bkMetinReddit',
-      `Türkiye’deki **${p.magazaSayi.toLowerCase()}** arasından stokta olan ve kargo dahil **${toplam} takip edilen listeleme** üzerinden bugünün özeti:\n\n`
-      + `${trTablo}\n\n`
-      + `Canlı borsa ekranı ve 30 günlük fiyat grafikleri (ücretsiz, üyelik gerekmez): ${tamUrl}`);
 
     // Discord (TR)
     const dcTr = satirlar.map((s, i) => `**${i + 1}.** ${s.baslik} — \`${s.sag}\` _(${s.rozet} · ${s.magaza || s.alt.split(' · ')[0]})_`).join('\n');
@@ -1695,6 +1775,9 @@
       el('bkAltUrl').value = sablon === 'marka_kampanya'
         ? `baskihesap.tech${p.kampanyaYol || '/kampanyalar'}`
         : p.varsayilanUrl;
+    }
+    if (el('bkDiscordKanal')) {
+      el('bkDiscordKanal').value = sablon === 'marka_kampanya' ? 'kampanya' : 'borsa';
     }
     mevcutAdaylar = adaylariHazirla(sablon, vitrinVeri.urunler || []);
     seciliAnahtarlar = new Set(mevcutAdaylar.slice(0, 5).map((u, i) => urunAnahtari(u, i)));
@@ -1847,6 +1930,44 @@
     });
 
     el('bkMetinX')?.addEventListener('input', xSayacGuncelle);
+    el('bkRedditMod')?.addEventListener('change', kartCiz);
+
+    el('bkDiscordGonderBtn')?.addEventListener('click', async () => {
+      const btn = el('bkDiscordGonderBtn');
+      const durum = el('bkDiscordGonderDurum');
+      const canvas = el('bkCanvas');
+      if (!btn || !canvas) return;
+      btn.disabled = true;
+      const eskiYazi = btn.textContent;
+      btn.textContent = '⏳ Gönderiliyor…';
+      try {
+        const kanal = el('bkDiscordKanal')?.value || (aktifSablon === 'marka_kampanya' ? 'kampanya' : 'borsa');
+        const tarih = new Date().toISOString().slice(0, 10);
+        const pngBase64 = canvas.toDataURL('image/png');
+        const content = el('bkMetinDiscord')?.value || '';
+        const res = await fetch('/api/discord/kart-gonder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            kanal,
+            content,
+            pngBase64,
+            dosyaAdi: `baskihesap-${aktifSablon}-${tarih}.png`,
+          }),
+        });
+        const veri = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          throw new Error('Önce /admin.html sayfasından yönetici girişi yapın.');
+        }
+        if (!res.ok) throw new Error(veri.hata || 'Discord gönderimi başarısız oldu.');
+        if (durum) durum.textContent = '✅ PNG görsel ve metin kendi Discord kanalına başarıyla gönderildi!';
+      } catch (e) {
+        if (durum) durum.textContent = '❌ ' + String(e.message || e);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = eskiYazi;
+      }
+    });
 
     let aktifPlatform = 'reddit';
     const platformGec = (plat) => {

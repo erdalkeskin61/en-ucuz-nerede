@@ -1071,6 +1071,18 @@ export function footerHubHtml(dil = 'tr') {
       blogYol: '/ja/guides/blog', endeksYol: '/en/market-index', embedYol: '/ja/embed',
     },
   }[kod];
+  let discordLi = '';
+  try {
+    const { discordUrl } = kanallarPublicOzet();
+    if (discordUrl) {
+      const dcYazi = {
+        en: '🎮 Join Live 3D Deals Discord',
+        fr: '🎮 Rejoindre le Discord Bons Plans 3D',
+        ja: '🎮 3Dプリント最安 Discord に参加',
+      }[kod] || '🎮 Join Live 3D Deals Discord';
+      discordLi = `\n            <li><a href="${htmlKacis(discordUrl)}" target="_blank" rel="noopener">${dcYazi}</a></li>`;
+    }
+  } catch { /* sessiz */ }
   return `
       <nav class="footer-hub" aria-label="Footer">
         <div>
@@ -1115,7 +1127,7 @@ export function footerHubHtml(dil = 'tr') {
           <ul class="footer-hub-liste">
             <li><a href="${etiket.hakYol}">${etiket.hakkimizda}</a></li>
             <li><a href="${etiket.gizYol}">${etiket.gizlilik}</a></li>
-            <li><a href="${etiket.iltYol}">${etiket.iletisim}</a></li>
+            <li><a href="${etiket.iltYol}">${etiket.iletisim}</a></li>${discordLi}
             <li><a href="mailto:info@baskihesap.tech">info@baskihesap.tech</a></li>
           </ul>
         </div>

@@ -517,3 +517,57 @@ html[data-theme="dark"] .bk-sayac-hap.asim {
   background: rgba(239, 68, 68, 0.2);
   color: #FCA5A5;
 }
+
+.bk-reddit-guvenlik {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: rgba(16, 185, 129, 0.10);
+  border: 1px solid rgba(16, 185, 129, 0.30);
+}
+
+.bk-reddit-guvenlik label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--metin);
+  margin: 0;
+}
+
+.bk-reddit-guvenlik select {
+  flex: 1;
+  min-width: 220px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--cizgi);
+  background: var(--kart);
+  color: var(--metin);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bk-discord-gonder-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.bk-discord-gonder-bar select {
+  flex: 1;
+  min-width: 210px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--cizgi);
+  background: var(--kart);
+  color: var(--metin);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+}

@@ -740,6 +740,82 @@
           </div>
           <pre id="waKanalOnizleme" class="wa-onizleme" hidden></pre>
         </div>
+
+        <div class="ayar-kart">
+          <h2>🎮 Discord Global Fırsat Kanalı (US / EU)</h2>
+          <p class="alt-not">
+            Kendi Discord sunucunuza ABD/Avrupa stoklu dip fiyatlarını, resmî marka kampanyalarını ve <code>/borsa-kart.html</code> PNG kartlarını tek tıkla veya otomatik gönderir.
+          </p>
+
+          <label style="font-weight:400; display:block; margin-bottom:10px">
+            <input type="checkbox" id="discordEnabled" style="width:auto;margin-right:8px" />
+            Otomatik Global Discord Fırsat &amp; Kampanya Paylaşımını Aç (ABD Doğu Saati · Spamsız)
+          </label>
+
+          <div class="form-satir">
+            <label for="discordWebhookUrl">Ana Kanal Webhook URL (<code>#live-price-drops</code> — zorunlu)</label>
+            <input type="password" id="discordWebhookUrl" placeholder="https://discord.com/api/webhooks/..." autocomplete="new-password" />
+            <small id="discordWebhookHint" class="alt-not" style="display:block; margin-top:4px"></small>
+          </div>
+
+          <div class="form-satir" style="margin-top:10px">
+            <div class="iki-sutun">
+              <div>
+                <label for="discordBorsaWebhookUrl">Borsa Kartı Webhook URL (<code>#daily-filament-board</code> — opsiyonel)</label>
+                <input type="password" id="discordBorsaWebhookUrl" placeholder="Boşsa ana webhook kullanılır" autocomplete="new-password" />
+              </div>
+              <div>
+                <label for="discordKampanyaWebhookUrl">Marka Kampanyaları Webhook URL (<code>#brand-campaigns</code> — opsiyonel)</label>
+                <input type="password" id="discordKampanyaWebhookUrl" placeholder="Boşsa ana webhook kullanılır" autocomplete="new-password" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-satir" style="margin-top:10px">
+            <div class="iki-sutun">
+              <div>
+                <label for="discordMarket">Otomatik Pazar</label>
+                <select id="discordMarket">
+                  <option value="us" selected>🇺🇸 Global / US (USD)</option>
+                  <option value="eu">🇪🇺 Europe (EUR)</option>
+                </select>
+              </div>
+              <div>
+                <label for="discordMinIndirim">Min. İndirim (%)</label>
+                <input type="number" id="discordMinIndirim" min="5" max="90" value="15" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-satir" style="margin-top:10px">
+            <div class="iki-sutun">
+              <div>
+                <label for="discordGunlukMax">Günlük Üst Sınır (Spam Koruması)</label>
+                <input type="number" id="discordGunlukMax" min="1" max="20" value="6" />
+              </div>
+              <div>
+                <label for="discordSaatAraligi">Kontrol Aralığı (saat)</label>
+                <input type="number" id="discordSaatAraligi" min="1" max="24" value="3" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-satir" style="margin-top:10px">
+            <label for="discordDavetUrl">Herkese Açık Discord Davet Linki (<code>/en</code>, <code>/fr</code>, <code>/ja</code> alt menüde gösterilir)</label>
+            <input type="url" id="discordDavetUrl" placeholder="https://discord.gg/..." autocomplete="off" />
+          </div>
+
+          <div style="margin-top:16px; display:flex; gap:12px; align-items:center; flex-wrap:wrap">
+            <button type="button" class="kaydet-btn" id="discordKaydetBtn">💾 Discord ayarlarını kaydet</button>
+            <button type="button" class="ikincil-btn" id="discordTestBtn">🧪 Discord Test Mesajı Gönder</button>
+            <button type="button" class="ikincil-btn" id="discordCalistirBtn">⚡ Global Fırsatı Şimdi Paylaş</button>
+            <span id="discordKaydetMesaj" class="durum-mesaji" aria-live="polite"></span>
+          </div>
+          <p class="alt-not" style="margin-top:8px">
+            🕒 <b>Yayın Programı (ET):</b> 00:00–07:59 ET sessiz · 08:00 Sabah US/EU · 12:00 Gün İçi + Marka Kampanyası · 17:00 Prime · 22:00 Yalnızca %25+. Ardışık gönderimler arası min 60 dk ara.
+          </p>
+          <div id="discordDurum" class="alt-not" style="margin-top:8px">—</div>
+        </div>
       </section>
 
       <!-- ================================================================ -->

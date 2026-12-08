@@ -519,6 +519,18 @@ const DEFAULT_SETTINGS = {
     sonCalisma: null,
     sonRapor: null,
   },
+  // 🎮 Global Discord Fırsat & Kampanya Kanalı (US / EU Webhook — 2026-12-08)
+  discord: {
+    enabled: false,
+    webhookUrl: '',
+    borsaWebhookUrl: '',
+    kampanyaWebhookUrl: '',
+    davetUrl: '',
+    minIndirim: 15,
+    gunlukMax: 6,
+    saatAraligi: 3,
+    market: 'us',
+  },
   // Satış ortaklığı (2026-10-28): fiyatı etkilemez, yalnızca dışa giden linke
   // referans ekler. Yapılandırma src/afiliye.js tarafından doğrulanır.
   afiliye: null,
@@ -581,6 +593,12 @@ const RADAR_ANAHTARLARI = [
   'enabled', 'saatAraligi', 'urunArasiMs', 'paylasimAraligiSaat',
   'donguBasina', 'chatId', 'sonCalisma', 'sonRapor',
 ];
+const DISCORD_ANAHTARLARI = [
+  'enabled', 'webhookUrl', 'borsaWebhookUrl', 'kampanyaWebhookUrl',
+  'davetUrl', 'minIndirim', 'gunlukMax', 'saatAraligi', 'market',
+];
+const DISCORD_WEBHOOK_RE = /^https:\/\/(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/api\/webhooks\/\d{15,25}\/[A-Za-z0-9_-]{20,140}(?:\?[^\s]{0,60})?$/i;
+const DISCORD_DAVET_RE = /^https:\/\/(?:discord\.gg|discord\.com\/invite|discordapp\.com\/invite)\/[A-Za-z0-9_-]{2,40}$/i;
 const WEBPUSH_ANAHTARLARI = ['publicKey', 'privateKey', 'subject'];
 const DBBAKIM_ANAHTARLARI = ['sonCalisma', 'sureMs', 'ok', 'temizlenenDosya', 'kazanilanMb', 'walMb'];
 
@@ -616,7 +634,9 @@ export function kanallarPublicOzet() {
     wa.davetUrl,
     /^https:\/\/(?:whatsapp\.com|chat\.whatsapp\.com|wa\.me)\//i,
   );
-  return { telegramUrl, whatsappUrl };
+  const dc = s.discord || {};
+  const discordUrl = guvenliKanalUrl(dc.davetUrl, DISCORD_DAVET_RE);
+  return { telegramUrl, whatsappUrl, discordUrl };
 }
 
 function firsatSinirla(nesne) {
@@ -683,6 +703,38 @@ function radarSinirla(nesne) {
   return cikti;
 }
 
+function discordSinirla(nesne, mevcut = {}) {
+  const k = sinirla(nesne, DISCORD_ANAHTARLARI);
+  const v = DEFAULT_SETTINGS.discord;
+  const sayi = (deger, varsayilan, min, max) => {
+    const n = Number(deger);
+    if (!Number.isFinite(n)) return varsayilan;
+    return Math.min(max, Math.max(min, n));
+  };
+  const webhookTemizle = (ham, eski) => {
+    if (ham === undefined) return String(eski || '');
+    const s = String(ham || '').trim();
+    if (!s) return '';
+    if (s.includes('••')) return String(eski || '');
+    return DISCORD_WEBHOOK_RE.test(s) ? s.slice(0, 260) : String(eski || '');
+  };
+  return {
+    enabled: k.enabled === true,
+    webhookUrl: webhookTemizle(k.webhookUrl, mevcut.webhookUrl),
+    borsaWebhookUrl: webhookTemizle(k.borsaWebhookUrl, mevcut.borsaWebhookUrl),
+    kampanyaWebhookUrl: webhookTemizle(k.kampanyaWebhookUrl, mevcut.kampanyaWebhookUrl),
+    davetUrl: k.davetUrl !== undefined
+      ? guvenliKanalUrl(k.davetUrl, DISCORD_DAVET_RE)
+      : guvenliKanalUrl(mevcut.davetUrl, DISCORD_DAVET_RE),
+    minIndirim: sayi(k.minIndirim, v.minIndirim, 5, 90),
+    gunlukMax: Math.round(sayi(k.gunlukMax, v.gunlukMax, 1, 20)),
+    saatAraligi: sayi(k.saatAraligi, v.saatAraligi, 1, 24),
+    market: ['us', 'eu'].includes(String(k.market || '').toLowerCase())
+      ? String(k.market).toLowerCase()
+      : (mevcut.market || v.market),
+  };
+}
+
 export function saveSettings(patch) {
   const cur = getSettings();
   const waHam = sinirla({ ...cur.whatsapp, ...(patch.whatsapp || {}) }, WHATSAPP_ANAHTARLARI);
@@ -703,6 +755,8 @@ export function saveSettings(patch) {
     firsat: firsatSinirla({ ...(cur.firsat || {}), ...(patch.firsat || {}) }),
     // 🎯 Otonom radar ayarları (2026-11-02).
     radar: radarSinirla({ ...(cur.radar || {}), ...(patch.radar || {}) }),
+    // 🎮 Global Discord Fırsat Kanalı (2026-12-08).
+    discord: discordSinirla({ ...(cur.discord || {}), ...(patch.discord || {}) }, cur.discord || {}),
     // 🔔 Web Push VAPID anahtarları (2026-11-01): ilk üretimde kalıcılaşır.
     // Özel anahtar YALNIZCA sunucuda kalır; /api/push/vapid-key yalnızca public döner.
     webpush: sinirla({ ...(cur.webpush || {}), ...(patch.webpush || {}) }, WEBPUSH_ANAHTARLARI),
