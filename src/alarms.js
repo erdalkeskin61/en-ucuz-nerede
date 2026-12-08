@@ -361,6 +361,9 @@ async function tekUrunKontrol(t, testHooks = {}) {
       try {
         await bildirimleriGonder(konu, icerik, {
           chatId: t.chatId || undefined,
+          fotoButon: yeniEnUcuz.url
+            ? { inline_keyboard: [[{ text: '🛒 En Ucuz Mağazaya Git', url: yeniEnUcuz.url }]] }
+            : null,
           push: {
             baslik: `🔁 En Ucuz Mağaza Değişti: ${String(t.urun).slice(0, 60)}`,
             govde: `${formatTL(dogrulanmis.toplam)} — ${yeniEnUcuz.siteName}`,
@@ -413,6 +416,9 @@ async function tekUrunKontrol(t, testHooks = {}) {
       try {
         await bildirimleriGonder(konu, icerik, {
           chatId: t.chatId || undefined,
+          fotoButon: !simdiTukendi && link
+            ? { inline_keyboard: [[{ text: '🛒 En Ucuz Mağazaya Git', url: link }]] }
+            : null,
           push: {
             baslik: `${simdiTukendi ? '📦 Tükendi' : '📦 Yeniden Stokta'}: ${String(t.urun).slice(0, 60)}`,
             govde: yeniEnUcuz ? `${formatTL(yeniEnUcuz.fiyat)} — ${yeniEnUcuz.siteName}` : 'Stok durumu değişti',
@@ -545,6 +551,8 @@ export async function telegramGonder(konu, icerik, opts = {}) {
       chat_id: chatId,
       text,
       parse_mode: 'HTML',
+      disable_web_page_preview: true,
+      ...(opts.fotoButon || opts.replyMarkup ? { reply_markup: opts.fotoButon || opts.replyMarkup } : {}),
     }),
   });
   if (!res.ok) {

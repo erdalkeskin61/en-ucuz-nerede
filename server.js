@@ -3860,7 +3860,8 @@ app.post(['/api/tracked', '/api/takip'], (req, res) => {
   if (s.telegram?.enabled && s.telegram?.botToken && s.telegram?.chatId) {
     const u = sonuc.kaynak.urun || 'Ürün';
     const hedef = Number(hedefFiyat).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
-    const msg = '🔔 <b>Yeni Ürün Takibe Alındı!</b>\n\n📦 <b>' + u + '</b>\n🎯 Hedef Fiyat: <b>' + hedef + '</b>\n\nFiyat 60 siteden herhangi birinde ' + hedef + ' altına düştüğünde Telegram\'dan anında haber vereceğim! 🚀';
+    const trSayi = adaptersByMarket('tr').length;
+    const msg = '🔔 <b>Yeni Ürün Takibe Alındı!</b>\n\n📦 <b>' + u + '</b>\n🎯 Hedef Fiyat: <b>' + hedef + `</b>\n\nFiyat ${trSayi} siteden herhangi birinde ` + hedef + ' altına düştüğünde Telegram\'dan anında haber vereceğim! 🚀';
     sendTestTelegram({ botToken: s.telegram.botToken, chatId: s.telegram.chatId, icerik: msg, konu: 'Fiyat Alarmı Kuruldu' }).catch(() => {});
   }
 

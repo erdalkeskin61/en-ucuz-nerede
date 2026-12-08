@@ -23,7 +23,10 @@
 import crypto from 'node:crypto';
 import { getSettings, getTracked, addTracked } from './store.js';
 import { runComparison } from './pipeline.js';
-import { detectSite } from './sites/index.js';
+import { detectSite, adaptersByMarket } from './sites/index.js';
+import { tamYayinPlaniMetni } from './telegramPolitika.js';
+
+const magazaSayisi = () => Math.max(1, adaptersByMarket('tr').length);
 import { stokSirala, stoktaMi, karsilastirmaFiyati } from './stokSirala.js';
 import { hizliKaynakUrunBul } from './urunArama.js';
 import { birimFiyatHesapla, malzemeBul } from './birimFiyat.js';
@@ -220,7 +223,7 @@ async function radarTaramaBaslatMesaji() {
     return '⏳ Otonom radar taraması zaten çalışıyor. Bitmesini bekleyin.';
   }
   return '🚀 Otonom radar taraması arka planda başlatıldı!\n\n'
-    + `📦 <b>${adet} ürün</b> 61 mağazada taranıyor, bitince bildirimler kanala iletilecektir.`;
+    + `📦 <b>${adet} ürün</b> ${magazaSayisi()} mağazada taranıyor, bitince bildirimler kanala iletilecektir.`;
 }
 
 /** /radar_ekle &lt;ürün adı&gt; */
@@ -234,7 +237,7 @@ async function radarEkleMesaji(args) {
     const r = await radarModuluYukle();
     const kayit = r.katalogEkle({ ad, sorgu: ad });
     return `✅ "<b>${esc(kayit.ad)}</b>" radar takip kataloğuna eklendi `
-      + `(ID: <b>${Number(kayit.id)}</b>).\nBir sonraki turda 61 mağazada taranacaktır.`;
+      + `(ID: <b>${Number(kayit.id)}</b>).\nBir sonraki turda ${magazaSayisi()} mağazada taranacaktır.`;
   } catch (e) {
     return '❌ Katalog güncellenemedi: ' + esc(String(e?.message || e).slice(0, 180));
   }
@@ -344,13 +347,14 @@ function botLinki(yuk = '') {
 
 /** Sorgu boşken / sonuç yokken gösterilen yönlendirme kartı. */
 function inlineIpucu() {
-  const metin = '🔎 <b>Baskı Hesap</b> — 61 mağazada canlı fiyat karşılaştırması.\n\n'
+  const n = magazaSayisi();
+  const metin = `🔎 <b>Baskı Hesap</b> — ${n} mağazada canlı fiyat karşılaştırması.\n\n`
     + 'Ürün adını yazın: <i>Creality Ender PLA</i>, <i>Bambu Lab P1S</i>, <i>eSun PLA+</i>…\n\n'
     + `👉 ${botLinki()}`;
   return {
     type: 'article',
     id: 'ipucu',
-    title: '🔎 Ürün adı yazın — 61 mağazada karşılaştır',
+    title: `🔎 Ürün adı yazın — ${n} mağazada karşılaştır`,
     description: 'Örn: Creality Ender PLA, Bambu Lab P1S, eSun PLA+ Siyah',
     input_message_content: {
       message_text: metin,
@@ -368,13 +372,14 @@ function inlineCanliAra(sorgu) {
   const q = String(sorgu || '').trim().slice(0, 120);
   const yuk = 'ara_' + startPayloadOlustur(q);
   const link = botLinki(yuk);
-  const metin = `🔎 <b>${esc(q)}</b> için 61 mağazada canlı fiyat aranıyor…\n\n`
+  const n = magazaSayisi();
+  const metin = `🔎 <b>${esc(q)}</b> için ${n} mağazada canlı fiyat aranıyor…\n\n`
     + `👉 ${esc(link)}\n\n`
     + '<i>Bağlantıya dokunun; bot tüm mağazaları tarayıp en ucuz teklifi gönderir.</i>';
   return {
     type: 'article',
     id: 'canli-' + crypto.createHash('sha1').update(q).digest('hex').slice(0, 10),
-    title: `🔎 "${q}" için canlı ara (61 mağaza)`.slice(0, 95),
+    title: `🔎 "${q}" için canlı ara (${n} mağaza)`.slice(0, 95),
     description: 'Önbellekte sonuç yok — bota gönder, anında taransın.',
     input_message_content: {
       message_text: metin,
@@ -428,7 +433,7 @@ function inlineSonucPaketi({
   satirlar.push('');
   satirlar.push(`🔗 <a href="${esc(enIyi.url)}">${esc(enIyi.site || 'En ucuz mağaza')} — satın al</a>`);
   if (yas) satirlar.push(`🕒 Son tarama: ${esc(yas)}`);
-  satirlar.push('📊 @BaskiHesap · 61 mağaza');
+  satirlar.push(`📊 @BaskiHesap · ${magazaSayisi()} mağaza`);
 
   const butonlar = temiz.map(t => ([{
     text: `🛒 ${String(t.site || 'Mağaza').slice(0, 18)} — ${botPara(t.fiyat)}`,
@@ -1133,9 +1138,10 @@ export async function sonucUret(url, { taze = false } = {}) {
  */
 async function metinAramasiYap(token, chatId, sorgu) {
   const temiz = sorgu.slice(0, 120);
+  const n = magazaSayisi();
   const initMsg = await sendTelegram(
     token, chatId,
-    `🔍 "<b>${esc(baslikKisalt(temiz, 80))}</b>" için 61 mağaza taranıyor... ⏳`,
+    `🔍 "<b>${esc(baslikKisalt(temiz, 80))}</b>" için ${n} mağaza taranıyor... ⏳`,
   );
   const msgId = initMsg?.result?.message_id;
 
@@ -1158,7 +1164,7 @@ async function metinAramasiYap(token, chatId, sorgu) {
   await sonucGonderVeBitir(token, chatId, msgId, bulunan.url, {
     onBilgi: async () => {
       const satir = `🔍 "<b>${esc(baslikKisalt(temiz, 60))}</b>" → <b>${esc(baslikKisalt(bulunan.title, 70))}</b>\n`
-        + '🚀 61 mağazada fiyatlar karşılaştırılıyor... ⏳';
+        + `🚀 ${magazaSayisi()} mağazada fiyatlar karşılaştırılıyor... ⏳`;
       if (msgId) await editTelegram(token, chatId, msgId, satir).catch(() => {});
     },
   });
@@ -1171,7 +1177,7 @@ async function linkAramasiYap(token, chatId, targetUrl, detected) {
   const initMsg = await sendTelegram(
     token, chatId,
     `🔍 <b>${esc(detected?.name || 'Mağaza')} ürünü algılandı!</b>\n\n`
-    + '🚀 Türkiye\'deki 61 sitede fiyatlar taranıyor, lütfen birkaç saniye bekleyin... ⏳',
+    + `🚀 Türkiye'deki ${magazaSayisi()} sitede fiyatlar taranıyor, lütfen birkaç saniye bekleyin... ⏳`,
   );
   await sonucGonderVeBitir(token, chatId, initMsg?.result?.message_id, targetUrl, {
     detected,
@@ -1207,20 +1213,23 @@ async function sonucGonderVeBitir(token, chatId, msgId, url, opts = {}) {
 /* Komutlar                                                            */
 /* ------------------------------------------------------------------ */
 
-const YARDIM_METNI = `⚡ <b>Baskı Hesap — Fiyat Asistanı</b>
+function yardimMetni() {
+  const n = magazaSayisi();
+  return `⚡ <b>Baskı Hesap — Fiyat Asistanı</b>
 
 <b>İki şekilde arama yapabilirsiniz:</b>
-1) 🔗 <b>Ürün linki</b> gönderin — 61 mağazada aynı ürünü arar.
+1) 🔗 <b>Ürün linki</b> gönderin — ${n} mağazada aynı ürünü arar.
 2) 💬 <b>Ürün adı</b> yazın — ör. <i>Bambu Lab P1S</i>, <i>eSun PLA+</i>, <i>iPhone 15</i>
 
 <b>Komutlar:</b>
 • /liste — aktif fiyat alarmlarınız
+• /plan — saatlik kanal yayın planı ve spam koruması
 • /yardim — bu mesaj
 
 <b>🎯 Otonom Fiyat Radarı</b>
 • /radar — durum özeti + stoktaki en ucuzlar
 • /radar_liste — takip kataloğu (ID + kategori)
-• /radar_tara — 61 mağazada hemen tara <i>(yönetici)</i>
+• /radar_tara — ${n} mağazada hemen tara <i>(yönetici)</i>
 • /radar_ekle &lt;ürün adı&gt; — kataloğa ekle <i>(yönetici)</i>
 • /radar_sil &lt;ID | ürün adı&gt; — katalogdan çıkar <i>(yönetici)</i>
 
@@ -1229,6 +1238,7 @@ Sonuç mesajındaki butonlarla mağazaya gidebilir, <b>🔔 tek tıkla kişisel 
 <b>🔎 Inline mode</b>
 Herhangi bir sohbette <code>@erdal_fiyat_takip_bot ürün adı</code> yazın:
 en ucuz 3 canlı teklif klavyenin üstünde açılır, tek dokunuşla paylaşılır.`;
+}
 
 function takipListesiMetni(chatId) {
   const hepsi = getTracked();
@@ -1328,7 +1338,7 @@ async function fotoIleAra(token, chatId, fileId, ipucu = '') {
     }
     ozetSatirlar.push('📊 <b>Güven Skoru:</b> %' + guvenYuzde(analiz.guven)
       + ' (' + esc(analiz.guven) + ')');
-    ozetSatirlar.push('', '⏳ <b>61 mağazada en ucuz stok aranıyor…</b>');
+    ozetSatirlar.push('', `⏳ <b>${magazaSayisi()} mağazada en ucuz stok aranıyor…</b>`);
 
     if (durumId) {
       await editTelegram(token, chatId, durumId, ozetSatirlar.join('\n')).catch(() => {});
@@ -1449,7 +1459,11 @@ export async function handleMessage(token, msg) {
           return;
         }
       }
-      await sendTelegram(token, chatId, YARDIM_METNI);
+      await sendTelegram(token, chatId, yardimMetni());
+      return;
+    }
+    if (komut.komut === '/plan' || komut.komut === '/saatler') {
+      await sendTelegram(token, chatId, tamYayinPlaniMetni({ chatId }));
       return;
     }
     if (komut.komut === '/takipler' || komut.komut === '/liste') {
@@ -1503,7 +1517,7 @@ export async function handleMessage(token, msg) {
   if (kaynak.tur === 'gecersiz-link') {
     await sendTelegram(token, chatId,
       '⚠️ Bu bağlantı desteklenen mağazalar arasında değil.\n\n'
-      + 'Bir <b>ürün adı</b> yazarsanız 61 mağazada kendim ararım.\n'
+      + `Bir <b>ürün adı</b> yazarsanız ${magazaSayisi()} mağazada kendim ararım.\n`
       + '<i>Örn: "Bambu Lab P1S"</i>');
     return;
   }

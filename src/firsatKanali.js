@@ -22,6 +22,10 @@ import { afiliyeLink, afiliyeAyarlari } from './afiliye.js';
 import { formatTL, kanonikUrunUrl, slugYap } from './util.js';
 import { anahtarCikar } from './anlikOnbellek.js';
 import { whatsappFirsatKartOlustur, whatsappKanalGonder } from './whatsappKanal.js';
+import {
+  kanalYayinIzni, kanalYayinKaydet, kanalYayinDurumu,
+  aksamBorsaOzetiGonder, markaCikar, yayinPenceresi, politikaKapat,
+} from './telegramPolitika.js';
 
 /** Ayarlar panelindeki varsayılanlar (kullanıcı değiştirebilir). */
 export const FIRSAT_VARSAYILAN = Object.freeze({
@@ -33,7 +37,7 @@ export const FIRSAT_VARSAYILAN = Object.freeze({
   cooldownSaat: 48,    // aynı ürün için sessizlik
   hataCooldownSaat: 6, // 2026-11-11: gönderim HATASI sonrası sessizlik
   maxTarama: 3,        // döngü başına tazelenecek takip ürünü
-  donguBasina: 2,      // döngü başına en fazla paylaşım
+  donguBasina: 1,      // döngü başına en fazla paylaşım (spam önleme)
 });
 
 const DB_YOLU = path.join(config.dataDir, 'en_ucuz_nerede.db');
@@ -47,6 +51,7 @@ let sonRapor = null;
 export function firsatKapat() {
   try { db?.close(); } catch { /* zaten kapalı */ }
   db = null;
+  politikaKapat();
 }
 
 function veritabani() {
@@ -241,10 +246,21 @@ export function firsatAdayiBul(sonuc, opts = {}) {
   };
 }
 
-/** Telegram gönderim isteğini hazırlar (görsel varsa sendPhoto). */
+/** Telegram gönderim isteğini hazırlar (görsel varsa sendPhoto + inline butonlar). */
 export function telegramIstegiOlustur(firsat, opts = {}) {
   const metin = opts.metin || firsatMesajiOlustur(firsat);
   const chatId = opts.chatId || firsatAyar().kanal;
+  const butonlar = [];
+  if (firsat?.url && /^https?:\/\//i.test(firsat.url)) {
+    const fiyatEtiket = firsat.fiyat > 0 ? ` (${para(firsat.fiyat)})` : '';
+    butonlar.push([{ text: `🛒 ${String(firsat.site || 'Mağaza').slice(0, 18)}${fiyatEtiket}`, url: firsat.url }]);
+  }
+  const karsilastirUrl = firsat ? kanonikUrunUrl(firsat) : null;
+  if (karsilastirUrl && /^https?:\/\//i.test(karsilastirUrl)) {
+    butonlar.push([{ text: '📊 Tüm Mağazaları Karşılaştır', url: karsilastirUrl }]);
+  }
+  const markup = butonlar.length ? { reply_markup: { inline_keyboard: butonlar } } : {};
+
   if (firsat?.image) {
     return {
       yontem: 'sendPhoto',
@@ -254,6 +270,7 @@ export function telegramIstegiOlustur(firsat, opts = {}) {
         // Telegram caption üst sınırı 1024 karakter.
         caption: metin.length > 1020 ? metin.slice(0, 1020) + '…' : metin,
         parse_mode: 'HTML',
+        ...markup,
       },
     };
   }
@@ -263,12 +280,13 @@ export function telegramIstegiOlustur(firsat, opts = {}) {
       chat_id: chatId,
       text: metin,
       parse_mode: 'HTML',
-      disable_web_page_preview: false,
+      disable_web_page_preview: true,
+      ...markup,
     },
   };
 }
 
-/** Fırsat mesajını istenen şablonda üretir (dip indirim veya kritik stok). */
+/** Fırsat mesajını düzenli, temiz Telegram HTML kartı olarak üretir. */
 export function firsatMesajiOlustur(f) {
   const baslik = esc(f.urun);
   const site = esc(f.site);
@@ -278,23 +296,25 @@ export function firsatMesajiOlustur(f) {
   const fiyatSatiri = f.referans > f.fiyat
     ? `💰 Fiyat: <s>${para(f.referans)}</s> ➔ <b>${para(f.fiyat)}</b>`
     : `💰 Güncel Fiyat: <b>${para(f.fiyat)}</b>`;
+  const cizgi = '━━━━━━━━━━━━━━━━━━━━';
   const satirlar = [
     kritik
       ? `🚨 <b>KRİTİK STOK UYARISI: ${baslik}</b>`
       : `🔥 <b>GÜNÜN FIRSATI: ${baslik}</b>`,
-    `🏪 Mağaza: ${site} (${kritik ? 'Stoktaki Son Mağaza' : 'En Ucuz'})`,
+    cizgi,
+    `🏪 Mağaza: <b>${site}</b> (${kritik ? 'Stoktaki Son Mağaza' : 'En Ucuz'})`,
     fiyatSatiri,
     ...(f.birimMetni
       ? [`⚖️ Birim (kargo dahil): <b>${esc(f.birimMetni)}</b>${f.indirim > 0 ? ` — dipten %${yuzdeStr} aşağı düştü` : ''}`]
       : []),
     ...(f.indirim > 0
-      ? [`📉 İndirim: %${yuzdeStr} Tasarruf (-${para(f.fark)})`]
+      ? [`📉 İndirim: <b>%${yuzdeStr} Tasarruf</b> (-${para(f.fark)})`]
       : []),
     `📦 Kargo: ${esc(f.kargo)}`,
     `🏷️ Durum: ${esc(f.durum)}`,
-    '👉 Fırsatı İncele ve Satın Al:',
-    esc(f.url),
-    ...(karsilastirUrl ? [`📊 Tüm mağazaları karşılaştır: ${esc(karsilastirUrl)}`] : []),
+    cizgi,
+    `👉 <a href="${esc(f.url)}">Mağazada İncele ve Satın Al ↗</a>`,
+    ...(karsilastirUrl ? [`📊 Tüm mağazaları karşılaştır: <a href="${esc(karsilastirUrl)}">baskihesap.tech ↗</a>`] : []),
     '⚡ @BaskiHesap | Gerçek Fiyat Takipçisi',
   ];
   return satirlar.join('\n');
@@ -438,9 +458,9 @@ export async function telegramFirsatGonder(firsat, opts = {}) {
     const desc = String(veri.description || res.status);
     let ipucu = '';
     if (desc.toLowerCase().includes('chat not found')) {
-      ipucu = ' ? Bot kanala eklenmemi? veya Y?netici (Admin) yetkisi verilmemi?. L?tfen Telegram kanal?n?zda Y?netici Ekle > botunuzu (@erdal_fiyat_takip_bot) se?ip "Mesaj G?nderme" yetkisi verin.';
+      ipucu = ' — Bot kanala eklenmemiş veya Yönetici (Admin) yetkisi verilmemiş. Lütfen Telegram kanalınızda Yönetici Ekle > botunuzu (@erdal_fiyat_takip_bot) seçip "Mesaj Gönderme" yetkisi verin.';
     }
-    throw new Error('Telegram API hatas?: ' + desc + ipucu);
+    throw new Error('Telegram API hatası: ' + desc + ipucu);
   }
   return { ok: true, yontem: istek.yontem, messageId: veri.result?.message_id ?? null };
 }
@@ -525,6 +545,26 @@ export async function firsatlariTara(opts = {}) {
     if (!ayar.enabled && opts.zorla !== true) {
       return { atlandi: true, neden: 'fırsat kanalı kapalı', ayar };
     }
+    const simdi = Number.isFinite(Number(opts.simdi)) ? Number(opts.simdi) : Date.now();
+    const pencere = yayinPenceresi(simdi);
+    const saatKuraliAtla = Boolean(opts.saatKuraliAtla || opts.test || opts.kuru);
+    const kanalId = String(opts.kanal || ayar.kanal || '').trim();
+
+    if (!saatKuraliAtla && !pencere.izin) {
+      sonCalisma = new Date().toISOString();
+      sonRapor = {
+        tamam: true,
+        atlandi: true,
+        neden: `gece sessiz penceresi (${pencere.saatMetni} TRT)`,
+        pencere,
+        sureMs: Date.now() - basladi,
+        adaySayisi: 0,
+        uygunSayisi: 0,
+        gonderimler: [],
+      };
+      return sonRapor;
+    }
+
     const adaylar = await firsatAdaylariniTopla(opts);
     const uygunlar = [];
     const reddedilen = [];
@@ -538,18 +578,53 @@ export async function firsatlariTara(opts = {}) {
     uygunlar.sort((a, b) => b.indirim - a.indirim || a.fiyat - b.fiyat);
 
     const gonderimler = [];
+    let ozetSonucu = null;
     if (gonder) {
       const hedef = Math.min(uygunlar.length, ayar.donguBasina);
-      for (const f of uygunlar.slice(0, hedef)) {
-        const spam = spamKontrolu(f, { ayar, simdi: opts.simdi, test: opts.test });
+      const turMarkalari = new Set();
+      let gonderilenSayi = 0;
+      for (const f of uygunlar) {
+        if (gonderilenSayi >= hedef) break;
+        const spam = spamKontrolu(f, { ayar, simdi, test: opts.test });
         if (!spam.uygun) { gonderimler.push({ anahtar: f.anahtar, durum: 'atlandi', neden: spam.neden }); continue; }
+
+        const marka = markaCikar(f.urun);
+        if (!opts.test && !opts.kuru && marka && turMarkalari.has(marka)) {
+          gonderimler.push({ anahtar: f.anahtar, durum: 'atlandi', neden: `aynı turda marka çeşitliliği (${marka})` });
+          continue;
+        }
+
+        const politika = kanalYayinIzni({
+          chatId: (opts.kuru || opts.test) ? '' : kanalId,
+          kaynak: 'firsat',
+          anahtar: f.anahtar,
+          marka,
+          urun: f.urun,
+          indirim: f.indirim,
+          kritikStok: f.sinyalTur === 'kritik_stok',
+          tarihiDip: /90 günün en düşük/i.test(f.durum),
+          simdi,
+          gunlukMax: ayar.gunlukMax,
+          test: opts.test,
+          saatKuraliAtla,
+        });
+        if (!politika.uygun) {
+          gonderimler.push({ anahtar: f.anahtar, durum: 'atlandi', neden: politika.neden });
+          continue;
+        }
+
         try {
           const r = await telegramFirsatGonder(f, {
             kuru: opts.kuru || opts.test,
             chatId: opts.kanal,
             botToken: opts.botToken,
           });
-          firsatKaydet(f, 'gonderildi', { mesajId: r.messageId, ts: opts.simdi });
+          firsatKaydet(f, 'gonderildi', { mesajId: r.messageId, ts: simdi });
+          if (!opts.kuru && !opts.test && kanalId) {
+            kanalYayinKaydet({ chatId: kanalId, kaynak: 'firsat', anahtar: f.anahtar, marka, urun: f.urun, ts: simdi });
+          }
+          if (marka) turMarkalari.add(marka);
+          gonderilenSayi++;
           gonderimler.push({ anahtar: f.anahtar, urun: f.urun, durum: 'gonderildi', yontem: r.yontem, indirim: f.indirim, fiyat: f.fiyat });
 
           // 📢 WhatsApp fırsat kanalı (2026-11-05) — izole: hata yutulur.
@@ -560,15 +635,26 @@ export async function firsatlariTara(opts = {}) {
           }
         } catch (e) {
           const hata = String(e.message || e);
-          firsatKaydet(f, 'hata', { hata, ts: opts.simdi });
+          firsatKaydet(f, 'hata', { hata, ts: simdi });
           gonderimler.push({ anahtar: f.anahtar, urun: f.urun, durum: 'hata', hata });
         }
+      }
+
+      // 20:00–21:59 arası günde 1 kez Akşam Canlı Borsa Özeti (yeni ürün paylaşımı yapılmamışsa).
+      if (!opts.kuru && !opts.test && pencere.ozetSaati && kanalId) {
+        ozetSonucu = await aksamBorsaOzetiGonder({
+          chatId: kanalId,
+          botToken: opts.botToken,
+          simdi,
+        }).catch((e) => ({ gonderildi: false, hata: String(e?.message || e) }));
       }
     }
 
     sonCalisma = new Date().toISOString();
     sonRapor = {
       tamam: true,
+      pencere,
+      ozetSonucu,
       sureMs: Date.now() - basladi,
       adaySayisi: adaylar.length,
       uygunSayisi: uygunlar.length,
@@ -638,9 +724,11 @@ export function firsatIstatistik() {
       urun: r.urun, site: r.site, fiyat: r.fiyat, indirim: r.indirim,
       ts: new Date(Number(r.ts)).toISOString(), durum: r.durum, hata: r.hata || null,
     }));
-    return { bugun, toplam, son, calisiyor, sonCalisma, ayar: firsatAyar() };
+    const ayar = firsatAyar();
+    return { bugun, toplam, son, calisiyor, sonCalisma, ayar, yayinPlani: kanalYayinDurumu(ayar.kanal) };
   } catch {
-    return { bugun: 0, toplam: 0, son: [], calisiyor, sonCalisma, ayar: firsatAyar() };
+    const ayar = firsatAyar();
+    return { bugun: 0, toplam: 0, son: [], calisiyor, sonCalisma, ayar, yayinPlani: kanalYayinDurumu(ayar.kanal) };
   }
 }
 
@@ -686,9 +774,9 @@ export async function firsatTestGonder(opts = {}) {
     const desc = String(veri.description || res.status);
     let ipucu = '';
     if (desc.toLowerCase().includes('chat not found')) {
-      ipucu = ' ? Bot kanala eklenmemi? veya Y?netici (Admin) yetkisi verilmemi?. L?tfen Telegram kanal?n?zda Y?netici Ekle > botunuzu (@erdal_fiyat_takip_bot) se?ip "Mesaj G?nderme" yetkisi verin.';
+      ipucu = ' — Bot kanala eklenmemiş veya Yönetici (Admin) yetkisi verilmemiş. Lütfen Telegram kanalınızda Yönetici Ekle > botunuzu (@erdal_fiyat_takip_bot) seçip "Mesaj Gönderme" yetkisi verin.';
     }
-    throw new Error('Telegram API hatas?: ' + desc + ipucu);
+    throw new Error('Telegram API hatası: ' + desc + ipucu);
   }
   firsatKaydet({ ...gonderilecek, anahtar: 'test-' + Date.now() }, 'test', { mesajId: veri.result?.message_id });
   return { ok: true, yontem: istek.yontem, messageId: veri.result?.message_id ?? null, gercekFirsat: !!f };

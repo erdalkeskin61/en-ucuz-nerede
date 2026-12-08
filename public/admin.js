@@ -1071,11 +1071,20 @@ async function firsatDurumuYukle() {
     const d = await res.json();
     const a = d.ayar || {};
     const son = (d.son || []).find(x => x.durum === 'gonderildi');
+    const yp = d.yayinPlani || null;
+    const ap = yp?.aktifPencere || null;
+    const pencereBilgi = yp && ap
+      ? `<br>🕒 Yayın penceresi (<b>${esc(yp.saatMetni || '')} TR</b>): <b>${esc(ap.etiket || '')}</b> — ${esc(ap.neAtilir || '')}`
+        + ` · Spam kotası: <b>${yp.bugunKanal ?? 0}/${yp.gunlukKanalMax ?? 8}</b>`
+        + (yp.kalanCooldownDk > 0 ? ` · Sonraki yayın: <b>${yp.kalanCooldownDk} dk</b> sonra` : ' · Yayın beklemesi: <b>Hazır</b>')
+        + ` · 20:00 Borsa özeti: <b>${yp.ozetGonderildiBugun ? '✅ Atıldı' : '⏳ Bekliyor'}</b>`
+      : '';
     el.innerHTML =
       `Bugün paylaşılan: <b>${d.bugun ?? 0}</b> / ${a.gunlukMax ?? 12} · ` +
       `Toplam: <b>${d.toplam ?? 0}</b> · ` +
       `Durum: ${a.enabled ? '<span style="color:#10b981;font-weight:700">🟢 Açık (Aktif)</span>' : '<span style="color:#64748b;font-weight:700">⚪ Kapalı</span>'}` +
       (d.sonCalisma ? ` · Son çalışma: ${new Date(d.sonCalisma).toLocaleString('tr-TR')}` : '') +
+      pencereBilgi +
       (son ? `<br>Son paylaşım: ${esc(son.urun || '')} — %${esc(String(son.indirim ?? ''))} (${esc(son.site || '')})` : '');
   } catch (e) {
     el.textContent = 'Fırsat durumu okunamadı: ' + e.message;

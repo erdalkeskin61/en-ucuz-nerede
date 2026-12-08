@@ -282,8 +282,8 @@ kontrol('canlı arama kartı bota yönlendirir',
 
 const bos = await inlineSonuclariOlustur('');
 kontrol('boş sorguda ipucu yerine vitrin kartları', bos.length >= 1 && bos.every(b => b.type === 'article'));
-kontrol('ipucu kartı 61 mağaza der',
-  bos.some(b => /61 mağaza/.test(b.input_message_content?.message_text || '')));
+kontrol('ipucu kartı mağaza sayısı der',
+  bos.some(b => /\b\d+\s+mağaza\b/.test(b.input_message_content?.message_text || '')));
 
 /* ------------------------------------------------------------------ */
 bolum('3b) 🌟 Boş inline = kategori dengeli dinamik vitrin (2026-11-11)');
@@ -297,8 +297,8 @@ kontrol('boş sorgu title ≤95', bos.every(b => b.title.length <= 95));
 kontrol('her kartta fiyat başlıkta', bos.every(b => /₺/.test(b.title)));
 kontrol('her kartta karşılaştırma butonu', bos.every(b =>
   (b.reply_markup?.inline_keyboard || []).flat().some(x => /Karşılaştırmayı Aç/.test(x.text || ''))));
-kontrol('her kartta 61 mağaza imzası', bos.every(b =>
-  /61 mağaza/.test(b.input_message_content?.message_text || '')));
+kontrol('her kartta mağaza sayısı imzası', bos.every(b =>
+  /\b\d+\s+mağaza\b/.test(b.input_message_content?.message_text || '')));
 kontrol('her açıklama kategori etiketi taşır', bos.every(b =>
   /\[(3D Yazıcı|Filament|Yedek Parça\/Reçine)\]/.test(b.description)));
 // 2026-11-11 sözleşmesi: üç rozet de gerçekten listelenmeli (5+3+2 dağılımı).

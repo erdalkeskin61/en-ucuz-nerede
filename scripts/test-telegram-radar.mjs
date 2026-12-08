@@ -188,7 +188,7 @@ kontrol('zorla:true gönderildi', taramaCagrilari[0]?.zorla === true);
 kontrol('gonder:true gönderildi', taramaCagrilari[0]?.gonder === true);
 kontrol('başlatma mesajı', sonMetin().includes('🚀 Otonom radar taraması arka planda başlatıldı'));
 kontrol('ürün sayısı mesajda', sonMetin().includes('13 ürün'));
-kontrol('61 mağaza vurgusu', sonMetin().includes('61 mağazada'));
+kontrol('mağaza sayısı vurgusu', /\b\d+\s+mağazada\b/.test(sonMetin()));
 
 taramaCagrilari.length = 0;
 gonderilen.length = 0;

@@ -33,10 +33,13 @@ import {
   extractColorIntent, adayRenkDurumu, kritikVaryantCakismasi, muhtemelMarka, brandAyni, sadelestir,
 } from './util.js';
 import { fiyatSerisi } from './grafik.js';
-import { adapterById, adapterMarket, normalizeMarket, PAZARLAR } from './sites/index.js';
+import { adapterById, adapterMarket, adaptersByMarket, normalizeMarket, PAZARLAR } from './sites/index.js';
 import { fiyatGrafigiUret } from './fiyatGrafik.js';
 import { whatsappKartOlustur, whatsappKanalGonder } from './whatsappKanal.js';
 import { fotoGonder } from './telegramFoto.js';
+import {
+  kanalYayinIzni, kanalYayinKaydet, markaCikar, yayinPenceresi, politikaKapat,
+} from './telegramPolitika.js';
 
 /* ------------------------------------------------------------------ */
 /* Sabitler                                                            */
@@ -334,6 +337,7 @@ export function radarKapat() {
   radarZamanlayiciDurdur();
   try { db?.close(); } catch { /* zaten kapalı */ }
   db = null;
+  politikaKapat();
 }
 
 function veritabani() {
@@ -1513,7 +1517,7 @@ export function radarKartOlustur(d) {
   }
   const karsilastirUrl = kanonikUrunUrl(d);
   if (karsilastirUrl) {
-    satirlar.push(`📊 Tüm mağazaları karşılaştır: ${esc(karsilastirUrl)}`);
+    satirlar.push(`📊 Tüm mağazaları karşılaştır: <a href="${esc(karsilastirUrl)}">Baskı Hesap ↗</a>`);
   }
   satirlar.push('', '⚡ @BaskiHesap | Otonom Fiyat Radarı');
   return satirlar.join('\n');
@@ -1921,6 +1925,10 @@ export async function radarTara(opts = {}) {
     hatalar: [],
     sonuclar: [],
   };
+  const turMarkalari = new Set();
+  const sAyar = getSettings();
+  const hedefChat = String(opts.chatId || ayar.chatId || sAyar.firsat?.kanal || sAyar.telegram?.chatId || '').trim();
+  const saatKuraliAtla = Boolean(opts.saatKuraliAtla || opts.test || kuru);
 
   try {
     for (let i = 0; i < katalog.length; i++) {
@@ -2003,6 +2011,50 @@ export async function radarTara(opts = {}) {
         }
 
         let gonderildi = false;
+        const marka = markaCikar(durum.ad);
+        if (gonder && karar.gonder && !opts.test && !kuru && marka && turMarkalari.has(marka)) {
+          durum.karar = `aynı turda marka çeşitliliği (${marka})`;
+          durumYaz(durum);
+          rapor.atlanan++;
+          rapor.sonuclar.push({
+            ad: k.ad,
+            durum: 'ok',
+            site: durum.site,
+            fiyat: durum.fiyat,
+            karar: durum.karar,
+            gonderildi: false,
+          });
+          continue;
+        }
+        let radarPolitika = null;
+        if (gonder && karar.gonder) {
+          radarPolitika = kanalYayinIzni({
+            chatId: (kuru || opts.test) ? '' : hedefChat,
+            kaynak: 'radar',
+            anahtar: durum.anahtar,
+            marka,
+            urun: durum.ad,
+            kategori: durum.kategori || null,
+            indirim: 0,
+            simdi: opts.simdi,
+            test: opts.test === true,
+            saatKuraliAtla,
+          });
+        }
+        if (gonder && karar.gonder && radarPolitika && !radarPolitika.uygun) {
+          durum.karar = radarPolitika.neden;
+          durumYaz(durum);
+          rapor.atlanan++;
+          rapor.sonuclar.push({
+            ad: k.ad,
+            durum: 'ok',
+            site: durum.site,
+            fiyat: durum.fiyat,
+            karar: durum.karar,
+            gonderildi: false,
+          });
+          continue;
+        }
         if (gonder && karar.gonder) {
           try {
             const r = await radarGonder(durum, { kuru, chatId: opts.chatId, botToken: opts.botToken });
@@ -2011,6 +2063,18 @@ export async function radarTara(opts = {}) {
               // %4 eşiği "son PAYLAŞILAN fiyat"a göre hesaplanır (gözlem fiyatına göre değil).
               durum.paylasimFiyati = durum.fiyat ?? null;
               gonderimYaz(durum, 'gonderildi', { neden: karar.neden, mesajId: r.messageId });
+              if (!opts.test && hedefChat) {
+                kanalYayinKaydet({
+                  chatId: hedefChat,
+                  kaynak: 'radar',
+                  anahtar: durum.anahtar,
+                  marka,
+                  urun: durum.ad,
+                  kategori: durum.kategori || null,
+                  ts: opts.simdi || Date.now(),
+                });
+                if (marka) turMarkalari.add(marka);
+              }
             }
             gonderildi = true;
             if (!kuru) rapor.gonderilen++;
