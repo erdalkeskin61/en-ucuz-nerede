@@ -1690,6 +1690,12 @@
     document.querySelectorAll('#bkSablonListesi .bk-sablon-btn').forEach((b) => {
       b.classList.toggle('aktif', b.dataset.sablon === sablon);
     });
+    const p = pazarAyar(el('bkPazar').value);
+    if (el('bkAltUrl')) {
+      el('bkAltUrl').value = sablon === 'marka_kampanya'
+        ? `baskihesap.tech${p.kampanyaYol || '/kampanyalar'}`
+        : p.varsayilanUrl;
+    }
     mevcutAdaylar = adaylariHazirla(sablon, vitrinVeri.urunler || []);
     seciliAnahtarlar = new Set(mevcutAdaylar.slice(0, 5).map((u, i) => urunAnahtari(u, i)));
     if (metniDoldur) {
