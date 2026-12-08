@@ -2349,6 +2349,62 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '') {
     .replace('<span id="genelToastMetin" class="mikro-toast-metin">Bağlantı kopyalandı!</span>', `<span id="genelToastMetin" class="mikro-toast-metin">${kod === 'fr' ? 'Lien copié !' : (kod === 'ja' ? 'リンクをコピーしました！' : 'Link copied!')}</span>`)
     .replace('<ul id="footerSiteler" class="footer-siteler"></ul>', `<ul id="footerSiteler" class="footer-siteler">${bolgeMagazalari.map(m => `<li>${htmlKacis(m.name)}</li>`).join('')}</ul>`);
 
+  const crealityPromo = {
+    en: {
+      aria: 'Creality Official Store — Christmas Mega Sale',
+      rozet: '🎄 Creality Official Store · Christmas Mega Sale',
+      baslik: '24 Days, 24 Surprises — Limited-Time Holiday Deals',
+      aciklama: 'Explore official-store offers and daily surprises on Creality K2 Plus, Hi Combo, Ender-3 V3, and resin 3D printers.',
+      cta: 'Unlock Now ↗',
+      not: 'Official partner link · No extra cost to you',
+    },
+    fr: {
+      aria: 'Boutique Officielle Creality — Méga Promo de Noël',
+      rozet: '🎄 Boutique Officielle Creality · Méga Promo de Noël',
+      baslik: '24 Jours, 24 Surprises — Offres Limitées des Fêtes',
+      aciklama: 'Découvrez les promotions officielles sur les imprimantes 3D Creality K2 Plus, Hi Combo, Ender-3 V3 et résine.',
+      cta: 'Débloquer les offres ↗',
+      not: 'Lien partenaire officiel · Sans surcoût',
+    },
+    ja: {
+      aria: 'Creality 公式ストア — クリスマス メガセール',
+      rozet: '🎄 Creality 公式ストア · クリスマスセール',
+      baslik: '24日間・24のサプライズ — 期間限定ホリデー特価',
+      aciklama: 'Creality K2 Plus・Hi Combo・Ender-3 V3・光造形3Dプリンターの公式ストア限定オファーをチェック。',
+      cta: '今すぐ確認 ↗',
+      not: '公式パートナーリンク · 追加費用なし',
+    },
+  }[kod];
+
+  if (crealityPromo) {
+    cikti = cikti.replace(
+      /<section id="crealityKampanyaAlani"[\s\S]*?<\/section>/,
+      `<section id="crealityKampanyaAlani" class="partner-kampanya-banner" aria-label="${htmlKacis(crealityPromo.aria)}">
+      <a class="partner-kampanya-link"
+         href="https://crealityofficialstore.sjv.io/c/8295867/4180641/25652"
+         target="_blank"
+         rel="noopener sponsored nofollow"
+         data-afiliye-site="creality">
+        <div class="partner-kampanya-medya">
+          <img src="/creality-kampanya.jpg"
+               alt="Creality Official Store — 24 Days 24 Surprises Christmas Mega Sale"
+               width="800" height="400"
+               loading="eager" decoding="async" />
+        </div>
+        <div class="partner-kampanya-metin">
+          <span class="partner-kampanya-rozet">${crealityPromo.rozet}</span>
+          <h2 class="partner-kampanya-baslik">${htmlKacis(crealityPromo.baslik)}</h2>
+          <p class="partner-kampanya-aciklama">${htmlKacis(crealityPromo.aciklama)}</p>
+          <div class="partner-kampanya-alt">
+            <span class="partner-kampanya-cta">${htmlKacis(crealityPromo.cta)}</span>
+            <span class="partner-kampanya-not">${htmlKacis(crealityPromo.not)}</span>
+          </div>
+        </div>
+      </a>
+    </section>`,
+    );
+  }
+
   cikti = anaBolumleriYerellestirHtml(kod, nav, cikti);
 
   // 5) Gerçek app.js ortam nesnesi + dinamik UI çevirmeni
