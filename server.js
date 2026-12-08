@@ -1143,9 +1143,9 @@ function trVitrinVerisiGetir({ limit = 24, kategori = null } = {}) {
   const simdi = Date.now();
   const radarVeri = vitrinVerisi({ limit: 48, market: 'tr' });
   const katParcalar = kategori
-    ? [globalVitrinVerisi({ limit: 48, market: 'tr', kategori, markaSiniri: 3 })]
+    ? [globalVitrinVerisi({ limit: 48, market: 'tr', kategori, markaSiniri: kategori === 'filament' ? 8 : 3, ucuzDahil: kategori === 'filament' })]
     : [
-        globalVitrinVerisi({ limit: 48, market: 'tr', kategori: 'filament', markaSiniri: 3 }),
+        globalVitrinVerisi({ limit: 48, market: 'tr', kategori: 'filament', markaSiniri: 6, ucuzDahil: true }),
         globalVitrinVerisi({ limit: 48, market: 'tr', kategori: 'yazici', markaSiniri: 3 }),
         globalVitrinVerisi({ limit: 24, market: 'tr', kategori: 'genel', markaSiniri: 2 }),
       ];
@@ -1196,18 +1196,45 @@ function trVitrinVerisiGetir({ limit = 24, kategori = null } = {}) {
     Date.parse(radarVeri?.guncelleme || '') || 0,
     ...katParcalar.map(kv => Date.parse(kv?.guncelleme || '') || 0),
   );
-  return birlesik.length
-    ? vitrinKotadanSec(birlesik, {
-        limit,
-        genis: true,
-        markaSiniri: 3,
-        kategori,
-        market: 'tr',
-        paraBirimi: 'TRY',
-        guncelleme: enSonGuncelleme,
-        toplam: birlesik.length,
-      })
-    : { ok: true, market: 'tr', paraBirimi: 'TRY', guncelleme: new Date(simdi).toISOString(), toplam: 0, gosterilen: 0, urunler: [], dagilim: { filament: 0, yazici: 0, genel: 0 } };
+  if (!birlesik.length) {
+    return { ok: true, market: 'tr', paraBirimi: 'TRY', guncelleme: new Date(simdi).toISOString(), toplam: 0, gosterilen: 0, urunler: [], dagilim: { filament: 0, yazici: 0, genel: 0 } };
+  }
+
+  const firsatSecim = vitrinKotadanSec(birlesik, {
+    limit,
+    genis: true,
+    markaSiniri: (kategori === 'filament' && limit >= 36) ? 6 : 3,
+    kategori,
+    market: 'tr',
+    paraBirimi: 'TRY',
+    guncelleme: enSonGuncelleme,
+    toplam: birlesik.length,
+  });
+
+  // Borsa stüdyosu (/api/vitrin?limit=48&kategori=filament) "En Ucuz 1kg Makaralar"
+  // kartını üretirken çoklu-mağaza farkı olan pahalı modeller ucuz tek-mağaza
+  // filamentlerini (ör. Porima xPLA) havuzdan düşürmesin.
+  if (kategori === 'filament' && limit >= 36) {
+    const enUcuzlar = [...birlesik]
+      .filter(k => k.stokta === true && Number(k.fiyat) > 0)
+      .sort((a, b) => Number(a.fiyat) - Number(b.fiyat));
+    const secilen = [];
+    const gorulen = new Set();
+    const ekle = (k) => {
+      if (!k || secilen.length >= limit) return;
+      const anahtar = vitrinUrlAnahtar(k.url) || String(k.id);
+      if (gorulen.has(anahtar)) return;
+      gorulen.add(anahtar);
+      secilen.push(k);
+    };
+    for (const k of enUcuzlar.slice(0, Math.min(24, limit))) ekle(k);
+    for (const k of (firsatSecim.urunler || [])) ekle(k);
+    firsatSecim.urunler = secilen;
+    firsatSecim.gosterilen = secilen.length;
+    firsatSecim.dagilim = { filament: secilen.length, yazici: 0, genel: 0 };
+  }
+
+  return firsatSecim;
 }
 
 const _sonVitrinDogrulama = new Map();

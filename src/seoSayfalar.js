@@ -2819,7 +2819,7 @@ function vitrinKargoYerellestir(kargoHam, dil, paraBirimi, yerel) {
 }
 
 /** Bölgesel (EN/FR/JA ve TR katalog) ana sayfa canlı borsa vitrini verisini üretir. */
-export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaSiniri = 2, kategori = null } = {}) {
+export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaSiniri = 2, kategori = null, ucuzDahil = false } = {}) {
   const etkinMarket = normalizeMarket(market);
   const paraBirimi = PAZARLAR[etkinMarket]?.currency || 'USD';
   const dil = dilByMarket(etkinMarket);
@@ -2948,7 +2948,7 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
     kartlar.push(kart);
   }
 
-  return vitrinKotadanSec(kartlar, {
+  const secim = vitrinKotadanSec(kartlar, {
     limit,
     genis: limit > 24,
     markaSiniri,
@@ -2959,4 +2959,32 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
     market: etkinMarket,
     paraBirimi,
   });
+  if (ucuzDahil && kartlar.length > 0) {
+    const hedef = Math.min(48, Math.max(limit, 24));
+    const mevcutId = new Set((secim.urunler || []).map(x => String(x.id)));
+    const enUcuzaGore = [...kartlar]
+      .filter(k => k.stokta && Number(k.fiyat) > 0 && (!kategori || k.kategori === kategori))
+      .sort((a, b) => Number(a.fiyat) - Number(b.fiyat));
+    const ucuzPay = Math.min(Math.floor(hedef / 2), enUcuzaGore.length);
+    const birlesik = [];
+    const gorulen = new Set();
+    for (const k of enUcuzaGore.slice(0, ucuzPay)) {
+      if (!gorulen.has(String(k.id))) {
+        birlesik.push(k);
+        gorulen.add(String(k.id));
+      }
+    }
+    for (const k of (secim.urunler || [])) {
+      if (birlesik.length >= hedef) break;
+      if (!gorulen.has(String(k.id)) || mevcutId.has(String(k.id))) {
+        if (!gorulen.has(String(k.id))) {
+          birlesik.push(k);
+          gorulen.add(String(k.id));
+        }
+      }
+    }
+    secim.urunler = birlesik.slice(0, hedef);
+    secim.gosterilen = secim.urunler.length;
+  }
+  return secim;
 }
