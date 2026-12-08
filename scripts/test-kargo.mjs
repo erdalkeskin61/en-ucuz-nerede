@@ -66,7 +66,7 @@ const BEKLENEN = {
   polimer3d: { fee: 140, freeOver: 2000 },
   // 2026-12-06 kullanıcı bildirimi
   '3dortgen': { fee: 170, freeOver: 2000 },
-  porima3d: { fee: 300, freeOver: 1500 },
+  porima3d: { fee: 150, freeOver: 1500 },
   '3dteknomarket': { fee: 100, freeOver: 1500 },
   matersan: { fee: 159.99, freeOver: 2000 },
   // 2026-12-08 kullanıcı bildirimi

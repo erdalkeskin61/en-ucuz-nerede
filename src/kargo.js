@@ -113,13 +113,13 @@ function temizle(html) {
  * verebiliyor — bkz. temizle()).
  */
 export const SITE_KARGO_VARSAYILANLARI = {
-  // 2026-11-03 → 2026-12-06 (kullanıcı bildirimi): porima3d.com
-  // 1.500 TL altı 300 TL kargo, 1.500 TL ve üzeri ücretsiz.
+  // 2026-12-08 canlı kargo kontrolü (/cart/shipping_rates.json): porima3d.com
+  // 1.500 TL altı en ucuz kargo Kolay Gelsin 150 TL (HepsiJet 200 TL, Yurtiçi 300 TL).
   'porima3d': {
-    fee: 300,
+    fee: 150,
     freeOver: 1500,
     applies: true,
-    note: 'Kargo 300 TL · 1.500 TL ve üzeri ücretsiz',
+    note: 'Kargo 150 TL (Kolay Gelsin) · 1.500 TL ve üzeri ücretsiz',
   },
   // 2026-11-23: rfturkiye.com (Shopify). Ücretsiz kargo eşiği sitenin kendi
   // sepet çekmecesinden okundu (free-shipping-bar "2,000.00TL").
