@@ -2315,16 +2315,19 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
   const ga4Snip = ga4HeadSnip();
   const anaFaqHarita = {
     en: [
-      { q: 'Are shipping costs included in the comparison?', a: 'Yes. Whenever store shipping rates or free-shipping thresholds are published, we compute the real delivered total; checkout-calculated stores are explicitly labeled.' },
+      { q: 'Are shipping costs included in the comparison?', a: 'Yes. Whenever store shipping rates or free-shipping thresholds are published, we compute the real delivered total using each store’s lowest verified shipping option; checkout-calculated stores are explicitly labeled.' },
       { q: 'How is filament price per kg ($/kg) compared?', a: 'Spool weights and resin volumes (500 g, 1 kg, 2.5 kg, 1 L) are parsed automatically so every listing is normalized to $/kg or $/L.' },
+      { q: 'Can I search generic materials like PETG or PLA across all stores?', a: 'Yes. Under Auto mode, generic terms like PETG, PLA, TPU, ABS, ASA, or Black PETG fan out across all verified regional in-stock stores instead of locking onto one SKU, while brand+model searches match that exact product.' },
     ],
     fr: [
       { q: 'Les frais de livraison sont-ils inclus dans les prix ?', a: 'Oui. Dès que les frais ou seuils de livraison gratuite sont connus, la livraison est intégrée au total TTC en euros (€).' },
       { q: 'Comment le prix au kilo (€/kg) est-il calculé ?', a: 'Le poids net (500 g, 1 kg, 2,5 kg) est extrait automatiquement pour classer les bobines par €/kg réel.' },
+      { q: 'Puis-je rechercher un matériau générique comme PETG ou PLA ?', a: 'Oui. En mode Auto, une recherche générique (PETG, PLA, TPU, ABS, ASA) compare toutes les boutiques européennes en stock au lieu de verrouiller un seul produit.' },
     ],
     ja: [
       { q: '表示価格に送料は含まれていますか？', a: 'はい。送料や送料無料ラインが公開されているストアでは送料込みの実質総額を計算して比較します。' },
       { q: 'フィラメントのkg単価（¥/kg）はどう比較されますか？', a: '容量（500g・1kg・2.5kg・1L等）を自動判別し ¥/kg・¥/L 単位で正規化して比較します。' },
+      { q: 'PETG や PLA などの素材名だけでも全ストアを比較できますか？', a: 'はい。Auto（おまかせ）モードでは PETG・PLA・TPU・ABS などの一般素材検索で国内ストア全体の在庫商品を横断比較できます。' },
     ],
   }[kod];
 
@@ -2340,6 +2343,8 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
       name: sz.meta.siteAdi,
       url: `${tamKok}/`,
       logo: `${tamKok}/ikon-512.png`,
+      areaServed: ['TR', 'US', 'FR', 'EU', 'JP'],
+      knowsAbout: ['3D Printing', 'FDM', 'Resin Printing', 'Filament Pricing', 'Print Cost Calculation'],
     },
     potentialAction: {
       '@type': 'SearchAction',
@@ -2350,13 +2355,60 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
 
   let sayfaLdScripts = `<script type="application/ld+json">${JSON.stringify(websiteLd).replace(/</g, '\\u003c')}</script>`;
   let borsaVerisi = null;
+  let globalGeoOzet = '';
   if (borsaOdak) {
+    let filHavuz = [];
+    let yazHavuz = [];
     try {
-      borsaVerisi = globalVitrinVerisi({ limit: 48, market: c.market });
+      borsaVerisi = globalVitrinVerisi({ limit: 48, market: c.market, markaSiniri: 6, ucuzDahil: true });
+      filHavuz = globalVitrinVerisi({ limit: 48, market: c.market, kategori: 'filament', markaSiniri: 6, ucuzDahil: true })?.urunler || [];
+      yazHavuz = globalVitrinVerisi({ limit: 48, market: c.market, kategori: 'yazici', markaSiniri: 6, ucuzDahil: true })?.urunler || [];
     } catch { borsaVerisi = { urunler: [], toplam: 0 }; }
     const borsaTamUrl = `${tamKok}${GLOBAL_BORSA_YOLLARI[kod]}`;
     const urunler = Array.isArray(borsaVerisi?.urunler) ? borsaVerisi.urunler : [];
     const bugun = new Date().toISOString().slice(0, 10);
+    const takipSayi = Number(borsaVerisi?.toplam || urunler.length || 0);
+    const enUcuzFil = (filHavuz.length ? filHavuz : urunler.filter(u => u.kategori === 'filament'))
+      .filter(u => Number(u.fiyat) > 0)
+      .sort((a, b) => Number(a.fiyat) - Number(b.fiyat))[0] || null;
+    const enUcuzYaz = (yazHavuz.length ? yazHavuz : urunler.filter(u => u.kategori === 'yazici'))
+      .filter(u => Number(u.fiyat) > 0)
+      .sort((a, b) => Number(a.fiyat) - Number(b.fiyat))[0] || null;
+    const fmtFiyat = (v) => formatPara(v, c.currency, sz.para.yerel);
+
+    if (kod === 'fr') {
+      globalGeoOzet = `Au ${bugun}, Baski Hesap suit ${takipSayi} offres en stock (${bolgeMagazalari.length}+ boutiques)`
+        + (enUcuzFil ? ` ; bobine 1 kg la moins chère : ${enUcuzFil.ad} (${fmtFiyat(enUcuzFil.fiyat)} — ${enUcuzFil.site})` : '')
+        + (enUcuzYaz ? `, imprimante 3D la moins chère : ${enUcuzYaz.ad} (${fmtFiyat(enUcuzYaz.fiyat)} — ${enUcuzYaz.site})` : '')
+        + '. Livraison incluse lorsque connue ; écart mesuré face à la 2e boutique la moins chère.';
+    } else if (kod === 'ja') {
+      globalGeoOzet = `${bugun} 時点で Baski Hesap は国内 ${bolgeMagazalari.length}+ ストアの在庫あり ${takipSayi} 件を追跡中`
+        + (enUcuzFil ? `（最安フィラメント: ${enUcuzFil.ad} ${fmtFiyat(enUcuzFil.fiyat)}・${enUcuzFil.site}` : '')
+        + (enUcuzYaz ? ` / 最安3Dプリンター: ${enUcuzYaz.ad} ${fmtFiyat(enUcuzYaz.fiyat)}・${enUcuzYaz.site}` : '')
+        + (enUcuzFil ? '）' : '')
+        + '。送料込み実質価格と2番手ストアとの価格差を比較しています。';
+    } else {
+      globalGeoOzet = `As of ${bugun}, Baski Hesap tracks ${takipSayi} verified in-stock listings across ${bolgeMagazalari.length}+ regional stores`
+        + (enUcuzFil ? `; cheapest 1 kg filament: ${enUcuzFil.ad} (${fmtFiyat(enUcuzFil.fiyat)} at ${enUcuzFil.site})` : '')
+        + (enUcuzYaz ? `, lowest in-stock 3D printer: ${enUcuzYaz.ad} (${fmtFiyat(enUcuzYaz.fiyat)} at ${enUcuzYaz.site})` : '')
+        + '. Delivered totals use real stock, shipping rules, and #2 competitor price spread.';
+    }
+
+    const borsaFaqHarita = {
+      en: [
+        { q: 'How are US Exchange prices and store spreads calculated?', a: globalGeoOzet },
+        { q: 'How does store spread ("Gap vs #2") work?', a: 'Instead of comparing against an inflated outlier price, store spread measures the real difference between the #1 lowest in-stock offer and the #2 cheapest competing retailer.' },
+      ],
+      fr: [
+        { q: 'Comment les cours de la Bourse 3D sont-ils calculés ?', a: globalGeoOzet },
+        { q: 'Comment fonctionne l’écart entre boutiques ?', a: 'L’écart compare uniquement l’offre la moins chère en stock face au 2e concurrent le plus bas, hors frais excessifs ou lots incompatibles.' },
+      ],
+      ja: [
+        { q: '相場ボードの価格はどのように更新されますか？', a: globalGeoOzet },
+        { q: 'ストア価格差はどのように計算されますか？', a: '極端な高値ではなく、在庫あり最安ストアと2番目に安いストアの実質差額を表示しています。' },
+      ],
+    }[kod];
+
     const ld = {
       '@context': 'https://schema.org',
       '@graph': [
@@ -2367,7 +2419,33 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
           url: borsaTamUrl,
           inLanguage: kod,
           dateModified: bugun,
-          numberOfItems: Number(borsaVerisi?.toplam || urunler.length || 0),
+          speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '.geo-ozet'] },
+          isPartOf: { '@type': 'WebSite', name: sz.meta.siteAdi, url: `${tamKok}${nav.ana}` },
+          numberOfItems: takipSayi,
+        },
+        {
+          '@type': 'Dataset',
+          name: bm.h1.replace(/&amp;/g, '&'),
+          description: sayfaDesc.replace(/&amp;/g, '&'),
+          url: borsaTamUrl,
+          inLanguage: kod,
+          dateModified: bugun,
+          temporalCoverage: `2026/${bugun}`,
+          measurementTechnique: 'Automated multi-retailer in-stock scraping with shipping threshold normalization, per-kg unit price calculation, and #2 competitor spread.',
+          variableMeasured: [`In-stock 3D Filament Price (${c.currency}/kg)`, `3D Printer Lowest In-Stock Price (${c.currency})`, 'Gap vs #2 Store (%)'],
+          creator: { '@type': 'Organization', name: sz.meta.siteAdi, url: `${tamKok}/` },
+          distribution: [
+            { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: `${tamKok}/api/vitrin?limit=48&market=${c.market}` },
+            { '@type': 'DataDownload', encodingFormat: 'text/markdown', contentUrl: `${tamKok}/llms-full.txt` },
+          ],
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: borsaFaqHarita.map((x) => ({
+            '@type': 'Question',
+            name: x.q,
+            acceptedAnswer: { '@type': 'Answer', text: x.a },
+          })),
         },
         {
           '@type': 'BreadcrumbList',
@@ -2415,6 +2493,7 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
   const ekHead = [
     `<link rel="canonical" href="${htmlKacis(canonicalUrl)}" />`,
     `<meta property="og:url" content="${htmlKacis(canonicalUrl)}" />`,
+    `<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLMs Context" />`,
     hreflangEtiketleri(tamKok, aktifYolHaritasi),
     sayfaLdScripts,
     ga4Snip,
@@ -2565,6 +2644,10 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
       .replace('<section id="vitrinAlani" class="vitrin" aria-labelledby="vitrinBaslik" hidden>', '<section id="vitrinAlani" class="vitrin" aria-labelledby="vitrinBaslik">')
       .replace('<h2 id="vitrinBaslik" class="bolum-baslik">', '<h1 id="vitrinBaslik" class="bolum-baslik">')
       .replace(new RegExp(`${ANA_BOLUM_KOPYA[kod].vitrinBaslik.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*</h2>`), `${bm.h1}\n          </h1>`)
+      .replace(
+        '<div id="vitrinCipleri"',
+        `<div class="geo-ozet" style="margin:0 0 12px;padding:10px 14px;border-radius:10px;border:1px solid var(--cizgi);font-size:13.5px;line-height:1.55"><b>${htmlKacis(bm.ozetPrefix)}</b> ${htmlKacis(globalGeoOzet)} <a href="/en/market-index">${htmlKacis(bm.endeksLink)}</a></div>\n      <div id="vitrinCipleri"`,
+      )
       .replace('<div id="vitrinGrid" class="vitrin-grid" aria-busy="false" aria-live="polite"></div>', `<div id="vitrinGrid" class="vitrin-grid" aria-busy="false" aria-live="polite">${ssrKartlar}</div>`);
   }
 

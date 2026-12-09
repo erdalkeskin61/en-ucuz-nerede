@@ -16,6 +16,7 @@ import {
   piyasaEndeksiSayfasiHtml, geoSitemapKayitlari,
 } from '../src/geo.js';
 import { globalDuelloBul } from '../src/globalDuelloRehberleri.js';
+import { globalAnaSayfaHtml } from '../src/globalAracSayfalar.js';
 import { closeDatabase } from '../src/store.js';
 
 let gecen = 0; let toplam = 0;
@@ -123,6 +124,40 @@ kontrol('server.js /borsa için Answer-First (.geo-ozet), SpeakableSpecification
   && srv.includes('SpeakableSpecification')
   && srv.includes("'@type': 'Dataset'")
   && srv.includes("'@type': 'FAQPage'"));
+
+bolum('7) 🌍 Global Borsa (/en/exchange, /fr/bourse, /ja/exchange), EU Endeks & Güncel GEO');
+kontrol('llms.txt 86+ TR mağazası, Auto genel malzeme araması ve #2 mağaza fark metodolojisini içerir',
+  llms.includes('86+ Turkish')
+  && llms.includes('42+ US')
+  && llms.includes('#2 cheapest competing store')
+  && llms.includes('Auto mode'));
+kontrol('llms-full.txt EU pazarını, global borsa öne çıkanlarını ve resmî kampanyaları içerir',
+  llmsFull.includes('(EU · EUR)')
+  && llmsFull.includes('Live Exchange Highlights — US (https://baskihesap.tech/en/exchange)')
+  && llmsFull.includes('Verified Official Manufacturer Campaigns'));
+kontrol('/en/market-index HTML EU satırını ve markdown alternatif bağlantılarını taşır',
+  piyasaEndeksiSayfasiHtml('en', 'https://baskihesap.tech').includes('(EUR)')
+  && piyasaEndeksiSayfasiHtml('en', 'https://baskihesap.tech').includes('href="/llms.txt"'));
+kontrol('robots.txt tüm AI botlarında /en/exchange ve /en/market-index izinlerini içerir',
+  (robots.match(/Allow: \/en\/exchange/g) || []).length >= 8
+  && (robots.match(/Allow: \/en\/market-index/g) || []).length >= 8);
+kontrol('index.html /llms.txt bağlantısını ve 86+ mağaza bilgisini taşır',
+  idxHtml.includes('href="/llms.txt"') && idxHtml.includes('86+ mağaza'));
+
+for (const [dil, bekH1] of [
+  ['en', 'Live Filament &amp; 3D Printer Exchange'],
+  ['fr', 'Bourse Filaments &amp; Imprimantes 3D'],
+  ['ja', 'ライブ 3Dプリンター・フィラメント相場ボード'],
+]) {
+  const html = globalAnaSayfaHtml(dil, 'https://baskihesap.tech', { borsaOdak: true });
+  kontrol(`/${dil} borsa sayfası .geo-ozet, Dataset, SpeakableSpecification ve FAQPage içerir`,
+    html.includes(bekH1)
+    && html.includes('class="geo-ozet"')
+    && html.includes('"@type":"Dataset"')
+    && html.includes('"@type":"SpeakableSpecification"')
+    && html.includes('"@type":"FAQPage"')
+    && html.includes('href="/llms.txt"'));
+}
 
 console.log('\n' + '─'.repeat(46));
 console.log(`Sonuç: ${gecen}/${toplam} kontrol geçti`);

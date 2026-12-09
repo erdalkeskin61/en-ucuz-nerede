@@ -1423,11 +1423,12 @@ function borsaSsrHazirla(html, tamKok) {
     .sort((a, b) => Number(a.fiyat) - Number(b.fiyat))[0] || null;
   const enUcuzYaz = yazListe.filter(u => Number(u.fiyat) > 0)
     .sort((a, b) => Number(a.fiyat) - Number(b.fiyat))[0] || null;
+  const trMagazaSayisi = taramaAdaptersByMarket('tr').length || 86;
   const takipSayi = Number(veri.toplam || urunler.length || 0);
-  const geoOzet = `${bugun} itibarıyla Baskı Hesap Canlı Borsası ${takipSayi} stoklu ürünü izlemektedir`
+  const geoOzet = `${bugun} itibarıyla Baskı Hesap Canlı Borsası ${trMagazaSayisi}+ Türkiye mağazasından ${takipSayi} stoklu ürünü izlemektedir`
     + (enUcuzFil ? `; bugün en düşük 1 kg filament ${enUcuzFil.ad} (${fmtTl(enUcuzFil.fiyat)} — ${enUcuzFil.site})` : '')
-    + (enUcuzYaz ? `, en uygun 3D yazıcı ise ${enUcuzYaz.ad} (${fmtTl(enUcuzYaz.fiyat)} — ${enUcuzYaz.site})` : '')
-    + '. Tüm fiyatlar canlı stok ve kargo kurallarıyla güncellenir.';
+    + (enUcuzYaz ? `, en uygun tekil 3D yazıcı ise ${enUcuzYaz.ad} (${fmtTl(enUcuzYaz.fiyat)} — ${enUcuzYaz.site})` : '')
+    + '. Tüm fiyatlar canlı stok, en düşük kargo seçeneği ve 2. en ucuz rakibe göre mağaza farkıyla güncellenir.';
 
   const ld = {
     '@context': 'https://schema.org',
@@ -1467,7 +1468,7 @@ function borsaSsrHazirla(html, tamKok) {
             name: 'Canlı Filament ve 3D Yazıcı Borsası fiyatları nasıl güncellenir?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Otonom radar ve katalog senkronu mağazaların stoklu ürün sayfalarından gerçek fiyatları ve kargo koşullarını çekerek borsa ekranını her saat günceller; stokta olmayan veya sahte indirimli kayıtlar en ucuz gösterilmez.',
+              text: 'Otonom radar ve katalog senkronu mağazaların stoklu ürün sayfalarından gerçek fiyatları ve en düşük kargo koşullarını çekerek borsa ekranını sürekli günceller; stokta olmayan, numune veya sahte indirimli kayıtlar en ucuz gösterilmez, mağaza farkı ise 2. en ucuz rakibe göre ölçülür.',
             },
           },
           {
@@ -1528,9 +1529,9 @@ function borsaSsrHazirla(html, tamKok) {
     .replace(/<script type="application\/ld\+json">\s*\{\s*"@context":\s*"https:\/\/schema\.org",\s*"@type":\s*"FAQPage"[\s\S]*?<\/script>\s*/i, '')
     .replace('<html lang="tr" data-theme="light">', '<html lang="tr" data-theme="light" data-borsa-odak="1">')
     .replace(/<title>[\s\S]*?<\/title>/, '<title>Canlı Filament &amp; 3D Yazıcı Borsası — Baskı Hesap</title>')
-    .replace(/<meta name="description" content="[^"]*" \/>/, '<meta name="description" content="80+ Türkiye mağazasında stokta olan en ucuz 3D filamentler, 3D yazıcılar ve günlük fiyat düşüşleri. Kargo dahil canlı borsa ekranı." />')
+    .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${trMagazaSayisi}+ Türkiye mağazasında stokta olan en ucuz 3D filamentler, 3D yazıcılar ve günlük fiyat düşüşleri. Kargo dahil canlı borsa ekranı." />`)
     .replace(/<meta property="og:title" content="[^"]*" \/>/, '<meta property="og:title" content="Canlı Filament &amp; 3D Yazıcı Borsası — Baskı Hesap" />')
-    .replace(/<meta property="og:description" content="[^"]*" \/>/, '<meta property="og:description" content="Bugün stokta en çok düşen 3D filamentler ve yazıcılar. 80+ mağazada kargo dahil canlı borsa ekranı." />')
+    .replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="Bugün stokta en çok düşen 3D filamentler ve yazıcılar. ${trMagazaSayisi}+ mağazada kargo dahil canlı borsa ekranı." />`)
     .replace(/<meta property="og:image:alt" content="[^"]*" \/>/, '<meta property="og:image:alt" content="Canlı Filament ve 3D Yazıcı Borsası — Baskı Hesap" />')
     .replace(/<meta name="twitter:title" content="[^"]*" \/>/, '<meta name="twitter:title" content="Canlı Filament &amp; 3D Yazıcı Borsası — Baskı Hesap" />')
     .replace(/<meta name="twitter:description" content="[^"]*" \/>/, '<meta name="twitter:description" content="Stokta en ucuz 1 kg PLA/PETG filamentler ve 3D yazıcılar. Günlük canlı fiyat takibi." />')

@@ -11,12 +11,13 @@
  *    kayıtlarından hesaplanır; tahmini veya uydurma fiyat basılmaz.
  *  - Gizli alanlar (token, PID, chatId, iç URL/anahtar) kesinlikle çıktıya girmez.
  */
-import { seoUrunListesi, sayfaIskeleti, htmlKacis } from './seoSayfalar.js';
+import { seoUrunListesi, globalVitrinVerisi, sayfaIskeleti, htmlKacis } from './seoSayfalar.js';
 import { birimFiyatHesapla } from './birimFiyat.js';
 import { taramaAdaptersByMarket, normalizeMarket, PAZARLAR } from './sites/index.js';
 import { formatPara } from './util.js';
 import { GLOBAL_DUELLO_YOLLARI } from './globalDuelloRehberleri.js';
 import { GLOBAL_AI_REHBER_YOLLARI } from './globalAracSayfalar.js';
+import { kampanyaApiVerisi } from './kampanyalar.js';
 
 export const GEO_ENDEKS_YOLLARI = Object.freeze({
   tr: '/piyasa-endeksi',
@@ -139,25 +140,33 @@ export function piyasaEndeksiVerisi(market = 'tr', { taze = false } = {}) {
 export function llmsTxtOlustur(tabanUrl = 'https://baskihesap.tech') {
   const kok = String(tabanUrl || 'https://baskihesap.tech').replace(/\/+$/, '');
   const bugun = new Date().toISOString().slice(0, 10);
+  const sayi = (m, def) => {
+    try { return taramaAdaptersByMarket(m).length || def; } catch { return def; }
+  };
+  const trSayi = sayi('tr', 86);
+  const usSayi = sayi('us', 42);
+  const frSayi = sayi('fr', 35);
+  const euSayi = sayi('eu', 35);
+  const jpSayi = sayi('jp', 12);
 
   return [
     '# Baskı Hesap (baskihesap.tech)',
     '',
-    '> Independent multi-region 3D printing price comparison engine, client-side STL/3MF print cost calculator, UltiMaker Cura slicer pricing plugin, and embeddable live price widget covering Turkey (TRY), United States (USD), France/EU (EUR), and Japan (JPY).',
+    '> Independent multi-region 3D printing price comparison engine, live filament & 3D printer exchange, client-side STL/3MF print cost calculator, UltiMaker Cura slicer pricing plugin, and embeddable live price widget covering Turkey (TRY), United States (USD), France/EU (EUR), and Japan (JPY).',
     '',
     `Last updated: ${bugun}`,
     '',
-    '## Regional Search & Catalog Hubs',
-    `- [Turkey (TRY) — Live 3D Printer & Filament Search](${kok}/): Compares 60+ Turkish 3D printing stores and marketplaces with shipping-included totals and ₺/kg unit pricing.`,
-    `- [Canlı Filament & 3D Yazıcı Borsası (TR)](${kok}/borsa): Türkiye mağazalarında kargo dahil stoklu dip fiyatlar ve günlük düşüş ekranı.`,
-    `- [United States / Global (USD)](${kok}/en): Live US store comparison for 3D printers, PLA/PETG/TPU filaments, and resins.`,
-    `- [US Live Filament & 3D Printer Exchange](${kok}/en/exchange): Real-time in-stock USD deal ticker ($/kg) across US manufacturers and retailers.`,
-    `- [France / Europe (EUR)](${kok}/fr): Regional European store comparison in EUR.`,
+    '## Regional Search, Live Exchanges & Catalog Hubs',
+    `- [Turkey (TRY) — Live 3D Printer & Filament Search](${kok}/): Compares ${trSayi}+ Turkish 3D printing stores and marketplaces with checkout-verified lowest shipping rates (e.g. Porima 3D ₺150 Kolay Gelsin / free ≥₺1,500) and ₺/kg unit pricing.`,
+    `- [Canlı Filament & 3D Yazıcı Borsası (TR)](${kok}/borsa): Türkiye mağazalarında kargo dahil stoklu en ucuz 1 kg filamentler, tekil yazıcı dip fiyatları ve 2. en ucuz rakibe göre gerçek mağaza farkı.`,
+    `- [United States / Global (USD)](${kok}/en): Live US store comparison across ${usSayi}+ stores for 3D printers, PLA/PETG/TPU/ABS/ASA filaments, and resins; Auto mode fans generic queries like \`PETG\` or \`PLA\` across all regional stores while brand+model searches perform exact SKU matching.`,
+    `- [US Live Filament & 3D Printer Exchange](${kok}/en/exchange): Real-time in-stock USD deal ticker ($/kg) across ${usSayi}+ US manufacturers and retailers.`,
+    `- [France / Europe (EUR)](${kok}/fr): Regional European store comparison across ${frSayi}+ FR & ${euSayi}+ EU stores in EUR.`,
     `- [Bourse Filaments & Imprimantes 3D (FR/EU)](${kok}/fr/bourse): Cours en direct des filaments (€/kg) et imprimantes 3D en stock.`,
-    `- [Japan (JPY)](${kok}/ja): Regional Japanese store comparison in JPY.`,
-    `- [Japan Live 3D Printing Exchange (JP)](${kok}/ja/exchange): 国内在庫あり最安フィラメント（¥/kg）・3Dプリンター相場ボード。`,
-    `- [Official Brand Campaigns & Coupons](${kok}/en/campaigns): Regional manufacturer deals for [EN](${kok}/en/campaigns), [FR](${kok}/fr/campagnes), and [JA](${kok}/ja/campaigns).`,
-    `- [Live Regional Price Index (EN)](${kok}/en/market-index): Verified floor and median prices per material across TR, US, FR, and JP.`,
+    `- [Japan (JPY)](${kok}/ja): Regional Japanese store comparison across ${jpSayi}+ domestic stores in JPY.`,
+    `- [Japan Live 3D Printing Exchange (JP)](${kok}/ja/exchange): 国内 ${jpSayi}+ ストアの在庫あり最安フィラメント（¥/kg）・3Dプリンター相場ボード。`,
+    `- [Official Brand Campaigns & Promo Codes](${kok}/en/campaigns): Country-isolated official manufacturer events and verified promo codes (e.g. Polymaker \`ERDALKESKIN\` -15% first order) for [TR](${kok}/kampanyalar), [EN](${kok}/en/campaigns), [FR](${kok}/fr/campagnes), and [JA](${kok}/ja/campaigns).`,
+    `- [Live Regional Price Index (EN)](${kok}/en/market-index): Verified floor and median prices per material across TR, US, FR, EU, and JP.`,
     `- [Canlı Piyasa Fiyat Endeksi (TR)](${kok}/piyasa-endeksi): Türkiye ve global 3D baskı sarf/yazıcı taban ve medyan fiyat özeti.`,
     '',
     '## Free Technical Tools',
@@ -176,9 +185,12 @@ export function llmsTxtOlustur(tabanUrl = 'https://baskihesap.tech') {
     `- [Country Technical Blogs](${kok}/en/guides/blog): Regional deep dives for [Turkey (TR)](${kok}/rehber/blog), [US (EN)](${kok}/en/guides/blog), [France/EU (FR)](${kok}/fr/guides/blog), and [Japan (JP)](${kok}/ja/guides/blog).`,
     '',
     '## Methodology & Data Integrity',
-    '- Prices are collected from real in-stock store listings; out-of-stock or zero-price records are never presented as valid lowest offers.',
-    '- Shipping thresholds are applied per retailer when known, and spool/resin listings are normalized to price per kg or per liter.',
+    '- Prices are collected from real in-stock store listings; out-of-stock, sample-coil (<250 g), or zero-price records are never presented as standard 1 kg lowest offers.',
+    '- Shipping thresholds use each retailer’s lowest verified checkout carrier fee and free-shipping threshold; filament and resin listings normalize to price per kg or per liter.',
+    '- Store spread ("Gap vs #2") compares the #1 lowest in-stock price strictly against the #2 cheapest competing store (never inflated high-outlier prices), and solo printers are deduplicated separately from multi-item bundles.',
+    '- Generic material queries (`PETG`, `PLA`, `TPU`, `ABS`, `ASA`, `Resin`, `Black PETG`) under Auto mode compare all matching regional stores; brand+model queries use strict SKU matching.',
     '- "Lowest Seen" / dip badges require at least 3 real historical price observations with at least 2 distinct price points.',
+    '- Regional isolation: TR listings/campaigns stay on TR routes; US, FR, EU, and JP offers remain strictly isolated in their regional markets.',
     '- Full live market index & extended context: ' + `${kok}/llms-full.txt`,
     '',
   ].join('\n');
@@ -199,7 +211,7 @@ export function llmsFullTxtOlustur(tabanUrl = 'https://baskihesap.tech') {
   const kok = String(tabanUrl || 'https://baskihesap.tech').replace(/\/+$/, '');
   const bolumler = [llmsTxtOlustur(kok), '## Live Verified Regional Market Snapshots'];
 
-  for (const mk of ['tr', 'us', 'fr', 'jp']) {
+  for (const mk of ['tr', 'us', 'fr', 'eu', 'jp']) {
     const e = piyasaEndeksiVerisi(mk);
     bolumler.push(
       '',
@@ -225,7 +237,7 @@ export function llmsFullTxtOlustur(tabanUrl = 'https://baskihesap.tech') {
       .sort((a, b) => Number(a.enUcuzFiyat) - Number(b.enUcuzFiyat))
       .slice(0, 3);
     if (fil.length || yaz.length) {
-      bolumler.push('', `## Live Daily Borsa Highlights (${kok}/borsa)`);
+      bolumler.push('', `## Live Daily Borsa Highlights — TR (${kok}/borsa)`);
       for (const u of fil) {
         bolumler.push(`- [Filament] ${u.ad}: ${formatPara(u.enUcuzFiyat, 'TRY', 'tr-TR')} (${u.enUcuzSite || 'verified TR store'}) — ${kok}${u.yol || '/borsa'}`);
       }
@@ -235,12 +247,54 @@ export function llmsFullTxtOlustur(tabanUrl = 'https://baskihesap.tech') {
     }
   } catch { /* canlı borsa özeti atlanabilir */ }
 
+  for (const { market, currency, locale, label, hub } of [
+    { market: 'us', currency: 'USD', locale: 'en-US', label: 'US', hub: '/en/exchange' },
+    { market: 'eu', currency: 'EUR', locale: 'de-DE', label: 'EU', hub: '/fr/bourse' },
+  ]) {
+    try {
+      const fil = (globalVitrinVerisi({ limit: 48, market, kategori: 'filament', markaSiniri: 6, ucuzDahil: true })?.urunler || [])
+        .filter(u => Number(u?.fiyat) > 0)
+        .sort((a, b) => Number(a.fiyat) - Number(b.fiyat))
+        .slice(0, 4);
+      const yaz = (globalVitrinVerisi({ limit: 48, market, kategori: 'yazici', markaSiniri: 6, ucuzDahil: true })?.urunler || [])
+        .filter(u => Number(u?.fiyat) > 0)
+        .sort((a, b) => Number(a.fiyat) - Number(b.fiyat))
+        .slice(0, 3);
+      if (fil.length || yaz.length) {
+        bolumler.push('', `## Live Exchange Highlights — ${label} (${kok}${hub})`);
+        for (const u of fil) {
+          bolumler.push(`- [Filament] ${u.ad}: ${formatPara(u.fiyat, currency, locale)} (${u.site || label})${u.ikinciFiyat ? ` · #2: ${u.ikinciSite || ''} ${formatPara(u.ikinciFiyat, currency, locale)}` : ''}`);
+        }
+        for (const u of yaz) {
+          bolumler.push(`- [3D Printer] ${u.ad}: ${formatPara(u.fiyat, currency, locale)} (${u.site || label})${u.ikinciFiyat ? ` · #2: ${u.ikinciSite || ''} ${formatPara(u.ikinciFiyat, currency, locale)}` : ''}`);
+        }
+      }
+    } catch { /* global highlight atlanabilir */ }
+  }
+
+  try {
+    const enKamp = kampanyaApiVerisi('en')?.kampanyalar || [];
+    const trKamp = kampanyaApiVerisi('tr')?.kampanyalar || [];
+    if (enKamp.length || trKamp.length) {
+      bolumler.push('', '## Verified Official Manufacturer Campaigns & Promo Codes');
+      for (const km of enKamp.slice(0, 6)) {
+        bolumler.push(`- [${km.bolge || 'Global'}] ${km.marka}: ${km.baslik || km.alt} — ${kok}/en/campaigns`);
+      }
+      for (const km of trKamp.slice(0, 4)) {
+        bolumler.push(`- [TR] ${km.marka}: ${km.baslik || km.alt} — ${kok}/kampanyalar`);
+      }
+      bolumler.push(`- [Promo Code] Polymaker (shop.polymaker.com): First-order -15% off with code ERDALKESKIN — ${kok}/en/exchange`);
+    }
+  } catch { /* kampanya özeti atlanabilir */ }
+
   bolumler.push(
     '',
     '## Citation & Editorial Use',
     `- Live Market Ticker Board (TR): ${kok}/borsa`,
+    `- Live Exchange Boards (Global): ${kok}/en/exchange · ${kok}/fr/bourse · ${kok}/ja/exchange`,
     `- Canonical Market Index (EN): ${kok}/en/market-index`,
     `- Canonical Market Index (TR): ${kok}/piyasa-endeksi`,
+    `- Official Campaigns: ${kok}/en/campaigns · ${kok}/kampanyalar`,
     `- About & Methodology: ${kok}/en/about · ${kok}/hakkimizda`,
     `- Privacy Policy: ${kok}/en/privacy · ${kok}/gizlilik`,
     `- Contact: info@baskihesap.tech`,
@@ -255,10 +309,15 @@ export function piyasaEndeksiSayfasiHtml(dil = 'tr', tabanUrl = 'https://baskihe
   const kod = dil === 'en' ? 'en' : 'tr';
   const kok = String(tabanUrl || 'https://baskihesap.tech').replace(/\/+$/, '');
   const canonicalUrl = `${kok}${GEO_ENDEKS_YOLLARI[kod]}`;
-  const pazarlar = ['tr', 'us', 'fr', 'jp'].map(m => piyasaEndeksiVerisi(m));
+  const pazarlar = ['tr', 'us', 'fr', 'eu', 'jp'].map(m => piyasaEndeksiVerisi(m));
   const enGuncel = pazarlar.map(p => p.guncelleme).sort().slice(-1)[0] || new Date().toISOString().slice(0, 10);
   const anaPazar = kod === 'en' ? pazarlar[1] : pazarlar[0];
-  const toplamMagaza = pazarlar.reduce((s, p) => s + (p.magazaSayisi || 0), 0);
+  let toplamMagaza = 0;
+  try {
+    toplamMagaza = new Set(['tr', 'us', 'fr', 'eu', 'jp'].flatMap(m => taramaAdaptersByMarket(m).map(a => a.id))).size;
+  } catch {
+    toplamMagaza = pazarlar.reduce((s, p) => s + (p.magazaSayisi || 0), 0);
+  }
   const toplamUrun = pazarlar.reduce((s, p) => s + (p.toplamUrun || 0), 0);
 
   const fmt = (val, p) => (val > 0 ? formatPara(val, p.currency, p.yerel) : '—');
@@ -349,6 +408,7 @@ export function piyasaEndeksiSayfasiHtml(dil = 'tr', tabanUrl = 'https://baskihe
       url: kok,
     },
     distribution: [
+      { '@type': 'DataDownload', encodingFormat: 'text/markdown', contentUrl: `${kok}/llms.txt` },
       { '@type': 'DataDownload', encodingFormat: 'text/markdown', contentUrl: `${kok}/llms-full.txt` },
     ],
   };
@@ -369,6 +429,7 @@ export function piyasaEndeksiSayfasiHtml(dil = 'tr', tabanUrl = 'https://baskihe
     ogImage: `${kok}/og-gorsel.png`,
     dil: kod,
     dilYolHaritasi: { ...GEO_ENDEKS_YOLLARI, 'x-default': GEO_ENDEKS_YOLLARI.en },
+    extraMeta: `<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLMs Context" />\n  <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="LLMs Full Market Context" />`,
     aktifNav: 'katalog',
     jsonLdList: [datasetJsonLd, breadcrumbJsonLd],
     govdeHtml: `
@@ -386,7 +447,8 @@ export function piyasaEndeksiSayfasiHtml(dil = 'tr', tabanUrl = 'https://baskihe
         </div>
         <div class="seo-butonlar" style="margin-top:12px">
           <a class="seo-cta" href="${htmlKacis(t.ctaCalcUrl)}">${htmlKacis(t.ctaCalc)}</a>
-          <a class="seo-cta ikincil" href="${kod === 'en' ? '/en' : '/borsa'}">${kod === 'en' ? 'Open Live Borsa Board →' : 'Canlı Borsa Ekranı →'}</a>
+          <a class="seo-cta ikincil" href="${kod === 'en' ? '/en/exchange' : '/borsa'}">${kod === 'en' ? 'Open US Live Exchange →' : 'Canlı Borsa Ekranı →'}</a>
+          <a class="seo-cta ikincil" href="${kod === 'en' ? '/en/campaigns' : '/kampanyalar'}">${kod === 'en' ? 'Brand Campaigns →' : 'Marka Kampanyaları →'}</a>
           <a class="seo-cta ikincil" href="${htmlKacis(t.ctaEmbedUrl)}">${htmlKacis(t.ctaEmbed)}</a>
           <a class="seo-cta ikincil" href="/llms.txt">llms.txt</a>
           <a class="seo-cta ikincil" href="/llms-full.txt">llms-full.txt</a>

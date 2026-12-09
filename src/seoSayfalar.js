@@ -1178,6 +1178,7 @@ export function sayfaIskeleti({ title, description, canonicalUrl, ogImage, ogTyp
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="description" content="${safeDesc}" />
   <link rel="canonical" href="${safeUrl}" />
+  <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLMs Context" />
   <meta name="theme-color" content="#1E40AF" />
   <meta property="og:type" content="${safeOgType}" />
   <meta property="og:site_name" content="${htmlKacis(sz.meta.siteAdi)}" />
