@@ -22,7 +22,7 @@ export { slugYap };
 import { birimFiyatHesapla } from './birimFiyat.js';
 import { afiliyeLink, afiliyeAyarlari, aiModelPartnerLinkleri, magazaIndirimKodu } from './afiliye.js';
 import { dbBaglantisi, kanallarPublicOzet } from './store.js';
-import { SITE_KARGO_VARSAYILANLARI } from './kargo.js';
+import { SITE_KARGO_VARSAYILANLARI, kademeKargoKurus } from './kargo.js';
 import { siteNames, adapterById, adapterMarket, normalizeMarket, PAZARLAR } from './sites/index.js';
 import { normalizeDil, dilByMarket, sozlukGetir, t, sssSablonlari, DIL_META, dilParaFormati } from './i18n/index.js';
 
@@ -463,10 +463,15 @@ function kargoHesaplaTeklif(siteId, urunFiyati) {
   if (Number(kural.freeOver) > 0 && urunFiyati >= Number(kural.freeOver)) {
     return { fiyat: urunFiyati, kargo: 'Ücretsiz Kargo' };
   }
-  if (Number(kural.fee) > 0) {
+  let ucret = Number(kural.fee);
+  if (Array.isArray(kural.tiers) && kural.tiers.length) {
+    const kademe = kademeKargoKurus(kural.tiers, Math.round(urunFiyati * 100));
+    if (kademe != null) ucret = kademe / 100;
+  }
+  if (ucret > 0) {
     return {
-      fiyat: Math.round((urunFiyati + Number(kural.fee)) * 100) / 100,
-      kargo: `+${formatTL(Number(kural.fee))} kargo dahil`,
+      fiyat: Math.round((urunFiyati + ucret) * 100) / 100,
+      kargo: `+${formatTL(ucret)} kargo dahil`,
     };
   }
   if (Number(kural.freeOver) > 0) {

@@ -18,6 +18,8 @@
  */
 import { kargoCikar, SITE_KARGO_VARSAYILANLARI } from '../src/kargo.js';
 import { computePricing } from '../src/pricing.js';
+import { kargoKurus } from '../src/basketOptimizer.js';
+import { kargoAcigi } from '../src/kargoTamamlayici.js';
 
 let gecen = 0, toplam = 0;
 function kontrol(ad, kosul, ek = '') {
@@ -75,6 +77,12 @@ const BEKLENEN = {
   bigbang3d: { fee: 149, freeOver: 2000 },
   robottr: { fee: 120, freeOver: 2000 },
   proff3d: { fee: 170, freeOver: 2000 },
+  // 2026-12-11 kullanıcı bildirimi
+  '3dteknobiz': { fee: 150, freeOver: 2500 },
+  makerpazar: { fee: 100, freeOver: 2000 },
+  antalya3dmarket: { fee: 200, freeOver: 2000 },
+  hepsivar: { fee: 150, freeOver: 2500 },
+  artyteknoloji: { fee: 100, freeOver: 2000 },
 };
 for (const [site, b] of Object.entries(BEKLENEN)) {
   const k = SITE_KARGO_VARSAYILANLARI[site];
@@ -157,6 +165,39 @@ kontrol('HTML\'deki açık ücret site kuralından önce gelir', s3.fee === 99.9
 // Site kuralı olmayan sitede ücret bilinmiyorsa "sepette belli" dürüst davranışı korunur
 const belirsiz = kargoCikar('<html><body><div>Ürün</div></body></html>', 'bilinmeyen-site');
 kontrol('bilinmeyen sitede uydurma ücret yok', belirsiz.fee === null, `fee=${belirsiz.fee}`);
+
+// ---- 7) Kademeli kargo (hepsivar: <1250 -> 150, 1250..1849 -> 300, 1850..2499 -> 450, >=2500 -> 0) ----
+const hepsivarKural = SITE_KARGO_VARSAYILANLARI.hepsivar;
+const kademeDurumlari = [
+  [500, 150],
+  [1249.99, 150],
+  [1250, 300],
+  [1849.99, 300],
+  [1850, 450],
+  [2499.99, 450],
+  [2500, 0],
+  [3200, 0],
+];
+for (const [fiyat, beklenenKargo] of kademeDurumlari) {
+  const p = computePricing({
+    siteName: 'hepsivar', sellingPrice: fiyat, listPrice: null,
+    shipping: hepsivarKural, campaigns: [], classifiedCampaigns: [],
+  });
+  kontrol(`hepsivar ${fiyat} TL → kargo ${beklenenKargo} TL (toplam ${fiyat + beklenenKargo})`,
+    Math.abs((p.kargo?.ucret ?? -1) - beklenenKargo) < 0.02 && Math.abs(p.toplam - (fiyat + beklenenKargo)) < 0.02,
+    `kargo=${p.kargo?.ucret}, toplam=${p.toplam}`);
+  const sepetKargoTl = kargoKurus(Math.round(fiyat * 100), hepsivarKural) / 100;
+  kontrol(`hepsivar sepet optimizer ${fiyat} TL → ${beklenenKargo} TL`,
+    Math.abs(sepetKargoTl - beklenenKargo) < 0.02, `gelen=${sepetKargoTl}`);
+}
+// HTML'deki düz "Kargo 150 TL" metni hepsivar'ın kademeli tarifesini ezmemeli
+const hepsivarHtml = '<html><body><div>Kargo 150 TL · 2500 TL üzeri ücretsiz</div></body></html>';
+const hk = kargoCikar(hepsivarHtml, 'hepsivar');
+kontrol('hepsivar HTML banner kademeleri ezmez', Array.isArray(hk.tiers) && hk.tiers.length === 3);
+const hkAcik = kargoAcigi({ sepetToplam: 2150, kargo: hepsivarKural });
+kontrol('hepsivar 2150 TL kargo açığı 450 TL kargoya göre hesaplanır',
+  hkAcik.var === true && hkAcik.eksik === 350 && hkAcik.kargoUcreti === 450,
+  JSON.stringify(hkAcik));
 
 console.log(`KARGO ${gecen}/${toplam}`);
 process.exit(gecen === toplam ? 0 : 1);

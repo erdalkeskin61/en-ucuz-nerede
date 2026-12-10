@@ -26,6 +26,8 @@
 // Kuruş yardımcıları
 // ---------------------------------------------------------------------------
 
+import { kademeKargoKurus } from './kargo.js';
+
 const KURUS = 100;
 
 /** TL (sayı ya da string) -> kuruş tam sayısı. */
@@ -355,13 +357,17 @@ function kombinasyonCoz(coupons, banks, baseKurus, assumptions) {
  * Not: ürünün kargosu bedavaysa çağıran fee=0 verir (ucret=0 → eklenmez).
  */
 function kargoCoz(ship, postDiscountKurus, sellingKurus) {
-  const ucret = kurusa(ship.fee);
+  const karsilastirma = ship.thresholdBase === 'list_price' ? sellingKurus : postDiscountKurus;
+  let ucret = kurusa(ship.fee);
+  if (Array.isArray(ship.tiers) && ship.tiers.length && karsilastirma != null) {
+    const kademe = kademeKargoKurus(ship.tiers, karsilastirma);
+    if (kademe != null) ucret = kademe;
+  }
   const esik = kurusa(ship.freeOver);
   if (esik == null) {
     if (ucret == null) return { ucret: null, bedava: false, bilinmiyor: true };
     return { ucret, bedava: false, bilinmiyor: false };
   }
-  const karsilastirma = ship.thresholdBase === 'list_price' ? sellingKurus : postDiscountKurus;
   // freeOverExclusive: "N TL ÜZERİ ücretsiz" beyanı — tam eşik tutarı ücretsiz DEĞİL.
   // (2026-10-26 robocombo: "2000₺ üzeri ücretsiz kargo, 2000 TL ve altı 150 TL")
   // Varsayılan davranış "N TL ve üzeri" olduğu için eşik dahildir (>=).

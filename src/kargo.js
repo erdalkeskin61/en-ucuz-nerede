@@ -452,7 +452,62 @@ export const SITE_KARGO_VARSAYILANLARI = {
     applies: true,
     note: 'Kargo 170 TL · 2.000 TL ve üzeri ücretsiz',
   },
+  // ---- 2026-12-11 (kullanıcı bildirimi) ----
+  '3dteknobiz': {
+    fee: 150,
+    freeOver: 2500,
+    applies: true,
+    note: 'Kargo 150 TL · 2.500 TL ve üzeri ücretsiz',
+  },
+  'makerpazar': {
+    fee: 100,
+    freeOver: 2000,
+    applies: true,
+    note: 'Kargo 100 TL · 2.000 TL ve üzeri ücretsiz',
+  },
+  'antalya3dmarket': {
+    fee: 200,
+    freeOver: 2000,
+    applies: true,
+    note: 'Kargo 200 TL · 2.000 TL ve üzeri ücretsiz',
+  },
+  'hepsivar': {
+    fee: 150,
+    freeOver: 2500,
+    applies: true,
+    tiers: [
+      { maxUnder: 1250, fee: 150 },
+      { maxUnder: 1850, fee: 300 },
+      { maxUnder: 2500, fee: 450 },
+    ],
+    note: 'Kargo kademeli (150/300/450 TL) · 2.500 TL ve üzeri ücretsiz',
+  },
+  'artyteknoloji': {
+    fee: 100,
+    freeOver: 2000,
+    applies: true,
+    note: 'Kargo 100 TL · 2.000 TL ve üzeri ücretsiz',
+  },
 };
+
+/**
+ * Kademeli kargo tarifesinde tutara (kuruş) karşılık gelen kargo ücretini (kuruş) döner.
+ * @param {Array<{maxUnder:number, fee:number}>} tiers
+ * @param {number} tutarKurus
+ */
+export function kademeKargoKurus(tiers, tutarKurus) {
+  if (!Array.isArray(tiers) || !tiers.length || tutarKurus == null || !Number.isFinite(tutarKurus)) return null;
+  const sirali = [...tiers]
+    .filter(t => t && Number.isFinite(Number(t.maxUnder)) && Number.isFinite(Number(t.fee)))
+    .sort((a, b) => Number(a.maxUnder) - Number(b.maxUnder));
+  if (!sirali.length) return null;
+  for (const t of sirali) {
+    if (tutarKurus < Math.round(Number(t.maxUnder) * 100)) {
+      return Math.round(Number(t.fee) * 100);
+    }
+  }
+  return Math.round(Number(sirali[sirali.length - 1].fee) * 100);
+}
 
 /**
  * Ürün sayfası HTML'inden kargo bilgisini çıkarır.
@@ -535,6 +590,9 @@ export function kargoCikar(html, siteId = null, opts = {}) {
   if (siteDef) {
     if (siteDef.fee === 0 && siteDef.applies === false) {
       return { ...siteDef };
+    }
+    if (Array.isArray(siteDef.tiers) && siteDef.tiers.length) {
+      return { ...siteDef, tiers: siteDef.tiers.map(t => ({ ...t })) };
     }
     if (fee != null) {
       if (freeOver == null) freeOver = siteDef.freeOver;

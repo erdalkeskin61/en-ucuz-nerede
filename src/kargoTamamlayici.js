@@ -17,6 +17,7 @@
 import { adapterById } from './sites/index.js';
 import { formatTL } from './util.js';
 import { afiliyeLink } from './afiliye.js';
+import { kademeKargoKurus } from './kargo.js';
 
 /** Tamamlayıcı olarak aranacak ürün türleri (pazaryerlerinde neredeyse hep var). */
 export const VARSAYILAN_ANAHTARLAR = ['pil', 'kalem', 'ıslak mendil', 'etiket'];
@@ -25,10 +26,11 @@ export const VARSAYILAN_ANAHTARLAR = ['pil', 'kalem', 'ıslak mendil', 'etiket']
 export const UC_BOYUTLU_ANAHTARLAR = ['nozzle', 'silikon çorap', 'ptfe', 'termistör', 'baskı yapıştırıcı', 'spatula'];
 
 export const UC_BOYUTLU_SITELER = new Set([
-  '3dcim', '3dmarketim', '3dortgen', '3dprinterankara', '3dteknomarket', '3dultra', 'deneystore',
-  'filamentdepom', 'filamentmarketim', 'filamentsan', 'filamentvakti',
-  'fixx3d', 'makerfabrika', 'matersan', 'porima3d', 'print3d', 'pusula3d',
-  'robitshop', 'robomer', 'robolinkmarket', 'robotistan', 'samm',
+  '3dcim', '3dhocasi', '3dmarketim', '3dortgen', '3dprinterankara', '3dteknobiz', '3dteknomarket', '3dultra',
+  'antalya3dmarket', 'artyteknoloji', 'bilgitoptan', 'deneystore',
+  'filamentdepom', 'filamenteria', 'filamenthane', 'filamentmarketim', 'filamentsan', 'filamentvakti',
+  'fixx3d', 'hepsivar', 'makerfabrika', 'makerpazar', 'matersan', 'porima3d', 'print3d', 'proff3d', 'pusula3d',
+  'rfturkiye', 'robitshop', 'robomer', 'robolinkmarket', 'robotistan', 'robottr', 'samm',
   'teknikfilament3d', 'tou3d', 'ventatek',
 ]);
 
@@ -49,13 +51,17 @@ export function kargoAcigi({ sepetToplam, kargo }) {
   if (!kargo) return { ...bos, neden: 'Kargo bilgisi yok' };
   if (kargo.applies === false) return { ...bos, neden: 'Bu sitede kargo zaten ücretsiz' };
 
+  const kurusa = (x) => Math.round(x * 100);
   const esik = kargo.freeOver != null ? Number(kargo.freeOver) : null;
-  const ucret = kargo.fee != null ? Number(kargo.fee) : null;
+  let ucret = kargo.fee != null ? Number(kargo.fee) : null;
+  if (Array.isArray(kargo.tiers) && kargo.tiers.length) {
+    const kademe = kademeKargoKurus(kargo.tiers, kurusa(toplam));
+    if (kademe != null) ucret = kademe / 100;
+  }
 
   if (esik == null) return { ...bos, neden: 'Bu sitede kargo bedava eşiği tanımlı değil' };
   if (ucret == null || ucret <= 0) return { ...bos, neden: 'Kargo ücreti bilinmiyor (eşik altında ücret sepette netleşir)' };
 
-  const kurusa = (x) => Math.round(x * 100);
   const gecti = kargo.freeOverExclusive === true
     ? kurusa(toplam) > kurusa(esik)
     : kurusa(toplam) >= kurusa(esik);

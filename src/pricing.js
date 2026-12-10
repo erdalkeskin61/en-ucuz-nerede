@@ -53,6 +53,17 @@ function minSepetAciklamasi(minBasket) {
   return formatTL(minBasket) + ' ve üzeri sepetlerde geçerli';
 }
 
+function motorKargo(ship = {}) {
+  return {
+    fee: ship.applies === false ? 0 : (ship.fee != null ? ship.fee : null),
+    freeOver: ship.freeOver != null ? ship.freeOver : null,
+    freeOverExclusive: ship.freeOverExclusive === true,
+    tiers: Array.isArray(ship.tiers) ? ship.tiers : undefined,
+    thresholdBase: 'after_discounts',
+    note: ship.note || '',
+  };
+}
+
 /**
  * @param {object} product {listPrice, sellingPrice, shipping:{fee,freeOver,applies,note}, ...}
  * @param {Array} classified YZ sınıflandırması sonucu kampanya listesi
@@ -205,13 +216,7 @@ export function computePricing(product, classified) {
     priceIncludesTax: true,
     cartDiscounts,
     bankCampaigns,
-    shipping: {
-      fee: ship.applies === false ? 0 : (ship.fee != null ? ship.fee : null),
-      freeOver: ship.freeOver != null ? ship.freeOver : null,
-      freeOverExclusive: ship.freeOverExclusive === true,
-      thresholdBase: 'after_discounts',
-      note: ship.note || '',
-    },
+    shipping: motorKargo(ship),
   });
 
   // 3) Motorun uygulanamadığı kart kampanyalarını koşullu listeye geri koy
@@ -237,13 +242,7 @@ export function computePricing(product, classified) {
       priceIncludesTax: true,
       cartDiscounts,
       bankCampaigns,
-      shipping: {
-        fee: ship.applies === false ? 0 : (ship.fee != null ? ship.fee : null),
-        freeOver: ship.freeOver != null ? ship.freeOver : null,
-        freeOverExclusive: ship.freeOverExclusive === true,
-        thresholdBase: 'after_discounts',
-        note: ship.note || '',
-      },
+      shipping: motorKargo(ship),
     };
     let enIyi = null;
     for (const kp of kuponlar) {
@@ -283,13 +282,7 @@ export function computePricing(product, classified) {
       priceIncludesTax: true,
       cartDiscounts,
       bankCampaigns,
-      shipping: {
-        fee: ship.applies === false ? 0 : (ship.fee != null ? ship.fee : null),
-        freeOver: ship.freeOver != null ? ship.freeOver : null,
-        freeOverExclusive: ship.freeOverExclusive === true,
-        thresholdBase: 'after_discounts',
-        note: ship.note || '',
-      },
+      shipping: motorKargo(ship),
     };
     let enIyi = null;
     for (const k of onizlemeKampanyalari) {
@@ -330,7 +323,9 @@ export function computePricing(product, classified) {
   } else if (nef.shippingInfo.fee != null && nef.shippingInfo.fee > 0) {
     kargoUygulanir = true;
     kargoUcret = nef.shippingInfo.fee;
-    kargoAciklama = ship.note || kargoAdim?.note || 'Ücrete tabi';
+    kargoAciklama = Array.isArray(ship.tiers) && ship.tiers.length && ship.freeOver != null
+      ? `Kargo ${formatTL(kargoUcret)} (kademeli) · ${formatTL(ship.freeOver)} ve üzeri ücretsiz`
+      : (ship.note || kargoAdim?.note || 'Ücrete tabi');
   } else if (ship.applies === false) {
     kargoUygulanir = false;
     kargoUcret = 0;

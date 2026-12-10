@@ -77,6 +77,7 @@ export const SEPET_SITELERI = [
 const SITE_ZAMAN_ASIMI_MS = 25000;
 
 import { afiliyeLink, afiliyeAyarlari } from './afiliye.js';
+import { kademeKargoKurus } from './kargo.js';
 
 /* ------------------------------ kargo hesabı -------------------------------- */
 
@@ -89,7 +90,11 @@ export function kargoKurus(araToplamKurus, kural) {
   if (!kural) return 0;
   if (kural.applies === false) return 0;            // site geneli ücretsiz kargo
   const esik = kural.freeOver != null ? kurusa(kural.freeOver) : null;
-  const ucret = kural.fee != null ? kurusa(kural.fee) : 0;
+  let ucret = kural.fee != null ? kurusa(kural.fee) : 0;
+  if (Array.isArray(kural.tiers) && kural.tiers.length) {
+    const kademe = kademeKargoKurus(kural.tiers, araToplamKurus);
+    if (kademe != null) ucret = kademe;
+  }
   if (esik == null) return ucret;                    // eşik yok → sabit ücret
   const gecti = kural.freeOverExclusive === true
     ? araToplamKurus > esik
@@ -110,6 +115,10 @@ function kargoDurumu(araToplamKurus, kural) {
       ? araToplamKurus > esik
       : araToplamKurus >= esik;
     if (gecti) return { ucret: 0, belirsiz: false };
+  }
+  if (Array.isArray(kural.tiers) && kural.tiers.length) {
+    const kademe = kademeKargoKurus(kural.tiers, araToplamKurus);
+    if (kademe != null) return { ucret: kademe, belirsiz: false };
   }
   if (kural.fee == null) return { ucret: 0, belirsiz: true };
   return { ucret: kurusa(kural.fee), belirsiz: false };
