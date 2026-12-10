@@ -493,6 +493,59 @@ const ARAMA_STOPWORD = new Set([
   'yeni', 'orijinal', 'original', 'fiyat', 'ucuz', 'en', 'cok', 'çok',
 ]);
 
+/**
+ * TR ↔ EN ve 3D baskı eş anlamlı kelime grupları (temizBaslik biçiminde).
+ * Örnek: "eSun PLA+ Siyah" araması "eSUN PLA Plus Black 1kg" kaydını da bulur.
+ */
+const ESANLAM_GRUPLARI = [
+  ['siyah', 'black', 'noir'],
+  ['beyaz', 'white', 'blanc'],
+  ['gri', 'gray', 'grey', 'gris'],
+  ['kirmizi', 'red', 'rouge'],
+  ['mavi', 'blue', 'bleu'],
+  ['yesil', 'green', 'vert'],
+  ['sari', 'yellow', 'jaune'],
+  ['turuncu', 'orange'],
+  ['mor', 'purple', 'violet'],
+  ['pembe', 'pink', 'rose'],
+  ['kahverengi', 'brown', 'marron'],
+  ['altin', 'gold'],
+  ['gumus', 'silver', 'argent'],
+  ['seffaf', 'transparent', 'translucent', 'clear', 'natural'],
+  ['recine', 'resin', 'resine'],
+  ['yazici', 'printer', 'imprimante'],
+  ['mat', 'matte'],
+  ['ipek', 'silk'],
+  ['karbon', 'carbon'],
+  ['kurutucu', 'dryer', 'kurutma'],
+  ['nozul', 'nozzle'],
+  ['tabla', 'plate', 'bed'],
+  ['tarayici', 'scanner'],
+  ['esnek', 'flexible'],
+  ['hizli', 'speed', 'rapid', 'fast'],
+  ['1kg', '1 kg', '1000g', '1000gr', '1000 g'],
+  ['500g', '500gr', '500 g', '0.5kg'],
+  ['250g', '250gr', '250 g'],
+];
+
+const ESANLAM_HARITASI = new Map();
+for (const grup of ESANLAM_GRUPLARI) {
+  for (const k of grup) {
+    const mevcut = ESANLAM_HARITASI.get(k) || new Set([k]);
+    for (const d of grup) mevcut.add(d);
+    ESANLAM_HARITASI.set(k, mevcut);
+  }
+}
+
+/** Tek bir normalize kelime için eş anlamlı listesini (kendisi ilk sırada) döner. */
+export function kelimeEsAnlamlari(kelime) {
+  const k = temizBaslik(kelime);
+  if (!k) return [];
+  const kume = ESANLAM_HARITASI.get(k);
+  if (!kume) return [k];
+  return [k, ...[...kume].filter(x => x !== k)];
+}
+
 /** Sorguyu anlamlı kelimelere ayırır (Türkçe sadeleştirilmiş). */
 export function sorguKelimeleri(sorgu) {
   return temizBaslik(sorgu)
@@ -524,21 +577,35 @@ export function katalogUrunleriAra(sorgu, opts = {}) {
     const etkinMarket = opts.market ? normalizeMarket(opts.market) : null;
     const pazarFiltresi = (!opts.siteId && etkinMarket) ? marketSiteIds(etkinMarket) : null;
     const beklenenPara = (!opts.siteId && etkinMarket) ? PAZARLAR[etkinMarket]?.currency : null;
+    const kelimeGruplari = kelimeler.map(w => ({
+      asil: w,
+      varyantlar: opts.esAnlam === false ? [w] : kelimeEsAnlamlari(w),
+    }));
     const kosullar = [];
     const parametreler = [];
-    for (const w of kelimeler) {
+    // Başlıkta marka geçmese bile (örn. shop.polymaker.com → baslik:"PolyLite PETG", marka:"Polymaker")
+    // marka sütunu aramaya dahil edilir.
+    const tamAramaAlani = "(temizBaslik || ' ' || lower(COALESCE(marka, '')))";
+    for (const { varyantlar } of kelimeGruplari) {
       if (opts.kelimeSiniri === true) {
         // Tam kelime / varyant sınırı: "pla" araması "build plate", "replacement", "labs" ile dolmasın.
-        kosullar.push(`(
-          (' ' || temizBaslik || ' ') LIKE ?
-          OR (' ' || temizBaslik || ' ') LIKE ?
-          OR (' ' || temizBaslik || ' ') LIKE ?
-          OR (' ' || temizBaslik || ' ') LIKE ?
-        )`);
-        parametreler.push(`% ${w} %`, `% ${w}+%`, `% ${w}-%`, `% ${w}/%`);
+        const altKosullar = [];
+        for (const v of varyantlar) {
+          altKosullar.push(`(
+            (' ' || ${tamAramaAlani} || ' ') LIKE ?
+            OR (' ' || ${tamAramaAlani} || ' ') LIKE ?
+            OR (' ' || ${tamAramaAlani} || ' ') LIKE ?
+            OR (' ' || ${tamAramaAlani} || ' ') LIKE ?
+          )`);
+          parametreler.push(`% ${v} %`, `% ${v}+%`, `% ${v}-%`, `% ${v}/%`);
+        }
+        kosullar.push(`(${altKosullar.join(' OR ')})`);
+      } else if (varyantlar.length === 1) {
+        kosullar.push(`${tamAramaAlani} LIKE ?`);
+        parametreler.push('%' + varyantlar[0] + '%');
       } else {
-        kosullar.push('temizBaslik LIKE ?');
-        parametreler.push('%' + w + '%');
+        kosullar.push(`(${varyantlar.map(() => `${tamAramaAlani} LIKE ?`).join(' OR ')})`);
+        for (const v of varyantlar) parametreler.push('%' + v + '%');
       }
     }
     let sql = `SELECT siteId, urunUrl, baslik, temizBaslik, marka, fiyat, stokta,
@@ -604,19 +671,28 @@ export function katalogUrunleriAra(sorgu, opts = {}) {
       : satirlar;
     const simdi = Date.now();
     const puanli = pazarSatirlari.map((s) => {
-      const ad = String(s.temizBaslik || '');
+      const ad = `${String(s.temizBaslik || '')} ${temizBaslik(s.marka || '')}`.trim();
       let eslesen = 0;
-      for (const w of kelimeler) if (ad.includes(w)) eslesen++;
-      const kapsam = eslesen / kelimeler.length;
+      let tamEslesen = 0;
+      for (const { asil, varyantlar } of kelimeGruplari) {
+        if (ad.includes(asil)) {
+          eslesen++;
+          tamEslesen++;
+        } else if (varyantlar.some(v => ad.includes(v))) {
+          eslesen++;
+        }
+      }
+      const kapsam = eslesen / kelimeGruplari.length;
+      const tamBonus = (tamEslesen / kelimeGruplari.length) * 0.04;
       // Fiyatı olan kayıt daha değerli (doğrudan kıyas üretir).
       const fiyatPuani = s.fiyat != null ? 0.25 : 0;
       return {
         ...s,
-        skor: kapsam + fiyatPuani,
+        skor: kapsam + tamBonus + fiyatPuani,
         kapsam,
         yasMs: simdi - Number(s.guncellemeTs || 0),
       };
-    }).filter(s => s.kapsam >= 0.99); // tüm anlamlı kelimeler geçmeli (yanlış eşleşme yok)
+    }).filter(s => s.kapsam >= 0.99); // tüm anlamlı kelimeler (veya eş anlamlıları) geçmeli
 
     puanli.sort((a, b) => (b.skor - a.skor)
       || ((a.fiyat == null ? 1 : 0) - (b.fiyat == null ? 1 : 0))

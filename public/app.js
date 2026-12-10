@@ -1372,10 +1372,11 @@ function kac(n) {
   return n.toLocaleString('tr-TR');
 }
 
-/* ================= 🔍 Canlı öneriler (typeahead) — 2026-11-01 =================
+/* ================= 🔍 Canlı öneriler (typeahead v2) — 2026-12-10 =================
  *
- * 150 ms debounce, en az 2 karakter. Klavye: ↑/↓ gez, Enter seç, Esc kapat.
- * Sunucudaki /api/search-suggestions yerel veriden beslenir (<15 ms hedef).
+ * 150 ms debounce, en az 2 karakter (boş odakta son aramalar + canlı fiyatlı trendler).
+ * Klavye: / odaklan, ↑/↓ gez, Enter seç, Esc kapat.
+ * Sunucudaki /api/search-suggestions yerel 44.500+ katalogtan beslenir (<5 ms).
  */
 
 const ONERI_LIST = [];
@@ -1383,8 +1384,82 @@ let oneriAktif = -1;
 let oneriTimer = null;
 let oneriSonSorgu = '';
 let oneriIstegeSayaci = 0;
+let bosPopulerOnbellek = null;
+const SON_ARAMA_ANAHTAR = 'baskihesap_son_aramalar_v1';
 
 function oneriKutusu() { return $('#onerilerKutusu'); }
+
+function sonAramalariOku() {
+  try {
+    const ham = JSON.parse(localStorage.getItem(SON_ARAMA_ANAHTAR) || '[]');
+    return Array.isArray(ham) ? ham.filter(x => typeof x === 'string' && x.trim().length >= 2).slice(0, 6) : [];
+  } catch {
+    return [];
+  }
+}
+
+function sonAramaKaydet(metin) {
+  const temiz = String(metin || '').trim();
+  if (temiz.length < 2 || temiz.length > 90 || /^https?:\/\//i.test(temiz)) return;
+  try {
+    const mevcut = sonAramalariOku().filter(x => x.toLocaleLowerCase('tr-TR') !== temiz.toLocaleLowerCase('tr-TR'));
+    mevcut.unshift(temiz);
+    localStorage.setItem(SON_ARAMA_ANAHTAR, JSON.stringify(mevcut.slice(0, 6)));
+  } catch { /* gizli pencere veya depolama kısıtı */ }
+}
+
+function sonAramaSil(metin) {
+  try {
+    const hedef = String(metin || '').toLocaleLowerCase('tr-TR');
+    const yeni = sonAramalariOku().filter(x => x.toLocaleLowerCase('tr-TR') !== hedef);
+    localStorage.setItem(SON_ARAMA_ANAHTAR, JSON.stringify(yeni));
+  } catch { /* yoksay */ }
+}
+
+function oneriFiyatMetni(fiyat, paraBirimi) {
+  const n = Number(fiyat);
+  if (!Number.isFinite(n) || n <= 0) return '';
+  const p = String(paraBirimi || 'TRY').toUpperCase();
+  if (p === 'USD') return '$' + n.toFixed(2);
+  if (p === 'EUR') return '€' + n.toFixed(2).replace('.', ',');
+  if (p === 'JPY') return '¥' + Math.round(n).toLocaleString('ja-JP');
+  return '₺' + Math.round(n).toLocaleString('tr-TR');
+}
+
+function aramaTemizleGuncelle() {
+  const input = $('#urunUrl');
+  const temizleBtn = $('#aramaTemizleBtn');
+  const kisayol = $('#aramaKisayol');
+  const dolu = !!(input && input.value.length > 0);
+  if (temizleBtn) temizleBtn.hidden = !dolu;
+  if (kisayol) kisayol.hidden = dolu;
+}
+
+function adFiltreCipleriSenkronizeEt() {
+  const cubuk = $('#adAramaAracCubugu');
+  const input = $('#urunUrl');
+  if (!cubuk || !input) return;
+  const val = ' ' + input.value.toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim() + ' ';
+  cubuk.querySelectorAll('.ad-filtre-cip').forEach((btn) => {
+    const ek = String(btn.dataset.ekle || '').toLocaleLowerCase('tr-TR').trim();
+    if (!ek) return;
+    const kacisli = ek.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const varMi = new RegExp('(?:^|\\s)' + kacisli + '(?:$|\\s)', 'i').test(val);
+    btn.classList.toggle('aktif', varMi);
+    btn.setAttribute('aria-pressed', varMi ? 'true' : 'false');
+  });
+}
+
+function adFiltrePaneliAyarla(acik) {
+  const cubuk = $('#adAramaAracCubugu');
+  const toggle = $('#hizliFiltreToggle');
+  if (cubuk) cubuk.hidden = !acik;
+  if (toggle) {
+    toggle.setAttribute('aria-expanded', acik ? 'true' : 'false');
+    toggle.classList.toggle('aktif', acik);
+  }
+  if (acik) adFiltreCipleriSenkronizeEt();
+}
 
 function onerileriKapat() {
   const kutu = oneriKutusu();
@@ -1416,13 +1491,15 @@ function oneriAktifSec(index) {
 }
 
 function oneriIkonu(tur, ikon) {
-  // Ürün kategorisi (🧵 filament / 🖨️ yazıcı) sunucudan gelirse o öncelikli;
+  // Ürün kategorisi (🧵 filament / 🖨️ yazıcı / 🔧 parça) sunucudan gelirse o öncelikli;
   // yoksa kaynağa göre (geçmiş/takip/tarama/popüler) ikon gösterilir.
   if (ikon) return ikon;
-  return tur === 'gecmis' ? '🕘' : (tur === 'takip' ? '🔔' : (tur === 'tarama' ? '📚' : '⭐'));
+  return tur === 'gecmis' || tur === 'yerel_gecmis'
+    ? '🕘'
+    : (tur === 'takip' ? '🔔' : (tur === 'tarama' ? '📚' : '⭐'));
 }
 
-function onerileriCiz(liste, sorgu) {
+function onerileriCiz(liste, sorgu, { duzeltme = null, bosMod = false } = {}) {
   const kutu = oneriKutusu();
   const input = $('#urunUrl');
   if (!kutu || !input) return;
@@ -1430,35 +1507,132 @@ function onerileriCiz(liste, sorgu) {
   ONERI_LIST.push(...liste);
   oneriAktif = -1;
 
-  if (!ONERI_LIST.length) {
+  if (!ONERI_LIST.length && !duzeltme) {
     onerileriKapat();
     return;
   }
 
-  kutu.innerHTML = ONERI_LIST.map((o, i) => `
-    <div class="oneri-oge" role="option" id="oneri-oge-${i}" aria-selected="false"
-         data-index="${i}" data-deger="${esc(o.url || o.metin)}">
-      <span class="oneri-ikon" aria-hidden="true">${oneriIkonu(o.tur, o.ikon)}</span>
-      <span class="oneri-metin">${vurgula(o.metin, sorgu)}</span>
-      <span class="oneri-etiket">${esc(o.etiket || '')}</span>
-      <span class="oneri-ok" aria-hidden="true">↗</span>
-    </div>`).join('');
+  let ustHtml = '';
+  if (duzeltme) {
+    const duzEtiket = BASKI_ORTAM.dil === 'en' ? 'Did you mean?'
+      : (BASKI_ORTAM.dil === 'fr' ? 'Vouliez-vous dire ?'
+      : (BASKI_ORTAM.dil === 'ja' ? 'もしかして:' : 'Bunu mu demek istediniz?'));
+    ustHtml += `
+      <div class="oneri-duzeltme">
+        <span>${duzEtiket}</span>
+        <button type="button" class="oneri-duzeltme-btn" data-duzelt="${esc(duzeltme)}">${esc(duzeltme)} →</button>
+      </div>`;
+  }
 
+  let sonGrup = null;
+  const satirlar = ONERI_LIST.map((o, i) => {
+    let grupBaslik = '';
+    if (bosMod) {
+      const grup = o.tur === 'yerel_gecmis' ? 'son' : 'populer';
+      if (grup !== sonGrup) {
+        sonGrup = grup;
+        const sonLbl = BASKI_ORTAM.dil === 'en' ? 'Recent Searches'
+          : (BASKI_ORTAM.dil === 'fr' ? 'Recherches récentes'
+          : (BASKI_ORTAM.dil === 'ja' ? '最近の検索' : 'Son Aramaların'));
+        const popLbl = BASKI_ORTAM.dil === 'en' ? 'Popular with Live Prices'
+          : (BASKI_ORTAM.dil === 'fr' ? 'Populaires avec prix en direct'
+          : (BASKI_ORTAM.dil === 'ja' ? '人気のライブ価格' : 'Canlı Fiyatlı Popüler Aramalar'));
+        grupBaslik = `<div class="oneri-bolum-baslik">${grup === 'son' ? sonLbl : popLbl}</div>`;
+      }
+    }
+    const fiyatStr = oneriFiyatMetni(o.fiyat, o.paraBirimi);
+    const altParcalar = [];
+    if (o.site) altParcalar.push(o.site);
+    if (o.magazaSayisi && o.magazaSayisi > 1) altParcalar.push(`${o.magazaSayisi} mağaza`);
+    if (o.birimMetni) altParcalar.push(o.birimMetni);
+    const altHtml = altParcalar.length
+      ? `<span class="oneri-alt">${esc(altParcalar.join(' · '))}</span>`
+      : '';
+    const ikonYedek = oneriIkonu(o.tur, o.ikon);
+    const gorselHtml = o.gorsel
+      ? `<span class="oneri-gorsel"><span class="oneri-gorsel-ikon" aria-hidden="true">${ikonYedek}</span><img class="oneri-gorsel-img" src="${esc(o.gorsel)}" alt="" referrerpolicy="no-referrer" /></span>`
+      : `<span class="oneri-ikon" aria-hidden="true">${ikonYedek}</span>`;
+    const sagHtml = o.tur === 'yerel_gecmis'
+      ? `<button type="button" class="oneri-sil-btn" data-sil-gecmis="${esc(o.metin)}" aria-label="Geçmişten sil" title="Sil">×</button>`
+      : `${fiyatStr ? `<span class="oneri-fiyat">${esc(fiyatStr)}</span>` : ''}${o.etiket ? `<span class="oneri-etiket">${esc(o.etiket)}</span>` : ''}<span class="oneri-ok" aria-hidden="true">↗</span>`;
+
+    return `${grupBaslik}
+      <div class="oneri-oge${fiyatStr ? ' oneri-oge-fiyatli' : ''}" role="option" id="oneri-oge-${i}" aria-selected="false"
+           data-index="${i}" data-deger="${esc(o.metin || o.url || '')}">
+        ${gorselHtml}
+        <span class="oneri-icerik">
+          <span class="oneri-metin">${vurgula(o.metin, sorgu)}</span>
+          ${altHtml}
+        </span>
+        <span class="oneri-sag">${sagHtml}</span>
+      </div>`;
+  }).join('');
+
+  kutu.innerHTML = ustHtml + satirlar;
+  kutu.querySelectorAll('.oneri-gorsel-img').forEach((img) => {
+    const goster = () => { if (img.naturalWidth > 0) img.classList.add('yuklendi'); };
+    if (img.complete) goster();
+    else img.addEventListener('load', goster, { once: true });
+    img.addEventListener('error', () => img.remove(), { once: true });
+  });
   kutu.hidden = false;
   input.setAttribute('aria-expanded', 'true');
 }
 
-/** Eşleşen parçayı <mark> ile vurgular (XSS'e karşı önce esc). */
+/** Eşleşen tüm kelimeleri <mark> ile vurgular (çok kelimeli destekli; XSS'e karşı önce esc). */
 function vurgula(metin, sorgu) {
   const guvenli = esc(metin);
   const q = String(sorgu || '').trim();
   if (!q) return guvenli;
   try {
-    const kacisli = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const re = new RegExp('(' + kacisli + ')', 'i');
+    const parcalar = q
+      .split(/\s+/)
+      .map(p => p.trim())
+      .filter(p => p.length >= 2)
+      .sort((a, b) => b.length - a.length);
+    if (!parcalar.length) return guvenli;
+    const kacisli = parcalar.map(p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    const re = new RegExp('(' + kacisli + ')', 'gi');
     return guvenli.replace(re, '<mark>$1</mark>');
   } catch {
     return guvenli;
+  }
+}
+
+async function bosOnerileriGoster() {
+  if (aramaModu === 'link') return;
+  const input = $('#urunUrl');
+  if (!input || input.value.trim().length > 0) return;
+
+  const yerel = sonAramalariOku().map((m) => ({
+    metin: m,
+    tur: 'yerel_gecmis',
+    etiket: 'Son arama',
+    ikon: '🕘',
+    url: null,
+  }));
+
+  if (!bosPopulerOnbellek) {
+    try {
+      const mkt = BASKI_ORTAM.market && BASKI_ORTAM.market !== 'tr'
+        ? '&market=' + encodeURIComponent(BASKI_ORTAM.market)
+        : '';
+      const res = await fetch('/api/search-suggestions?q=&limit=6' + mkt);
+      if (res.ok) {
+        const veri = await res.json();
+        bosPopulerOnbellek = Array.isArray(veri.onerilerDetay) ? veri.onerilerDetay : [];
+      }
+    } catch {
+      bosPopulerOnbellek = [];
+    }
+  }
+  if (($('#urunUrl')?.value || '').trim().length > 0) return;
+
+  const yerelSet = new Set(yerel.map(x => x.metin.toLocaleLowerCase('tr-TR')));
+  const populer = (bosPopulerOnbellek || []).filter(p => !yerelSet.has(String(p.metin || '').toLocaleLowerCase('tr-TR')));
+  const birlesik = [...yerel, ...populer.slice(0, 6)];
+  if (birlesik.length) {
+    onerileriCiz(birlesik, '', { bosMod: true });
   }
 }
 
@@ -1479,38 +1653,44 @@ async function onerileriYukle(sorgu) {
     const detay = Array.isArray(veri.onerilerDetay)
       ? veri.onerilerDetay
       : (Array.isArray(veri.oneriler) ? veri.oneriler.map(m => ({ metin: m, tur: 'populer', etiket: '', url: null })) : []);
-    onerileriCiz(detay, q);
+    onerileriCiz(detay, q, { duzeltme: veri.duzeltme || null });
   } catch {
     if (benim === oneriIstegeSayaci) onerileriKapat();
   }
 }
 
-/** Öneri seçildiğinde aramayı hemen başlatır. */
+/** Öneri seçildiğinde okunabilir ürün adıyla aramayı hemen başlatır. */
 function oneriSec(index) {
   const secilen = ONERI_LIST[index];
   if (!secilen) return;
   const input = $('#urunUrl');
   if (!input) return;
-  input.value = secilen.url || secilen.metin;
+  const hamLink = !secilen.metin && secilen.url;
+  input.value = hamLink ? secilen.url : (secilen.metin || secilen.url || '');
+  aramaTemizleGuncelle();
+  adFiltreCipleriSenkronizeEt();
   onerileriKapat();
-  // URL önerisi ise "linkte ara", metin ise doğal dil akışı devreye girer.
-  if (secilen.url) modAyarla('link');
+  if (hamLink) modAyarla('link');
   else if (aramaModu === 'link') modAyarla('ad');
+  if (!hamLink) sonAramaKaydet(input.value);
   const form = $('#karsilastirForm');
   if (form?.requestSubmit) form.requestSubmit();
   else form?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
 }
 
 $('#urunUrl')?.addEventListener('input', () => {
+  aramaTemizleGuncelle();
+  adFiltreCipleriSenkronizeEt();
   const metin = $('#urunUrl').value.trim();
   clearTimeout(oneriTimer);
-  if (metin.length < 2) { onerileriKapat(); return; }
+  if (metin.length < 2) { onerileriKapat(); if (!metin) bosOnerileriGoster(); return; }
   oneriTimer = setTimeout(() => onerileriYukle(metin), 150);
 });
 
 $('#urunUrl')?.addEventListener('focus', () => {
   const metin = $('#urunUrl').value.trim();
   if (metin.length >= 2) onerileriYukle(metin);
+  else if (!metin) bosOnerileriGoster();
 });
 
 $('#urunUrl')?.addEventListener('blur', () => {
@@ -1523,7 +1703,12 @@ $('#urunUrl')?.addEventListener('keydown', (e) => {
   const kutu = oneriKutusu();
   const acik = kutu && !kutu.hidden;
   if (e.key === 'ArrowDown') {
-    if (!acik) { onerileriYukle($('#urunUrl').value); return; }
+    if (!acik) {
+      const val = $('#urunUrl').value.trim();
+      if (val.length >= 2) onerileriYukle(val);
+      else bosOnerileriGoster();
+      return;
+    }
     e.preventDefault();
     oneriAktifSec(oneriAktif + 1);
   } else if (e.key === 'ArrowUp') {
@@ -1542,7 +1727,94 @@ $('#urunUrl')?.addEventListener('keydown', (e) => {
   }
 });
 
+// 🧹 Tek tıkla arama kutusunu temizle (delegasyon + mousedown odak koruması)
+function aramayiTemizle() {
+  const input = $('#urunUrl');
+  if (!input) return;
+  input.value = '';
+  clearTimeout(oneriTimer);
+  oneriIstegeSayaci++;
+  aramaTemizleGuncelle();
+  adFiltreCipleriSenkronizeEt();
+  linkOnizlemeyiTemizle();
+  input.focus();
+  bosOnerileriGoster();
+}
+
+document.addEventListener('mousedown', (e) => {
+  if (e.target.closest?.('#aramaTemizleBtn')) {
+    e.preventDefault();
+  }
+});
+
+// ⌨️ "/" kısayolu ile doğrudan ürün arama kutusuna odaklan
+document.addEventListener('keydown', (e) => {
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = (document.activeElement?.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select' || document.activeElement?.isContentEditable) return;
+  const input = $('#urunUrl');
+  if (!input) return;
+  e.preventDefault();
+  input.focus();
+  input.select();
+});
+
+// 🧩 Hızlı filtre oluşturucu aç/kapa ve çip tıklamaları
+$('#hizliFiltreToggle')?.addEventListener('click', () => {
+  const cubuk = $('#adAramaAracCubugu');
+  adFiltrePaneliAyarla(!!cubuk?.hidden);
+});
+
 document.addEventListener('click', (e) => {
+  if (e.target.closest?.('#aramaTemizleBtn')) {
+    e.preventDefault();
+    e.stopPropagation();
+    aramayiTemizle();
+    return;
+  }
+  const silBtn = e.target.closest?.('.oneri-sil-btn');
+  if (silBtn) {
+    e.preventDefault();
+    e.stopPropagation();
+    sonAramaSil(silBtn.dataset.silGecmis);
+    bosOnerileriGoster();
+    return;
+  }
+  const duzBtn = e.target.closest?.('.oneri-duzeltme-btn');
+  if (duzBtn) {
+    e.preventDefault();
+    const yeni = duzBtn.dataset.duzelt || '';
+    const input = $('#urunUrl');
+    if (input && yeni) {
+      input.value = yeni;
+      aramaTemizleGuncelle();
+      adFiltreCipleriSenkronizeEt();
+      onerileriYukle(yeni);
+      input.focus();
+    }
+    return;
+  }
+  const filtreCip = e.target.closest?.('.ad-filtre-cip');
+  if (filtreCip) {
+    const input = $('#urunUrl');
+    if (!input) return;
+    const ek = String(filtreCip.dataset.ekle || '').trim();
+    if (!ek) return;
+    if (aramaModu === 'link') modAyarla('ad');
+    const kacisli = ek.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp('(?:^|\\s)' + kacisli + '(?=$|\\s)', 'i');
+    const mevcut = input.value.trim();
+    const yeni = re.test(mevcut)
+      ? mevcut.replace(re, ' ').replace(/\s+/g, ' ').trim()
+      : (mevcut ? `${mevcut} ${ek}` : ek);
+    input.value = yeni;
+    aramaTemizleGuncelle();
+    adFiltreCipleriSenkronizeEt();
+    input.focus();
+    if (yeni.length >= 2) onerileriYukle(yeni);
+    else bosOnerileriGoster();
+    return;
+  }
   const oge = e.target.closest?.('.oneri-oge');
   if (oge) {
     oneriSec(Number(oge.dataset.index));
@@ -1554,6 +1826,38 @@ document.addEventListener('click', (e) => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) onerileriKapat();
 });
+aramaTemizleGuncelle();
+if (BASKI_ORTAM.dil && BASKI_ORTAM.dil !== 'tr') {
+  const toggleBtn = $('#hizliFiltreToggle');
+  if (toggleBtn) {
+    toggleBtn.textContent = BASKI_ORTAM.dil === 'fr' ? 'Filtres rapides'
+      : (BASKI_ORTAM.dil === 'ja' ? 'クイック絞り込み' : 'Quick Filters');
+  }
+  const sonucAra = $('#sonucIcindeAra');
+  if (sonucAra) {
+    sonucAra.placeholder = BASKI_ORTAM.dil === 'fr' ? 'Filtrer les résultats (boutique, couleur)…'
+      : (BASKI_ORTAM.dil === 'ja' ? '結果内を検索（ストア・色・モデル）…' : 'Filter results (store, color, series)…');
+  }
+  const etiketler = document.querySelectorAll('.ad-filtre-grup-etiket');
+  if (etiketler[0]) etiketler[0].textContent = BASKI_ORTAM.dil === 'fr' ? 'Matériau' : (BASKI_ORTAM.dil === 'ja' ? '素材' : 'Material');
+  if (etiketler[1]) etiketler[1].textContent = BASKI_ORTAM.dil === 'fr' ? 'Couleur / Type' : (BASKI_ORTAM.dil === 'ja' ? '色 / タイプ' : 'Color / Type');
+  const enCeviri = {
+    'Reçine': BASKI_ORTAM.dil === 'fr' ? 'Résine' : 'Resin',
+    'Siyah': BASKI_ORTAM.dil === 'fr' ? 'Noir' : 'Black',
+    'Beyaz': BASKI_ORTAM.dil === 'fr' ? 'Blanc' : 'White',
+    'Gri': BASKI_ORTAM.dil === 'fr' ? 'Gris' : 'Gray',
+    'Kırmızı': BASKI_ORTAM.dil === 'fr' ? 'Rouge' : 'Red',
+    'Mavi': BASKI_ORTAM.dil === 'fr' ? 'Bleu' : 'Blue',
+    '3D Yazıcı': BASKI_ORTAM.dil === 'fr' ? 'Imprimante 3D' : '3D Printer',
+  };
+  document.querySelectorAll('.ad-filtre-cip').forEach((btn) => {
+    const tr = btn.dataset.ekle;
+    if (tr && enCeviri[tr]) {
+      btn.dataset.ekle = enCeviri[tr];
+      btn.textContent = enCeviri[tr];
+    }
+  });
+}
 
 // ---- Form ----
 
@@ -1577,9 +1881,9 @@ let linkCozSayaci = 0;     // yarışan istekleri elemek için
 const DIL_KOPYA_YEREL = {
   tr: {
     placeholder: {
-      oto: 'Ürün linki yapıştır ya da ürün adı yaz…  ör. "eSun PLA+", "iPhone 15"',
-      link: 'Ürün linkini yapıştır…  ör. https://www.trendyol.com/urun-adi-p-123',
-      ad: 'Ürün adı veya model yaz…  ör. "eSun PLA+", "iPhone 15", "Bambu Lab P1S"',
+      oto: 'Ürün linki yapıştır ya da ürün adı yaz…  ör. "Porima xPLA", "Bambu Lab A1 Combo"',
+      link: 'Ürün linkini yapıştır…  ör. https://porima3d.com/products/...',
+      ad: 'Ürün adı, marka veya malzeme yaz…  ör. "Porima PLA", "eSun PLA+ Siyah", "Bambu Lab P1S"',
     },
     buton: { oto: 'Fiyatları Bul', link: 'Linkte Ara', ad: 'Fiyatları Bul' },
     araniyor: 'Aranıyor…',
@@ -1713,9 +2017,9 @@ const DIL_KOPYA_YEREL = {
   },
 }[BASKI_ORTAM.dil] || {
   placeholder: {
-    oto: 'Ürün linki yapıştır ya da ürün adı yaz…  ör. "eSun PLA+", "iPhone 15"',
-    link: 'Ürün linkini yapıştır…  ör. https://www.trendyol.com/urun-adi-p-123',
-    ad: 'Ürün adı veya model yaz…  ör. "eSun PLA+", "iPhone 15", "Bambu Lab P1S"',
+    oto: 'Ürün linki yapıştır ya da ürün adı yaz…  ör. "Porima xPLA", "Bambu Lab A1 Combo"',
+    link: 'Ürün linkini yapıştır…  ör. https://porima3d.com/products/...',
+    ad: 'Ürün adı, marka veya malzeme yaz…  ör. "Porima PLA", "eSun PLA+ Siyah", "Bambu Lab P1S"',
   },
   buton: { oto: 'Fiyatları Bul', link: 'Linkte Ara', ad: 'Fiyatları Bul' },
   araniyor: 'Aranıyor…',
@@ -2677,12 +2981,17 @@ function zekaMesajYerellestir(raw, z) {
 const MOD_PLACEHOLDER = DIL_KOPYA_YEREL.placeholder;
 const MOD_BUTON = DIL_KOPYA_YEREL.buton;
 
-/** Metin link olarak yorumlanabilir mi? (şemasız alan adları da kabul) */
+/** Doğal dil tavsiye/bütçe cümlesini gerçek ürün adlarından ayırır (backend ile birebir). */
 function dogalDilTavsiyeMi(metin) {
   if (!metin || typeof metin !== 'string') return false;
   const s = metin.trim().toLocaleLowerCase('tr-TR');
-  const tavsiyeKelimeleri = /\b(bütçe|bütçem|bütçeli|öneri|önerir|öner|tavsiye|tavsiyesi|almak istiyorum|hangisi|hangisini|en iyi|ne alabilirim|kararsızım|fikir ver|hangisini almalıyım)\b/i;
+  if (!s) return false;
+  const tavsiyeKelimeleri = /\b(bütçe|bütçem|bütçeli|bütçesi|öneri|önerir|öner|tavsiye|tavsiyesi|almak istiyorum|almalıyım|alsam|hangi|hangisi|hangisini|en iyi|ne alabilirim|ne alsam|kararsızım|fikir ver|daha iyi|mi daha|karşılaştırır mısın)\b/i;
   if (tavsiyeKelimeleri.test(s)) return true;
+  // Net 3D ürün/model işareti + ölçü içeren uzun ürün başlıkları (9+ kelime) danışmana kaçmasın.
+  const urunIsareti = /\b(filament|pla|petg|abs|asa|tpu|reçine|recine|resin|nozzle|hotend|extruder|kurutucu|dryer|ender|bambu|creality|elegoo|anycubic|prusa|esun|sunlu|porima|microzey|polymaker|kingroon|overture|kobra|neptune|saturn|mars|k1|k2|p1s|p2s|a1|a2l|x1c|3d|yazıcı|yazici)\b/i;
+  const olcu = /\b\d+(?:[.,]\d+)?\s*(?:kg|g|mm|cm|ml|l|w|°c)\b/i;
+  if (urunIsareti.test(s) && (olcu.test(s) || !s.includes('?'))) return false;
   const kelimeler = s.split(/\s+/).filter(Boolean);
   if (s.includes('?') && kelimeler.length >= 4) return true;
   if (kelimeler.length >= 9) return true;
@@ -2736,9 +3045,15 @@ function modAyarla(mod, { inputDegeri = null } = {}) {
     input.placeholder = MOD_PLACEHOLDER[aramaModu];
     input.inputMode = aramaModu === 'link' ? 'url' : 'text';
     if (inputDegeri != null) input.value = inputDegeri;
+    aramaTemizleGuncelle();
   }
   modButonunuGuncelle();
-  if (aramaModu === 'ad') linkOnizlemeyiTemizle();
+  if (aramaModu === 'ad') {
+    linkOnizlemeyiTemizle();
+    adFiltrePaneliAyarla(true);
+  } else if (aramaModu === 'link') {
+    adFiltrePaneliAyarla(false);
+  }
 }
 
 /** Link önizleme panelini gizler ve durumu sıfırlar. */
@@ -2795,7 +3110,7 @@ function linkOnizlemeGoster(cozum) {
       parcalar.push(urunAdi
         ? `Ürün: “${urunAdi}”`
         : 'Ürün adı linkten okunamadı; karşılaştırma yine de yapılabilir.');
-      parcalar.push('Aynı ürün 60+ mağazada aranacak.');
+      parcalar.push('Aynı ürün 86 mağazada aranacak.');
     } else if (cozum.mesaj) {
       parcalar.push(cozum.mesaj);
     }
@@ -2926,6 +3241,10 @@ $('#karsilastirForm').addEventListener('submit', async (e) => {
   // Önceki aramanın stok yok / muadil / 30 günlük trend panellerini anında temizle
   sonucPanelleriniSifirla();
   if (!url) return;
+  if (!linkGibiMi(url)) sonAramaKaydet(url);
+  const sonucAraGirdi = $('#sonucIcindeAra');
+  if (sonucAraGirdi) sonucAraGirdi.value = '';
+  sonucAramaMetni = '';
 
   /* ---- 🔗 Akıllı Niyet Yönlendirici (2026-11-13) ----
    * Önceden: "ürün adı" modunda HER sorgu /api/oneri (YZ danışmanı) akışına
@@ -3137,7 +3456,7 @@ function hataGoster(mesaj, tur = 'genel') {
       ikon: '🔍',
       baslik: 'Doğrudan Ürün Linki Gerekiyor',
       aciklama: 'Bu bir kategori, anasayfa veya arama sayfası bağlantısı gibi görünüyor. '
-        + '61 mağazada anlık fiyat karşılaştırabilmemiz için lütfen ürünün kendi detay '
+        + '86 mağazada anlık fiyat karşılaştırabilmemiz için lütfen ürünün kendi detay '
         + 'sayfasının linkini yapıştırın. Aşağıdaki örneklerden biriyle hemen deneyebilirsiniz.',
     },
     urun_bulunamadi: {
@@ -3909,11 +4228,26 @@ function fomoIleBasla(sonuc, htmlGovde, filtre = 'hepsi') {
   return kart ? kart + htmlGovde : htmlGovde;
 }
 
+let sonucAramaMetni = '';
+
 function kartlariFiltreleVeCiz(filtre = 'hepsi') {
   seciliFiltre = filtre;
   if (!sonSonuc || !Array.isArray(sonSonuc.sonuclar)) return;
 
   let liste = [...sonSonuc.sonuclar];
+
+  // 🔎 Sonuçlar içinde anlık canlı metin filtresi (mağaza, başlık, marka, renk)
+  const metinSorgu = String(sonucAramaMetni || '').trim().toLocaleLowerCase('tr-TR');
+  if (metinSorgu) {
+    const arananlar = metinSorgu.split(/\s+/).filter(Boolean);
+    liste = liste.filter((r) => {
+      const havuz = [
+        r.siteName, r.site, r.product?.title, r.product?.brand,
+        r.product?.color, r.baski?.hammadde?.ad,
+      ].filter(Boolean).join(' ').toLocaleLowerCase('tr-TR');
+      return arananlar.every(t => havuz.includes(t));
+    });
+  }
 
   if (filtre === 'stokta_var') {
     liste = liste.filter(r => r.status === 'found' && r.product?.inStock !== false);
@@ -3979,6 +4313,11 @@ document.addEventListener('click', (e) => {
   document.querySelectorAll('.filtre-chip').forEach(c => c.classList.remove('aktif'));
   chip.classList.add('aktif');
   kartlariFiltreleVeCiz(chip.dataset.filtre || 'hepsi');
+});
+
+$('#sonucIcindeAra')?.addEventListener('input', (e) => {
+  sonucAramaMetni = e.target.value || '';
+  kartlariFiltreleVeCiz(seciliFiltre || 'hepsi');
 });
 // ---- Sonuç gösterimi ----
 

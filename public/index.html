@@ -47,7 +47,7 @@
       }
     } catch { /* localStorage kapalı */ }
   </script>
-  <link rel="stylesheet" href="/style.css?v=23" />
+  <link rel="stylesheet" href="/style.css?v=24" />
   <link rel="icon" href="/ikon-192.png" />
   <script type="application/ld+json">
   {
@@ -155,7 +155,7 @@
           <h1>3D yazıcı ve filamentte <b>gerçek en ucuz</b> fiyatı bul</h1>
           <p>Etiket fiyatı değil — kargo, kupon ve canlı stok kontrolü sonrası filament, 3D yazıcı ve yedek parçada <b>gerçekte ödeyeceğin</b> tutar karşılaştırılır.</p>
           <div class="hero-istatistik">
-            <span><b id="heroSiteSayisi">70</b> mağaza taranır</span>
+            <span><b id="heroSiteSayisi">86</b> mağaza taranır</span>
             <span>Stokta + ₺/kg birim fiyat</span>
             <span>Model ve renk eşleştirme</span>
           </div>
@@ -200,13 +200,41 @@
         </button>
       </div>
 
+      <!-- 🧩 Ürün adıyla arama akıllı filtre oluşturucu (dropdown üstünde kalır, asla kapanmaz) -->
+      <div id="adAramaAracCubugu" class="ad-arama-araclar" aria-label="Hızlı ürün filtresi ekle" hidden>
+        <div class="ad-filtre-satir">
+          <span class="ad-filtre-grup-etiket">Malzeme</span>
+          <button type="button" class="ad-filtre-cip" data-ekle="PLA">PLA</button>
+          <button type="button" class="ad-filtre-cip" data-ekle="PLA+">PLA+</button>
+          <button type="button" class="ad-filtre-cip" data-ekle="xPLA">xPLA</button>
+          <button type="button" class="ad-filtre-cip" data-ekle="PETG">PETG</button>
+          <button type="button" class="ad-filtre-cip" data-ekle="TPU">TPU</button>
+          <button type="button" class="ad-filtre-cip" data-ekle="ABS">ABS</button>
+          <button type="button" class="ad-filtre-cip" data-ekle="ASA">ASA</button>
+          <button type="button" class="ad-filtre-cip" data-ekle="Reçine">Reçine</button>
+        </div>
+        <div class="ad-filtre-satir">
+          <span class="ad-filtre-grup-etiket">Renk / Tür</span>
+          <button type="button" class="ad-filtre-cip" data-ekle="Siyah">Siyah</button>
+          <button type="button" class="ad-filtre-cip" data-ekle="Beyaz">Beyaz</button>
+          <button type="button" class="ad-filtre-cip" data-ekle="Gri">Gri</button>
+          <button type="button" class="ad-filtre-cip" data-ekle="Kırmızı">Kırmızı</button>
+          <button type="button" class="ad-filtre-cip" data-ekle="Mavi">Mavi</button>
+          <button type="button" class="ad-filtre-cip" data-ekle="1kg">1kg</button>
+          <button type="button" class="ad-filtre-cip" data-ekle="3D Yazıcı">3D Yazıcı</button>
+          <button type="button" class="ad-filtre-cip" data-ekle="Combo">Combo</button>
+        </div>
+      </div>
+
       <div class="hibrit-sarmal">
         <form id="karsilastirForm" class="hibrit-form" role="search" autocomplete="off">
           <span class="hibrit-ikon" aria-hidden="true"><svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
           <input type="text" id="urunUrl" autocomplete="off" spellcheck="false"
             role="combobox" aria-autocomplete="list" aria-expanded="false"
             aria-controls="onerilerKutusu" aria-haspopup="listbox"
-            placeholder="Ürün linki yapıştır ya da ürün adı yaz…  ör. &quot;eSun PLA+&quot;, &quot;Bambu Lab A1 Mini&quot;" />
+            placeholder="Ürün linki yapıştır ya da ürün adı yaz…  ör. &quot;Porima xPLA&quot;, &quot;Bambu Lab A1 Combo&quot;" />
+          <kbd id="aramaKisayol" class="hibrit-kisayol" title="Aramaya odaklanmak için / tuşuna bas" aria-hidden="true">/</kbd>
+          <button type="button" id="aramaTemizleBtn" class="hibrit-temizle" aria-label="Aramayı temizle" hidden>×</button>
           <button type="submit" id="araBtn">Fiyatları Bul</button>
         </form>
 
@@ -230,14 +258,16 @@
 
       <div class="hizli-arama">
         <span class="hizli-etiket">Popüler:</span>
+        <button type="button" class="hizli-cip" data-hizli="Porima xPLA">Porima xPLA</button>
         <button type="button" class="hizli-cip" data-hizli="eSun PLA+">eSun PLA+</button>
-        <button type="button" class="hizli-cip" data-hizli="Bambu Lab P1S">Bambu Lab P1S</button>
-        <button type="button" class="hizli-cip" data-hizli="Ender 3 V3">Ender 3 V3</button>
+        <button type="button" class="hizli-cip" data-hizli="Bambu Lab A1 Combo">Bambu Lab A1 Combo</button>
+        <button type="button" class="hizli-cip" data-hizli="PETG">PETG</button>
         <button type="button" class="hizli-cip" data-hizli="Porima PLA">Porima PLA</button>
+        <button type="button" id="hizliFiltreToggle" class="hizli-filtre-toggle" aria-expanded="false" aria-controls="adAramaAracCubugu">Hızlı Filtre</button>
       </div>
 
       <p class="hibrit-ipucu">
-        <b>Link yapıştır</b> ya da <b>ürün adı yaz</b>, <b id="kartSiteSayisi">60</b> mağazada stoklu en ucuz fiyatı bulalım ·
+        <b>Link yapıştır</b> ya da <b>ürün adı yaz</b>, <b id="kartSiteSayisi">86</b> mağazada stoklu en ucuz fiyatı bulalım ·
         İhtiyacını yazarak da öneri alabilirsin (ör. "20 bin TL altı kapalı kasa 3D yazıcı").
       </p>
 
@@ -500,7 +530,7 @@
         <div class="tasarruf-vurgu-sag">
           <div class="dogrulama-muhru" id="dogrulamaMuhru">
             <span class="dogrulama-nokta" aria-hidden="true"></span>
-            <span id="dogrulamaMetin">Az önce 62 mağazadan canlı doğrulandı</span>
+            <span id="dogrulamaMetin">Az önce 86 mağazadan canlı doğrulandı</span>
           </div>
         </div>
       </div>
@@ -600,6 +630,10 @@
       <!-- Filtre Barı -->
       <div id="filtreBar" class="filtre-bar" hidden>
         <span class="filtre-etiket">Filtrele:</span>
+        <div class="filtre-ara-sarmal">
+          <input type="search" id="sonucIcindeAra" class="filtre-ara-input"
+            placeholder="Sonuçlarda ara (mağaza, renk, seri)…" aria-label="Sonuçlar içinde filtrele" autocomplete="off" />
+        </div>
         <button type="button" class="filtre-chip aktif" data-filtre="hepsi">Tümü</button>
         <button type="button" class="filtre-chip" data-filtre="stokta_var">Stokta Var</button>
         <button type="button" class="filtre-chip" data-filtre="stokta_yok">Stokta Yok</button>

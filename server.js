@@ -60,8 +60,8 @@ import { baskiKartiBilgisi, baskiZenginlestir } from './src/baskiMaliyet.js';
 import { baskiApiBagla } from './src/baskiApi.js';
 import { linkCoz } from './src/linkArama.js';
 import { pushDurum, pushGonder } from './src/push.js';
-import { onerileriGetir } from './src/oneriler.js';
-import { hizliKaynakUrunBul, genelKategoriSorgusuMu, KIRILGAN_KAYNAK_SITELER } from './src/urunArama.js';
+import { onerileriGetir, yazimOnerisiGetir } from './src/oneriler.js';
+import { hizliKaynakUrunBul, genelKategoriSorgusuMu, genisUrunAramasiMi, yazimDuzelt, KIRILGAN_KAYNAK_SITELER } from './src/urunArama.js';
 import {
   SEO_KATEGORILER, seoUrunListesi, seoUrunBul, seoUrunYedekCoz, sitemapKayitlari,
   urunSayfasiHtml, kategoriSayfasiHtml, katalogDiziniHtml, ga4HeadSnip, FOOTER_HUB_HTML,
@@ -2246,7 +2246,7 @@ function karsilastirmaCalistir(url, job, formatSonuc, { arananSorgu = null } = {
       }
     },
   };
-  const genelKategori = !url && !!etkinSorgu && genelKategoriSorgusuMu(etkinSorgu);
+  const genelKategori = !url && !!etkinSorgu && genisUrunAramasiMi(etkinSorgu);
   const calisma = (!url && arananSorgu)
     ? (genelKategori
       ? runBroadCategoryComparison(etkinSorgu, secenekler)
@@ -2514,7 +2514,7 @@ app.post('/api/compare', async (req, res) => {
       const kayitRenk = kayit?.payload?.kaynak?.color;
       return !kayitRenk || renkAyni(kayitRenk, sorguRengi);
     };
-    const genelKategoriArama = genelKategoriSorgusuMu(arananSorgu);
+    const genelKategoriArama = genisUrunAramasiMi(arananSorgu);
     const sorguAnlikHam = (tazeZorla || genelKategoriArama)
       ? null
       : sorgudanAnlikAl(arananSorgu, { maxYasMs: swrMaxYasMs });
@@ -3117,16 +3117,19 @@ app.get('/api/search-suggestions', (req, res) => {
       market: req.query.market || null,
     });
   const oneriler = detay.map(o => o.metin);
+  const duzeltme = sorgu.length >= 3 ? yazimOnerisiGetir(sorgu) : null;
   const sureMs = Number(process.hrtime.bigint() - bas) / 1e6;
 
   res.set('Cache-Control', 'no-store');
   res.json({
     sorgu,
+    duzeltme,
     oneriler,
     onerilerDetay: detay,
     sureMs: Math.round(sureMs * 100) / 100,
     kaynakSayisi: {
       populer: detay.filter(o => o.tur === 'populer').length,
+      katalog: detay.filter(o => o.tur === 'katalog').length,
       gecmis: detay.filter(o => o.tur === 'gecmis').length,
       takip: detay.filter(o => o.tur === 'takip').length,
       tarama: detay.filter(o => o.tur === 'tarama').length,

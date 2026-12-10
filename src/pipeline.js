@@ -34,7 +34,7 @@ import { HIZLI_SITELER } from './basketOptimizer.js';
 import { kuyrukDurumu } from './scraper.js';
 import { katalogSiteAdayi, katalogUrunleriAra } from './katalogSync.js';
 import { kargoCikar } from './kargo.js';
-import { sorguKademeleriUret, genelKategoriSorgusuMu, genelAdayUygunMu, KIRILGAN_KAYNAK_SITELER } from './urunArama.js';
+import { sorguKademeleriUret, genelKategoriSorgusuMu, genisUrunAramasiMi, genelAdayUygunMu, yazimDuzelt, KIRILGAN_KAYNAK_SITELER } from './urunArama.js';
 
 /** Kaynak üründen arama sorguları üretir: önce model kodu, yoksa marka + başlık anahtar kelimeleri. */
 // Renk ton belirteçleri: tek başına renk DEĞİL ama renk ifadesinin parçasıdır
@@ -1073,7 +1073,7 @@ async function sonucuTamamla({
  * @param {{onProgress?: Function, maxCandidates?: number}} opts
  */
 export async function runComparisonByQuery(sorgu, opts = {}) {
-  const temizSorgu = String(sorgu || '').trim();
+  const temizSorgu = yazimDuzelt(String(sorgu || '').trim());
   if (!temizSorgu || temizSorgu.length < 2) {
     throw new Error('Aranacak ürün adı çok kısa.');
   }
@@ -1255,13 +1255,19 @@ function genelKategoriBasligiFormatla(sorgu) {
     'pla', 'pla+', 'epla', 'xpla', 'hpla', 'petg', 'abs', 'tpu', 'asa',
     'pc', 'pa', 'pa6', 'pa12', 'hips', 'pva', 'pp', 'cf', 'gf', '3d', 'hs', 'hf',
   ]);
+  const OZEL_AD = new Map([
+    ['esun', 'eSun'], ['xpla', 'xPLA'], ['epla', 'ePLA'], ['hpla', 'hPLA'],
+    ['polylite', 'PolyLite'], ['polyterra', 'PolyTerra'], ['polymax', 'PolyMax'],
+    ['panchroma', 'Panchroma'], ['3dortgen', '3Dörtgen'],
+  ]);
   return String(sorgu || '').trim().split(/\s+/).map((w) => {
     const k = w.toLowerCase();
+    if (OZEL_AD.has(k)) return OZEL_AD.get(k);
     if (k.includes('-')) {
-      return k.split('-').map(p => (KISALTMALAR.has(p) ? p.toUpperCase() : p.charAt(0).toUpperCase() + p.slice(1))).join('-');
+      return k.split('-').map(p => (OZEL_AD.get(p) || (KISALTMALAR.has(p) ? p.toUpperCase() : p.charAt(0).toUpperCase() + p.slice(1)))).join('-');
     }
     if (KISALTMALAR.has(k)) return k.toUpperCase();
-    if (/^\d+(?:kg|g|gr|ml|l|mm)$/i.test(k)) return k;
+    if (/^\d+(?:[.,]\d+)?(?:kg|g|gr|ml|l|mm)$/i.test(k)) return k;
     return k.charAt(0).toUpperCase() + k.slice(1);
   }).join(' ');
 }
@@ -1290,7 +1296,7 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
   const signal = opts.signal || null;
   const iptalMi = () => !!(signal && signal.aborted);
 
-  const sorguTemiz = String(sorgu || '').trim();
+  const sorguTemiz = yazimDuzelt(String(sorgu || '').trim());
   if (sorguTemiz.length < 2) {
     throw new Error('Arama sorgusu en az 2 karakter olmalı.');
   }
@@ -1325,7 +1331,11 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
 
     const para = String(kayit.paraBirimi || etkinCurrency).toUpperCase();
     if (para !== etkinCurrency) continue;
-    if (!genelAdayUygunMu(sorguTemiz, kayit.baslik)) continue;
+    const adayMarka = String(kayit.marka || '').trim();
+    const adayTamBaslik = (adayMarka && !String(kayit.baslik || '').toLowerCase().includes(adayMarka.toLowerCase()))
+      ? `${adayMarka} ${kayit.baslik}`
+      : kayit.baslik;
+    if (!genelAdayUygunMu(sorguTemiz, adayTamBaslik)) continue;
 
     const product = katalogUrunuOlustur(kayit, adapter);
     const toplam = product.pricing?.toplam ?? product.sellingPrice;
