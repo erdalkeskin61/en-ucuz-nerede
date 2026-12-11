@@ -134,7 +134,15 @@ kontrol('llms.txt 86+ TR mağazası, Auto genel malzeme araması ve #2 mağaza f
 kontrol('llms-full.txt EU pazarını, global borsa öne çıkanlarını ve resmî kampanyaları içerir',
   llmsFull.includes('(EU · EUR)')
   && llmsFull.includes('Live Exchange Highlights — US (https://baskihesap.tech/en/exchange)')
+  && llmsFull.includes('Live Exchange Highlights — EU (https://baskihesap.tech/fr/bourse)')
+  && llmsFull.includes('Live Exchange Highlights — JP (https://baskihesap.tech/ja/exchange)')
   && llmsFull.includes('Verified Official Manufacturer Campaigns'));
+kontrol('llms.txt çoklu faktörlü global sıralama, satır içi bütçe, US↔EU geçişi ve kademeli kargo metodolojisini içerir',
+  llms.includes('PETG under $20')
+  && llms.includes('US ↔ EU')
+  && llms.includes('Pre-owned')
+  && llms.includes('tiered subtotal bracket rules')
+  && llms.includes('Hepsivar'));
 kontrol('/en/market-index HTML EU satırını ve markdown alternatif bağlantılarını taşır',
   piyasaEndeksiSayfasiHtml('en', 'https://baskihesap.tech').includes('(EUR)')
   && piyasaEndeksiSayfasiHtml('en', 'https://baskihesap.tech').includes('href="/llms.txt"'));

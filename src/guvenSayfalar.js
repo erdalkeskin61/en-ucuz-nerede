@@ -46,10 +46,10 @@ const KOPYA = Object.freeze({
         {
           baslik: 'Fiyatları Nasıl Karşılaştırıyoruz?',
           maddeler: [
-            '<b>Kargo dahil gerçek tutar:</b> Yalnızca vitrin/etiket fiyatını değil, mağazanın bilinen kargo ücretini, ücretsiz kargo eşiklerini ve herkesin erişebildiği genel indirimleri hesaba katarız.',
-            '<b>Stok disiplini:</b> Tükenen ürünler en ucuz olarak gösterilmez; stoktaki en uygun seçenek her zaman öne çıkarılır.',
+            '<b>Kargo dahil gerçek tutar (sabit & kademeli):</b> Yalnızca vitrin/etiket fiyatını değil, mağazanın bilinen sabit veya sepet tutarına göre kademeli kargo ücretini, ücretsiz kargo eşiklerini ve herkesin erişebildiği genel indirimleri hesaba katarız.',
+            '<b>Stok, sıfır ürün ve numune disiplini:</b> Tükenen ürünler en ucuz olarak gösterilmez; 50g–250g numune bobinleri ile ikinci el/yenilenmiş ilanlar tam boy sıfır ürünlerin önünde listelenmez.',
             '<b>Birim fiyat normalizasyonu (₺/kg, $/kg, €/kg, ¥/kg):</b> Farklı makara gramajları (250 g, 500 g, 1 kg, 2.5 kg, 1 L reçine) otomatik normalize edilir.',
-            '<b>Model & yedek parça ayrımı:</b> Yazıcı aramalarında nozzle, hotend, anakart gibi yedek parçalar ve farklı renk varyantları ana karşılaştırmayı bozmaması için ayrıştırılır.',
+            '<b>Akıllı hibrit & bütçe araması:</b> Genel malzeme ("PETG"), marka+malzeme ("Porima PLA", "Polymaker PETG") ve satır içi bütçe ("PETG under $20") sorguları 44.500+ ürünlük yerel katalogda anında kıyaslanır; yazıcı aramalarında yedek parçalar ve uyumsuz voltajlar ayrıştırılır.',
           ],
         },
         {
@@ -80,10 +80,10 @@ const KOPYA = Object.freeze({
         {
           baslik: 'How Our Price Engine Works',
           maddeler: [
-            '<b>Checkout-inclusive totals:</b> Beyond headline prices, we account for known store shipping fees, free-shipping thresholds, and publicly available discounts.',
-            '<b>In-stock accuracy:</b> Out-of-stock listings are excluded from lowest-price winner selection so recommendations remain purchasable.',
+            '<b>Checkout-inclusive totals (flat &amp; tiered shipping):</b> Beyond headline prices, we account for known store flat or bracketed shipping fees, free-shipping thresholds, and publicly available discounts.',
+            '<b>In-stock, condition &amp; sample accuracy:</b> Out-of-stock listings are excluded from winner selection, and brand-new 1 kg spools rank cleanly ahead of pre-owned/refurbished hardware or &lt;400 g sample coils.',
             '<b>Unit-price normalization ($/kg, €/kg, ¥/kg):</b> Spools of different weights (250 g, 500 g, 1 kg, multi-packs) and resins are normalized cleanly for fair comparisons.',
-            '<b>Variant & spare-part separation:</b> Printers are separated from nozzles, hotends, and boards, and mismatched filament colors do not distort rankings.',
+            '<b>Hybrid search, US ↔ EU &amp; inline budgets:</b> Supports generic materials (<code>PETG</code>), brand+material queries (<code>Polymaker PETG</code>), natural-language budgets (<code>PETG under $20</code>, <code>PLA sous 20€</code>, <code>PLA 2500円以下</code>), and one-click US/EU region switching with market-aware voltage &amp; spare-part separation.',
           ],
         },
         {
@@ -114,10 +114,10 @@ const KOPYA = Object.freeze({
         {
           baslik: 'Notre méthode de comparaison',
           maddeler: [
-            '<b>Prix réel port inclus :</b> Nous intégrons les frais de livraison connus, les seuils de franco de port et les remises publiques accessibles à tous.',
-            '<b>Ruptures exclues :</b> Seuls les articles réellement en stock peuvent être mis en avant comme meilleur prix.',
+            '<b>Prix réel port inclus :</b> Nous intégrons les frais de livraison connus, les seuils de franco de port et les remises publiques accessibles à tous sur plus de 35 boutiques françaises et européennes.',
+            '<b>Neuf, ruptures &amp; échantillons séparés :</b> Les articles en rupture sont exclus et les bobines neuves 1 kg priment sur le reconditionné ou les échantillons (&lt;400 g).',
             '<b>Coût normalisé au €/kg :</b> Les bobines de 250 g, 500 g, 1 kg ou lots multiples sont ramenées au prix par kilogramme.',
-            '<b>Séparation pièces détachées :</b> Les buses, hotends et cartes mères sont séparés des imprimantes complètes.',
+            '<b>Recherche hybride &amp; budget intégré :</b> Recherche par matériau (<code>PETG</code>), marque+matériau (<code>Arianeplast PLA</code>) ou budget (<code>PETG sous 20€</code>) avec gestion des accents et décimales européennes (1,75 mm).',
           ],
         },
         {
@@ -148,8 +148,9 @@ const KOPYA = Object.freeze({
           baslik: '価格比較と公平性の基準',
           maddeler: [
             '<b>送料込みの実質価格:</b> 本体価格だけでなく各ストアの送料条件・送料無料ライン・一般割引を加味して比較します。',
-            '<b>在庫ありのみ最安判定:</b> 在庫切れ商品は最安値ランキングから除外されます。',
+            '<b>在庫・新品・サンプル分離:</b> 在庫切れ商品・中古/訳あり・50g〜250gの小容量サンプルが1kg新品の最安順位を歪めないよう分離して評価します。',
             '<b>単位価格 (¥/kg) 正規化:</b> 内容量の異なるスプールやレジンを1kgあたりに換算して比較します。',
+            '<b>日本語・予算検索対応:</b> 全角/半角・カタカナ（<code>PLAフィラメント</code>、<code>レジン</code>、<code>エレグー</code>）と予算指定（<code>2500円以下</code>、<code>5万円以下</code>）に対応します。',
           ],
         },
         {

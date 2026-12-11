@@ -1284,7 +1284,7 @@ const ANA_KOPYA = Object.freeze({
     market: 'us',
     currency: 'USD',
     title: 'Baski Hesap Global — Find the Real Lowest Price on 3D Printers &amp; Filaments',
-    desc: 'Compare live 3D printer, filament &amp; spare-part prices across US official manufacturers (USD), calculate STL/3MF costs locally, and use our free Cura plugin.',
+    desc: 'Compare live in-stock 3D printer, filament &amp; resin prices across US (USD) &amp; EU (EUR) official stores with 1-click region switching, $/kg unit ranking, and inline budget filtering (e.g. PETG under $20).',
     rozet: '3D Printing &amp; Makers · Live Stock &amp; Real Prices (USD)',
     h1: 'Find the <b>real lowest price</b> on 3D printers &amp; filament',
     alt: 'Not just list prices — we check live stock, shipping thresholds, and $/kg unit cost across verified US 3D printing manufacturers &amp; stores.',
@@ -1329,7 +1329,7 @@ const ANA_KOPYA = Object.freeze({
     market: 'fr',
     currency: 'EUR',
     title: 'Comparateur Prix Imprimantes 3D &amp; Filaments — Baski Hesap',
-    desc: 'Comparez en direct les prix TTC en euros (€) chez les fabricants et boutiques françaises (Creality FR, Arianeplast, Francofil, Atome3D, Makershop, Polyfab3D).',
+    desc: 'Comparez en direct les prix TTC en euros (€) chez 35+ fabricants et boutiques françaises &amp; européennes (Creality FR, Arianeplast, Francofil, Atome3D, Elegoo EU) avec €/kg réel et filtre budget (ex. PETG sous 20€).',
     rozet: 'Impression 3D &amp; Makers · Stock en direct &amp; prix réels (EUR)',
     h1: 'Trouvez le <b>vrai meilleur prix</b> imprimante 3D &amp; filament',
     alt: 'Plus que le prix affiché — nous comparons stock réel, frais de port et coût au €/kg chez les fabricants et distributeurs français.',
@@ -1374,7 +1374,7 @@ const ANA_KOPYA = Object.freeze({
     market: 'jp',
     currency: 'JPY',
     title: 'Baski Hesap 日本 — 3Dプリンター＆フィラメント実質最安値比較',
-    desc: '日本国内の3Dプリンター・フィラメント専門店（Creality公式、SK本舗、サンステラ、ELEGOO JP等）の在庫と円建て（¥）価格を一括比較。',
+    desc: '日本国内の3Dプリンター・フィラメント・レジン専門店（Creality公式、SK本舗、サンステラ、ELEGOO JP等）の在庫と¥/kg単価を一括比較。予算検索（2500円以下・5万円以下）や日本語検索にも対応。',
     rozet: '3Dプリント最安値比較 · リアルタイム在庫＆実質価格 (JPY)',
     h1: '3Dプリンター・フィラメントの<b>実質最安値</b>を比較',
     alt: '表示価格だけでなく在庫状況や¥/kg単価までチェック。日本国内の公式ストア・専門店をリアルタイムに比較します。',
@@ -1438,7 +1438,9 @@ function anaSeoRehberKartHtml(kod) {
       q1: 'Is shipping included in shown prices?',
       a1: 'Yes. For stores with known shipping fees or free-shipping thresholds, delivery costs are automatically factored into the total; stores that calculate shipping only at checkout are clearly marked "+Shipping calculated at checkout".',
       q2: 'How is filament unit price ($/kg) compared?',
-      a2: 'Spool weight and resin volume (500 g, 1 kg, 2.5 kg, 1 L) are parsed automatically from listings to rank offers by $/kg and $/L so smaller spools never look artificially cheaper.',
+      a2: 'Spool weight and resin volume (500 g, 1 kg, 2.5 kg, 1 L) are parsed automatically to rank offers by $/kg and $/L, while sample coils (<400 g) and Pre-owned/Refurbished listings never outrank brand-new 1 kg spools.',
+      q3: 'Can I search generic materials, inline budgets (e.g. PETG under $20) or switch US ↔ EU?',
+      a3: 'Yes. Under Auto mode you can search generic materials (PETG, PLA), brand+material (Polymaker PETG), or inline budgets like "PETG under $20" and switch between US (USD) and EU (EUR) stores directly in the search box.',
     },
     fr: {
       aria: 'Catégories et Questions Fréquentes',
@@ -1457,8 +1459,10 @@ function anaSeoRehberKartHtml(kod) {
       vs: 'P1S vs K1C',
       q1: 'Les frais de livraison sont-ils inclus dans les prix ?',
       a1: 'Oui. Dès que les frais ou seuils de gratuité sont connus, la livraison est intégrée au total ; les boutiques qui calculent le port uniquement au panier affichent clairement « +Frais de port calculés au panier ».',
-      q2: 'Comment le prix au kilo (€/kg) est-il calculé ?',
-      a2: 'Le poids net ou volume (500 g, 1 kg, 2,5 kg, 1 L) est extrait automatiquement pour classer les offres par €/kg et €/L afin qu’une bobine de 500 g ne paraisse pas faussement moins chère.',
+      q2: 'Comment le prix au kilo (€/kg) et l’état neuf sont-ils classés ?',
+      a2: 'Le poids net ou volume (500 g, 1 kg, 2,5 kg, 1 L) est extrait automatiquement pour classer les offres par €/kg et €/L, et les échantillons (<400 g) ou articles reconditionnés sont isolés des bobines neuves 1 kg.',
+      q3: 'Puis-je chercher par matériau, marque+matériau ou budget (ex. PETG sous 20€) ?',
+      a3: 'Oui. La recherche compare plus de 35 boutiques françaises et européennes en EUR avec prise en charge des accents (résine), décimales (1,75 mm) et budgets directs comme « PETG sous 20€ » ou « Arianeplast PLA ».',
     },
     ja: {
       aria: 'カテゴリーとよくある質問',
@@ -1477,8 +1481,10 @@ function anaSeoRehberKartHtml(kod) {
       vs: 'P1S vs K1C',
       q1: '表示価格に送料は含まれていますか？',
       a1: 'はい。送料や送料無料ラインが公開されているストアでは送料込みの実質総額を計算して比較し、レジ計算のみ対応のストアには「レジ計算（送料別途）」と明記しています。',
-      q2: 'フィラメントのkg単価（¥/kg）はどう比較されますか？',
-      a2: '商品名から容量（500g・1kg・2.5kg・1L等）を自動判別し ¥/kg・¥/L 単位で正規化して並び替えるため、少容量スプールが見かけ上安く見えることはありません。',
+      q2: 'フィラメントのkg単価（¥/kg）や中古品・サンプルはどう扱われますか？',
+      a2: '商品名から容量（500g・1kg・2.5kg・1L等）を自動判別し ¥/kg・¥/L で正規化します。50g〜250gの小容量サンプルや中古・訳あり品が1kg新品の最安順位を歪めないよう分離して評価します。',
+      q3: '日本語（カタカナ）や「2500円以下」などの予算指定で検索できますか？',
+      a3: 'はい。「PLAフィラメント」「レジン」「エレグー」などの日本語表記に加え、「PETG 2500円以下」「3Dプリンター 5万円以下」といった予算条件を直接入力して国内ストアの在庫品を絞り込めます。',
     },
   }[kod];
   return `<section class="seo-rehber-kart" aria-label="${htmlKacis(k.aria)}">
@@ -1509,6 +1515,10 @@ function anaSeoRehberKartHtml(kod) {
         <details>
           <summary>${htmlKacis(k.q2)}</summary>
           <p>${htmlKacis(k.a2)}</p>
+        </details>
+        <details>
+          <summary>${htmlKacis(k.q3)}</summary>
+          <p>${htmlKacis(k.a3)}</p>
         </details>
       </div>
     </section>`;
@@ -2337,18 +2347,18 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
   const anaFaqHarita = {
     en: [
       { q: 'Are shipping costs included in the comparison?', a: 'Yes. Whenever store shipping rates or free-shipping thresholds are published, we compute the real delivered total using each store’s lowest verified shipping option; checkout-calculated stores are explicitly labeled.' },
-      { q: 'How is filament price per kg ($/kg) compared?', a: 'Spool weights and resin volumes (500 g, 1 kg, 2.5 kg, 1 L) are parsed automatically so every listing is normalized to $/kg or $/L.' },
-      { q: 'Can I search generic materials like PETG or PLA across all stores?', a: 'Yes. Under Auto mode, generic terms like PETG, PLA, TPU, ABS, ASA, or Black PETG fan out across all verified regional in-stock stores instead of locking onto one SKU, while brand+model searches match that exact product.' },
+      { q: 'How is filament price per kg ($/kg) compared and are samples separated?', a: 'Spool weights and resin volumes (500 g, 1 kg, 2.5 kg, 1 L) are parsed automatically so every listing is normalized to $/kg or $/L, while sample coils (<400 g) and Pre-owned/Refurbished listings never outrank brand-new 1 kg spools.' },
+      { q: 'Can I search generic materials, inline budgets (e.g. PETG under $20) or switch US ↔ EU?', a: 'Yes. Under Auto mode you can search generic materials (PETG, PLA, TPU, ABS), brand+material (Polymaker PETG), or inline budgets like "PETG under $20" and switch between US (USD) and EU (EUR) stores directly in the search box.' },
     ],
     fr: [
       { q: 'Les frais de livraison sont-ils inclus dans les prix ?', a: 'Oui. Dès que les frais ou seuils de livraison gratuite sont connus, la livraison est intégrée au total TTC en euros (€).' },
-      { q: 'Comment le prix au kilo (€/kg) est-il calculé ?', a: 'Le poids net (500 g, 1 kg, 2,5 kg) est extrait automatiquement pour classer les bobines par €/kg réel.' },
-      { q: 'Puis-je rechercher un matériau générique comme PETG ou PLA ?', a: 'Oui. En mode Auto, une recherche générique (PETG, PLA, TPU, ABS, ASA) compare toutes les boutiques européennes en stock au lieu de verrouiller un seul produit.' },
+      { q: 'Comment le prix au kilo (€/kg) et l’état neuf sont-ils classés ?', a: 'Le poids net (500 g, 1 kg, 2,5 kg, 1 L) est extrait automatiquement pour classer les bobines par €/kg réel, tout en séparant les échantillons (<400 g) et articles reconditionnés des offres neuves.' },
+      { q: 'Puis-je chercher par matériau, marque+matériau ou budget (ex. PETG sous 20€) ?', a: 'Oui. La recherche compare plus de 35 boutiques françaises et européennes en EUR avec prise en charge des accents (résine), décimales (1,75 mm) et budgets directs comme « PETG sous 20€ » ou « Arianeplast PLA ».' },
     ],
     ja: [
       { q: '表示価格に送料は含まれていますか？', a: 'はい。送料や送料無料ラインが公開されているストアでは送料込みの実質総額を計算して比較します。' },
-      { q: 'フィラメントのkg単価（¥/kg）はどう比較されますか？', a: '容量（500g・1kg・2.5kg・1L等）を自動判別し ¥/kg・¥/L 単位で正規化して比較します。' },
-      { q: 'PETG や PLA などの素材名だけでも全ストアを比較できますか？', a: 'はい。Auto（おまかせ）モードでは PETG・PLA・TPU・ABS などの一般素材検索で国内ストア全体の在庫商品を横断比較できます。' },
+      { q: 'フィラメントのkg単価（¥/kg）や中古品・サンプルはどう扱われますか？', a: '容量（500g・1kg・2.5kg・1L等）を自動判別し ¥/kg・¥/L 単位で正規化して比較します。50g〜250gの小容量サンプルや中古・訳あり品は1kg新品の最安判定と分離されます。' },
+      { q: '日本語（カタカナ）や「2500円以下」などの予算指定で検索できますか？', a: 'はい。「PLAフィラメント」「レジン」「エレグー」などの日本語表記に加え、「PETG 2500円以下」「3Dプリンター 5万円以下」といった予算条件を直接入力して国内ストアの在庫品を絞り込めます。' },
     ],
   }[kod];
 
@@ -2359,11 +2369,18 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
     alternateName: 'baskihesap.tech',
     url: `${tamKok}${nav.ana}`,
     inLanguage: kod,
+    description: sayfaDesc.replace(/&amp;/g, '&'),
+    keywords: kod === 'fr'
+      ? 'comparateur prix imprimante 3D, filament PLA PETG EUR/kg, calculateur coût STL 3MF, plugin Cura'
+      : (kod === 'ja'
+        ? '3Dプリンター 価格比較, フィラメント PLA PETG 単価, 2500円以下, STL 原価計算, Cura プラグイン'
+        : '3D printer price comparison, PLA PETG $/kg unit cost, EU filament price comparison, STL 3MF cost calculator, Cura plugin'),
     publisher: {
       '@type': 'Organization',
       name: sz.meta.siteAdi,
       url: `${tamKok}/`,
       logo: `${tamKok}/ikon-512.png`,
+      publishingPrinciples: `${tamKok}${nav.hakkimizda || '/en/about'}`,
       areaServed: ['TR', 'US', 'FR', 'EU', 'JP'],
       knowsAbout: ['3D Printing', 'FDM', 'Resin Printing', 'Filament Pricing', 'Print Cost Calculation'],
     },

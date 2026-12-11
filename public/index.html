@@ -13,21 +13,21 @@
   <title>3D Filament &amp; Yazıcı Fiyat Karşılaştırma — Baskı Hesap</title>
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="theme-color" content="#1E40AF" />
-  <meta name="description" content="86+ mağazada 3D filament, reçine ve yazıcının gerçek ödenecek fiyatını karşılaştır. Kargo ve kupon dahil. STL yükle, parça maliyetini gör." />
+  <meta name="description" content="86+ mağazada 3D filament, reçine ve yazıcının kargo (sabit ve kademeli) dahil gerçek ödenecek fiyatını karşılaştır. Canlı katalog önerileri ve marka+malzeme aramasıyla anında en ucuzu bul." />
   <!-- Sosyal paylaşım (Open Graph / Twitter). Alan adı yayına alınınca
        og:url ve og:image değerlerini TAM adres yapın (ör. https://alanadiniz/og-gorsel.png). -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Baskı Hesap" />
   <meta property="og:locale" content="tr_TR" />
   <meta property="og:title" content="Etiket fiyatı değil, ödenecek tutar — Baskı Hesap" />
-  <meta property="og:description" content="Aynı filamentin kargo, kupon ve kampanya sonrası gerçek en ucuz fiyatını 86+ mağazada bulur. Ücretsiz, üyelik yok." />
+  <meta property="og:description" content="Aynı filamentin kademeli kargo, kupon ve stok sonrası gerçek en ucuz fiyatını 86+ mağazada bulur. 44.500+ canlı katalog önerisi. Ücretsiz, üyelik yok." />
   <meta property="og:image" content="/og-gorsel.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Baskı Hesap — 86+ mağazada gerçek en ucuz fiyat" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Etiket fiyatı değil, ödenecek tutar — Baskı Hesap" />
-  <meta name="twitter:description" content="86+ mağazada 3D filament ve yazıcının gerçek ödenecek fiyatı. Kargo dahil. Ücretsiz, üyelik yok." />
+  <meta name="twitter:description" content="86+ mağazada 3D filament ve yazıcının sabit/kademeli kargo dahil gerçek ödenecek fiyatı. Ücretsiz, üyelik yok." />
   <meta name="twitter:image" content="/og-gorsel.png" />
   <meta name="twitter:image:alt" content="Baskı Hesap — 86+ mağazada gerçek en ucuz fiyat" />
   <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLMs Context" />
@@ -57,7 +57,8 @@
     "alternateName": "baskihesap.tech",
     "url": "https://baskihesap.tech/",
     "inLanguage": ["tr", "en", "fr", "ja"],
-    "keywords": "3D printer price comparison, PLA filament cost per kg, STL print cost calculator, Cura slicer plugin",
+    "description": "86+ Türkiye mağazası ile ABD, Avrupa (FR/EU) ve Japonya pazarlarında 3D yazıcı, filament ve reçine için kargo (sabit ve kademeli) dahil gerçek fiyat karşılaştırma ve STL/3MF maliyet motoru.",
+    "keywords": "3D printer price comparison, PLA filament cost per kg, kademeli kargo hesaplama, STL print cost calculator, Cura slicer plugin",
     "publisher": {
       "@type": "Organization",
       "name": "Baskı Hesap",
@@ -98,10 +99,18 @@
       },
       {
         "@type": "Question",
-        "name": "Oto modunda sadece PETG veya PLA yazarak tüm mağazaları tarayabilir miyim?",
+        "name": "Oto modunda sadece PETG, PLA veya marka+malzeme yazarak tüm mağazaları tarayabilir miyim?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Evet. Oto modunda PETG, PLA, PLA+, TPU, ABS veya Reçine gibi genel malzeme adları tek bir ürüne kilitlenmeden bölgedeki tüm stoklu mağazalarda taranır; marka ve model yazıldığında ise birebir ürün eşleştirmesi yapılır."
+          "text": "Evet. Oto modunda PETG, PLA, TPU, ABS veya Reçine gibi genel malzeme adları ve Porima PLA, eSun PLA+, Polymaker PETG gibi marka+malzeme aramaları tek bir ürüne kilitlenmeden bölgedeki tüm stoklu mağazalarda taranır; yazıcı modeli yazıldığında ise birebir ürün eşleştirmesi yapılır."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Kademeli kargo ve ücretsiz kargo eşiği fiyatlara nasıl yansır?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Mağazanın sabit veya sipariş tutarına göre kademeli kargo baremleri (ör. Hepsivar, 3D Teknobiz, Maker Pazar, Arty Teknoloji, Antalya 3D Market) ile ücretsiz kargo eşikleri hem tekil ürün karşılaştırmasında hem Akıllı Sepet senaryolarında otomatik hesaplanır."
         }
       },
       {
@@ -888,6 +897,10 @@
         <details>
           <summary>Filament birim fiyatı (₺/kg) nasıl karşılaştırılır?</summary>
           <p>Ürün adındaki gramaj ve hacim bilgisi (500 g, 1 kg, 2.5 kg, 1 L) otomatik çıkarılarak ₺/kg ve ₺/L cinsinden sıralama yapılır; böylece düşük gramajlı makaralar yanıltıcı biçimde "ucuz" görünmez.</p>
+        </details>
+        <details>
+          <summary>Kademeli kargo ve marka + malzeme araması (ör. Porima PLA) nasıl çalışır?</summary>
+          <p>Sabit kargo, ücretsiz kargo eşiği ve sipariş tutarına göre kademeli kargo baremleri toplama otomatik yansıtılır. Oto modunda <code>PETG</code> gibi malzemeler veya <code>Porima PLA</code>, <code>eSun PLA+</code> gibi marka+malzeme aramaları 44.500+ ürünlük canlı katalog önerileriyle tüm stoklu mağazalarda karşılaştırılır.</p>
         </details>
       </div>
     </section>

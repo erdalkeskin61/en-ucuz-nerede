@@ -195,9 +195,17 @@ console.log('\n6) 📊 Canlı Borsa (/borsa) SEO, Schema.org & /borsa-kart.html 
       && footerHubHtml(dil).includes(`href="${borsaYol}"`)
       && robots.includes(`Allow: ${borsaYol}`)
       && borsaHtml.includes('data-borsa-odak="1"')
+      && anaHtml.includes('"publishingPrinciples"')
+      && anaHtml.includes('"description"')
       && !/60\+\s*mağazada|Baskı Hesap fiyatları nasıl hesaplar/i.test(borsaHtml)
       && !/60\+\s*mağazada|Baskı Hesap fiyatları nasıl hesaplar/i.test(anaHtml));
   }
+  kontrol('TR index.html ve /en, /fr, /ja görünür FAQ (.seo-sss) ve JSON-LD senkronu güncel arama/kargo özelliklerini taşır',
+    idxHtml.includes('Kademeli kargo ve ücretsiz kargo eşiği fiyatlara nasıl yansır?')
+    && idxHtml.includes('Kademeli kargo ve marka + malzeme araması')
+    && globalAnaSayfaHtml('en', KOK).includes('PETG under $20')
+    && globalAnaSayfaHtml('fr', KOK).includes('PETG sous 20€')
+    && globalAnaSayfaHtml('ja', KOK).includes('2500円以下'));
 
   for (const yol of ['/en/cost-calculator', '/fr/calculateur-cout', '/ja/cost-calculator', '/en/basket', '/en/slicer', '/en/alerts']) {
     const h = globalAracSayfasiBul(yol).olustur(KOK);
