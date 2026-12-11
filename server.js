@@ -1192,6 +1192,7 @@ function trVitrinVerisiGetir({ limit = 24, kategori = null } = {}) {
       baz.dip = Boolean(m.dip || k.dip);
       baz.gercekFirsat = Boolean(m.gercekFirsat || k.gercekFirsat);
       baz.birimMetni = baz.birimMetni || m.birimMetni || k.birimMetni || null;
+      baz.gorsel = baz.gorsel || m.gorsel || k.gorsel || null;
       baz.degisim = (Number(m.degisim) < 0 ? m.degisim : k.degisim) ?? m.degisim ?? k.degisim ?? null;
       baz.seri = (k.seri?.length || 0) > (m.seri?.length || 0) ? k.seri : m.seri;
       if ((Number(k.tasarruf) || 0) > (Number(baz.tasarruf) || 0)) baz.tasarruf = k.tasarruf;
@@ -1404,6 +1405,7 @@ async function vitrinCanliDogrula({ market = 'tr', kategori = null, limit = 16, 
 function borsaSsrHazirla(html, tamKok) {
   const kok = String(tamKok || 'https://baskihesap.tech').replace(/\/+$/, '');
   const bugun = new Date().toISOString().slice(0, 10);
+  const gecerlilikTarihi = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
   const ssrEsc = (s) => String(s ?? '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   let veri = { urunler: [], toplam: 0 };
@@ -1499,11 +1501,15 @@ function borsaSsrHazirla(html, tamKok) {
             '@type': 'Product',
             name: String(u.ad || ''),
             url: String(u.url || `${kok}/borsa`),
+            image: [(u.gorsel && /^https?:\/\//i.test(u.gorsel)) ? u.gorsel : `${kok}/og-gorsel.png`],
             offers: {
               '@type': 'Offer',
               priceCurrency: 'TRY',
               price: Number(u.fiyat || 0).toFixed(2),
+              priceValidUntil: gecerlilikTarihi,
               availability: u.stokta === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+              itemCondition: 'https://schema.org/NewCondition',
+              url: String(u.url || `${kok}/borsa`),
               ...(u.site ? { seller: { '@type': 'Organization', name: String(u.site) } } : {}),
             },
           },

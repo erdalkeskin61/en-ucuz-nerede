@@ -2923,6 +2923,9 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
       : 0;
 
     const kartKupon = magazaIndirimKodu(enIyiTeklif?.siteId || null, dil, url);
+    const kartGorsel = (u.gorsel && /^https?:\/\//i.test(u.gorsel))
+      ? u.gorsel
+      : ((enIyiTeklif?.gorselUrl && /^https?:\/\//i.test(enIyiTeklif.gorselUrl)) ? enIyiTeklif.gorselUrl : null);
     const kart = {
       id: u.id || u.slug,
       ad,
@@ -2937,6 +2940,7 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
       birimMetni,
       kargo,
       url,
+      gorsel: kartGorsel,
       afiliye: true,
       kupon: kartKupon ? { kodu: kartKupon.kodu, yuzde: kartKupon.yuzde, kisa: kartKupon.kisa, metin: kartKupon.metin } : null,
       dip: false,

@@ -179,22 +179,38 @@ console.log('\n6) 📊 Canlı Borsa (/borsa) SEO, Schema.org & /borsa-kart.html 
   kontrol('robots.txt /borsa izinli, /borsa-kart.html engelli',
     robots.includes('Allow: /borsa') && robots.includes('Disallow: /borsa-kart.html'));
   kontrol('llms.txt /borsa atıfını içerir', llmsTxtOlustur(KOK).includes(`${KOK}/borsa`));
-  kontrol('server.js /borsa için benzersiz H1, CollectionPage, BreadcrumbList ve ItemList üretir',
+  kontrol('server.js /borsa için benzersiz H1, CollectionPage, BreadcrumbList, ItemList ve Product.image üretir',
     srv.includes('function borsaSsrHazirla')
     && srv.includes("'@type': 'CollectionPage'")
     && srv.includes("'@type': 'BreadcrumbList'")
     && srv.includes("'@type': 'ItemList'")
+    && srv.includes("'@type': 'Product'")
+    && srv.includes('priceValidUntil:')
+    && srv.includes('image: [(u.gorsel')
     && srv.includes("req.path === '/borsa-kart.html'"));
 
   for (const [dil, borsaYol] of [['en', '/en/exchange'], ['fr', '/fr/bourse'], ['ja', '/ja/exchange']]) {
     const gsm = globalAracSitemapKayitlari(dil);
     const borsaHtml = globalAnaSayfaHtml(dil, KOK, { borsaOdak: true });
     const anaHtml = globalAnaSayfaHtml(dil, KOK);
-    kontrol(`${dil.toUpperCase()} sitemap, footer, robots ve SSR ${borsaYol} içerir (Türkçe JSON-LD sızıntısı yok)`,
+    const borsaLdEslesme = [...borsaHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    const borsaUrunler = borsaLdEslesme.flatMap((m) => {
+      try {
+        const d = JSON.parse(m[1]);
+        const graf = Array.isArray(d['@graph']) ? d['@graph'] : [d];
+        const il = graf.find((g) => g['@type'] === 'ItemList');
+        return Array.isArray(il?.itemListElement) ? il.itemListElement.map((x) => x.item).filter(Boolean) : [];
+      } catch { return []; }
+    });
+    const urunlerGecerli = borsaUrunler.length > 0 && borsaUrunler.every((p) =>
+      p['@type'] === 'Product' && Array.isArray(p.image) && p.image[0] && /^https:\/\//.test(p.image[0]) && p.offers?.priceValidUntil,
+    );
+    kontrol(`${dil.toUpperCase()} sitemap, footer, robots ve SSR ${borsaYol} içerir (Product.image tam, Türkçe JSON-LD sızıntısı yok)`,
       gsm.some(x => x.yol === borsaYol)
       && footerHubHtml(dil).includes(`href="${borsaYol}"`)
       && robots.includes(`Allow: ${borsaYol}`)
       && borsaHtml.includes('data-borsa-odak="1"')
+      && urunlerGecerli
       && anaHtml.includes('"publishingPrinciples"')
       && anaHtml.includes('"description"')
       && !/60\+\s*mağazada|Baskı Hesap fiyatları nasıl hesaplar/i.test(borsaHtml)

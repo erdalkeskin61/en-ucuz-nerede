@@ -2470,6 +2470,7 @@ export function vitrinVerisi(opts = {}) {
       birimMetni: d.birimMetni || null,
       kargo: d.kargo || null,
       url,
+      gorsel: (d.gorselUrl && /^https?:\/\//i.test(d.gorselUrl)) ? d.gorselUrl : ((d.gorsel && /^https?:\/\//i.test(d.gorsel)) ? d.gorsel : null),
       afiliye: !!(d.afiliyeUrl && d.afiliyeUrl !== d.hamUrl),
       dip,
       // V2 (2026-11-05): son 90 gunun dip fiyati mi? (sahte indirim
