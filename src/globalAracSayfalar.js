@@ -437,6 +437,13 @@ const GLOBAL_ARIA_NITELIK = Object.freeze({
     ['aria-label="Atık ve baskı hatası koruma payı (%)"', 'aria-label="Waste and failure protection (%)"'],
     ['aria-label="Hızlı atık ve hata payı"', 'aria-label="Quick waste and failure presets"'],
     ['aria-label="Maliyet Dağılım Grafiği"', 'aria-label="Cost Breakdown Chart"'],
+    ['aria-label="Hızlı ürün filtresi ekle"', 'aria-label="Add quick product filters"'],
+    ['aria-label="Aramayı temizle"', 'aria-label="Clear search"'],
+    ['title="Aramaya odaklanmak için / tuşuna bas"', 'title="Press / to focus search"'],
+    ['aria-label="Sonuçlar içinde filtrele"', 'aria-label="Filter within results"'],
+    ['placeholder="Sonuçlarda ara (mağaza, renk, seri)…"', 'placeholder="Filter results (store, color, series)…"'],
+    ['aria-label="Hazır baskı senaryoları"', 'aria-label="Preset print scenarios"'],
+    ['aria-label="Hızlı renk seçimi"', 'aria-label="Quick color selection"'],
     ['placeholder="ör. PETG Siyah"', 'placeholder="e.g. PETG Black"'],
     ['placeholder="Örn. sessiz başlangıç 3D yazıcısı, bütçem 15.000 TL"', 'placeholder="e.g. quiet beginner 3D printer under $400"'],
     ['>%150 · 2.5x<', '>150% · 2.5x<'],
@@ -467,6 +474,13 @@ const GLOBAL_ARIA_NITELIK = Object.freeze({
     ['aria-label="Atık ve baskı hatası koruma payı (%)"', 'aria-label="Marge pertes et échecs (%)"'],
     ['aria-label="Hızlı atık ve hata payı"', 'aria-label="Préréglages pertes et échecs"'],
     ['aria-label="Maliyet Dağılım Grafiği"', 'aria-label="Graphique de répartition des coûts"'],
+    ['aria-label="Hızlı ürün filtresi ekle"', 'aria-label="Ajouter des filtres produits rapides"'],
+    ['aria-label="Aramayı temizle"', 'aria-label="Effacer la recherche"'],
+    ['title="Aramaya odaklanmak için / tuşuna bas"', 'title="Appuyez sur / pour rechercher"'],
+    ['aria-label="Sonuçlar içinde filtrele"', 'aria-label="Filtrer dans les résultats"'],
+    ['placeholder="Sonuçlarda ara (mağaza, renk, seri)…"', 'placeholder="Filtrer les résultats (boutique, couleur, série)…"'],
+    ['aria-label="Hazır baskı senaryoları"', 'aria-label="Scénarios d’impression prédéfinis"'],
+    ['aria-label="Hızlı renk seçimi"', 'aria-label="Sélection rapide de couleur"'],
     ['placeholder="ör. PETG Siyah"', 'placeholder="ex. PETG Noir"'],
     ['placeholder="Örn. sessiz başlangıç 3D yazıcısı, bütçem 15.000 TL"', 'placeholder="ex. imprimante 3D silencieuse pour débuter, budget 400 €"'],
     ['>%150 · 2.5x<', '>150 % · 2,5x<'],
@@ -497,6 +511,13 @@ const GLOBAL_ARIA_NITELIK = Object.freeze({
     ['aria-label="Atık ve baskı hatası koruma payı (%)"', 'aria-label="ロス・造形失敗バッファ (%)"'],
     ['aria-label="Hızlı atık ve hata payı"', 'aria-label="クイックロス率設定"'],
     ['aria-label="Maliyet Dağılım Grafiği"', 'aria-label="原価内訳グラフ"'],
+    ['aria-label="Hızlı ürün filtresi ekle"', 'aria-label="クイック絞り込みフィルター"'],
+    ['aria-label="Aramayı temizle"', 'aria-label="検索をクリア"'],
+    ['title="Aramaya odaklanmak için / tuşuna bas"', 'title="/ キーで検索欄にフォーカス"'],
+    ['aria-label="Sonuçlar içinde filtrele"', 'aria-label="結果内を絞り込む"'],
+    ['placeholder="Sonuçlarda ara (mağaza, renk, seri)…"', 'placeholder="結果内を検索（ストア・色・シリーズ）…"'],
+    ['aria-label="Hazır baskı senaryoları"', 'aria-label="プリセット印刷シナリオ"'],
+    ['aria-label="Hızlı renk seçimi"', 'aria-label="クイックカラー選択"'],
     ['placeholder="ör. PETG Siyah"', 'placeholder="例: PETG ブラック"'],
     ['placeholder="Örn. sessiz başlangıç 3D yazıcısı, bütçem 15.000 TL"', 'placeholder="例: 予算5万円以内、静音な初心者向け3Dプリンター"'],
     ['>%150 · 2.5x<', '>150% · 2.5x<'],
@@ -1273,13 +1294,13 @@ const ANA_KOPYA = Object.freeze({
     modOto: 'Auto',
     modLink: 'Search by link',
     modAd: 'Search by name',
-    placeholderOto: 'Paste a store link or type a product name… e.g. "Polymaker PLA", "Creality K1C"',
+    placeholderOto: 'Paste a store link or type a product, brand or budget… e.g. "PETG under $20", "Polymaker PLA", "Bambu Lab A1"',
     placeholderLink: 'Paste product URL from store.creality.com, us.polymaker.com, printedsolid.com…',
-    placeholderAd: 'Type product name… e.g. "Creality K1C", "Overture PLA"',
+    placeholderAd: 'Type product, material or budget… e.g. "PETG under $20", "Polymaker PolyLite", "3D Printer under $400"',
     araBtn: 'Find Prices',
     populerEtiket: 'Popular:',
-    ornekler: ['Polymaker PLA', 'Overture PLA', 'Creality K1C', 'Elegoo PLA'],
-    ipucu: 'Paste any product link or type a name to compare live stock &amp; total price across US stores · Free browser STL calculator below.',
+    ornekler: ['Polymaker PLA', 'PETG under $20', 'Creality K1C', 'Elegoo PLA', '3D Printer under $400'],
+    ipucu: 'Paste a link or type any product, brand or budget (e.g. "PETG under $20") to compare live in-stock total prices across verified stores',
     durumBaslik: 'Scanning regional stores…',
     iptalBtn: '✕ Cancel',
     ozetEnUcuz: 'Best Total Price',
@@ -1318,13 +1339,13 @@ const ANA_KOPYA = Object.freeze({
     modOto: 'Automatique',
     modLink: 'Par lien',
     modAd: 'Par nom de produit',
-    placeholderOto: 'Collez un lien ou tapez un produit… ex. "Creality K1C", "Polymaker PLA", "Arianeplast"',
+    placeholderOto: 'Collez un lien ou tapez un produit, marque ou budget… ex. "PETG sous 20€", "Arianeplast PLA", "Creality K1C"',
     placeholderLink: 'Collez l’URL d’un produit (store.creality.com/fr, makershop.fr, arianeplast.com…)',
-    placeholderAd: 'Tapez un modèle… ex. "Creality K1C", "PLA Noir 1kg", "Francofil"',
+    placeholderAd: 'Tapez un modèle, matériau ou budget… ex. "PETG sous 20€", "PLA Noir 1kg", "Résine 3D"',
     araBtn: 'Trouver les prix',
     populerEtiket: 'Populaires :',
-    ornekler: ['Creality K1C', 'Polymaker PLA', 'Arianeplast PLA', 'Francofil PLA'],
-    ipucu: 'Collez un lien ou saisissez un nom pour comparer le stock et le prix total en France · Calculateur STL 100 % local ci-dessous.',
+    ornekler: ['Arianeplast PLA', 'PETG sous 20€', 'Polymaker PLA', 'Creality K1C', 'Résine 3D'],
+    ipucu: 'Collez un lien ou saisissez un produit, marque ou budget (ex. « PETG sous 20€ ») pour comparer 38+ boutiques françaises &amp; européennes en stock',
     durumBaslik: 'Analyse des boutiques françaises…',
     iptalBtn: '✕ Annuler',
     ozetEnUcuz: 'Meilleur Prix Total',
@@ -1363,13 +1384,13 @@ const ANA_KOPYA = Object.freeze({
     modOto: '自動判定',
     modLink: 'URLで検索',
     modAd: '商品名で検索',
-    placeholderOto: '商品URLを貼り付け、または商品名を入力… 例: "Creality K1C", "ELEGOO PETG"',
+    placeholderOto: 'URLを貼り付け、または商品名・予算を入力… 例: "PETG 2500円以下", "Polymaker PLA", "Creality K1C"',
     placeholderLink: 'store.creality.com/jp、skhonpo.com、sunstella.co.jp 等の商品URLを入力',
-    placeholderAd: '商品名を入力… 例: "Creality K1C", "PLA フィラメント"',
+    placeholderAd: '商品名・素材・予算を入力… 例: "PLA フィラメント", "PETG 2500円以下", "ELEGOO レジン"',
     araBtn: '最安値を検索',
     populerEtiket: '人気検索:',
-    ornekler: ['Creality K1C', 'ELEGOO PETG', 'Bambu Lab', 'PLA フィラメント'],
-    ipucu: 'URLまたは商品名を入力して日本国内ストアの在庫・価格を比較。下のボックスでSTL/3MFの重量・原価もすぐ計算できます。',
+    ornekler: ['PLA フィラメント', 'PETG 2500円以下', 'Polymaker PLA', 'Creality K1C', 'ELEGOO PETG'],
+    ipucu: 'URLまたは商品名・予算（例:「PETG 2500円以下」）を入力して国内ストアの在庫と実質価格を比較',
     durumBaslik: '国内ストアを検索中…',
     iptalBtn: '✕ 中止',
     ozetEnUcuz: '実質最安値',
@@ -2572,27 +2593,154 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
     </section>`,
   );
 
+  // Akıllı ürün filtre oluşturucu + bütçe çipleri (SSR yerelleştirilmiş, TR sızıntısız)
+  const filtreKopya = {
+    en: {
+      aria: 'Add quick product filters',
+      toggle: 'Quick Filters',
+      g1: 'Material',
+      m: [
+        ['PLA', 'PLA'], ['PLA+', 'PLA+'], ['PETG', 'PETG'], ['TPU', 'TPU'],
+        ['ABS', 'ABS'], ['ASA', 'ASA'], ['Resin', 'Resin'],
+      ],
+      g2: 'Color / Type',
+      r: [
+        ['Black', 'Black'], ['White', 'White'], ['Gray', 'Gray'], ['Red', 'Red'],
+        ['Blue', 'Blue'], ['1kg', '1kg'], ['3D Printer', '3D Printer'], ['Combo', 'Combo'],
+      ],
+      g3: 'Budget',
+      b: [
+        { ekle: 'under $15', us: 'under $15', eu: 'under €15', lbl: '≤ $15', usLbl: '≤ $15', euLbl: '≤ €15' },
+        { ekle: 'under $25', us: 'under $25', eu: 'under €25', lbl: '≤ $25', usLbl: '≤ $25', euLbl: '≤ €25' },
+        { ekle: 'under $400', us: 'under $400', eu: 'under €400', lbl: '≤ $400', usLbl: '≤ $400', euLbl: '≤ €400' },
+        { ekle: 'under $800', us: 'under $800', eu: 'under €800', lbl: '≤ $800', usLbl: '≤ $800', euLbl: '≤ €800' },
+      ],
+      barEtiket: 'Filter:',
+      barTumu: 'All',
+      barStokVar: 'In Stock',
+      barStokYok: 'Out of Stock',
+      barKargo: 'Free Shipping',
+      barResmi: 'Official Store',
+      barTaksit: '0% Installments',
+      barBirim: '$/kg Best Value',
+    },
+    fr: {
+      aria: 'Ajouter des filtres produits rapides',
+      toggle: 'Filtres rapides',
+      g1: 'Matériau',
+      m: [
+        ['PLA', 'PLA'], ['PLA+', 'PLA+'], ['PETG', 'PETG'], ['TPU', 'TPU'],
+        ['ABS', 'ABS'], ['ASA', 'ASA'], ['Résine', 'Résine'],
+      ],
+      g2: 'Couleur / Type',
+      r: [
+        ['Noir', 'Noir'], ['Blanc', 'Blanc'], ['Gris', 'Gris'], ['Rouge', 'Rouge'],
+        ['Bleu', 'Bleu'], ['1kg', '1kg'], ['Imprimante 3D', 'Imprimante 3D'], ['Combo', 'Combo'],
+      ],
+      g3: 'Budget',
+      b: [
+        { ekle: 'sous 15€', lbl: '≤ 15 €' },
+        { ekle: 'sous 25€', lbl: '≤ 25 €' },
+        { ekle: 'sous 400€', lbl: '≤ 400 €' },
+        { ekle: 'sous 800€', lbl: '≤ 800 €' },
+      ],
+      barEtiket: 'Filtrer :',
+      barTumu: 'Tous',
+      barStokVar: 'En stock',
+      barStokYok: 'Rupture',
+      barKargo: 'Livraison gratuite',
+      barResmi: 'Boutique officielle',
+      barTaksit: 'Paiement en fois',
+      barBirim: '€/kg Moins cher',
+    },
+    ja: {
+      aria: 'クイック絞り込みフィルター',
+      toggle: 'クイック絞り込み',
+      g1: '素材',
+      m: [
+        ['PLA', 'PLA'], ['PLA+', 'PLA+'], ['PETG', 'PETG'], ['TPU', 'TPU'],
+        ['ABS', 'ABS'], ['ASA', 'ASA'], ['レジン', 'レジン'],
+      ],
+      g2: '色 / タイプ',
+      r: [
+        ['ブラック', 'ブラック'], ['ホワイト', 'ホワイト'], ['グレー', 'グレー'], ['レッド', 'レッド'],
+        ['ブルー', 'ブルー'], ['1kg', '1kg'], ['3Dプリンター', '3Dプリンター'], ['Combo', 'Combo'],
+      ],
+      g3: '予算',
+      b: [
+        { ekle: '2500円以下', lbl: '¥2,500以下' },
+        { ekle: '4000円以下', lbl: '¥4,000以下' },
+        { ekle: '6万円以下', lbl: '6万円以下' },
+        { ekle: '10万円以下', lbl: '10万円以下' },
+      ],
+      barEtiket: '絞り込み:',
+      barTumu: 'すべて',
+      barStokVar: '在庫あり',
+      barStokYok: '在庫切れ',
+      barKargo: '送料無料',
+      barResmi: '公式ストア',
+      barTaksit: '分割払い',
+      barBirim: '¥/kg 最安',
+    },
+  }[kod];
+
+  const adAramaAracHtml = `<div id="adAramaAracCubugu" class="ad-arama-araclar" aria-label="${htmlKacis(filtreKopya.aria)}" hidden>
+        <div class="ad-filtre-satir">
+          <span class="ad-filtre-grup-etiket">${htmlKacis(filtreKopya.g1)}</span>
+          ${filtreKopya.m.map(([v, l]) => `<button type="button" class="ad-filtre-cip" data-ekle="${htmlKacis(v)}">${htmlKacis(l)}</button>`).join('\n          ')}
+        </div>
+        <div class="ad-filtre-satir">
+          <span class="ad-filtre-grup-etiket">${htmlKacis(filtreKopya.g2)}</span>
+          ${filtreKopya.r.map(([v, l]) => `<button type="button" class="ad-filtre-cip" data-ekle="${htmlKacis(v)}">${htmlKacis(l)}</button>`).join('\n          ')}
+        </div>
+        <div class="ad-filtre-satir">
+          <span class="ad-filtre-grup-etiket">${htmlKacis(filtreKopya.g3)}</span>
+          ${filtreKopya.b.map(x => `<button type="button" class="ad-filtre-cip ad-filtre-butce" data-butce="1" data-ekle="${htmlKacis(x.ekle)}"${x.us ? ` data-ekle-us="${htmlKacis(x.us)}" data-ekle-eu="${htmlKacis(x.eu)}" data-lbl-us="${htmlKacis(x.usLbl)}" data-lbl-eu="${htmlKacis(x.euLbl)}"` : ''}>${htmlKacis(x.lbl)}</button>`).join('\n          ')}
+        </div>
+      </div>`;
+
+  // /en sayfasında US (USD) ↔ EU (EUR) anlık bölge geçişi
+  if (kod === 'en') {
+    cikti = cikti.replace(
+      /<div class="arama-modu"[\s\S]*?<\/div>/,
+      (eslesen) => `<div class="arama-modu-ust">
+        ${eslesen}
+        <div class="bolge-pazar-secici" id="bolgePazarSecici" role="group" aria-label="Search region">
+          <button type="button" class="bolge-pazar-btn aktif" data-bolge-market="us" data-bolge-currency="USD" aria-pressed="true">US · USD ($)</button>
+          <button type="button" class="bolge-pazar-btn" data-bolge-market="eu" data-bolge-currency="EUR" aria-pressed="false">EU · EUR (€)</button>
+        </div>
+      </div>`,
+    );
+  }
+
   cikti = cikti
     .replace('aria-label="Arama modu"', `aria-label="${htmlKacis(kod === 'fr' ? 'Mode de recherche' : (kod === 'ja' ? '検索モード' : 'Search mode'))}"`)
     .replace('Otomatik', c.modOto)
     .replaceAll('Linkte ara', c.modLink)
     .replaceAll('Ürün adıyla ara', c.modAd)
-    .replace(
-      'placeholder="Ürün linki yapıştır ya da ürün adı yaz…  ör. &quot;eSun PLA+&quot;, &quot;Bambu Lab A1 Mini&quot;"',
-      `placeholder="${htmlKacis(c.placeholderOto)}"`,
-    )
+    .replace(/<div id="adAramaAracCubugu"[\s\S]*?(?=\s*<div class="hibrit-sarmal">)/, adAramaAracHtml + '\n')
+    .replace(/(<input[^>]*id="urunUrl"[^>]*placeholder=")[^"]*(")/, `$1${htmlKacis(c.placeholderOto)}$2`)
     .replace('<button type="submit" id="araBtn">Fiyatları Bul</button>', `<button type="submit" id="araBtn">${c.araBtn}</button>`)
     .replace(
       /<div class="hizli-arama">[\s\S]*?<\/div>/,
       `<div class="hizli-arama">
         <span class="hizli-etiket">${c.populerEtiket}</span>
         ${c.ornekler.map(o => `<button type="button" class="hizli-cip" data-hizli="${htmlKacis(o)}">${htmlKacis(o)}</button>`).join('\n        ')}
+        <button type="button" id="hizliFiltreToggle" class="hizli-filtre-toggle" aria-expanded="false" aria-controls="adAramaAracCubugu">${htmlKacis(filtreKopya.toggle)}</button>
       </div>`,
     )
     .replace(
       /<p class="hibrit-ipucu">[\s\S]*?<\/p>/,
       `<p class="hibrit-ipucu">${c.ipucu} (<b id="kartSiteSayisi">${taramaMagazalari.length}</b> ${c.statMagaza})</p>`,
-    );
+    )
+    .replace('<span class="filtre-etiket">Filtrele:</span>', `<span class="filtre-etiket">${htmlKacis(filtreKopya.barEtiket)}</span>`)
+    .replace('<button type="button" class="filtre-chip aktif" data-filtre="hepsi">Tümü</button>', `<button type="button" class="filtre-chip aktif" data-filtre="hepsi">${htmlKacis(filtreKopya.barTumu)}</button>`)
+    .replace('<button type="button" class="filtre-chip" data-filtre="stokta_var">Stokta Var</button>', `<button type="button" class="filtre-chip" data-filtre="stokta_var">${htmlKacis(filtreKopya.barStokVar)}</button>`)
+    .replace('<button type="button" class="filtre-chip" data-filtre="stokta_yok">Stokta Yok</button>', `<button type="button" class="filtre-chip" data-filtre="stokta_yok">${htmlKacis(filtreKopya.barStokYok)}</button>`)
+    .replace('<button type="button" class="filtre-chip" data-filtre="kargo">Kargo Bedava</button>', `<button type="button" class="filtre-chip" data-filtre="kargo">${htmlKacis(filtreKopya.barKargo)}</button>`)
+    .replace('<button type="button" class="filtre-chip" data-filtre="resmi">Resmi Satıcı</button>', `<button type="button" class="filtre-chip" data-filtre="resmi">${htmlKacis(filtreKopya.barResmi)}</button>`)
+    .replace('<button type="button" class="filtre-chip" data-filtre="taksit">Vade Farksız Taksit</button>', `<button type="button" class="filtre-chip" data-filtre="taksit">${htmlKacis(filtreKopya.barTaksit)}</button>`)
+    .replace('<button type="button" class="filtre-chip birim-sirala-chip" data-filtre="birim_kg">₺/kg En Ucuz</button>', `<button type="button" class="filtre-chip birim-sirala-chip" data-filtre="birim_kg">${htmlKacis(filtreKopya.barBirim)}</button>`);
 
   // 4) STL hızlı hesap kutusu + Alt mağaza listesi başlığı
   cikti = cikti

@@ -85,6 +85,15 @@ export function marketSiteIds(market = 'tr') {
   return new Set(adaptersByMarket(market).map(a => a.id));
 }
 
+/**
+ * Canlı tarama + katalog arama havuzunun site ID kümesi.
+ * `fr` ve `eu` aynı EUR pazarını paylaştığından 38+ EUR mağazasını birlikte tarar;
+ * `marketSiteIds()` ise yalnızca birincil pazar sözleşmesini korur.
+ */
+export function taramaMarketSiteIds(market = 'tr') {
+  return new Set(taramaAdaptersByMarket(market).map(a => a.id));
+}
+
 /** URL'nin hangi siteye ait olduğunu bulur. */
 export function detectSite(url) {
   let u;

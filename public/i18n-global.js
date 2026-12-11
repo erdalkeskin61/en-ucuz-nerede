@@ -805,7 +805,7 @@
 
   if (!TAM_ESLESME || !DEYIMLER) return;
   const SIRALI_DEYIMLER = [...DEYIMLER].sort((a, b) => b[0].length - a[0].length);
-  const KORUNAN = '.kart-baslik, #kaynakBaslik, .site-adi, #gecmisListe, #footerSiteler, #siteCipleri, #dilSecici, script, style';
+  const KORUNAN = '.kart-baslik, #kaynakBaslik, .site-adi, #gecmisListe, #footerSiteler, #siteCipleri, #dilSecici, #onerilerKutusu, #adAramaAracCubugu, #bolgePazarSecici, script, style';
 
   const STOKTA_SOZ = dil === 'fr' ? 'en stock' : (dil === 'ja' ? '在庫あり' : 'in stock');
   const ISTEK_SOZ = dil === 'ja' ? '件' : 'req.';

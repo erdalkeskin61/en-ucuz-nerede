@@ -15,10 +15,11 @@
  */
 import { getHistory, getTracked, dbBaglantisi } from './store.js';
 import {
-  detectSite, adapterById, adapterMarket, marketSiteIds, normalizeMarket, PAZARLAR,
+  detectSite, adapterById, adapterMarket, marketSiteIds, taramaMarketSiteIds, normalizeMarket, PAZARLAR,
 } from './sites/index.js';
-import { temizBaslik, kelimeEsAnlamlari } from './katalogSync.js';
-import { yazimDuzelt } from './urunArama.js';
+import { temizBaslik, kelimeEsAnlamlari, tamGenislikFold } from './katalogSync.js';
+import { yazimDuzelt, butceCikar } from './urunArama.js';
+import { bolgeDisiEtiketMi } from './pipeline.js';
 import { birimFiyatHesapla } from './birimFiyat.js';
 import { parcaMi } from './util.js';
 
@@ -94,7 +95,7 @@ export const POPULER_URUNLER = Object.freeze([
   'Sunlu Filament Kurutucu',
 ]);
 
-/** Bölgesel (EN / FR / JP) popüler öneriler. */
+/** Bölgesel (US / EU / FR / JP) popüler öneriler. */
 const BOLGE_POPULER_URUNLER = Object.freeze({
   us: [
     'Bambu Lab P1S 3D Printer',
@@ -113,9 +114,11 @@ const BOLGE_POPULER_URUNLER = Object.freeze({
     'Sunlu PETG 1kg',
     'Kingroon PLA+ 1kg',
     'Overture PETG 1kg',
+    'Hatchbox PLA 1kg',
     'PETG Filament 1kg',
     'PLA Filament 1kg',
     'TPU 95A Filament',
+    '3D Resin 1kg',
     'Sunlu Filament Dryer S4',
   ],
   eu: [
@@ -125,8 +128,11 @@ const BOLGE_POPULER_URUNLER = Object.freeze({
     'Elegoo Saturn 4 Ultra 16K',
     'Creality K1C 3D Printer',
     'Polymaker PolyLite PETG 1kg',
-    'eSun PLA+ Black 1kg',
     'Prusament PETG 1kg',
+    'Redline PLA 1kg',
+    'AzureFilm PETG 1kg',
+    'DasFilament PLA 1kg',
+    'eSun PLA+ Black 1kg',
     'Elegoo Rapid PLA+ 1kg',
     'Sunlu PETG 1kg',
     'PETG Filament 1kg',
@@ -139,7 +145,9 @@ const BOLGE_POPULER_URUNLER = Object.freeze({
     'Bambu Lab A1 Combo Imprimante 3D',
     'Elegoo Saturn 4 Ultra 16K',
     'Creality K1C Imprimante 3D',
+    'Arianeplast PLA 1kg',
     'Polymaker PolyLite PLA 1kg',
+    'Rosa3D PLA 1kg',
     'eSun PLA+ Noir 1kg',
     'Elegoo Rapid PETG 1kg',
     'Sunlu PETG 1kg',
@@ -149,48 +157,102 @@ const BOLGE_POPULER_URUNLER = Object.freeze({
     'Résine 3D 1kg',
   ],
   jp: [
-    'Bambu Lab P1S 3D Printer',
-    'Bambu Lab A1 Mini 3D Printer',
+    'Bambu Lab P1S 3Dプリンター',
+    'Bambu Lab A1 Mini 3Dプリンター',
     'Elegoo Saturn 4 Ultra 16K',
-    'Creality K1C 3D Printer',
+    'Creality K1C 3Dプリンター',
     'Polymaker PolyLite PLA 1kg',
-    'eSun PLA+ 1kg',
+    'Polymaker PETG フィラメント',
     'Elegoo Rapid PLA+ 1kg',
-    'Sunlu PETG 1kg',
-    'PLA Filament 1kg',
-    'PETG Filament 1kg',
-    'TPU Filament 1kg',
-    '3D Resin 1kg',
+    'Elegoo PETG',
+    'eSun PLA+ 1kg',
+    'PLA フィラメント 1kg',
+    'PETG フィラメント 1kg',
+    'TPU フィラメント 1kg',
+    '3D レジン 1kg',
   ],
 });
 
+/** Pazara göre yerelleştirilmiş typeahead etiketleri (non-TR'de sıfır Türkçe sızıntısı). */
+const ONERI_ETIKET = Object.freeze({
+  tr: {
+    populer: 'Popüler',
+    katalog: 'Canlı katalog',
+    gecmis: 'Son arama',
+    takip: 'Takipte',
+    tarama: 'Taranmış',
+    magaza: (n) => `${n} mağaza`,
+  },
+  us: {
+    populer: 'Popular',
+    katalog: 'Live catalog',
+    gecmis: 'Recent',
+    takip: 'Tracked',
+    tarama: 'Scanned',
+    magaza: (n) => `${n} stores`,
+  },
+  eu: {
+    populer: 'Popular',
+    katalog: 'Live catalog',
+    gecmis: 'Recent',
+    takip: 'Tracked',
+    tarama: 'Scanned',
+    magaza: (n) => `${n} stores`,
+  },
+  fr: {
+    populer: 'Populaire',
+    katalog: 'Catalogue',
+    gecmis: 'Récent',
+    takip: 'Suivi',
+    tarama: 'Analysé',
+    magaza: (n) => `${n} boutiques`,
+  },
+  jp: {
+    populer: '人気',
+    katalog: 'カタログ',
+    gecmis: '履歴',
+    takip: '追跡中',
+    tarama: '解析済',
+    magaza: (n) => `${n}店舗`,
+  },
+});
+
+function etiketlerGetir(market) {
+  return ONERI_ETIKET[normalizeMarket(market)] || ONERI_ETIKET.us;
+}
+
 const DINAMIK_ONBELLEK_MS = 60 * 1000;
 const KATALOG_ONBELLEK_MS = 180 * 1000;
-const KATALOG_MAX_KAYIT = 2200;
+const KATALOG_MAX_KAYIT = 2600;
 
 let dinamikOnbellek = { ts: 0, kayitlar: [] };
 const katalogOnbellek = new Map(); // market -> { ts, kayitlar, populerZengin }
 
-/** Türkçe küçük harfe çevirir (İ→i, I→ı). */
+/** Türkçe küçük harfe çevirir (İ→i, I→ı) + tam genişlik Japonca karakterleri katlar. */
 export function kucult(s) {
-  return String(s ?? '')
+  return tamGenislikFold(String(s ?? ''))
     .replace(/İ/g, 'i')
     .replace(/I/g, 'ı')
     .toLocaleLowerCase('tr-TR')
     .trim();
 }
 
-/** ASCII-katlanmış küçük harf (çok kelimeli ve eş anlamlı karşılaştırma için). */
+/** Çok dilli (TR/EN/FR/JA) katlanmış küçük harf (aksan + tam genişlik + CJK boşlukları). */
 function katlaOneri(s) {
   return kucult(s)
     .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
-    .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c')
-    .replace(/([a-z0-9])\+(?=[^a-z0-9]|$)/g, '$1 plus');
+    .replace(/[üùû]/g, 'u').replace(/[öô]/g, 'o').replace(/ç/g, 'c')
+    .replace(/[éèêë]/g, 'e').replace(/[àâä]/g, 'a').replace(/[îï]/g, 'i')
+    .replace(/ÿ/g, 'y').replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/ñ/g, 'n')
+    .replace(/(\d),(\d)/g, '$1.$2')
+    .replace(/([a-z0-9])\+(?=[^a-z0-9]|$)/g, '$1 plus')
+    .replace(/([a-z0-9])([\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}])/gu, '$1 $2')
+    .replace(/([\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}])([a-z0-9])/gu, '$1 $2');
 }
 
-/** Karşılaştırma için sadeleştirir: boşluk/noktalama ve birim farklarını atar. */
+/** Karşılaştırma için sadeleştirir: boşluk/noktalama ve aksan farklarını atar. */
 function sadeleştir(s) {
-  return kucult(s).replace(/[\s\-_+/.,()]+/g, '');
+  return katlaOneri(s).replace(/[\s\-_+/.,()]+/g, '');
 }
 
 /** Levenshtein mesafesi (küçük dizeler; yazım hatası toleransı için). */
@@ -217,7 +279,7 @@ function hazirlaAday(kayit) {
   const ms = sadeleştir(kayit.metin);
   const kat = katlaOneri(kayit.metin);
   const kelimeler = m.split(/[\s\-_+/.,()]+/).filter(Boolean);
-  const katKelimeler = kat.split(/[^a-z0-9.]+/).filter(Boolean);
+  const katKelimeler = kat.split(/[^\p{L}\p{N}.]+/u).filter(Boolean);
   const kategori = kayit.kategori || kategoriBul(kayit.metin);
   return {
     ...kayit,
@@ -236,10 +298,10 @@ function hazirlaSorgu(sorgu) {
   const q = kucult(sorgu);
   const qs = sadeleştir(sorgu);
   const qKat = katlaOneri(sorgu);
-  const qKatKelimeler = qKat.split(/[^a-z0-9.]+/).filter(w => w.length >= 2);
+  const qKatKelimeler = qKat.split(/[^\p{L}\p{N}.]+/u).filter(w => w.length >= 2 || /^[\p{Script=Han}]$/u.test(w));
   const gruplar = qKatKelimeler.map(w => ({
     asil: w,
-    varyantlar: kelimeEsAnlamlari(w),
+    varyantlar: kelimeEsAnlamlari(w).map(v => katlaOneri(v).trim()).filter(Boolean),
   }));
   return { q, qs, qKat, qKatKelimeler, gruplar };
 }
@@ -355,10 +417,12 @@ function birimMetniUret(baslik, fiyat, paraBirimi) {
   if (!(Number(fiyat) > 0)) return null;
   const b = birimFiyatHesapla(baslik, Number(fiyat));
   if (!b || !(b.birimFiyat > 0)) return null;
-  const sembol = PARA_SEMBOL[paraBirimi] || '₺';
-  const yuvarlak = paraBirimi === 'TRY' || paraBirimi === 'JPY'
-    ? Math.round(b.birimFiyat).toLocaleString('tr-TR')
-    : b.birimFiyat.toFixed(2);
+  const para = String(paraBirimi || 'TRY').toUpperCase();
+  const sembol = PARA_SEMBOL[para] || '₺';
+  let yuvarlak;
+  if (para === 'JPY') yuvarlak = Math.round(b.birimFiyat).toLocaleString('ja-JP');
+  else if (para === 'TRY') yuvarlak = Math.round(b.birimFiyat).toLocaleString('tr-TR');
+  else yuvarlak = b.birimFiyat.toFixed(2);
   return `${sembol}${yuvarlak}/${b.birim}`;
 }
 
@@ -438,7 +502,9 @@ function katalogOneriHavuzu(market) {
   }
 
   const paraBirimi = PAZARLAR[m]?.currency || 'TRY';
-  const izinliSiteler = marketSiteIds(m);
+  const etiketler = etiketlerGetir(m);
+  // FR ve EU aynı EUR kataloğunu paylaşır (38+ mağaza, 8.600+ ürün)
+  const izinliSiteler = taramaMarketSiteIds(m);
   const kayitlar = [];
   const gruplar = new Map(); // temizAnahtar -> özet
 
@@ -462,7 +528,7 @@ function katalogOneriHavuzu(market) {
       }
       args.push(...siteListesi);
     }
-    sql += ' ORDER BY fiyat ASC LIMIT 6000';
+    sql += ' ORDER BY fiyat ASC LIMIT 7500';
     const satirlar = db.prepare(sql).all(...args);
 
     for (const s of satirlar) {
@@ -473,6 +539,7 @@ function katalogOneriHavuzu(market) {
       }
       if (baslik.length < 4 || baslik.length > 140) continue;
       if (m !== 'tr' && !izinliSiteler.has(s.siteId)) continue;
+      if (m !== 'tr' && bolgeDisiEtiketMi(baslik, m)) continue;
       const fiyat = Number(s.fiyat);
       if (!Number.isFinite(fiyat) || fiyat <= 0) continue;
 
@@ -495,7 +562,7 @@ function katalogOneriHavuzu(market) {
       gruplar.set(anahtar, {
         metin: baslik.slice(0, 110),
         tur: 'katalog',
-        etiket: 'Canlı katalog',
+        etiket: etiketler.katalog,
         url: s.urunUrl || null,
         fiyat,
         paraBirimi: s.paraBirimi || paraBirimi,
@@ -507,17 +574,22 @@ function katalogOneriHavuzu(market) {
     }
   } catch { /* katalog tablosu henüz boşsa sessiz devam */ }
 
-  // Öncelik: çok mağazalı ürünler önce, ardından makul fiyatlı çeşitlilik
-  const sirali = [...gruplar.values()].sort((a, b) =>
-    (b._siteler.size - a._siteler.size) || (a.fiyat - b.fiyat)
-  );
+  // Öncelik: çok mağazalı ürünler önce, ardından makul fiyatlı çeşitlilik (numune/ikinci el en sona)
+  const IKINCI_EL_ONERI_RE = /\b(pre[-\s]?owned|refurbished|renewed|open[-\s]?box|second[-\s]?hand|used\b|reconditionn[ée]|d['’]?occasion|b[-\s]?ware)\b|(中古|訳あり)/i;
+  const NUMUNE_DISLAMA_RE = /\b(sample|swatch|numune|[ée]chantillon|mini\s*spool|coil\b|50\s*g\b|100\s*g\b|200\s*g\b|250\s*g\b)\b|(サンプル|お試し|50g|100g|200g|250g)/i;
+  const sirali = [...gruplar.values()].sort((a, b) => {
+    const aKusur = (IKINCI_EL_ONERI_RE.test(a.metin) || NUMUNE_DISLAMA_RE.test(a.metin)) ? 1 : 0;
+    const bKusur = (IKINCI_EL_ONERI_RE.test(b.metin) || NUMUNE_DISLAMA_RE.test(b.metin)) ? 1 : 0;
+    if (aKusur !== bKusur) return aKusur - bKusur;
+    return (b._siteler.size - a._siteler.size) || (a.fiyat - b.fiyat);
+  });
   for (const g of sirali.slice(0, KATALOG_MAX_KAYIT)) {
     const magazaSayisi = g._siteler.size;
     const birimMetni = birimMetniUret(g.metin, g.fiyat, g.paraBirimi);
     kayitlar.push(hazirlaAday({
       metin: g.metin,
       tur: 'katalog',
-      etiket: magazaSayisi > 1 ? `${magazaSayisi} mağaza` : (g.site || 'Canlı katalog'),
+      etiket: magazaSayisi > 1 ? etiketler.magaza(magazaSayisi) : (g.site || etiketler.katalog),
       url: g.url,
       fiyat: g.fiyat,
       paraBirimi: g.paraBirimi,
@@ -526,13 +598,14 @@ function katalogOneriHavuzu(market) {
       magazaSayisi,
       birimMetni,
       gorsel: g.gorsel,
+      _ikinciEl: IKINCI_EL_ONERI_RE.test(g.metin),
+      _numune: NUMUNE_DISLAMA_RE.test(g.metin),
     }));
   }
 
   // Popüler öneri listesini gerçek katalog dip fiyatıyla zenginleştir (0 ms/sorgu)
   const YAZICI_MIN_FIYAT = { TRY: 7500, USD: 149, EUR: 149, JPY: 20000 };
-  const FILAMENT_MIN_FIYAT = { TRY: 250, USD: 7, EUR: 7, JPY: 1000 };
-  const NUMUNE_DISLAMA_RE = /\b(sample|swatch|numune|mini\s*spool|coil|50\s*g|100\s*g|200\s*g|250\s*g)\b/i;
+  const FILAMENT_MIN_FIYAT = { TRY: 250, USD: 8, EUR: 8, JPY: 1200 };
   const AYIRT_EDICI = ['mini', 'combo', 'pro', 'max', 'ultra', 'plus', '16k', 'xpla', 'eco', 'silk', 'matte', 'hyper', 'rapid', 'hs'];
 
   const hamPopuler = m === 'tr' ? POPULER_URUNLER : (BOLGE_POPULER_URUNLER[m] || POPULER_URUNLER);
@@ -541,12 +614,12 @@ function katalogOneriHavuzu(market) {
       metin: ad,
       tur: 'populer',
       url: null,
-      etiket: m === 'tr' ? 'Popüler' : 'Popular',
+      etiket: etiketler.populer,
       paraBirimi,
     });
     const cekirdek = temizBaslik(ad)
       .split(' ')
-      .filter(w => w.length >= 2 && !['3d', 'yazici', 'printer', 'imprimante', 'filament', '1kg'].includes(w));
+      .filter(w => w.length >= 2 && !['3d', 'yazici', 'printer', 'imprimante', 'プリンター', 'プリンタ', 'filament', 'フィラメント', '1kg'].includes(w));
     const minFiyat = baz.kategori === 'yazici'
       ? (YAZICI_MIN_FIYAT[paraBirimi] || 7500)
       : (baz.kategori === 'filament' ? (FILAMENT_MIN_FIYAT[paraBirimi] || 250) : 1);
@@ -558,6 +631,7 @@ function katalogOneriHavuzu(market) {
       for (let i = 0; i < kayitlar.length; i++) {
         const k = kayitlar[i];
         if (k.kategori === 'parca') continue;
+        if (k._ikinciEl || k._numune) continue;
         if (baz.kategori !== 'genel' && k.kategori !== baz.kategori) continue;
         if (baz.kategori === 'yazici' && !YAZICI_GUCLU_RE.test(k.metin)) continue;
         if (birKgBekliyor && NUMUNE_DISLAMA_RE.test(k.metin)) continue;
@@ -565,7 +639,7 @@ function katalogOneriHavuzu(market) {
 
         let uydu = true;
         for (const t of cekirdek) {
-          const v = kelimeEsAnlamlari(t);
+          const v = kelimeEsAnlamlari(t).map(x => katlaOneri(x).trim()).filter(Boolean);
           if (!v.some(alt => k._katKelimeler.includes(alt))) { uydu = false; break; }
         }
         if (!uydu) continue;
@@ -608,10 +682,10 @@ export function oneriOnbelleginiTemizle() {
   katalogOnbellek.clear();
 }
 
-const YAZICI_RE = /(3d\s*yaz[ıi]c[ıi]|yaz[ıi]c[ıi]|printer|imprimante|bambu\s*lab\s*(a1|a2l|p1|p2s|x1|h2d)|creality\s*(k1|k2|ender|halot|hi)|elegoo\s*(saturn|mars|neptune|centauri)|anycubic\s*(kobra|photon)|prusa\s*mk|artillery|sovol|qidi|flashforge|ender\s*\d)/i;
-const FILAMENT_RE = /(filament|pla\+?|xpla|epla|hpla|petg|tpu|abs|asa|re[çc]ine|resin|r[ée]sine|polyterra|polylite|panchroma|polycarbonate|nylon|karbon\s*fiber)/i;
-const YAZICI_GUCLU_RE = /(3d\s*yaz[ıi]c[ıi]|\byaz[ıi]c[ıi]\b|\bprinter\b|\bimprimante\b)/i;
-const PARCA_ONERI_RE = /\b(nozzle|nozul|hotend|extruder|silicone\s*sock|silikon\s*(?:çorap|corap|kılıf)|cutter|lever|sensor|rear\s*cover|front\s*cover|bottom\s*cover|cover\b|antenna|coupler|heatbed|ptfe|connector|build\s*plate|cool\s*plate|pei\s*(?:plate|tabla|sheet)?|\btabla\b|thermistor|heater|fan\b|belt|kay[ıi][şs]|glue|yap[ıi][şs]t[ıi]r[ıi]c[ıi]|scraper|spatula|screw|vida|gear|di[şs]li|mainboard|anakart|cable|kablo|fep\b|nfep|acf\s*film|wiper|mount|bracket|holder|tutucu|hub\b|buffer|feeder|tube\b|spring|yay\b|wheel|teker|bearing|rulman|stepper|motor\b|upgrade\s*kit|enclosure|camera|kamera|power\s*supply|chassis|glass\s*door|printer\s*frame|\bframe\b|gantry|toolhead|footpad|body\s*kit|frame\s*kit|yedek\s*par[çc]a)\b/i;
+const YAZICI_RE = /(3d\s*yaz[ıi]c[ıi]|yaz[ıi]c[ıi]|printer|imprimante|プリンター|プリンタ|bambu\s*lab\s*(a1|a2l|p1|p2s|x1|h2d)|creality\s*(k1|k2|ender|halot|hi)|elegoo\s*(saturn|mars|neptune|centauri)|anycubic\s*(kobra|photon)|prusa\s*mk|artillery|sovol|qidi|flashforge|ender\s*\d)/i;
+const FILAMENT_RE = /(filament|pla\+?|xpla|epla|hpla|petg|tpu|abs|asa|re[çc]ine|resin|r[ée]sine|フィラメント|レジン|polyterra|polylite|panchroma|polycarbonate|nylon|karbon\s*fiber)/i;
+const YAZICI_GUCLU_RE = /(3d\s*yaz[ıi]c[ıi]|\byaz[ıi]c[ıi]\b|\bprinter\b|\bimprimante\b|プリンター|プリンタ)/i;
+const PARCA_ONERI_RE = /\b(nozzle|nozul|buse|hotend|extruder|silicone\s*sock|silikon\s*(?:çorap|corap|kılıf)|cutter|lever|sensor|rear\s*cover|front\s*cover|bottom\s*cover|cover\b|antenna|coupler|heatbed|ptfe|connector|build\s*plate|cool\s*plate|pei\s*(?:plate|tabla|sheet)?|plateau|\btabla\b|thermistor|heater|fan\b|ventilateur|belt|courroie|kay[ıi][şs]|glue|yap[ıi][şs]t[ıi]r[ıi]c[ıi]|scraper|racleur|spatula|screw|vida|gear|di[şs]li|mainboard|anakart|cable|kablo|fep\b|nfep|acf\s*film|wiper|mount|bracket|holder|tutucu|hub\b|buffer|feeder|tube\b|spring|yay\b|wheel|teker|bearing|rulman|stepper|motor\b|upgrade\s*kit|enclosure|camera|kamera|power\s*supply|chassis|glass\s*door|printer\s*frame|\bframe\b|gantry|toolhead|footpad|body\s*kit|frame\s*kit|yedek\s*par[çc]a|print\s*core|screen\s*protector|protection\s*d['’]?[ée]cran|kit\s*de\s*remplacement|pi[èe]ce\s*d[ée]tach[ée]e)\b|(ノズル|ビルドプレート|エクストルーダー|交換用|用部品|シリーズ用|プリンター用|空気清浄機|プリンタースタンド|保証プラン|保護フィルム|ブラシ|スクレーパー)/i;
 
 /**
  * Ürün adından kategori çıkarır (uydurma değil; yalnızca metin sınıflandırması).
@@ -668,35 +742,55 @@ function temizCikti(kayit) {
  * @param {{limit?:number, bosSorguPopuler?:boolean, market?:string}} [opts]
  */
 export function onerileriGetir(sorgu, opts = {}) {
-  const q = String(sorgu || '').trim().slice(0, 80);
+  const hamQ = String(sorgu || '').trim().slice(0, 80);
   const limit = Math.max(1, Math.min(Number(opts.limit) || 8, 20));
   const hedefMarket = opts.market ? normalizeMarket(opts.market) : 'tr';
+  const etiketler = etiketlerGetir(hedefMarket);
 
   const { populerZengin, kayitlar: katalogKayitlari } = katalogOneriHavuzu(hedefMarket);
 
   // Boş sorgu: popüler listeyi (canlı fiyatlarıyla) döndür
-  if (!q) {
+  if (!hamQ) {
     return opts.bosSorguPopuler === false
       ? []
       : populerZengin.slice(0, limit).map(temizCikti);
   }
 
-  const dinamik = dinamikKayitlar().filter((k) => {
-    if (k.market && k.market !== hedefMarket) return false;
-    if (!k.url) return true;
-    const adpt = detectSite(k.url);
-    return adpt ? adapterMarket(adpt) === hedefMarket : hedefMarket === 'tr';
-  });
+  // Satır içi bütçe desteği: "PETG under $20" / "PLA sous 20€" / "PLA 2500円以下"
+  const butce = butceCikar(hamQ);
+  const q = (butce.maxFiyat != null && butce.temizSorgu.length >= 2) ? butce.temizSorgu : hamQ;
+  const maxFiyat = butce.maxFiyat;
+
+  const dinamik = dinamikKayitlar()
+    .filter((k) => {
+      if (k.market && k.market !== hedefMarket) return false;
+      if (!k.url) return true;
+      const adpt = detectSite(k.url);
+      return adpt ? adapterMarket(adpt) === hedefMarket : hedefMarket === 'tr';
+    })
+    .map((k) => ({
+      ...k,
+      etiket: k.tur === 'gecmis' ? etiketler.gecmis
+        : (k.tur === 'takip' ? etiketler.takip
+        : (k.tur === 'tarama' ? etiketler.tarama : k.etiket)),
+    }));
 
   const duzQ = yazimDuzelt(q);
   const sq = hazirlaSorgu(q);
   const sqDuz = (duzQ && kucult(duzQ) !== kucult(q)) ? hazirlaSorgu(duzQ) : null;
   const sorguParcaMi = parcaMi(q) || PARCA_ONERI_RE.test(q);
+  const ikinciElIstendi = /\b(pre[-\s]?owned|refurbished|used|occasion)\b|(中古)/i.test(q);
+  const numuneIstendi = /\b(sample|coil|50\s*g|100\s*g|200\s*g|250\s*g)\b|(サンプル)/i.test(q);
 
   const puanli = [];
   const gorulen = new Map(); // sadeleştirilmiş metin -> puanlı kayıt
 
   const degerlendir = (aday, sira, yazimHatasi, tabanEk = 0) => {
+    if (maxFiyat != null) {
+      if (aday.fiyat == null || Number(aday.fiyat) > maxFiyat) return;
+      if (!ikinciElIstendi && aday._ikinciEl) return;
+      if (!numuneIstendi && aday._numune) return;
+    }
     let p = puanlaHazir(aday, sq, { yazimHatasi });
     if (sqDuz) {
       const pDuz = Math.min(79, puanlaHazir(aday, sqDuz, { yazimHatasi: false }));
@@ -705,11 +799,13 @@ export function onerileriGetir(sorgu, opts = {}) {
     if (!p) return;
 
     // Popüler katalog başlangıç eşleşmesinde öncelik ("bamb" → Bambu Lab P1S ilk sırada).
-    // Kullanıcı yedek parça aramıyorsa yedek parçalar ana yazıcı/filamentlerin gerisine düşer.
+    // Kullanıcı yedek parça / ikinci el / numune aramıyorsa bunlar geriye düşer.
     let ekPuan = tabanEk;
     if (!sorguParcaMi && aday.kategori === 'parca') {
       ekPuan -= 18;
     }
+    if (!ikinciElIstendi && aday._ikinciEl) ekPuan -= 14;
+    if (!numuneIstendi && aday._numune) ekPuan -= 14;
     if (p >= 60) {
       if (aday.tur === 'takip') ekPuan += 8;
       else if (aday.tur === 'populer') ekPuan += 7;
@@ -753,7 +849,7 @@ export function onerileriGetir(sorgu, opts = {}) {
   for (let i = 0; i < dinamik.length; i++) {
     degerlendir(dinamik[i], sira++, true, 0);
   }
-  // Katalogda önce hızlı (Levenshtein'sız) geçiş — 2200 kayıtta ~0.6 ms
+  // Katalogda önce hızlı (Levenshtein'sız) geçiş — ~2600 kayıtta < 1 ms
   for (let i = 0; i < katalogKayitlari.length; i++) {
     degerlendir(katalogKayitlari[i], sira++, false, 0);
   }
@@ -767,8 +863,9 @@ export function onerileriGetir(sorgu, opts = {}) {
 
   puanli.sort((a, b) =>
     (b._puan - a._puan)
+    || (maxFiyat != null ? ((a.fiyat || Infinity) - (b.fiyat || Infinity)) : 0)
     || (a._sira - b._sira)
-    || a.metin.localeCompare(b.metin, 'tr')
+    || a.metin.localeCompare(b.metin, hedefMarket === 'jp' ? 'ja' : (hedefMarket === 'fr' ? 'fr' : 'tr'))
   );
   return puanli.slice(0, limit).map(({ _puan, _sira, ...k }) => k);
 }

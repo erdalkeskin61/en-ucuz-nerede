@@ -36,7 +36,7 @@
  * yorulmaz. Senkron 6 saatte bir arka planda çalışır (env ile değiştirilir).
  */
 import { dbBaglantisi } from './store.js';
-import { adapterById, marketSiteIds, normalizeMarket, PAZARLAR } from './sites/index.js';
+import { adapterById, marketSiteIds, taramaMarketSiteIds, normalizeMarket, PAZARLAR } from './sites/index.js';
 import { globalKatalogHedefleri } from './sites/global.js';
 import { httpIste } from './impitIstemci.js';
 import { titleSimilarity, toLowerTr, gercekMarkaBul } from './util.js';
@@ -134,16 +134,31 @@ export function katalogHedefleri() {
 
 const uyu = (ms) => new Promise(r => setTimeout(r, ms));
 
-/** Türkçe-duyarlı sadeleştirme: arama indeksi için tek biçim. */
+/** Japonca tam genişlik (full-width) ASCII karakterleri standart ASCII'ye indirger. */
+export function tamGenislikFold(metin) {
+  return String(metin || '')
+    .replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+    .replace(/\u3000/g, ' ');
+}
+
+/** Çok dilli (TR/EN/FR/EU/JA) arama normalizasyonu: indeks ve sorgu için tek biçim. */
 export function temizBaslik(metin) {
-  return toLowerTr(String(metin || ''))
+  return toLowerTr(tamGenislikFold(metin))
+    // Türkçe + Avrupa / Fransızca aksan düzleştirme (résine→resine, écran→ecran, tête→tete, cœur→coeur)
     .replace(/[ıİ]/g, 'i')
     .replace(/[şŞ]/g, 's').replace(/[ğĞ]/g, 'g')
-    .replace(/[üÜ]/g, 'u').replace(/[öÖ]/g, 'o').replace(/[çÇ]/g, 'c')
+    .replace(/[üÜùû]/g, 'u').replace(/[öÖô]/g, 'o').replace(/[çÇ]/g, 'c')
+    .replace(/[éèêë]/g, 'e').replace(/[àâä]/g, 'a').replace(/[îï]/g, 'i')
+    .replace(/[ÿ]/g, 'y').replace(/œ/g, 'oe').replace(/æ/g, 'ae')
+    .replace(/ñ/g, 'n').replace(/ß/g, 'ss')
+    // Avrupa ondalık virgülü ölçülerde noktaya çevrilir: "1,75 mm" → "1.75 mm", "0,5kg" → "0.5kg"
+    .replace(/(\d),(\d)/g, '$1.$2')
     // "PLA+" ↔ "PLA Plus" aynı üründür (mağazalar iki yazımı karışık kullanıyor).
-    // `+` doğrudan tutulursa "eSun PLA+" sorgusu "eSun PLA Plus" kaydını bulamıyordu.
     .replace(/\+/g, ' plus ')
-    // `.` ölçü kimliğidir: "1.75mm" tek kelime kalmalı; Japonca/Fransızca Unicode harfler korunur.
+    // Latin/rakam ↔ Japonca CJK sınırlarına boşluk ekle ("PLAフィラメント" → "pla フィラメント")
+    .replace(/([a-z0-9])([\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}])/gu, '$1 $2')
+    .replace(/([\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}])([a-z0-9])/gu, '$1 $2')
+    // `.` ölçü kimliğidir: "1.75mm" tek kelime kalmalı; Japonca/Unicode harfler korunur.
     .replace(/[^\p{L}\p{N}.]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -491,49 +506,68 @@ export function katalogEskileriTemizle(gun = ESKIME_GUN) {
 const ARAMA_STOPWORD = new Set([
   've', 'ile', 'icin', 'için', 'bir', 'the', 'and', 'for', 'adet', 'set',
   'yeni', 'orijinal', 'original', 'fiyat', 'ucuz', 'en', 'cok', 'çok',
+  // EN / FR / JA bağlaç ve edatları
+  'of', 'in', 'with', 'to', 'by', 'from', 'on', 'at', 'under', 'below', 'less', 'than', 'max', 'up',
+  'de', 'du', 'des', 'la', 'le', 'les', 'au', 'aux', 'pour', 'avec', 'dans', 'par', 'sous', 'moins',
+  '以下', '以内', '未満', 'まで', '用',
 ]);
 
 /**
- * TR ↔ EN ve 3D baskı eş anlamlı kelime grupları (temizBaslik biçiminde).
- * Örnek: "eSun PLA+ Siyah" araması "eSUN PLA Plus Black 1kg" kaydını da bulur.
+ * TR ↔ EN ↔ FR ↔ JA 3D baskı eş anlamlı kelime grupları.
+ * Not: Fransızca aksanlı biçimler (`résine`, `écran`, `séchoir`) de gruba eklenir;
+ * böylece eski SQLite satırlarında aksanlı kalan `temizBaslik` kayıtları da SQL'de yakalanır.
  */
 const ESANLAM_GRUPLARI = [
-  ['siyah', 'black', 'noir'],
-  ['beyaz', 'white', 'blanc'],
-  ['gri', 'gray', 'grey', 'gris'],
-  ['kirmizi', 'red', 'rouge'],
-  ['mavi', 'blue', 'bleu'],
-  ['yesil', 'green', 'vert'],
-  ['sari', 'yellow', 'jaune'],
-  ['turuncu', 'orange'],
-  ['mor', 'purple', 'violet'],
-  ['pembe', 'pink', 'rose'],
-  ['kahverengi', 'brown', 'marron'],
-  ['altin', 'gold'],
-  ['gumus', 'silver', 'argent'],
-  ['seffaf', 'transparent', 'translucent', 'clear', 'natural'],
-  ['recine', 'resin', 'resine'],
-  ['yazici', 'printer', 'imprimante'],
-  ['mat', 'matte'],
-  ['ipek', 'silk'],
-  ['karbon', 'carbon'],
-  ['kurutucu', 'dryer', 'kurutma'],
-  ['nozul', 'nozzle'],
-  ['tabla', 'plate', 'bed'],
-  ['tarayici', 'scanner'],
-  ['esnek', 'flexible'],
-  ['hizli', 'speed', 'rapid', 'fast'],
+  ['siyah', 'black', 'noir', 'noire', 'ブラック', '黒', '黒色'],
+  ['beyaz', 'white', 'blanc', 'blanche', 'ホワイト', '白', '白色'],
+  ['gri', 'gray', 'grey', 'gris', 'grise', 'グレー', 'グレイ', '灰色'],
+  ['kirmizi', 'red', 'rouge', 'レッド', '赤', '赤色'],
+  ['mavi', 'blue', 'bleu', 'bleue', 'ブルー', '青', '青色'],
+  ['yesil', 'green', 'vert', 'verte', 'グリーン', '緑', '緑色'],
+  ['sari', 'yellow', 'jaune', 'イエロー', '黄', '黄色'],
+  ['turuncu', 'orange', 'オレンジ'],
+  ['mor', 'purple', 'violet', 'violette', 'パープル', '紫', '紫色'],
+  ['pembe', 'pink', 'rose', 'ピンク'],
+  ['kahverengi', 'brown', 'marron', 'brun', 'ブラウン', '茶色'],
+  ['altin', 'gold', 'dore', 'doré', 'ゴールド'],
+  ['gumus', 'silver', 'argent', 'シルバー'],
+  ['seffaf', 'transparent', 'translucent', 'translucide', 'clear', 'natural', 'naturel', 'クリア', '透明'],
+  ['filament', 'フィラメント', 'bobine'],
+  ['recine', 'resin', 'resine', 'résine', 'レジン'],
+  ['yazici', 'printer', 'imprimante', 'プリンター', 'プリンタ'],
+  ['mat', 'matte', 'マット'],
+  ['ipek', 'silk', 'soie', 'シルク'],
+  ['karbon', 'carbon', 'carbone', 'カーボン'],
+  ['kurutucu', 'dryer', 'kurutma', 'sechoir', 'séchoir', '乾燥機'],
+  ['nozul', 'nozzle', 'buse', 'ノズル'],
+  ['tabla', 'plate', 'bed', 'plateau', 'ビルドプレート'],
+  ['tarayici', 'scanner', 'スキャナー'],
+  ['esnek', 'flexible', 'souple', 'フレキシブル'],
+  ['hizli', 'speed', 'rapid', 'fast', 'rapide', '高速'],
+  ['ahsap', 'wood', 'bois', 'ウッド'],
+  ['mermer', 'marble', 'marbre', 'マーブル'],
+  ['simli', 'glitter', 'sparkle', 'paillete', 'pailleté', 'グリッター'],
+  ['lavable', 'washable', '水洗い'],
+  ['ekran', 'screen', 'ecran', 'écran', 'ディスプレイ'],
   ['1kg', '1 kg', '1000g', '1000gr', '1000 g'],
-  ['500g', '500gr', '500 g', '0.5kg'],
+  ['500g', '500gr', '500 g', '0.5kg', '0.5 kg'],
   ['250g', '250gr', '250 g'],
+  // Japonca katakana marka ↔ Latin marka
+  ['bambu', 'バンブー'],
+  ['elegoo', 'エレグー'],
+  ['creality', 'クリアリティ'],
+  ['anycubic', 'エニーキュービック'],
+  ['polymaker', 'ポリメーカー'],
+  ['flashforge', 'フラッシュフォージ'],
 ];
 
 const ESANLAM_HARITASI = new Map();
 for (const grup of ESANLAM_GRUPLARI) {
   for (const k of grup) {
-    const mevcut = ESANLAM_HARITASI.get(k) || new Set([k]);
+    const anahtar = temizBaslik(k) || k;
+    const mevcut = ESANLAM_HARITASI.get(anahtar) || new Set([anahtar]);
     for (const d of grup) mevcut.add(d);
-    ESANLAM_HARITASI.set(k, mevcut);
+    ESANLAM_HARITASI.set(anahtar, mevcut);
   }
 }
 
@@ -546,11 +580,11 @@ export function kelimeEsAnlamlari(kelime) {
   return [k, ...[...kume].filter(x => x !== k)];
 }
 
-/** Sorguyu anlamlı kelimelere ayırır (Türkçe sadeleştirilmiş). */
+/** Sorguyu anlamlı kelimelere ayırır (TR/EN/FR/JA sadeleştirilmiş). */
 export function sorguKelimeleri(sorgu) {
   return temizBaslik(sorgu)
     .split(' ')
-    .filter(w => w.length >= 2 && !ARAMA_STOPWORD.has(w))
+    .filter(w => (w.length >= 2 || /^[\p{Script=Han}]$/u.test(w)) && !ARAMA_STOPWORD.has(w))
     // Saf sayılar bütçe ya da adet olabilir ("1200", "3") → ürün kelimesi değil.
     // Ölçüler ("1.75", "1kg") korunur: bunlar ürün kimliğinin parçasıdır.
     .filter(w => !/^\d+$/.test(w))
@@ -561,7 +595,7 @@ export function sorguKelimeleri(sorgu) {
  * Katalog indeksinde arama — AĞ İSTEĞİ YOK.
  *
  * @param {string} sorgu
- * @param {{ttlMs?:number, limit?:number, siteId?:string, tumKayitlar?:boolean}} [opts]
+ * @param {{ttlMs?:number, limit?:number, siteId?:string, tumKayitlar?:boolean, sadecePazar?:boolean}} [opts]
  *   `ttlMs: 0` → tazelik filtresi kapalı (teşhis/panel için tüm kayıtlar).
  * @returns {Array<object>} en iyi eşleşmeler (fiyatı olanlar önce)
  */
@@ -575,7 +609,10 @@ export function katalogUrunleriAra(sorgu, opts = {}) {
   try {
     const db = dbBaglantisi();
     const etkinMarket = opts.market ? normalizeMarket(opts.market) : null;
-    const pazarFiltresi = (!opts.siteId && etkinMarket) ? marketSiteIds(etkinMarket) : null;
+    // FR ve EU aynı EUR pazarını paylaşır: sadecePazar:true verilmedikçe 38+ EUR mağazası birlikte taranır.
+    const pazarFiltresi = (!opts.siteId && etkinMarket)
+      ? (opts.sadecePazar === true ? marketSiteIds(etkinMarket) : taramaMarketSiteIds(etkinMarket))
+      : null;
     const beklenenPara = (!opts.siteId && etkinMarket) ? PAZARLAR[etkinMarket]?.currency : null;
     const kelimeGruplari = kelimeler.map(w => ({
       asil: w,
@@ -589,15 +626,22 @@ export function katalogUrunleriAra(sorgu, opts = {}) {
     for (const { varyantlar } of kelimeGruplari) {
       if (opts.kelimeSiniri === true) {
         // Tam kelime / varyant sınırı: "pla" araması "build plate", "replacement", "labs" ile dolmasın.
+        // CJK / aksanlı (non-ASCII) terimlerde mevcut DB satırlarında boşluksuz yazım ("3dプリンター")
+        // bulunabileceği için SQL ön-elemesinde `%v%` kullanılır; kesin doğrulama JS katmanında yapılır.
         const altKosullar = [];
         for (const v of varyantlar) {
-          altKosullar.push(`(
-            (' ' || ${tamAramaAlani} || ' ') LIKE ?
-            OR (' ' || ${tamAramaAlani} || ' ') LIKE ?
-            OR (' ' || ${tamAramaAlani} || ' ') LIKE ?
-            OR (' ' || ${tamAramaAlani} || ' ') LIKE ?
-          )`);
-          parametreler.push(`% ${v} %`, `% ${v}+%`, `% ${v}-%`, `% ${v}/%`);
+          if (/[^\x00-\x7F]/.test(v)) {
+            altKosullar.push(`${tamAramaAlani} LIKE ?`);
+            parametreler.push(`%${v}%`);
+          } else {
+            altKosullar.push(`(
+              (' ' || ${tamAramaAlani} || ' ') LIKE ?
+              OR (' ' || ${tamAramaAlani} || ' ') LIKE ?
+              OR (' ' || ${tamAramaAlani} || ' ') LIKE ?
+              OR (' ' || ${tamAramaAlani} || ' ') LIKE ?
+            )`);
+            parametreler.push(`% ${v} %`, `% ${v}+%`, `% ${v}-%`, `% ${v}/%`);
+          }
         }
         kosullar.push(`(${altKosullar.join(' OR ')})`);
       } else if (varyantlar.length === 1) {
@@ -671,14 +715,15 @@ export function katalogUrunleriAra(sorgu, opts = {}) {
       : satirlar;
     const simdi = Date.now();
     const puanli = pazarSatirlari.map((s) => {
-      const ad = `${String(s.temizBaslik || '')} ${temizBaslik(s.marka || '')}`.trim();
+      // Ham başlığı canlı temizBaslik()'ten de geçir: eski DB satırlarındaki aksan/CJK yapışmaları anında çözülsün.
+      const ad = `${temizBaslik(s.baslik || '')} ${temizBaslik(s.marka || '')} ${String(s.temizBaslik || '')}`.trim();
       let eslesen = 0;
       let tamEslesen = 0;
       for (const { asil, varyantlar } of kelimeGruplari) {
         if (ad.includes(asil)) {
           eslesen++;
           tamEslesen++;
-        } else if (varyantlar.some(v => ad.includes(v))) {
+        } else if (varyantlar.some(v => ad.includes(temizBaslik(v) || v))) {
           eslesen++;
         }
       }
@@ -697,6 +742,144 @@ export function katalogUrunleriAra(sorgu, opts = {}) {
     puanli.sort((a, b) => (b.skor - a.skor)
       || ((a.fiyat == null ? 1 : 0) - (b.fiyat == null ? 1 : 0))
       || ((a.fiyat || Infinity) - (b.fiyat || Infinity)));
+    return puanli.slice(0, limit);
+  } catch {
+    return [];
+  }
+}
+
+const AKILLI_GENEL_KELIMELER = new Set([
+  '3d', 'filament', 'printer', 'imprimante', 'yazici', '1kg', '1.75', '1.75mm',
+  '2.85mm', 'spool', 'bobine', 'pack', 'kit', 'pro', 'plus', 'series',
+  'フィラメント', 'プリンター', 'プリンタ',
+]);
+
+/**
+ * 🎯 Ağırlıklı Akıllı Katalog Arama (BM25 / IDF benzeri token ağırlıklandırma) — 2026-12-11
+ *
+ * Tekil SKU araması 0 sonuç verdiğinde (ör. "Bambu Lab P1S AMS Combo",
+ * "Polymaker PolyLite PLA Pro", "Creality K1 Max EU", "Elegoo Saturn 4 Ultra 16K"),
+ * katı AND araması yerine ayırt edici model/marka tokenlarına yüksek ağırlık
+ * vererek pazardaki en alakalı stoklu ürünleri bulur.
+ */
+export function katalogAkilliArama(sorgu, opts = {}) {
+  const kelimeler = sorguKelimeleri(sorgu);
+  if (!kelimeler.length) return [];
+  const etkinMarket = normalizeMarket(opts.market || 'us');
+  const limit = Math.max(1, Math.min(200, Number(opts.limit) || 40));
+  const ttl = Number.isFinite(opts.ttlMs) ? opts.ttlMs : (14 * 86400000);
+  const esik = ttl > 0 ? Date.now() - ttl : 0;
+
+  try {
+    const db = dbBaglantisi();
+    const pazarFiltresi = opts.sadecePazar === true
+      ? marketSiteIds(etkinMarket)
+      : taramaMarketSiteIds(etkinMarket);
+    if (!pazarFiltresi.size) return [];
+    const beklenenPara = PAZARLAR[etkinMarket]?.currency || null;
+
+    // Her token için özgüllük ağırlığı (model kodları ve özel marka/seri adları daha ağır)
+    const gruplar = kelimeler.map((w) => {
+      const varyantlar = kelimeEsAnlamlari(w);
+      let agirlik = 1.6;
+      if (AKILLI_GENEL_KELIMELER.has(w)) agirlik = 0.7;
+      else if (/[a-z]\d|\d[a-z]/i.test(w)) agirlik = 2.8; // p1s, k1c, a1, k2, mk4s, 16k, 95a
+      else if (w.length >= 6) agirlik = 2.2;
+      else if (w.length >= 4) agirlik = 1.8;
+      return { asil: w, varyantlar, agirlik };
+    });
+    const toplamAgirlik = gruplar.reduce((t, g) => t + g.agirlik, 0) || 1;
+    const cekirdekGruplar = [...gruplar].sort((a, b) => b.agirlik - a.agirlik).slice(0, 4);
+
+    // SQL ön-elemesi: en ayırt edici 4 token (ve eş anlamlıları) üzerinden OR taraması
+    const tamAramaAlani = "(temizBaslik || ' ' || lower(COALESCE(marka, '')))";
+    const orKosullar = [];
+    const orParams = [];
+    for (const g of cekirdekGruplar) {
+      for (const v of g.varyantlar.slice(0, 4)) {
+        orKosullar.push(`${tamAramaAlani} LIKE ?`);
+        orParams.push(`%${v}%`);
+      }
+    }
+    if (!orKosullar.length) return [];
+
+    const siteListesi = [...pazarFiltresi];
+    const ph = siteListesi.map(() => '?').join(',');
+    let sql = `
+      SELECT siteId, urunUrl, baslik, temizBaslik, marka, fiyat, stokta,
+             gorselUrl, paraBirimi, kaynakTur, guncellemeTs
+      FROM katalog_urunleri
+      WHERE guncellemeTs >= ?
+        AND siteId IN (${ph})
+        AND fiyat IS NOT NULL AND fiyat > 0
+    `;
+    const args = [esik, ...siteListesi];
+    if (beklenenPara) {
+      sql += ' AND (paraBirimi IS NULL OR paraBirimi = ?)';
+      args.push(beklenenPara);
+    }
+    if (opts.stokta !== false) {
+      sql += ' AND (stokta IS NULL OR stokta != 0)';
+    }
+    sql += ` AND (${orKosullar.join(' OR ')}) ORDER BY CASE WHEN stokta = 1 THEN 0 ELSE 1 END, fiyat ASC LIMIT 1800`;
+    args.push(...orParams);
+
+    const satirlar = db.prepare(sql).all(...args);
+    if (!satirlar.length) return [];
+
+    const tamSorguTemiz = temizBaslik(sorgu);
+    const minKapsam = Number.isFinite(opts.minKapsam) ? opts.minKapsam : (gruplar.length <= 2 ? 0.65 : 0.55);
+    const simdi = Date.now();
+    const puanli = [];
+
+    for (const s of satirlar) {
+      const normAd = `${temizBaslik(s.baslik || '')} ${temizBaslik(s.marka || '')}`.trim();
+      const tokenSet = new Set(normAd.split(' ').filter(Boolean));
+      let kazanilanAgirlik = 0;
+      let tamTokenSayisi = 0;
+      let ozelEslesen = 0;
+
+      for (const g of gruplar) {
+        if (tokenSet.has(g.asil)) {
+          kazanilanAgirlik += g.agirlik;
+          tamTokenSayisi++;
+          if (g.agirlik >= 1.8) ozelEslesen++;
+        } else if (g.varyantlar.some(v => {
+          const tv = temizBaslik(v) || v;
+          return tokenSet.has(tv) || (tv.length >= 3 && normAd.includes(tv));
+        })) {
+          kazanilanAgirlik += g.agirlik * 0.92;
+          if (g.agirlik >= 1.8) ozelEslesen++;
+        } else if (g.asil.length >= 4 && [...tokenSet].some(t => t.startsWith(g.asil))) {
+          kazanilanAgirlik += g.agirlik * 0.72;
+          if (g.agirlik >= 1.8) ozelEslesen++;
+        }
+      }
+
+      const agirlikliKapsam = kazanilanAgirlik / toplamAgirlik;
+      if (agirlikliKapsam < minKapsam) continue;
+      // Ayırt edici (yüksek ağırlıklı) tokenlar varsa en az biri eşleşmeli (gürültüyü önler)
+      const ozelVar = gruplar.some(g => g.agirlik >= 1.8);
+      if (ozelVar && ozelEslesen === 0) continue;
+
+      const ifadeBonusu = tamSorguTemiz.length >= 4 && normAd.includes(tamSorguTemiz) ? 0.25 : 0;
+      const tamOranBonusu = (tamTokenSayisi / gruplar.length) * 0.15;
+      const stokBonusu = s.stokta === 1 ? 0.06 : 0;
+      const alakaSkoru = agirlikliKapsam + ifadeBonusu + tamOranBonusu + stokBonusu;
+
+      puanli.push({
+        ...s,
+        skor: alakaSkoru,
+        kapsam: agirlikliKapsam,
+        yasMs: simdi - Number(s.guncellemeTs || 0),
+      });
+    }
+
+    puanli.sort((a, b) =>
+      (b.skor - a.skor)
+      || ((a.stokta === 0 ? 1 : 0) - (b.stokta === 0 ? 1 : 0))
+      || ((a.fiyat || Infinity) - (b.fiyat || Infinity))
+    );
     return puanli.slice(0, limit);
   } catch {
     return [];

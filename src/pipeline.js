@@ -32,9 +32,13 @@ import {
 import { stokSirala, stokOzet, karsilastirmaFiyati } from './stokSirala.js';
 import { HIZLI_SITELER } from './basketOptimizer.js';
 import { kuyrukDurumu } from './scraper.js';
-import { katalogSiteAdayi, katalogUrunleriAra } from './katalogSync.js';
+import { katalogSiteAdayi, katalogUrunleriAra, katalogAkilliArama, temizBaslik } from './katalogSync.js';
 import { kargoCikar } from './kargo.js';
-import { sorguKademeleriUret, genelKategoriSorgusuMu, genisUrunAramasiMi, genelAdayUygunMu, yazimDuzelt, KIRILGAN_KAYNAK_SITELER } from './urunArama.js';
+import {
+  sorguKademeleriUret, genelKategoriSorgusuMu, genisUrunAramasiMi,
+  genelAdayUygunMu, aksesuarAdayMi, yaziciSorgusuMu, yazimDuzelt, butceCikar,
+  KIRILGAN_KAYNAK_SITELER,
+} from './urunArama.js';
 
 /** Kaynak üründen arama sorguları üretir: önce model kodu, yoksa marka + başlık anahtar kelimeleri. */
 // Renk ton belirteçleri: tek başına renk DEĞİL ama renk ifadesinin parçasıdır
@@ -795,6 +799,7 @@ async function sonucuTamamla({
   iptalMi = () => false,
   sorguMetni = '',
   genelBaslik = null,
+  butce = null,
 }) {
   if (!genelBaslik) {
     asiriDusukFiyatlariAyikla(siteResults, sourceResult, onProgress);
@@ -824,7 +829,7 @@ async function sonucuTamamla({
       onProgress(secilenKaynak.site, {
         ...secilenKaynak,
         matchBasis: 'kaynak',
-        product: { ...secilenKaynak.product, title: genelBaslik },
+        product: { ...secilenKaynak.product, title: genelBaslik, brand: null, modelCode: null, barcode: null },
       });
       onProgress(secilenKaynak.site, secilenKaynak);
     } else {
@@ -906,6 +911,7 @@ async function sonucuTamamla({
       resim: etkinSrcProduct.image,
       aramaSorgulari: queries,
       ...(genelBaslik ? { genelKategori: true } : {}),
+      ...(Number.isFinite(butce) && butce > 0 ? { butce } : {}),
     },
     sonuclar: siraliResults.map(r => ({
       site: r.site,
@@ -976,6 +982,7 @@ async function sonucuTamamla({
     ozet: {
       market: etkinMarket,
       currency: etkinCurrency,
+      ...(Number.isFinite(butce) && butce > 0 ? { butce } : {}),
       toplamSureMs: Date.now() - startedAt,
       harcananIstek: totalRequests,
       bulunanSiteSayisi: stok.bulunanSiteSayisi,
@@ -1272,23 +1279,138 @@ function genelKategoriBasligiFormatla(sorgu) {
   }).join(' ');
 }
 
-function genelUrunOncelikSkoru(product, istenenRenk) {
-  const stokCeza = product.inStock === false ? 1e9 : 0;
-  const gram = birimFiyat(product)?.gram ?? null;
-  const standartGram = gram == null || (gram >= 400 && gram <= 2500);
-  const gramCeza = standartGram ? 0 : 1e6;
-  const renkCeza = (istenenRenk && product.color && !sameColor(istenenRenk, product.color)) ? 5e5 : 0;
-  const toplam = Number(product.pricing?.toplam ?? product.sellingPrice ?? Infinity);
-  return stokCeza + gramCeza + renkCeza + (Number.isFinite(toplam) ? toplam : 1e5);
+const IKINCI_EL_RE = /\b(pre[-\s]?owned|refurbished|renewed|open[-\s]?box|second[-\s]?hand|used\b|reconditionn[ée]|d['’]?occasion|occasion\b|b[-\s]?ware|clearance\s*return|damaged)\b|(中古|訳あり|アウトレット|整備済)/i;
+const ORNEK_MINI_RE = /\b(sample|coil\b|swatch|mini\s*spool|trial\s*pack|numune|[ée]chantillon|echantillon|50\s*g\b|100\s*g\b|150\s*g\b|200\s*g\b|250\s*g\b|300\s*g\b)\b|(サンプル|お試し|50g|100g|200g|250g)/i;
+const REFILL_RE = /\b(refill|spoolless|sans\s*bobine|rechargement)\b|(リフィル|スプールなし)/i;
+const TOPLU_PAKET_RE = /\b(?:pack\s*(?:de\s*)?(?:[3-9]|1\d)\b|(?:[3-9]|1\d)\s*(?:x\s*1\s*kg|kg|spools?|rolls?|pack|bobines?)|mega\s*pack|bulk\s*pack|bundle\s*(?:of\s*)?(?:[3-9]|1\d))\b|(5kg|10kg|セット)/i;
+const FILAMENT_NUMUNE_TABAN = Object.freeze({ TRY: 220, USD: 7.5, EUR: 7.5, JPY: 1000 });
+const YAZICI_MIN_TABAN = Object.freeze({ TRY: 4000, USD: 85, EUR: 85, JPY: 12000 });
+
+/**
+ * Pazara duyarlı bölge-dışı etiket ve voltaj filtresi (US / EU / FR / JP / TR).
+ * Örnek: `[EU Only]` US'te elenir ama FR/EU'da kabul edilir; `[US Only]` FR/EU/JP'de elenir;
+ * `[Japan Only]` JP'de kabul edilir ama US/EU'da elenir.
+ */
+export function bolgeDisiEtiketMi(baslik, market = 'tr') {
+  const s = String(baslik || '');
+  if (!s) return false;
+  const m = normalizeMarket(market);
+
+  const disBolgeHarita = {
+    us: 'australia|au|canada|ca|uk|europe|eu|japan|jp|china|cn',
+    eu: 'us|usa|america|australia|au|canada|ca|uk|japan|jp|china|cn',
+    fr: 'us|usa|america|australia|au|canada|ca|uk|japan|jp|china|cn',
+    jp: 'us|usa|america|australia|au|canada|ca|uk|europe|eu|china|cn',
+    tr: 'us|usa|america|australia|au|canada|ca|uk|europe|eu|japan|jp|china|cn',
+  };
+  const dis = disBolgeHarita[m] || disBolgeHarita.tr;
+  const onlyRe = new RegExp(
+    `(?:\\[|\\()\\s*(?:${dis})(?:\\s+only)?\\s*(?:\\]|\\))|\\b(?:${dis})\\s+only\\b`,
+    'i',
+  );
+  if (onlyRe.test(s)) return true;
+
+  // Voltaj uyumsuzluğu (yalnızca tek voltaj belirtilmişse; dual-voltage "100-240V" / "110V/220V" serbest)
+  const dualVolt = /\b(?:100|110)\s*[-/~]\s*(?:220|230|240)\s*v\b/i.test(s);
+  if (!dualVolt) {
+    if (m === 'us' && /\b2[234]0\s*v\b/i.test(s) && !/\b1[012]0\s*v\b/i.test(s)) return true;
+    if (m === 'jp' && /\b2[234]0\s*v\b/i.test(s) && !/\b1[01]0\s*v\b/i.test(s)) return true;
+    if ((m === 'eu' || m === 'fr') && /\b1[012]0\s*v\b/i.test(s) && !/\b2[234]0\s*v\b/i.test(s)) return true;
+  }
+  return false;
 }
 
 /**
- * Genel malzeme/kategori aramalarını ("PETG", "PLA", "TPU", "Black PETG")
+ * Çok faktörlü global değer + alaka öncelik puanı (düşük skor = daha iyi teklif).
+ *
+ * Sıralama katmanları:
+ *   1) Stok durumu (stokta olanlar daima önce)
+ *   2) Ürün durumu (sıfır ürünler Pre-owned / Refurbished / Open-Box / 中古 önünde)
+ *   3) Tam makara / standart gramaj (50g-250g sample/coil ve istenmeyen 5-10kg bulk cezalı)
+ *   4) Renk uyumu (istenen renkle eşleşmeyen cezalı, eşleşen küçük bonuslu)
+ *   5) Gerçek teslim birim değeri (filament/reçinede teslim $/kg · €/kg · ¥/kg; yazıcıda teslim toplam)
+ *   6) Sorgu marka/seri tam kelime alakası (eşit fiyatta tam eşleşen ürün öne çıkar)
+ */
+export function genelUrunOncelikSkoru(product, istenenRenk, sorgu = '', market = 'tr') {
+  const baslik = `${product?.brand || ''} ${product?.title || ''}`.trim();
+  const sorguStr = String(sorgu || '');
+  const m = normalizeMarket(market);
+  const para = String(product?.currency || PAZARLAR[m]?.currency || 'TRY').toUpperCase();
+  const yaziciMi = yaziciSorgusuMu(sorguStr);
+
+  const stokCeza = product?.inStock === false ? 1e9 : 0;
+
+  // İkinci el / yenilenmiş ürünler kullanıcı açıkça istemedikçe sıfır ürünlerin gerisine düşer
+  const ikinciElIstendi = IKINCI_EL_RE.test(sorguStr);
+  const durumCeza = (!ikinciElIstendi && IKINCI_EL_RE.test(baslik)) ? 5e7 : 0;
+
+  const birim = birimFiyat(product);
+  const gram = birim?.gram ?? null;
+  const ml = birim?.ml ?? null;
+  const toplam = Number(product?.pricing?.toplam ?? product?.sellingPrice ?? Infinity);
+  const tabanUrunFiyati = Number(product?.sellingPrice ?? toplam);
+
+  let boyutCeza = 0;
+  if (yaziciMi) {
+    const minYazici = YAZICI_MIN_TABAN[para] || 85;
+    if (Number.isFinite(tabanUrunFiyati) && tabanUrunFiyati < minYazici) boyutCeza += 2e7;
+  } else {
+    const ornekIstendi = ORNEK_MINI_RE.test(sorguStr);
+    const topluIstendi = TOPLU_PAKET_RE.test(sorguStr);
+    const refillIstendi = REFILL_RE.test(sorguStr);
+    const minFil = FILAMENT_NUMUNE_TABAN[para] || 7.5;
+    const kucukGram = (gram != null && gram < 400) || (ml != null && ml < 350);
+    const numune = !ornekIstendi && (ORNEK_MINI_RE.test(baslik) || kucukGram || (Number.isFinite(tabanUrunFiyati) && tabanUrunFiyati < minFil));
+    const toplu = !topluIstendi && ((gram != null && gram > 2500) || (ml != null && ml > 2500) || TOPLU_PAKET_RE.test(baslik));
+    const refill = !refillIstendi && REFILL_RE.test(baslik);
+    if (numune) boyutCeza += 8e6;
+    else if (toplu) boyutCeza += 2e6;
+    else if (refill) boyutCeza += 5e5;
+  }
+
+  let renkCeza = 0;
+  if (istenenRenk && product?.color) {
+    if (!sameColor(istenenRenk, product.color)) renkCeza = 1e6;
+    else renkCeza = -5; // tam renk eşleşmesine hafif öncelik
+  }
+
+  // Değer metriği: filament/reçinede standart boyutta teslim birim fiyat ($/kg, €/kg, ¥/kg)
+  // böylece $12/500g ($24/kg) makara, $14.99/1kg ($14.99/kg) makarayı geçemez.
+  let degerFiyati = Number.isFinite(toplam) ? toplam : 1e5;
+  if (!yaziciMi && boyutCeza === 0) {
+    const birimDeger = birim?.tlKg || birim?.tlL || null;
+    if (Number.isFinite(birimDeger) && birimDeger > 0) {
+      degerFiyati = birimDeger;
+    }
+  }
+
+  // Sorgu marka/seri alaka ince ayarı (fiyatı bozmadan yakın tekliflerde doğru ürünü seçer)
+  let alakaAyar = 0;
+  if (sorguStr) {
+    const qTok = temizBaslik(sorguStr).split(' ').filter(w => w.length >= 2);
+    const bSet = new Set(temizBaslik(baslik).split(' ').filter(Boolean));
+    if (qTok.length) {
+      let eslesen = 0;
+      for (const t of qTok) if (bSet.has(t)) eslesen++;
+      const eksikOran = 1 - (eslesen / qTok.length);
+      alakaAyar = eksikOran * Math.min(degerFiyati * 0.12, 50);
+    }
+  }
+
+  return stokCeza + durumCeza + boyutCeza + renkCeza + degerFiyati + alakaAyar;
+}
+
+/**
+ * Genel malzeme/kategori ve marka+malzeme aramalarını ("PETG", "PLA", "TPU",
+ * "Black PETG", "PETG under $20", "PLA sous 20€", "PLA フィラメント 2500円以下")
  * tek bir ürün URL'sine kilitlemeden pazardaki tüm mağazalar üzerinden karşılaştırır.
  *
- * 1. Yerel katalog indeksinden (SQL market filtreli) pazardaki tüm eşleşen mağazaları
- *    anında getirir, her mağaza için en uygun + en ucuz stoklu teklifi seçer.
- * 2. Katalogda bulunmayan açık bölge mağazalarını kısa zaman aşımıyla paralel tarar.
+ * 1. Satır içi bütçeyi (`butceCikar`) ayırır ve pazardaki tüm eşleşen mağazaları
+ *    yerel katalog indeksinden (FR+EU birleşik dahil) anında getirir.
+ * 2. Çok faktörlü puanlamayla (stok + sıfır/ikinci el + 1kg birim değer + alaka)
+ *    her mağaza için en değerli stoklu teklifi seçer; 50g numuneleri / ikinci elleri
+ *    gerçek 1kg sıfır ürünlerin önüne geçirtmez.
+ * 3. Katalogda bulunmayan açık bölge mağazalarını kısa zaman aşımıyla paralel tarar.
  */
 export async function runBroadCategoryComparison(sorgu, opts = {}) {
   const startedAt = Date.now();
@@ -1296,7 +1418,11 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
   const signal = opts.signal || null;
   const iptalMi = () => !!(signal && signal.aborted);
 
-  const sorguTemiz = yazimDuzelt(String(sorgu || '').trim());
+  const butceBilgi = butceCikar(String(sorgu || ''));
+  const maxFiyat = Number.isFinite(Number(opts.maxFiyat)) && Number(opts.maxFiyat) > 0
+    ? Number(opts.maxFiyat)
+    : butceBilgi.maxFiyat;
+  const sorguTemiz = yazimDuzelt((butceBilgi.temizSorgu || String(sorgu || '')).trim());
   if (sorguTemiz.length < 2) {
     throw new Error('Arama sorgusu en az 2 karakter olmalı.');
   }
@@ -1306,20 +1432,41 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
   const siteFiltresi = Array.isArray(opts.siteler) && opts.siteler.length ? new Set(opts.siteler) : null;
   const istenenRenk = dominantColor(sorguTemiz) || null;
   const genelBaslik = genelKategoriBasligiFormatla(sorguTemiz);
+  const yaziciMi = yaziciSorgusuMu(sorguTemiz);
+  const ikinciElIstendi = IKINCI_EL_RE.test(sorguTemiz);
+  const ornekIstendi = ORNEK_MINI_RE.test(sorguTemiz);
+  const minFilamentTaban = FILAMENT_NUMUNE_TABAN[etkinCurrency] || 7.5;
+  const minYaziciTaban = YAZICI_MIN_TABAN[etkinCurrency] || 85;
+
+  const numuneVeyaKusurluMu = (product, tamBaslik) => {
+    const urunFiyat = Number(product?.sellingPrice ?? product?.pricing?.toplam ?? 0);
+    if (yaziciMi) {
+      if (urunFiyat < minYaziciTaban) return 'dusuk_fiyat';
+      if (!ikinciElIstendi && IKINCI_EL_RE.test(tamBaslik)) return 'ikinci_el';
+      return null;
+    }
+    if (!ikinciElIstendi && IKINCI_EL_RE.test(tamBaslik)) return 'ikinci_el';
+    const gram = birimFiyat(product)?.gram ?? null;
+    const ml = birimFiyat(product)?.ml ?? null;
+    const kucuk = (gram != null && gram < 400) || (ml != null && ml < 350);
+    if (!ornekIstendi && (kucuk || ORNEK_MINI_RE.test(tamBaslik) || urunFiyat < minFilamentTaban)) {
+      return 'numune';
+    }
+    return null;
+  };
 
   // 1) Katalog beslemelerinden pazardaki mağazaları anında topla
   const katalogKayitlar = opts.katalog === false
     ? []
     : katalogUrunleriAra(sorguTemiz, {
         market: etkinMarket,
-        limit: 600,
-        perSiteLimit: 15,
+        limit: 700,
+        perSiteLimit: 20,
         ttlMs: opts.katalogTtlMs ?? (14 * 86400000),
         stokta: true,
         kelimeSiniri: true,
       });
 
-  const BOLGE_DISI_ETIKET = /\[\s*(?:australia|canada|uk|europe|eu|japan|jp|china)\s+only\s*\]|\(\s*(?:australia|canada|uk|europe|eu|japan|jp|china)\s+only\s*\)|\b(?:australia|canada)\s+only\b/i;
   const magazaSecimleri = new Map();
   for (const kayit of katalogKayitlar) {
     const adapter = adapterById(kayit.siteId)
@@ -1327,7 +1474,7 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
     if (!adapter) continue;
     if (siteFiltresi && !siteFiltresi.has(adapter.id)) continue;
     if (kayit.fiyat == null || !(Number(kayit.fiyat) > 0)) continue;
-    if (BOLGE_DISI_ETIKET.test(String(kayit.baslik || ''))) continue;
+    if (bolgeDisiEtiketMi(kayit.baslik, etkinMarket)) continue;
 
     const para = String(kayit.paraBirimi || etkinCurrency).toUpperCase();
     if (para !== etkinCurrency) continue;
@@ -1340,16 +1487,32 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
     const product = katalogUrunuOlustur(kayit, adapter);
     const toplam = product.pricing?.toplam ?? product.sellingPrice;
     if (!(Number(toplam) > 0)) continue;
+    if (maxFiyat != null && Number(toplam) > maxFiyat) continue;
 
-    const skor = genelUrunOncelikSkoru(product, istenenRenk);
+    const skor = genelUrunOncelikSkoru(product, istenenRenk, sorguTemiz, etkinMarket);
     const mevcut = magazaSecimleri.get(adapter.id);
     if (!mevcut || skor < mevcut.skor) {
-      magazaSecimleri.set(adapter.id, { adapter, product, skor });
+      magazaSecimleri.set(adapter.id, {
+        adapter,
+        product,
+        skor,
+        kusur: numuneVeyaKusurluMu(product, adayTamBaslik),
+      });
+    }
+  }
+
+  // Mağazalar arası numune / ikinci el koruması (non-TR pazarda yeterli tam boy sıfır teklif varsa
+  // tek başına 50g sample coil veya [Pre-owned] satan mağazalar #1 en ucuz rozetini çalmasın).
+  let secimListesi = [...magazaSecimleri.entries()];
+  if (etkinMarket !== 'tr') {
+    const temizSecimler = secimListesi.filter(([, s]) => !s.kusur);
+    if (temizSecimler.length >= 2) {
+      secimListesi = temizSecimler;
     }
   }
 
   const siteResults = [];
-  for (const [siteId, secim] of magazaSecimleri.entries()) {
+  for (const [siteId, secim] of secimListesi) {
     const sonucSatiri = {
       site: siteId,
       siteName: secim.adapter.name,
@@ -1388,7 +1551,10 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
         } catch {
           adaylar = [];
         }
-        const uygunlar = adaylar.filter(c => c?.title && c?.url && genelAdayUygunMu(sorguTemiz, c.title));
+        const uygunlar = adaylar.filter(c =>
+          c?.title && c?.url
+          && !bolgeDisiEtiketMi(c.title, etkinMarket)
+          && genelAdayUygunMu(sorguTemiz, c.title));
         if (!uygunlar.length) return null;
 
         let enIyi = null;
@@ -1416,7 +1582,9 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
             shipping: c.shipping || kargoCikar('', adapter.id),
           };
           fiyatlaHizli(p);
-          const s = genelUrunOncelikSkoru(p, istenenRenk);
+          const toplam = Number(p.pricing?.toplam ?? p.sellingPrice ?? 0);
+          if (maxFiyat != null && toplam > maxFiyat) continue;
+          const s = genelUrunOncelikSkoru(p, istenenRenk, sorguTemiz, etkinMarket);
           if (s < enIyiSkor) {
             enIyi = p;
             enIyiSkor = s;
@@ -1427,17 +1595,23 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
         if (!enIyi && magazaSecimleri.size < 10 && uygunlar[0]?.url && !iptalMi()) {
           try {
             const p = await adapter.getProduct(uygunlar[0].url, ctx, tazeOpts);
-            if (p && Number(p.sellingPrice) > 0 && genelAdayUygunMu(sorguTemiz, p.title || '')) {
+            if (p && Number(p.sellingPrice) > 0
+              && !bolgeDisiEtiketMi(p.title || '', etkinMarket)
+              && genelAdayUygunMu(sorguTemiz, p.title || '')) {
               p.site = adapter.id;
               p.siteName = adapter.name;
               p.shipping = p.shipping || kargoCikar('', adapter.id);
               fiyatlaHizli(p);
-              enIyi = p;
+              const toplam = Number(p.pricing?.toplam ?? p.sellingPrice ?? 0);
+              if (maxFiyat == null || toplam <= maxFiyat) enIyi = p;
             }
           } catch {}
         }
 
         if (!enIyi) return null;
+        if (etkinMarket !== 'tr' && siteResults.length >= 2 && numuneVeyaKusurluMu(enIyi, enIyi.title)) {
+          return null;
+        }
         const r = {
           site: adapter.id,
           siteName: adapter.name,
@@ -1478,6 +1652,114 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
     iptalMi,
     sorguMetni: sorguTemiz,
     genelBaslik,
+    butce: maxFiyat,
+  });
+}
+
+/**
+ * 🎯 Global Akıllı Katalog Yedek Karşılaştırması (non-TR sıfır-sonuç koruması) — 2026-12-11
+ *
+ * US / EU / FR / JP pazarlarında tekil SKU araması sonuç üretemediğinde
+ * BM25/IDF ağırlıklı `katalogAkilliArama()` ile bölgesel katalogdaki en alakalı
+ * stoklu teklifleri mağaza bazlı tekilleştirip karşılaştırma sonucu döndürür.
+ */
+export async function runGlobalFallbackComparison(sorgu, opts = {}) {
+  const startedAt = Date.now();
+  const onProgress = opts.onProgress || (() => {});
+  const signal = opts.signal || null;
+  const iptalMi = () => !!(signal && signal.aborted);
+
+  const butceBilgi = butceCikar(String(sorgu || ''));
+  const maxFiyat = Number.isFinite(Number(opts.maxFiyat)) && Number(opts.maxFiyat) > 0
+    ? Number(opts.maxFiyat)
+    : butceBilgi.maxFiyat;
+  const sorguTemiz = yazimDuzelt((butceBilgi.temizSorgu || String(sorgu || '')).trim());
+  if (sorguTemiz.length < 2) {
+    throw new Error('Arama sorgusu en az 2 karakter olmalı.');
+  }
+
+  const etkinMarket = normalizeMarket(opts.market || 'us');
+  const etkinCurrency = PAZARLAR[etkinMarket]?.currency || 'USD';
+  const istenenRenk = dominantColor(sorguTemiz) || null;
+  const genelBaslik = genelKategoriBasligiFormatla(sorguTemiz);
+  const yaziciMi = yaziciSorgusuMu(sorguTemiz);
+  const ikinciElIstendi = IKINCI_EL_RE.test(sorguTemiz);
+
+  const adaylar = katalogAkilliArama(sorguTemiz, {
+    market: etkinMarket,
+    limit: 120,
+    ttlMs: opts.katalogTtlMs ?? (21 * 86400000),
+    stokta: true,
+  });
+
+  const magazaSecimleri = new Map();
+  for (const kayit of adaylar) {
+    const adapter = adapterById(kayit.siteId);
+    if (!adapter) continue;
+    if (kayit.fiyat == null || !(Number(kayit.fiyat) > 0)) continue;
+    if (bolgeDisiEtiketMi(kayit.baslik, etkinMarket)) continue;
+    const para = String(kayit.paraBirimi || etkinCurrency).toUpperCase();
+    if (para !== etkinCurrency) continue;
+
+    const adayMarka = String(kayit.marka || '').trim();
+    const adayTamBaslik = (adayMarka && !String(kayit.baslik || '').toLowerCase().includes(adayMarka.toLowerCase()))
+      ? `${adayMarka} ${kayit.baslik}`
+      : kayit.baslik;
+    if (aksesuarAdayMi(sorguTemiz, adayTamBaslik)) continue;
+    if (yaziciMi && Number(kayit.fiyat) < (YAZICI_MIN_TABAN[etkinCurrency] || 85)) continue;
+
+    const product = katalogUrunuOlustur(kayit, adapter);
+    const toplam = Number(product.pricing?.toplam ?? product.sellingPrice ?? 0);
+    if (!(toplam > 0)) continue;
+    if (maxFiyat != null && toplam > maxFiyat) continue;
+
+    // Alaka skoru birincil, çok faktörlü değer skoru ikincil: yüksek alakalı gerçek ürün kazanır
+    const degerSkor = genelUrunOncelikSkoru(product, istenenRenk, sorguTemiz, etkinMarket);
+    const ikinciElCeza = (!ikinciElIstendi && IKINCI_EL_RE.test(adayTamBaslik)) ? 1 : 0;
+    const mevcut = magazaSecimleri.get(adapter.id);
+    const dahaIyi = !mevcut
+      || (ikinciElCeza < mevcut.ikinciElCeza)
+      || (ikinciElCeza === mevcut.ikinciElCeza && kayit.skor > mevcut.alakaSkoru + 0.12)
+      || (ikinciElCeza === mevcut.ikinciElCeza && Math.abs(kayit.skor - mevcut.alakaSkoru) <= 0.12 && degerSkor < mevcut.degerSkor);
+    if (dahaIyi) {
+      magazaSecimleri.set(adapter.id, { adapter, product, alakaSkoru: kayit.skor, degerSkor, ikinciElCeza });
+    }
+  }
+
+  let secimler = [...magazaSecimleri.entries()];
+  const sifirlar = secimler.filter(([, s]) => s.ikinciElCeza === 0);
+  if (sifirlar.length >= 2) secimler = sifirlar;
+
+  // En yüksek alaka + değer dengesine göre ilk 24 mağazayı al
+  secimler.sort((a, b) => (b[1].alakaSkoru - a[1].alakaSkoru) || (a[1].degerSkor - b[1].degerSkor));
+  const siteResults = secimler.slice(0, 24).map(([siteId, secim]) => {
+    const satir = {
+      site: siteId,
+      siteName: secim.adapter.name,
+      status: 'found',
+      reason: '',
+      matchBasis: 'akilli_katalog',
+      renkAyni: !istenenRenk || !secim.product.color || sameColor(istenenRenk, secim.product.color),
+      product: secim.product,
+      examined: [secim.product.url],
+      queriesTried: [sorguTemiz],
+      requestsSpent: 0,
+    };
+    onProgress(siteId, satir);
+    return satir;
+  });
+
+  return sonucuTamamla({
+    srcProduct: { title: genelBaslik },
+    queries: [sorguTemiz],
+    siteResults,
+    opts,
+    startedAt,
+    onProgress,
+    iptalMi,
+    sorguMetni: sorguTemiz,
+    genelBaslik,
+    butce: maxFiyat,
   });
 }
 

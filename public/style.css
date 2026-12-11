@@ -3142,7 +3142,32 @@ html[data-theme="dark"] .gecmis-tekrar { background: var(--zemin-2); color: var(
 :focus-visible { outline: 2px solid var(--ana-parlak); outline-offset: 2px; }
 button:focus-visible, a:focus-visible { outline-offset: 3px; }
 
-/* ---------- Arama modu + link önizleme ---------- */
+/* ---------- Arama modu + bölge seçici + link önizleme ---------- */
+.arama-modu-ust {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 8px; margin: 0 0 10px 2px;
+}
+.arama-modu-ust .arama-modu { margin: 0; }
+.bolge-pazar-secici {
+  display: inline-flex; gap: 3px; padding: 3px;
+  background: var(--zemin-2); border: 1px solid var(--cizgi);
+  border-radius: 11px;
+}
+.bolge-pazar-btn {
+  font-family: inherit; font-size: 11.5px; font-weight: 700;
+  color: var(--gri-metin); background: transparent;
+  border: 0; border-radius: 8px; padding: 6px 11px;
+  cursor: pointer; white-space: nowrap;
+  transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.bolge-pazar-btn:hover { color: var(--metin); }
+.bolge-pazar-btn.aktif {
+  background: var(--kart); color: var(--ana);
+  box-shadow: 0 1px 2px rgba(15,23,42,.08);
+}
+html[data-theme="dark"] .bolge-pazar-secici { background: var(--kart); border-color: var(--cizgi); }
+html[data-theme="dark"] .bolge-pazar-btn.aktif { background: var(--zemin-2); color: var(--ana-parlak); }
+
 .arama-modu {
   display: inline-flex; gap: 3px; padding: 4px;
   background: var(--zemin-2); border: 1px solid var(--cizgi);
@@ -3203,6 +3228,9 @@ html[data-theme="dark"] .mod-secim.aktif { background: var(--zemin-2); color: va
 html[data-theme="dark"] .link-eylem-btn { color: #06251b; }
 
 @media (max-width: 720px) {
+  .arama-modu-ust { margin: 0 0 10px; gap: 6px; }
+  .bolge-pazar-secici { display: flex; width: 100%; }
+  .bolge-pazar-btn { flex: 1; text-align: center; padding: 7px 8px; }
   .arama-modu { display: flex; width: 100%; }
   .mod-secim { flex: 1; text-align: center; padding: 8px 6px; font-size: 11.5px; }
   .link-onizleme { padding: 10px 12px; }
@@ -3543,6 +3571,21 @@ html[data-theme="dark"] .oneri-oge.aktif { background: var(--ana-acik); }
 .ad-filtre-cip.aktif:focus {
   background: var(--ana); border-color: var(--ana); color: #fff;
 }
+.ad-filtre-butce {
+  border-color: color-mix(in srgb, var(--yesil) 40%, var(--cizgi));
+  color: var(--yesil-koyu, #047857);
+}
+.ad-filtre-butce:hover { border-color: var(--yesil); color: var(--yesil-koyu, #047857); }
+.ad-filtre-butce.aktif,
+.ad-filtre-butce.aktif:hover { background: var(--yesil); border-color: var(--yesil); color: #fff; }
+.butce-aktif-rozet {
+  background: var(--yesil-acik) !important;
+  color: var(--yesil-koyu, #047857) !important;
+  border: 1px solid var(--yesil-cizgi);
+  font-weight: 700;
+}
+html[data-theme="dark"] .ad-filtre-butce { color: #34d399; }
+html[data-theme="dark"] .butce-aktif-rozet { background: rgba(16, 185, 129, 0.16) !important; color: #34d399 !important; }
 .hizli-filtre-toggle {
   flex: none;
   font-family: inherit; font-size: 12px; font-weight: 700;

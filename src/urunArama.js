@@ -5,8 +5,8 @@
  * "iPhone 15", "Bambu Lab P1S"), en uygun kaynak ürün URL'sini 1-3 saniyede bulup
  * tek bir tam karş�laştırma akışına yönlendirmek.
  */
-import { adapterById, adaptersByMarket, taramaAdaptersByMarket, marketSiteIds, normalizeMarket, PAZARLAR } from './sites/index.js';
-import { katalogUrunleriAra, kelimeEsAnlamlari } from './katalogSync.js';
+import { adapterById, adaptersByMarket, taramaAdaptersByMarket, marketSiteIds, taramaMarketSiteIds, normalizeMarket, PAZARLAR } from './sites/index.js';
+import { katalogUrunleriAra, kelimeEsAnlamlari, tamGenislikFold } from './katalogSync.js';
 import {
   titleSimilarity, modelSerisiCakismasi, hatCakismasi, kapasiteCakismasi,
   extractColors, sameColor, brandAyni, toLowerTr, parcaMi, kritikVaryantCakismasi,
@@ -16,11 +16,11 @@ import {
 const KAYNAK_CACHE = new Map();
 const CACHE_TTL_MS = 60 * 60 * 1000; // 1 saat
 
-const _3D_KELIMELER = /\b(filament|pla|petg|abs|tpu|asa|pc|pa|cf|reçine|recine|resin|ender|bambu|bambulab|creality|elegoo|anycubic|prusa|prusament|esun|sunlu|porima|microzey|polymaker|kingroon|overture|qidi|flashforge|phrozen|valment|abg|filameon|uzaras|xpla|hpla|epla|kobra|neptune|saturn|mars|centauri|k1|k1c|k2|p1s|p1p|p2s|a1|a2l|x1c|h2d|hyper|silk|nozzle|hotend|extruder|tabla|pei|3d|yazıcı|yazici|baskı|baski)\b/i;
+const _3D_KELIMELER = /\b(filament|pla|petg|abs|tpu|asa|pc|pa|cf|reçine|recine|resin|r[ée]sine|imprimante|bobine|ender|bambu|bambulab|creality|elegoo|anycubic|prusa|prusament|esun|sunlu|porima|microzey|polymaker|kingroon|overture|qidi|flashforge|phrozen|valment|abg|filameon|uzaras|xpla|hpla|epla|kobra|neptune|saturn|mars|centauri|k1|k1c|k2|p1s|p1p|p2s|a1|a2l|x1c|h2d|hyper|silk|nozzle|hotend|extruder|tabla|pei|3d|yazıcı|yazici|baskı|baski|arianeplast|francofil|azurefilm|dasfilament|redline|rosa3d|protopasta|hatchbox|inland|atomic|jessie|3dfuel|iiidmax|colorfabb|formfutura|sainsmart|biqu|e3d|sovol|snapmaker|longer|uniformation|siraya|resione)\b|(フィラメント|レジン|プリンター|プリンタ|ノズル|バンブー|エレグー|クリアリティ)/i;
 
 /**
- * Sık yapılan 3D baskı marka/malzeme yazım hatalarını düzeltir.
- * Örnek: "bambulab p1s" → "Bambu Lab p1s", "crealty k1 max" → "Creality k1 max".
+ * Sık yapılan 3D baskı marka/malzeme yazım hatalarını (TR / EN / FR / JA) düzeltir.
+ * Örnek: "bambulab p1s" → "Bambu Lab p1s", "polymakr petg" → "Polymaker petg", "バンブー A1" → "Bambu Lab A1".
  */
 const YAZIM_DUZELTME_SOZLUGU = new Map([
   ['bambulab', 'Bambu Lab'],
@@ -45,6 +45,29 @@ const YAZIM_DUZELTME_SOZLUGU = new Map([
   ['esunn', 'eSun'],
   ['polimaker', 'Polymaker'],
   ['polymakr', 'Polymaker'],
+  ['polymker', 'Polymaker'],
+  ['overtue', 'Overture'],
+  ['overtur', 'Overture'],
+  ['prusmant', 'Prusament'],
+  ['prusment', 'Prusament'],
+  ['arianeplas', 'Arianeplast'],
+  ['arianeplst', 'Arianeplast'],
+  ['francofill', 'Francofil'],
+  ['hatchbx', 'Hatchbox'],
+  ['hatchbok', 'Hatchbox'],
+  ['protopast', 'Proto-pasta'],
+  ['sainsmrt', 'SainSmart'],
+  ['qiddi', 'Qidi'],
+  ['ankermak', 'AnkerMake'],
+  ['snapmakr', 'Snapmaker'],
+  ['uniformaton', 'Uniformation'],
+  ['phrozn', 'Phrozen'],
+  ['sirayatech', 'Siraya Tech'],
+  ['resion', 'Resione'],
+  ['colorfab', 'ColorFabb'],
+  ['formfutur', 'FormFutura'],
+  ['azurefil', 'AzureFilm'],
+  ['dasfilamnt', 'DasFilament'],
   ['sunluu', 'Sunlu'],
   ['sunllu', 'Sunlu'],
   ['mikrozey', 'Microzey'],
@@ -57,23 +80,34 @@ const YAZIM_DUZELTME_SOZLUGU = new Map([
   ['flament', 'filament'],
   ['filamant', 'filament'],
   ['filamet', 'filament'],
+  ['imprimant', 'imprimante'],
   ['plaa', 'PLA'],
   ['petgg', 'PETG'],
   ['yazci', 'yazıcı'],
   ['recin', 'reçine'],
+  // Japonca katakana marka yazımları → katalogla doğrudan eşleşen marka adı
+  ['バンブー', 'Bambu Lab'],
+  ['バンブーラボ', 'Bambu Lab'],
+  ['エレグー', 'Elegoo'],
+  ['クリアリティ', 'Creality'],
+  ['エニーキュービック', 'Anycubic'],
+  ['ポリメーカー', 'Polymaker'],
+  ['フラッシュフォージ', 'Flashforge'],
+  ['サンルー', 'Sunlu'],
 ]);
 
 export function yazimDuzelt(sorgu) {
-  const ham = String(sorgu || '').trim();
+  const ham = tamGenislikFold(String(sorgu || '')).trim();
   if (!ham || /^https?:\/\//i.test(ham)) return ham;
   const kelimeler = ham.split(/\s+/);
   let degisti = false;
   const yeni = kelimeler.map((k) => {
-    const anahtar = toLowerTr(k)
+    const kFold = toLowerTr(k)
       .replace(/[ıİ]/g, 'i').replace(/[şŞ]/g, 's').replace(/[ğĞ]/g, 'g')
-      .replace(/[üÜ]/g, 'u').replace(/[öÖ]/g, 'o').replace(/[çÇ]/g, 'c')
-      .replace(/^[^a-z0-9+]+|[^a-z0-9+]+$/g, '');
-    const duz = YAZIM_DUZELTME_SOZLUGU.get(anahtar);
+      .replace(/[üÜùû]/g, 'u').replace(/[öÖô]/g, 'o').replace(/[çÇ]/g, 'c')
+      .replace(/[éèêë]/g, 'e').replace(/[àâä]/g, 'a').replace(/[îï]/g, 'i')
+      .replace(/^[^\p{L}\p{N}+]+|[^\p{L}\p{N}+]+$/gu, '');
+    const duz = YAZIM_DUZELTME_SOZLUGU.get(kFold) || YAZIM_DUZELTME_SOZLUGU.get(k);
     if (duz) {
       degisti = true;
       return duz;
@@ -83,23 +117,122 @@ export function yazimDuzelt(sorgu) {
   return degisti ? yeni.join(' ').replace(/\s+/g, ' ').trim() : ham;
 }
 
+/**
+ * Sorgu içindeki doğal dil bütçe üst sınırını çıkarır (EN / FR / JA / TR).
+ * Örnekler:
+ *   "PETG under $20"           → { temizSorgu: "PETG", maxFiyat: 20, paraBirimi: "USD" }
+ *   "PLA sous 20€"             → { temizSorgu: "PLA", maxFiyat: 20, paraBirimi: "EUR" }
+ *   "3D printer under $400"    → { temizSorgu: "3D printer", maxFiyat: 400, paraBirimi: "USD" }
+ *   "PLA フィラメント 2500円以下" → { temizSorgu: "PLA フィラメント", maxFiyat: 2500, paraBirimi: "JPY" }
+ *   "3Dプリンター 5万円以下"      → { temizSorgu: "3Dプリンター", maxFiyat: 50000, paraBirimi: "JPY" }
+ */
+export function butceCikar(sorgu) {
+  const ham = tamGenislikFold(String(sorgu || '')).trim();
+  const bos = { temizSorgu: ham, maxFiyat: null, paraBirimi: null, hamEslesme: null };
+  if (!ham || /^https?:\/\//i.test(ham)) return bos;
+
+  const paraCoz = (simge) => {
+    const s = String(simge || '').toLowerCase().trim();
+    if (!s) return null;
+    if (s === '$' || s === 'usd' || s.startsWith('dollar')) return 'USD';
+    if (s === '€' || s === 'eur' || s.startsWith('euro')) return 'EUR';
+    if (s === '¥' || s === '￥' || s === 'jpy' || s === 'yen' || s.includes('円')) return 'JPY';
+    if (s === '₺' || s === 'tl' || s === 'try') return 'TRY';
+    return null;
+  };
+  const sayiCoz = (str) => {
+    const temiz = String(str || '').trim();
+    if (!temiz) return null;
+    // "3,000" veya "1.200" binlik ayracı vs "20,5" / "20.5" ondalık ayracı
+    let norm = temiz;
+    if (/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(temiz)) norm = temiz.replace(/,/g, '');
+    else if (/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(temiz)) norm = temiz.replace(/\./g, '').replace(',', '.');
+    else norm = temiz.replace(',', '.');
+    const n = Number(norm);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  };
+
+  // 1) Japonca: "5万円以下", "3.5万円以内", "2500円以下", "¥3,000以下"
+  const jaMan = ham.match(/(?:[¥￥]\s*)?(\d+(?:[.,]\d+)?)\s*万円\s*(?:以下|以内|未満|まで)/);
+  if (jaMan) {
+    const n = sayiCoz(jaMan[1]);
+    if (n && n > 0) {
+      const temizSorgu = ham.replace(jaMan[0], ' ').replace(/\s+/g, ' ').trim();
+      return { temizSorgu, maxFiyat: Math.round(n * 10000), paraBirimi: 'JPY', hamEslesme: jaMan[0].trim() };
+    }
+  }
+  const jaYen = ham.match(/(?:[¥￥]\s*)?(\d{1,3}(?:,\d{3})+|\d+)\s*円\s*(?:以下|以内|未満|まで)/);
+  if (jaYen) {
+    const n = sayiCoz(jaYen[1]);
+    if (n && n > 0) {
+      const temizSorgu = ham.replace(jaYen[0], ' ').replace(/\s+/g, ' ').trim();
+      return { temizSorgu, maxFiyat: Math.round(n), paraBirimi: 'JPY', hamEslesme: jaYen[0].trim() };
+    }
+  }
+  const jaSembol = ham.match(/[¥￥]\s*(\d{1,3}(?:,\d{3})+|\d+)\s*(?:以下|以内|未満|まで)/);
+  if (jaSembol) {
+    const n = sayiCoz(jaSembol[1]);
+    if (n && n > 0) {
+      const temizSorgu = ham.replace(jaSembol[0], ' ').replace(/\s+/g, ' ').trim();
+      return { temizSorgu, maxFiyat: Math.round(n), paraBirimi: 'JPY', hamEslesme: jaSembol[0].trim() };
+    }
+  }
+
+  // 2) EN / FR karşılaştırıcı + tutar: "under $20", "below 25€", "moins de 20 euros", "≤ $400", "max €25"
+  const enFrRe = /(?:^|\s)((?:under|below|less\s+than|up\s+to|max(?:imum)?|budget|<=?|≤|sous|(?:[àa]\s+)?moins\s+de|jusqu['’]?[àa])\s*([$€¥￥₺])?\s*(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d{1,2})?)\s*([$€¥￥₺]|usd|eur|euros?|dollars?|yen|jpy|tl|try)?)(?=$|\s|[,;!?])/i;
+  const m = ham.match(enFrRe);
+  if (m) {
+    const tam = m[1];
+    const onPara = m[2] || '';
+    const sayiHam = m[3] || '';
+    const sonPara = m[4] || '';
+    // Sayının hemen ardından fiziksel ölçü birimi geliyorsa (ör. "under 250g" değil) atla
+    const indeks = ham.indexOf(tam) + tam.length;
+    const devam = ham.slice(indeks);
+    if (!/^\s*(?:mm|cm|kg|gr?|ml|lt?|w|v|k|a|hz|fps|db|°?c|nm)\b/i.test(devam)) {
+      const n = sayiCoz(sayiHam);
+      const para = paraCoz(onPara) || paraCoz(sonPara);
+      if (n && n >= 1) {
+        const temizSorgu = ham.replace(tam, ' ').replace(/\s+/g, ' ').trim();
+        return { temizSorgu, maxFiyat: n, paraBirimi: para, hamEslesme: tam.trim() };
+      }
+    }
+  }
+
+  // 3) Sonda max: "PETG $20 max", "PLA 20€ max", "PLA 25 eur max"
+  const sonMaxRe = /(?:^|\s)(([$€¥￥₺])?\s*(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d{1,2})?)\s*([$€¥￥₺]|usd|eur|euros?|dollars?|yen|jpy)?\s*(?:max|maximum|or\s+less))(?=$|\s|[,;!?])/i;
+  const m2 = ham.match(sonMaxRe);
+  if (m2 && (m2[2] || m2[4])) {
+    const n = sayiCoz(m2[3]);
+    if (n && n >= 1) {
+      const temizSorgu = ham.replace(m2[1], ' ').replace(/\s+/g, ' ').trim();
+      return { temizSorgu, maxFiyat: n, paraBirimi: paraCoz(m2[2]) || paraCoz(m2[4]), hamEslesme: m2[1].trim() };
+    }
+  }
+
+  return bos;
+}
+
 export function dogalDilTavsiyeMi(metin) {
   if (!metin || typeof metin !== 'string') return false;
-  const s = metin.trim().toLocaleLowerCase('tr-TR');
+  const s = tamGenislikFold(metin).trim().toLocaleLowerCase('tr-TR');
   if (!s) return false;
 
-  // 1) Açık tavsiye/bütçe/karar kalıpları → danışman
-  const tavsiyeKelimeleri = /\b(bütçe|bütçem|bütçeli|bütçesi|öneri|önerir|öner|tavsiye|tavsiyesi|almak istiyorum|almalıyım|alsam|hangi|hangisi|hangisini|en iyi|ne alabilirim|ne alsam|kararsızım|fikir ver|daha iyi|mi daha|karşılaştırır mısın)\b/i;
-  if (tavsiyeKelimeleri.test(s)) return true;
+  // 0) Açık tavsiye/karar soruları (TR / EN / FR / JA) → danışman
+  const tavsiyeKelimeleriTR = /\b(bütçe|bütçem|bütçeli|bütçesi|öneri|önerir|öner|tavsiye|tavsiyesi|almak istiyorum|almalıyım|alsam|hangi|hangisi|hangisini|en iyi|ne alabilirim|ne alsam|kararsızım|fikir ver|daha iyi|mi daha|karşılaştırır mısın)\b/i;
+  const tavsiyeKelimeleriGlobal = /\b(which\b.*\b(?:buy|get|pick|choose|better|best)|recommend(?:\s+me)?|what\s+(?:is|are)\s+the\s+best|best\s+[\w\s]{2,25}\s+for\s+(?:beginners?|home|kids|miniatures|start)|should\s+i\s+(?:buy|get)|help\s+me\s+(?:choose|pick|decide)|need\s+advice|quel(?:le)?s?\s+(?:imprimante(?:\s*3d)?|filament|r[ée]sine(?:\s*3d)?)\s+(?:[\w-]+\s+){0,2}(?:choisir|acheter|prendre)|recommandez?|conseil(?:lez)?|meilleur(?:e)?\s+pour\s+d[ée]butant|que\s+choisir|j'h[ée]site)\b|(おすすめ|オススメ|どれがいい|どれがおすすめ|初心者向け|選び方|アドバイス)/i;
+  if (tavsiyeKelimeleriTR.test(s) || tavsiyeKelimeleriGlobal.test(s)) return true;
+
+  // 1) Satır içi bütçeli ürün aramaları ("PETG under $20", "PLA sous 20€", "3D printer under $400", "PLA 2500円以下")
+  //    danışmana değil hızlı ürün karşılaştırmasına gitmeli!
+  const butce = butceCikar(metin);
+  const kontrolMetin = butce.maxFiyat != null && butce.temizSorgu ? butce.temizSorgu.toLocaleLowerCase('tr-TR') : s;
 
   // 2) Net ürün/model işareti varsa (marka/model/3D terimi + sayısal ölçü)
-  //    uzunluk ne olursa olsun DANIŞMAN DEĞİL. Bu kontrol, "eSun PLA+ Filament
-  //    Siyah 1kg 1.75mm yüksek hızlı" (9 kelime) gibi uzun ürün adlarının
-  //    yanlışlıkla danışmana gitmesini engeller (2026-11-13).
-  const urunIsareti = /\b(filament|pla|petg|abs|asa|tpu|reçine|recine|resin|nozzle|hotend|extruder|kurutucu|dryer|ender|bambu|creality|elegoo|anycubic|prusa|esun|sunlu|porima|microzey|kobra|neptune|k1|p1s|a1|3d|yazıcı|yazici)\b/i;
+  //    uzunluk ne olursa olsun DANIŞMAN DEĞİL.
+  const urunIsareti = /\b(filament|pla|petg|abs|asa|tpu|reçine|recine|resin|r[ée]sine|imprimante|nozzle|hotend|extruder|kurutucu|dryer|ender|bambu|creality|elegoo|anycubic|prusa|prusament|esun|sunlu|porima|microzey|polymaker|overture|kingroon|qidi|flashforge|arianeplast|francofil|hatchbox|protopasta|kobra|neptune|saturn|mars|centauri|k1|p1s|a1|3d|yazıcı|yazici|printer)\b|(フィラメント|レジン|プリンター|プリンタ)/i;
   const olcu = /\b\d+(?:[.,]\d+)?\s*(?:kg|g|mm|cm|ml|l|w|°c)\b/i;
-  if (urunIsareti.test(s) || olcu.test(s)) {
-    // Soru işareti + tavsiye bağlamı yoksa ürün aramasıdır.
+  if (urunIsareti.test(kontrolMetin) || olcu.test(kontrolMetin)) {
     return false;
   }
 
@@ -110,7 +243,7 @@ export function dogalDilTavsiyeMi(metin) {
   return false;
 }
 
-const AKSESUAR_REGEX = /\b(silikon\s*çorap|silikon\s*corap|çorap|corap|termistör|termistor|ısıtıcı\s*blok|isitici\s*blok|ısıtıcı|isitici|hotend|nozzle|nozül|nozul|tabla|pei|yay\s*çeliği|kayış|kayis|kasnak|step\s*motor|anakart(?:[ıi]|lar[ıi]?)?|mainboard|motherboard|kontrol\s*kart[ıi]|sürücü(?:sü)?|surucu(?:su)?|step\s*driver|driver[ıi]?|pcb|güç\s*kaynağ[ıi]|guc\s*kaynag[ıi]|psu|power\s*supply|ekran(?:[ıi]|\s*modül[üu]?)?|lcd|dokunmatik\s*ekran|modül[üu]?|modul[u]?|kamera(?:s[ıi])?|anten[i]?|panel[i]?|kapak|kapağ[ıi]|bltouch|sensör|sensor|prob|probe|fan(?:[ıi]|lar[ıi]?)?|yedek\s*parça|yedek\s*parca|kablo(?:su)?|adaptör|adaptor)\b/i;
+const AKSESUAR_REGEX = /\b(silikon\s*çorap|silikon\s*corap|silicone\s*sock|çorap|corap|termistör|termistor|thermistor|ısıtıcı\s*blok|isitici\s*blok|ısıtıcı|isitici|heater|hotend|nozzle|nozül|nozul|buse|tabla|pei|build\s*plate|plateau|yay\s*çeliği|kayış|kayis|belt|courroie|kasnak|pulley|step\s*motor|stepper|anakart(?:[ıi]|lar[ıi]?)?|mainboard|motherboard|kontrol\s*kart[ıi]|sürücü(?:sü)?|surucu(?:su)?|step\s*driver|driver[ıi]?|pcb|güç\s*kaynağ[ıi]|guc\s*kaynag[ıi]|psu|power\s*supply|ekran(?:[ıi]|\s*modül[üu]?)?|lcd|screen\s*protector|protection\s*d['’]?[ée]cran|dokunmatik\s*ekran|touchscreen|modül[üu]?|modul[u]?|kamera(?:s[ıi])?|anten[i]?|antenna|panel[i]?|kapak|kapağ[ıi]|bltouch|sensör|sensor|prob|probe|fan(?:[ıi]|lar[ıi]?)?|ventilateur|yedek\s*parça|yedek\s*parca|spare\s*part|pi[èe]ce\s*d[ée]tach[ée]e|kit\s*de\s*remplacement|racleur|t[êe]te\s*d['’]?impression|print\s*core|removal\s*station|filament\s*(?:cutter|guide|sensor|holder|rack|buffer|clip)|nozzle\s*(?:brush|wiper|blocker)|kablo(?:su)?|cable|adaptör|adaptor|hepa\s*filter|magnetic\s*sheet)\b|(ノズル|ビルドプレート|エクストルーダー|交換用|用部品|シリーズ用|プリンター用|空気清浄機|プリンタースタンド|保証プラン|保護フィルム|ブラシ|スクレーパー|シリコン)/i;
 
 /**
  * Tire normalizasyonu (2026-11-10).
@@ -194,43 +327,49 @@ export function sorguPuanla(urunBaslik, sorgu) {
  * Bu yüzden yalnızca iki güçlü sinyal uygulanır: MARKA ve RENK.
  */
 const MARKA_GENEL = new Set([
-  'filament', 'yazici', 'yazıcı', 'printer', 'baski', 'baskı', 'set', 'paket',
+  'filament', 'yazici', 'yazıcı', 'printer', 'imprimante', 'baski', 'baskı', 'set', 'paket',
   'adet', 'combo', 'model', 'seri', 'renk', 'pla', 'pla+', 'epla', 'xpla', 'hpla',
-  'petg', 'abs', 'tpu', 'asa', 'pa', 'pc', 'resin', 'reçine', 'recine', '3d',
-  'yeni', 'orijinal', 'original',
+  'petg', 'abs', 'tpu', 'asa', 'pa', 'pc', 'resin', 'reçine', 'recine', 'resine', '3d',
+  'yeni', 'orijinal', 'original', 'bobine', 'フィラメント', 'レジン', 'プリンター', 'プリンタ',
 ]);
 
 const GENEL_CEKIRDEK = new Set([
   'filament', 'pla', 'pla+', 'epla', 'xpla', 'hpla', 'petg', 'abs', 'tpu', 'asa',
-  'pc', 'pa', 'pa6', 'pa12', 'hips', 'pva', 'pp', 'resin', 'recine', '3d',
+  'pc', 'pa', 'pa6', 'pa12', 'nylon', 'hips', 'pva', 'pp', 'resin', 'recine', 'resine', '3d',
+  'フィラメント', 'レジン',
 ]);
 
 const GENEL_NITELEYICI = new Set([
   '1kg', '2kg', '3kg', '5kg', '10kg', '250g', '500g', '750g', '1000g', 'kg', 'gr', 'gram',
   '1l', '500ml', '250ml', 'ml', '1.75', '1.75mm', '2.85', '2.85mm', 'mm',
-  'spool', 'makara', 'refill', 'matte', 'mat', 'silk', 'ipek', 'glossy', 'parlak',
-  'translucent', 'transparent', 'seffaf', 'high', 'speed', 'yuksek', 'hizli',
-  'rapid', 'fast', 'hf', 'hs', 'pro', 'plus', 'cf', 'gf', 'carbon', 'fiber', 'karbon',
-  'glow', 'marble', 'wood', 'ahsap', 'rainbow', 'gokkusagi', 'tough', 'hard',
-  'flexible', 'esnek', 'water', 'washable', 'standard', 'standart', 'basic', 'temel',
-  'like', '8k', '4k', '12k', '14k', '16k', '85a', '90a', '95a', '98a',
-  'yazici', 'printer', 'baski', 'renk', 'color', 'pack', 'bundle', 'set',
+  'spool', 'makara', 'bobine', 'refill', 'matte', 'mat', 'silk', 'ipek', 'soie', 'glossy', 'parlak',
+  'translucent', 'transparent', 'translucide', 'seffaf', 'high', 'speed', 'yuksek', 'hizli',
+  'rapid', 'rapide', 'fast', 'hf', 'hs', 'pro', 'plus', 'cf', 'gf', 'carbon', 'carbone', 'fiber', 'karbon',
+  'glow', 'marble', 'marbre', 'wood', 'ahsap', 'bois', 'rainbow', 'gokkusagi', 'tough', 'hard',
+  'flexible', 'souple', 'esnek', 'water', 'washable', 'lavable', 'standard', 'standart', 'basic', 'temel',
+  'like', '8k', '4k', '12k', '14k', '16k', '85a', '90a', '95a', '98a', 'fdm', 'sla', 'lcd',
+  'yazici', 'printer', 'imprimante', 'baski', 'renk', 'color', 'couleur', 'pack', 'bundle', 'set', 'lot',
+  'glitter', 'sparkle', 'paillete', 'esd',
+  // Japonca niteleyiciler
+  'プリンター', 'プリンタ', '高速', 'マット', 'シルク', 'カーボン', 'グリッター', '水洗い', 'フレキシブル', 'ウッド', 'マーブル',
 ]);
 
 /**
- * Sorgu tekil bir marka/model değil, "PETG", "PLA", "Black PETG", "TPU 95A"
- * gibi genel bir 3D malzeme/kategori araması mı?
+ * Sorgu tekil bir marka/model değil, "PETG", "PLA", "Black PETG", "TPU 95A",
+ * "PETG under $20", "Résine 3D", "PLA フィラメント 2500円以下" gibi genel bir 3D malzeme/kategori araması mı?
  *
  * Tekil marka/model içeren aramalar ("eSun PETG", "Polymaker PLA", "Bambu Lab P1S")
- * false döner ve mevcut tek-ürün kimlik eşleştirmesinden geçer.
+ * false döner (`markaMalzemeGenisSorguMu` marka+malzeme için ayrıca kontrol edilir).
  */
 export function genelKategoriSorgusuMu(sorgu) {
   const ham = String(sorgu || '').trim();
   if (ham.length < 2 || /^https?:\/\//i.test(ham)) return false;
   if (dogalDilTavsiyeMi(ham)) return false;
+  const { temizSorgu } = butceCikar(ham);
+  if (!temizSorgu || temizSorgu.length < 2) return false;
 
-  const kelimeler = katla(ham)
-    .replace(/[^a-z0-9.+_-]+/g, ' ')
+  const kelimeler = katla(temizSorgu)
+    .replace(/[^\p{L}\p{N}.+_-]+/gu, ' ')
     .trim()
     .split(/\s+/)
     .map(w => w.replace(/^[._-]+|[._-]+$/g, ''))
@@ -247,9 +386,9 @@ export function genelKategoriSorgusuMu(sorgu) {
         if (p === '3d') ucdVar = true;
         else cekirdekVar = true;
       } else if (GENEL_NITELEYICI.has(p)) {
-        if (p === 'yazici' || p === 'printer') yaziciVar = true;
+        if (p === 'yazici' || p === 'printer' || p === 'imprimante' || p === 'プリンター' || p === 'プリンタ') yaziciVar = true;
       } else if (extractColors(p).length > 0) {
-        // Sadece saf renk kelimesi kabul (ör. "black petg", "siyah pla")
+        // Sadece saf renk kelimesi kabul (ör. "black petg", "siyah pla", "pla noir", "pla 黒")
       } else {
         return false;
       }
@@ -266,44 +405,58 @@ const BILINEN_FILAMENT_MARKALARI = new Set([
   'formfutura', 'amolen', 'tinmorry', 'cc3d', 'phrozen', 'siraya', 'resione',
   'jamghe', 'chitu', 'nova3d', 'baskimarket', 'filamenteria', 'filamenthane',
   'soleyin', 'rfturkiye',
+  // Global US / FR / EU / JP markaları
+  'arianeplast', 'francofil', 'dailyfil', 'azurefilm', 'dasfilament', 'redline',
+  'rosa3d', 'wanhao', 'jessie', 'printedsolid', 'iiidmax', 'iiid', '3dfuel',
+  'atomic', 'atomicfilament', 'sainsmart', 'matterhackers', 'fillamentum',
+  'filamentum', 'devil', 'recyclingfabrik', 'ultimaker', 'raise3d', 'biqu',
+  'e3d', 'sovol', 'snapmaker', 'longer', 'kexcelled', 'sunstella', 'skhonpo',
+  'バンブー', 'エレグー', 'クリアリティ', 'ポリメーカー', 'エニーキュービック',
 ]);
 
 const BILINEN_MARKA_SERILERI = new Set([
-  'lab', 'polylite', 'polyterra', 'panchroma', 'polymax', 'polysonic', 'polyflex',
-  'eco', 'xpla', 'epla', 'hpla', 'hyper', 'rapid', 'meta', 'hs', 'hf', 'pro',
-  'basic', 'plus', 'ultra', 'max', 'speed', 'high', 'tough', 'tech', 'super',
-  'prime', 'cr', 'ender', 'rf', 'turkiye', '3d', 'lite', 'premium', 'series',
+  'lab', 'polylite', 'polyterra', 'panchroma', 'polymax', 'polysonic', 'polyflex', 'fiberon',
+  'eco', 'xpla', 'epla', 'hpla', 'hyper', 'rapid', 'rapide', 'meta', 'hs', 'hf', 'pro',
+  'basic', 'plus', 'ultra', 'max', 'speed', 'high', 'tough', 'tech', 'super', 'starter',
+  'prime', 'cr', 'ender', 'rf', 'turkiye', '3d', 'lite', 'premium', 'series', 'design',
+  'pasta', 'proto', 'fuel', 'printed', 'solid', 'mh', 'build', 'g', 'flex',
 ]);
 
 const YAZICI_MODEL_DISLAMA = new Set([
   'p1s', 'p1p', 'p2s', 'x1c', 'x1e', 'a1', 'a2l', 'h2d', 'h2s',
   'k1', 'k1c', 'k2', 'v3', 'ke', 'se', 'neo', 'kobra', 'neptune',
   'saturn', 'mars', 'centauri', 'combo', 'ams', 'mini', 'ad5m', 'q1', 'plus4', 'plus5',
+  'mk4', 'mk4s', 'core', 'one', 'sv08', 'gk3', 'photon', 'halot',
 ]);
 
 const FILAMENT_MALZEME_CEKIRDEK = new Set([
   'pla', 'pla+', 'xpla', 'epla', 'hpla', 'petg', 'abs', 'tpu', 'asa',
   'pc', 'pa', 'pa6', 'pa12', 'nylon', 'hips', 'pva', 'pp', 'peek',
-  'resin', 'recine', 'filament',
+  'resin', 'recine', 'resine', 'filament', 'bobine',
+  'フィラメント', 'レジン',
 ]);
 
 /**
- * "Porima PLA", "Porima xPLA", "eSun PLA+ Siyah", "Polymaker PETG", "Sunlu PETG 1kg"
- * gibi marka + malzeme aramalarını tek bir SKU'ya kilitlemeden tüm bölge mağazalarında
- * geniş çapta karşılaştırmak için tanır.
+ * "Porima PLA", "eSun PLA+ Siyah", "Polymaker PETG under $25", "Arianeplast PLA Noir",
+ * "Elegoo Rapid PETG", "ポリメーカー PLA" gibi marka + malzeme aramalarını tek bir SKU'ya
+ * kilitlemeden tüm bölge mağazalarında geniş çapta karşılaştırmak için tanır.
  *
  * `genelKategoriSorgusuMu()` sözleşmesi korunur; yazıcı modelleri ve aksesuarlar
  * daima false döner.
  */
 export function markaMalzemeGenisSorguMu(sorgu) {
-  const ham = yazimDuzelt(String(sorgu || '').trim());
-  if (ham.length < 4 || /^https?:\/\//i.test(ham)) return false;
-  if (dogalDilTavsiyeMi(ham) || yaziciSorgusuMu(ham)) return false;
+  const hamHam = String(sorgu || '').trim();
+  if (hamHam.length < 4 || /^https?:\/\//i.test(hamHam)) return false;
+  if (dogalDilTavsiyeMi(hamHam)) return false;
+  const { temizSorgu } = butceCikar(hamHam);
+  const ham = yazimDuzelt(temizSorgu);
+  if (ham.length < 4) return false;
+  if (yaziciSorgusuMu(ham)) return false;
   if (parcaMi(ham) || AKSESUAR_REGEX.test(ham)) return false;
 
   const kelimeler = katla(ham)
     .replace(/([a-z0-9])\+(?=[^a-z0-9]|$)/g, '$1 plus')
-    .replace(/[^a-z0-9._-]+/g, ' ')
+    .replace(/[^\p{L}\p{N}._-]+/gu, ' ')
     .trim()
     .split(/\s+/)
     .map(w => w.replace(/^[._-]+|[._-]+$/g, ''))
@@ -334,20 +487,26 @@ export function markaMalzemeGenisSorguMu(sorgu) {
   return markaVar && malzemeVar;
 }
 
-/** Hem genel malzeme ("PETG") hem marka+malzeme ("Porima PLA", "eSun PLA+") aramaları. */
+/** Hem genel malzeme ("PETG", "PETG under $20") hem marka+malzeme ("Porima PLA", "Polymaker PETG") aramaları. */
 export function genisUrunAramasiMi(sorgu) {
   return genelKategoriSorgusuMu(sorgu) || markaMalzemeGenisSorguMu(sorgu);
 }
 
 function katla(s) {
-  return toLowerTr(String(s || ''))
+  return toLowerTr(tamGenislikFold(s))
     .replace(/[ıİ]/g, 'i').replace(/[şŞ]/g, 's').replace(/[ğĞ]/g, 'g')
-    .replace(/[üÜ]/g, 'u').replace(/[öÖ]/g, 'o').replace(/[çÇ]/g, 'c');
+    .replace(/[üÜùû]/g, 'u').replace(/[öÖô]/g, 'o').replace(/[çÇ]/g, 'c')
+    .replace(/[éèêë]/g, 'e').replace(/[àâä]/g, 'a').replace(/[îï]/g, 'i')
+    .replace(/[ÿ]/g, 'y').replace(/œ/g, 'oe').replace(/æ/g, 'ae')
+    .replace(/ñ/g, 'n').replace(/ß/g, 'ss')
+    .replace(/(\d),(\d)/g, '$1.$2')
+    .replace(/([a-z0-9])([\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}])/gu, '$1 $2')
+    .replace(/([\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}])([a-z0-9])/gu, '$1 $2');
 }
 
 /** Sorgudaki ilk anlamlı kelimeyi "muhtemel marka" sayar. */
 function muhtemelMarka(sorgu) {
-  const kelimeler = katla(sorgu).replace(/[^a-z0-9\s+]/g, ' ').split(/\s+/).filter(Boolean);
+  const kelimeler = katla(sorgu).replace(/[^\p{L}\p{N}\s+]/gu, ' ').split(/\s+/).filter(Boolean);
   for (const w of kelimeler) {
     if (w.length < 3) continue;
     if (/^\d/.test(w)) continue;
@@ -360,9 +519,10 @@ function muhtemelMarka(sorgu) {
 
 /** Katalogda "yazıcı" olarak aranan bir sorgu mu? (yedek parça filtresi için) */
 export function yaziciSorgusuMu(sorgu) {
-  const s = tireNormalize(String(sorgu || '')).toLocaleLowerCase('tr-TR');
-  return /\b(yazıcı|yazici|printer|3d\s*printer)\b/.test(s)
-    || /\b(ender|kobra|neptune|k1c|k1\s*max|p1s|a1\s*mini|x1c|k1)\b/.test(s);
+  const s = katla(tireNormalize(String(sorgu || '')));
+  return /\b(yazici|printer|3d\s*printer|imprimante)\b/.test(s)
+    || /(プリンター|プリンタ)/.test(s)
+    || /\b(ender|kobra|neptune|k1c|k1\s*max|p1s|a1\s*mini|x1c|k1|k2\s*plus|saturn|mars\s*\d|centauri|mk4s?|plus\s*4)\b/.test(s);
 }
 
 /**
@@ -380,47 +540,54 @@ export function aksesuarAdayMi(sorgu, adayBaslik) {
   return parcaMi(baslik) || AKSESUAR_REGEX.test(baslik);
 }
 
-const GENEL_GURULTU_REGEX = /\b(dryer|dry\s*box|kurutma|kurutucu|vacuum\s*bag|vakum|silica|desiccant|nem\s*alici|swatch|sample(?:\s*(?:pack|kit|spool|coil|roll))?|mini\s*spool|numune|glue|yapistirici|build\s*plate|pei\s*plate|enclosure|kabin|rack|raf|shelf|holder|tutucu|adapter|adaptor|connector|conduit|sensor|hub|ams\s*(?:lite|2\s*pro)?\s*mount)\b/i;
-const YAZICI_BUNDLE_REGEX = /\b(3d\s*printer|fdm\s*printer|resin\s*printer|sla\s*printer|lcd\s*printer|3d\s*yazici)\b/i;
+const GENEL_GURULTU_REGEX = /\b(dryer|dry\s*box|sechoir|kurutma|kurutucu|vacuum\s*bag|vakum|silica|desiccant|nem\s*alici|swatch|sample(?:\s*(?:pack|kit|spool|coil|roll))?|mini\s*spool|numune|glue|yapistirici|build\s*plate|pei\s*plate|plateau|enclosure|kabin|caisson|rack|raf|shelf|holder|tutucu|support\s*de\s*bobine|adapter|adaptor|connector|conduit|sensor|hub|ams\s*(?:lite|2\s*pro)?\s*mount|filament\s*(?:cutter|guide|dryer|holder|rack|sensor|buffer)|screen\s*protector|protection\s*d['’]?ecran|removal\s*station|warranty|garantie|wash\s*(?:&|and)\s*cure)\b|(乾燥機|シリカゲル|サンプル|お試し|保証プラン|空気清浄機|プリンタースタンド|保護フィルム|ビルドプレート|スクレーパー)/i;
+const YAZICI_BUNDLE_REGEX = /\b(3d\s*printer|fdm\s*printer|resin\s*printer|sla\s*printer|lcd\s*printer|3d\s*yazici|imprimante\s*3d)\b|(3d\s*プリンター|3d\s*プリンタ)/i;
 
 /**
- * Genel malzeme/kategori aramalarında ("PETG", "PLA", "TPU") adayın
- * alakasız parça, kurutucu, vakum poşeti veya alt-string çakışması
+ * Genel malzeme/kategori aramalarında ("PETG", "PLA", "TPU", "Résine", "PLA フィラメント")
+ * adayın alakasız parça, kurutucu, vakum poşeti veya alt-string çakışması
  * ("Build Plate" içindeki "pla") olup olmadığını kontrol eder.
  */
 export function genelAdayUygunMu(sorgu, adayBaslik) {
   const baslik = String(adayBaslik || '').trim();
   if (!baslik) return false;
-  if (aksesuarAdayMi(sorgu, baslik)) return false;
+  const { temizSorgu } = butceCikar(String(sorgu || ''));
+  const etkinSorgu = temizSorgu || String(sorgu || '');
+  if (aksesuarAdayMi(etkinSorgu, baslik)) return false;
 
-  const qKat = katla(String(sorgu || '')).replace(/([a-z0-9])\+(?=[^a-z0-9]|$)/g, '$1 plus');
+  const qKat = katla(etkinSorgu).replace(/([a-z0-9])\+(?=[^a-z0-9]|$)/g, '$1 plus');
   const bKat = katla(baslik).replace(/([a-z0-9])\+(?=[^a-z0-9]|$)/g, '$1 plus');
 
   if (!GENEL_GURULTU_REGEX.test(qKat) && GENEL_GURULTU_REGEX.test(bKat)) return false;
-  if (!yaziciSorgusuMu(sorgu) && YAZICI_BUNDLE_REGEX.test(bKat)) return false;
+  if (!yaziciSorgusuMu(etkinSorgu) && YAZICI_BUNDLE_REGEX.test(bKat)) return false;
 
   // Sorgudaki anlamlı malzeme/kelimeler başlıkta kelime sınırı içinde geçmeli
   // (ör. "PLA" araması "Build Plate" veya "Plastic" ile eşleşmesin).
   const qTokens = qKat
-    .replace(/[^a-z0-9._-]+/g, ' ')
+    .replace(/[^\p{L}\p{N}._-]+/gu, ' ')
     .trim()
     .split(/\s+/)
-    .filter(t => t.length >= 2);
+    .filter(t => t.length >= 2 || /^[\p{Script=Han}]$/u.test(t));
   const bTokens = new Set(
     bKat
-      .replace(/[^a-z0-9]+/g, ' ')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
       .trim()
       .split(/\s+/)
       .filter(Boolean),
   );
 
   for (const qt of qTokens) {
-    if (qt === 'filament') {
-      if (!bTokens.has('filament') && !bKat.includes('filament')) return false;
+    if (qt === 'filament' || qt === 'フィラメント' || qt === 'bobine') {
+      const esl = bTokens.has('filament') || bKat.includes('filament')
+        || bTokens.has('フィラメント') || bKat.includes('フィラメント')
+        || bTokens.has('bobine');
+      if (!esl) return false;
       continue;
     }
-    if (qt === 'resin' || qt === 'recine') {
-      if (!bTokens.has('resin') && !bTokens.has('recine') && !bKat.includes('resin') && !bKat.includes('recine')) return false;
+    if (qt === 'resin' || qt === 'recine' || qt === 'resine' || qt === 'レジン') {
+      const esl = bTokens.has('resin') || bTokens.has('recine') || bTokens.has('resine') || bTokens.has('レジン')
+        || bKat.includes('resin') || bKat.includes('recine') || bKat.includes('resine') || bKat.includes('レジン');
+      if (!esl) return false;
       continue;
     }
     if (qt === 'pla') {
@@ -440,7 +607,12 @@ export function genelAdayUygunMu(sorgu, adayBaslik) {
       if (extractColors(p).length > 0) continue; // renk ayrıca soft-tercih/filtre olarak ele alınabilir
       const varyantlar = kelimeEsAnlamlari(p);
       const eslesti = varyantlar.some((v) => {
-        const escV = v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const tv = katla(v).trim();
+        if (!tv) return false;
+        if (/[^\x00-\x7F]/.test(tv)) {
+          return bTokens.has(tv) || bKat.includes(tv);
+        }
+        const escV = tv.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const re = new RegExp(`(?:^|[^a-z0-9])${escV}(?:$|[^a-z0-9])`);
         return re.test(bKat);
       });
@@ -448,8 +620,8 @@ export function genelAdayUygunMu(sorgu, adayBaslik) {
     }
   }
 
-  // Eğer kullanıcı açık renk yazdıysa ("black petg"), başlıkta bambaşka bir renk geçmesin.
-  const qRenk = extractColors(String(sorgu || ''));
+  // Eğer kullanıcı açık renk yazdıysa ("black petg", "pla noir", "pla 黒"), başlıkta bambaşka bir renk geçmesin.
+  const qRenk = extractColors(etkinSorgu);
   const bRenk = extractColors(baslik);
   if (qRenk.length && bRenk.length && !qRenk.some(r => bRenk.includes(r))) {
     return false;
@@ -655,10 +827,11 @@ function benzersizSiteAdaylari(siraliListe, max = 5) {
 }
 
 export function katalogdanKaynakAdayi(sorgu, opts = {}) {
-  const temiz = String(sorgu || '').trim();
+  const { temizSorgu } = butceCikar(String(sorgu || ''));
+  const temiz = temizSorgu.trim();
   if (temiz.length < 2) return null;
   const market = normalizeMarket(opts.market || 'tr');
-  const izinliSiteler = marketSiteIds(market);
+  const izinliSiteler = taramaMarketSiteIds(market);
   const beklenenPara = PAZARLAR[market]?.currency || 'TRY';
 
   const denemeSorgulari = [...sorguKademeleriUret(temiz)];
@@ -741,10 +914,11 @@ export function katalogdanKaynakAdayi(sorgu, opts = {}) {
 }
 
 export async function hizliKaynakUrunBul(sorgu, { timeoutMs = 6500, signal: disSinyal = null, katalogTtlMs = undefined, taze = false, market = 'tr' } = {}) {
-  const temizSorgu = String(sorgu || '').trim();
+  const { temizSorgu: butcesiz } = butceCikar(String(sorgu || ''));
+  const temizSorgu = butcesiz.trim();
   if (!temizSorgu || temizSorgu.length < 2) return null;
   const etkinMarket = normalizeMarket(market);
-  const izinliSiteler = marketSiteIds(etkinMarket);
+  const izinliSiteler = taramaMarketSiteIds(etkinMarket);
 
   const key = `${etkinMarket}:${temizSorgu.toLocaleLowerCase('tr-TR')}`;
   const cached = taze ? null : KAYNAK_CACHE.get(key);

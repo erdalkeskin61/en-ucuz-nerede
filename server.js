@@ -12,7 +12,7 @@ import './src/httpPool.js';
 import { warmUpHosts, getDnsCacheStats } from './src/httpPool.js';
 import { config, secretProblems } from './src/config.js';
 import { SITE_KARGO_VARSAYILANLARI } from './src/kargo.js';
-import { runComparison, runComparisonByQuery, runBroadCategoryComparison } from './src/pipeline.js';
+import { runComparison, runComparisonByQuery, runBroadCategoryComparison, runGlobalFallbackComparison } from './src/pipeline.js';
 import { detectSite, adapters, adaptersByMarket, taramaAdaptersByMarket, adapterById, adapterMarket, adapterCurrency, normalizeMarket } from './src/sites/index.js';
 import { parcaMi, kritikVaryantCakismasi, modelSerisiCakismasi, dominantColor, renkAyni, hatCakismasi } from './src/util.js';
 import { ulkeVeyaIstekDiliCoz } from './src/i18n/index.js';
@@ -61,7 +61,7 @@ import { baskiApiBagla } from './src/baskiApi.js';
 import { linkCoz } from './src/linkArama.js';
 import { pushDurum, pushGonder } from './src/push.js';
 import { onerileriGetir, yazimOnerisiGetir } from './src/oneriler.js';
-import { hizliKaynakUrunBul, genelKategoriSorgusuMu, genisUrunAramasiMi, yazimDuzelt, KIRILGAN_KAYNAK_SITELER } from './src/urunArama.js';
+import { hizliKaynakUrunBul, genelKategoriSorgusuMu, genisUrunAramasiMi, yazimDuzelt, butceCikar, KIRILGAN_KAYNAK_SITELER } from './src/urunArama.js';
 import {
   SEO_KATEGORILER, seoUrunListesi, seoUrunBul, seoUrunYedekCoz, sitemapKayitlari,
   urunSayfasiHtml, kategoriSayfasiHtml, katalogDiziniHtml, ga4HeadSnip, FOOTER_HUB_HTML,
@@ -2177,11 +2177,16 @@ app.get('/api/jobs', (req, res) => {
  */
 function karsilastirmaCalistir(url, job, formatSonuc, { arananSorgu = null } = {}) {
   const etkinSorgu = arananSorgu || job.arananSorgu || null;
+  const butce = (!url && etkinSorgu) ? butceCikar(etkinSorgu) : { temizSorgu: etkinSorgu, maxFiyat: null };
+  const genelKategori = !url && !!etkinSorgu && genisUrunAramasiMi(etkinSorgu);
+  const nonTrPazar = !!job.market && normalizeMarket(job.market) !== 'tr';
+  if (butce.maxFiyat != null) job.butce = butce.maxFiyat;
   const secenekler = {
     signal: job.iptalKontrolu.signal,
     // Tazeleme modunda veya taze:true istendiğinde sayfa önbelleği atlanır → fiyat gerçekten siteden okunur.
     taze: job.mod === 'tazeleme' || job.taze === true,
     ...(etkinSorgu ? { arananSorgu: etkinSorgu } : {}),
+    ...(butce.maxFiyat != null ? { maxFiyat: butce.maxFiyat } : {}),
     ...(job.market ? { market: job.market } : {}),
     // Opsiyonel site alt kümesi (teşhis/test). Verilmezse tüm siteler taranır —
     // varsayılan davranış değişmez (2026-10-29).
@@ -2209,12 +2214,14 @@ function karsilastirmaCalistir(url, job, formatSonuc, { arananSorgu = null } = {
           siteName: info.siteName,
           url: etkinUrl,
           urun: info.product.title,
-          marka: info.product.brand,
-          modelKodu: info.product.modelCode,
-          barkod: info.product.barcode,
+          marka: genelKategori ? null : info.product.brand,
+          modelKodu: genelKategori ? null : info.product.modelCode,
+          barkod: genelKategori ? null : info.product.barcode,
           renk: info.product.color,
           fiyat: info.product.pricing?.toplam ?? info.product.sellingPrice,
+          currency: info.product.currency || null,
           image: info.product.image,
+          ...(butce.maxFiyat != null ? { butce: butce.maxFiyat } : {}),
         };
       }
 
@@ -2246,11 +2253,16 @@ function karsilastirmaCalistir(url, job, formatSonuc, { arananSorgu = null } = {
       }
     },
   };
-  const genelKategori = !url && !!etkinSorgu && genisUrunAramasiMi(etkinSorgu);
   const calisma = (!url && arananSorgu)
     ? (genelKategori
-      ? runBroadCategoryComparison(etkinSorgu, secenekler)
-      : runComparisonByQuery(arananSorgu, secenekler))
+      ? runBroadCategoryComparison(etkinSorgu, secenekler).catch(async (err) => {
+          if (!nonTrPazar) throw err;
+          return runGlobalFallbackComparison(etkinSorgu, secenekler);
+        })
+      : runComparisonByQuery(butce.temizSorgu || arananSorgu, secenekler).catch(async (err) => {
+          if (!nonTrPazar) throw err;
+          return runGlobalFallbackComparison(etkinSorgu, secenekler);
+        }))
     : runComparison(url, secenekler);
   return calisma
     .then(result => {

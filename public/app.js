@@ -556,7 +556,10 @@ function vitrinKartHtml(u) {
   if (u.birimMetni) altParcalar.push(esc(u.birimMetni));
   if (u.kargo) altParcalar.push(esc(u.kargo));
   if (Number(u.tasarruf) >= 10 && Number(u.indirimYuzde) >= 5) {
-    altParcalar.push(`<span class="vitrin-degisim dusuk">-${vitrinPara(u.tasarruf, u.paraBirimi)} makas</span>`);
+    const makasEtiket = vitrinOrtam().dil === 'en' ? 'spread'
+      : (vitrinOrtam().dil === 'fr' ? 'écart'
+      : (vitrinOrtam().dil === 'ja' ? '差額' : 'makas'));
+    altParcalar.push(`<span class="vitrin-degisim dusuk">-${vitrinPara(u.tasarruf, u.paraBirimi)} ${makasEtiket}</span>`);
   } else if (u.degisim != null && Number(u.degisim) !== 0) {
     const ok = Number(u.degisim) < 0 ? '↓' : '↑';
     const sinif = Number(u.degisim) < 0 ? 'dusuk' : 'yuksek';
@@ -1064,6 +1067,17 @@ const BASKI_ORTAM = (typeof window !== 'undefined' && window.BASKI_HESAP_ORTAM)
   ? window.BASKI_HESAP_ORTAM
   : { market: 'tr', currency: 'TRY', dil: 'tr' };
 
+const EN_BOLGE_ANAHTAR = 'baskihesap_en_market_v1';
+if (BASKI_ORTAM.dil === 'en' && typeof document !== 'undefined' && document.getElementById('bolgePazarSecici')) {
+  try {
+    const kayitli = localStorage.getItem(EN_BOLGE_ANAHTAR);
+    if (kayitli === 'eu' || kayitli === 'us') {
+      BASKI_ORTAM.market = kayitli;
+      BASKI_ORTAM.currency = kayitli === 'eu' ? 'EUR' : 'USD';
+    }
+  } catch { /* gizli pencere */ }
+}
+
 // Site listesi sunucudan (/api/durum) dinamik olarak yüklenir; yüklenene kadar
 // bilinen temel siteler gösterilir.
 let SITE_SIRASI = Array.isArray(BASKI_ORTAM.siteler) && BASKI_ORTAM.siteler.length
@@ -1076,19 +1090,13 @@ let SITE_ADLARI = Array.isArray(BASKI_ORTAM.siteler) && BASKI_ORTAM.siteler.leng
     mediamarkt: 'MediaMarkt', itopya: 'İtopya', pazarama: 'Pazarama', incehesap: 'İncehesap',
   };
 
-/**
- * Site listesinin sunucudan gelmesini bekleyen söz.
- * ÖNEMLİ (2026-10-29): kullanıcı sayfa açılır AÇILMAZ aramaya basarsa çipler
- * 8 elemanlı varsayılan listeyle çiziliyor, sonra liste 61'e çıkınca 53 çip
- * hiç görünmüyordu. Artık arama, liste hazır olana kadar bekler.
- */
-let sitelerHazir = (async () => {
+async function bolgeDurumYukle(hedefMarket = BASKI_ORTAM.market) {
   try {
-    const durumUrl = BASKI_ORTAM.market && BASKI_ORTAM.market !== 'tr'
-      ? '/api/durum?market=' + encodeURIComponent(BASKI_ORTAM.market)
+    const durumUrl = hedefMarket && hedefMarket !== 'tr'
+      ? '/api/durum?market=' + encodeURIComponent(hedefMarket)
       : '/api/durum';
     const res = await fetch(durumUrl);
-    if (!res.ok) return;
+    if (!res.ok) return null;
     const d = await res.json();
     if (Array.isArray(d.siteler) && d.siteler.length) {
       SITE_SIRASI = d.siteler.map(s => s.id);
@@ -1143,8 +1151,72 @@ let sitelerHazir = (async () => {
     // Şeffaflık bildirimi yalnızca satış ortaklığı aktifken gösterilir
     const afBildirim = document.getElementById('afiliyeBildirim');
     if (afBildirim) afBildirim.hidden = !d.afiliyeAktif;
-  } catch { /* sunucuya ulaşılamadıysa temel liste kalır */ }
-})();
+    return d;
+  } catch { /* sunucuya ulaşılamadıysa temel liste kalır */ return null; }
+}
+
+/** /en sayfasında US (USD) ↔ EU (EUR) anlık bölge geçişi (38+ Avrupa mağazasına tek tıkla erişim). */
+async function enBolgeDegistir(yeniMarket, yeniPara, { bildirim = false } = {}) {
+  const m = yeniMarket === 'eu' ? 'eu' : 'us';
+  const p = yeniPara === 'EUR' || m === 'eu' ? 'EUR' : 'USD';
+  BASKI_ORTAM.market = m;
+  BASKI_ORTAM.currency = p;
+  try { localStorage.setItem(EN_BOLGE_ANAHTAR, m); } catch { /* gizli pencere */ }
+  document.querySelectorAll('.bolge-pazar-btn').forEach((btn) => {
+    const aktif = btn.dataset.bolgeMarket === m;
+    btn.classList.toggle('aktif', aktif);
+    btn.setAttribute('aria-pressed', aktif ? 'true' : 'false');
+  });
+  // Bütçe çiplerini $ ↔ € arasında anında güncelle
+  document.querySelectorAll('.ad-filtre-butce').forEach((btn) => {
+    const hedefEkle = m === 'eu' ? btn.dataset.ekleEu : btn.dataset.ekleUs;
+    const hedefLbl = m === 'eu' ? btn.dataset.lblEu : btn.dataset.lblUs;
+    if (hedefEkle) btn.dataset.ekle = hedefEkle;
+    if (hedefLbl) btn.textContent = hedefLbl;
+  });
+  // Hızlı arama çipindeki $ ↔ € örneğini güncelle
+  document.querySelectorAll('.hizli-cip').forEach((btn) => {
+    const h = String(btn.dataset.hizli || '');
+    if (m === 'eu' && h.includes('$')) {
+      const yeni = h.replace(/\$/g, '€');
+      btn.dataset.hizli = yeni;
+      btn.textContent = yeni;
+    } else if (m === 'us' && h.includes('€')) {
+      const yeni = h.replace(/€/g, '$');
+      btn.dataset.hizli = yeni;
+      btn.textContent = yeni;
+    }
+  });
+  // Sonuç içi birim fiyat filtresini güncelle
+  const birimChip = document.querySelector('.filtre-chip[data-filtre="birim_kg"]');
+  if (birimChip && BASKI_ORTAM.dil === 'en') {
+    birimChip.textContent = m === 'eu' ? '€/kg Best Value' : '$/kg Best Value';
+  }
+  try { if (typeof bosPopulerOnbellek !== 'undefined') bosPopulerOnbellek = null; } catch { /* henüz tanımlanmadı */ }
+  try { if (typeof adFiltreCipleriSenkronizeEt === 'function') adFiltreCipleriSenkronizeEt(); } catch { /* henüz tanımlanmadı */ }
+  sitelerHazir = bolgeDurumYukle(m);
+  const d = await sitelerHazir;
+  if (bildirim && typeof toastGoster === 'function') {
+    const sayi = Array.isArray(d?.siteler) ? d.siteler.length : SITE_SIRASI.length;
+    toastGoster(m === 'eu' ? `Switched to Europe (EUR) · ${sayi} stores` : `Switched to US (USD) · ${sayi} stores`, 'bilgi');
+  }
+  const input = document.getElementById('urunUrl');
+  if (input && document.activeElement === input) {
+    if (input.value.trim().length >= 2 && typeof onerileriYukle === 'function') onerileriYukle(input.value.trim());
+    else if (typeof bosOnerileriGoster === 'function') bosOnerileriGoster();
+  }
+  if (typeof vitrinYukle === 'function') {
+    try { vitrinYukle({ zorla: true }); } catch { /* yoksay */ }
+  }
+}
+
+/**
+ * Site listesinin sunucudan gelmesini bekleyen söz.
+ */
+let sitelerHazir = bolgeDurumYukle(BASKI_ORTAM.market);
+if (BASKI_ORTAM.dil === 'en' && BASKI_ORTAM.market === 'eu' && typeof document !== 'undefined' && document.getElementById('bolgePazarSecici')) {
+  enBolgeDegistir('eu', 'EUR', { bildirim: false });
+}
 
 const $ = (s) => document.querySelector(s);
 
@@ -1387,11 +1459,16 @@ let oneriIstegeSayaci = 0;
 let bosPopulerOnbellek = null;
 const SON_ARAMA_ANAHTAR = 'baskihesap_son_aramalar_v1';
 
+function sonAramaDepoAnahtari() {
+  const m = BASKI_ORTAM.market || 'tr';
+  return m === 'tr' ? SON_ARAMA_ANAHTAR : `${SON_ARAMA_ANAHTAR}_${m}`;
+}
+
 function oneriKutusu() { return $('#onerilerKutusu'); }
 
 function sonAramalariOku() {
   try {
-    const ham = JSON.parse(localStorage.getItem(SON_ARAMA_ANAHTAR) || '[]');
+    const ham = JSON.parse(localStorage.getItem(sonAramaDepoAnahtari()) || '[]');
     return Array.isArray(ham) ? ham.filter(x => typeof x === 'string' && x.trim().length >= 2).slice(0, 6) : [];
   } catch {
     return [];
@@ -1404,7 +1481,7 @@ function sonAramaKaydet(metin) {
   try {
     const mevcut = sonAramalariOku().filter(x => x.toLocaleLowerCase('tr-TR') !== temiz.toLocaleLowerCase('tr-TR'));
     mevcut.unshift(temiz);
-    localStorage.setItem(SON_ARAMA_ANAHTAR, JSON.stringify(mevcut.slice(0, 6)));
+    localStorage.setItem(sonAramaDepoAnahtari(), JSON.stringify(mevcut.slice(0, 6)));
   } catch { /* gizli pencere veya depolama kısıtı */ }
 }
 
@@ -1412,7 +1489,7 @@ function sonAramaSil(metin) {
   try {
     const hedef = String(metin || '').toLocaleLowerCase('tr-TR');
     const yeni = sonAramalariOku().filter(x => x.toLocaleLowerCase('tr-TR') !== hedef);
-    localStorage.setItem(SON_ARAMA_ANAHTAR, JSON.stringify(yeni));
+    localStorage.setItem(sonAramaDepoAnahtari(), JSON.stringify(yeni));
   } catch { /* yoksay */ }
 }
 
@@ -1543,7 +1620,12 @@ function onerileriCiz(liste, sorgu, { duzeltme = null, bosMod = false } = {}) {
     const fiyatStr = oneriFiyatMetni(o.fiyat, o.paraBirimi);
     const altParcalar = [];
     if (o.site) altParcalar.push(o.site);
-    if (o.magazaSayisi && o.magazaSayisi > 1) altParcalar.push(`${o.magazaSayisi} mağaza`);
+    if (o.magazaSayisi && o.magazaSayisi > 1) {
+      const mSayiEtiket = BASKI_ORTAM.dil === 'en' ? `${o.magazaSayisi} stores`
+        : (BASKI_ORTAM.dil === 'fr' ? `${o.magazaSayisi} boutiques`
+        : (BASKI_ORTAM.dil === 'ja' ? `${o.magazaSayisi}店舗` : `${o.magazaSayisi} mağaza`));
+      altParcalar.push(mSayiEtiket);
+    }
     if (o.birimMetni) altParcalar.push(o.birimMetni);
     const altHtml = altParcalar.length
       ? `<span class="oneri-alt">${esc(altParcalar.join(' · '))}</span>`
@@ -1552,8 +1634,13 @@ function onerileriCiz(liste, sorgu, { duzeltme = null, bosMod = false } = {}) {
     const gorselHtml = o.gorsel
       ? `<span class="oneri-gorsel"><span class="oneri-gorsel-ikon" aria-hidden="true">${ikonYedek}</span><img class="oneri-gorsel-img" src="${esc(o.gorsel)}" alt="" referrerpolicy="no-referrer" /></span>`
       : `<span class="oneri-ikon" aria-hidden="true">${ikonYedek}</span>`;
+    const silAria = BASKI_ORTAM.dil === 'en' ? 'Remove from history'
+      : (BASKI_ORTAM.dil === 'fr' ? 'Supprimer de l’historique'
+      : (BASKI_ORTAM.dil === 'ja' ? '履歴から削除' : 'Geçmişten sil'));
+    const silTitle = BASKI_ORTAM.dil === 'en' ? 'Remove'
+      : (BASKI_ORTAM.dil === 'fr' ? 'Supprimer' : (BASKI_ORTAM.dil === 'ja' ? '削除' : 'Sil'));
     const sagHtml = o.tur === 'yerel_gecmis'
-      ? `<button type="button" class="oneri-sil-btn" data-sil-gecmis="${esc(o.metin)}" aria-label="Geçmişten sil" title="Sil">×</button>`
+      ? `<button type="button" class="oneri-sil-btn" data-sil-gecmis="${esc(o.metin)}" aria-label="${silAria}" title="${silTitle}">×</button>`
       : `${fiyatStr ? `<span class="oneri-fiyat">${esc(fiyatStr)}</span>` : ''}${o.etiket ? `<span class="oneri-etiket">${esc(o.etiket)}</span>` : ''}<span class="oneri-ok" aria-hidden="true">↗</span>`;
 
     return `${grupBaslik}
@@ -1604,10 +1691,13 @@ async function bosOnerileriGoster() {
   const input = $('#urunUrl');
   if (!input || input.value.trim().length > 0) return;
 
+  const yerelEtiket = BASKI_ORTAM.dil === 'en' ? 'Recent'
+    : (BASKI_ORTAM.dil === 'fr' ? 'Récent'
+    : (BASKI_ORTAM.dil === 'ja' ? '履歴' : 'Son arama'));
   const yerel = sonAramalariOku().map((m) => ({
     metin: m,
     tur: 'yerel_gecmis',
-    etiket: 'Son arama',
+    etiket: yerelEtiket,
     ikon: '🕘',
     url: null,
   }));
@@ -1759,10 +1849,32 @@ document.addEventListener('keydown', (e) => {
   input.select();
 });
 
-// 🧩 Hızlı filtre oluşturucu aç/kapa ve çip tıklamaları
+// 🧩 Hızlı filtre oluşturucu aç/kapa ve /en US↔EU bölge geçişi (doğrudan dinleyici + delegasyon)
 $('#hizliFiltreToggle')?.addEventListener('click', () => {
   const cubuk = $('#adAramaAracCubugu');
   adFiltrePaneliAyarla(!!cubuk?.hidden);
+});
+document.querySelectorAll('.bolge-pazar-btn').forEach((btn) => {
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const yeniMarket = btn.dataset.bolgeMarket;
+    const yeniPara = btn.dataset.bolgeCurrency;
+    if (yeniMarket && yeniPara && typeof enBolgeDegistir === 'function') {
+      enBolgeDegistir(yeniMarket, yeniPara, { bildirim: true });
+    }
+  });
+});
+// Açık öneri listesi varken "Fiyatları Bul" tıklaması blur/reflow'dan etkilenmeden doğrudan form göndersin
+$('#araBtn')?.addEventListener('mousedown', (e) => {
+  const kutu = oneriKutusu();
+  if (kutu && !kutu.hidden) {
+    e.preventDefault();
+    onerileriKapat();
+    const form = $('#karsilastirForm');
+    if (form?.requestSubmit) form.requestSubmit();
+    else form?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  }
 });
 
 document.addEventListener('click', (e) => {
@@ -1794,6 +1906,15 @@ document.addEventListener('click', (e) => {
     }
     return;
   }
+  const bolgeBtn = e.target.closest?.('.bolge-pazar-btn');
+  if (bolgeBtn) {
+    const yeniMarket = bolgeBtn.dataset.bolgeMarket;
+    const yeniPara = bolgeBtn.dataset.bolgeCurrency;
+    if (yeniMarket && yeniPara && typeof enBolgeDegistir === 'function') {
+      enBolgeDegistir(yeniMarket, yeniPara, { bildirim: true });
+    }
+    return;
+  }
   const filtreCip = e.target.closest?.('.ad-filtre-cip');
   if (filtreCip) {
     const input = $('#urunUrl');
@@ -1803,8 +1924,18 @@ document.addEventListener('click', (e) => {
     if (aramaModu === 'link') modAyarla('ad');
     const kacisli = ek.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const re = new RegExp('(?:^|\\s)' + kacisli + '(?=$|\\s)', 'i');
-    const mevcut = input.value.trim();
-    const yeni = re.test(mevcut)
+    let mevcut = input.value.trim();
+    const zatenVar = re.test(mevcut);
+    // Bütçe çipleri karşılıklı dışlayıcıdır: yeni bütçe tıklanınca eski bütçe silinir
+    if (!zatenVar && filtreCip.dataset.butce === '1') {
+      document.querySelectorAll('.ad-filtre-cip[data-butce="1"]').forEach((diger) => {
+        const dEk = String(diger.dataset.ekle || '').trim();
+        if (!dEk) return;
+        const dRe = new RegExp('(?:^|\\s)' + dEk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|\\s)', 'ig');
+        mevcut = mevcut.replace(dRe, ' ').replace(/\s+/g, ' ').trim();
+      });
+    }
+    const yeni = zatenVar
       ? mevcut.replace(re, ' ').replace(/\s+/g, ' ').trim()
       : (mevcut ? `${mevcut} ${ek}` : ek);
     input.value = yeni;
@@ -2981,15 +3112,17 @@ function zekaMesajYerellestir(raw, z) {
 const MOD_PLACEHOLDER = DIL_KOPYA_YEREL.placeholder;
 const MOD_BUTON = DIL_KOPYA_YEREL.buton;
 
-/** Doğal dil tavsiye/bütçe cümlesini gerçek ürün adlarından ayırır (backend ile birebir). */
+const TAVSIYE_TR_RE = /\b(bütçe|bütçem|bütçeli|bütçesi|öneri|önerir|öner|tavsiye|tavsiyesi|almak istiyorum|almalıyım|alsam|hangi|hangisi|hangisini|en iyi|ne alabilirim|ne alsam|kararsızım|fikir ver|daha iyi|mi daha|karşılaştırır mısın)\b/i;
+const TAVSIYE_GLOBAL_RE = /\b(which\b.*\b(?:buy|get|pick|choose|better|best)|recommend(?:\s+me)?|what\s+(?:is|are)\s+the\s+best|best\s+[\w\s]{2,25}\s+for\s+(?:beginners?|home|kids|miniatures|start)|should\s+i\s+(?:buy|get)|help\s+me\s+(?:choose|pick|decide)|need\s+advice|quel(?:le)?s?\s+(?:imprimante(?:\s*3d)?|filament|r[ée]sine(?:\s*3d)?)\s+(?:[\w-]+\s+){0,2}(?:choisir|acheter|prendre)|recommandez?|conseil(?:lez)?|meilleur(?:e)?\s+pour\s+d[ée]butant|que\s+choisir|j'h[ée]site)\b|(おすすめ|オススメ|どれがいい|どれがおすすめ|初心者向け|選び方|アドバイス)/i;
+
+/** Doğal dil tavsiye/bütçe cümlesini gerçek ürün adlarından ayırır (TR / EN / FR / JA backend ile birebir). */
 function dogalDilTavsiyeMi(metin) {
   if (!metin || typeof metin !== 'string') return false;
   const s = metin.trim().toLocaleLowerCase('tr-TR');
   if (!s) return false;
-  const tavsiyeKelimeleri = /\b(bütçe|bütçem|bütçeli|bütçesi|öneri|önerir|öner|tavsiye|tavsiyesi|almak istiyorum|almalıyım|alsam|hangi|hangisi|hangisini|en iyi|ne alabilirim|ne alsam|kararsızım|fikir ver|daha iyi|mi daha|karşılaştırır mısın)\b/i;
-  if (tavsiyeKelimeleri.test(s)) return true;
-  // Net 3D ürün/model işareti + ölçü içeren uzun ürün başlıkları (9+ kelime) danışmana kaçmasın.
-  const urunIsareti = /\b(filament|pla|petg|abs|asa|tpu|reçine|recine|resin|nozzle|hotend|extruder|kurutucu|dryer|ender|bambu|creality|elegoo|anycubic|prusa|esun|sunlu|porima|microzey|polymaker|kingroon|overture|kobra|neptune|saturn|mars|k1|k2|p1s|p2s|a1|a2l|x1c|3d|yazıcı|yazici)\b/i;
+  if (TAVSIYE_TR_RE.test(s) || TAVSIYE_GLOBAL_RE.test(s)) return true;
+  // Satır içi bütçe ("PETG under $20", "PLA sous 20€", "PLA 2500円以下") içeren 3D ürün aramaları hızlı aramaya gider.
+  const urunIsareti = /\b(filament|pla|petg|abs|asa|tpu|reçine|recine|resin|r[ée]sine|imprimante|nozzle|hotend|extruder|kurutucu|dryer|ender|bambu|creality|elegoo|anycubic|prusa|prusament|esun|sunlu|porima|microzey|polymaker|kingroon|overture|arianeplast|francofil|hatchbox|protopasta|kobra|neptune|saturn|mars|centauri|k1|k2|p1s|p2s|a1|a2l|x1c|3d|yazıcı|yazici|printer)\b|(フィラメント|レジン|プリンター|プリンタ)/i;
   const olcu = /\b\d+(?:[.,]\d+)?\s*(?:kg|g|mm|cm|ml|l|w|°c)\b/i;
   if (urunIsareti.test(s) && (olcu.test(s) || !s.includes('?'))) return false;
   const kelimeler = s.split(/\s+/).filter(Boolean);
@@ -3950,9 +4083,10 @@ function karsilastirmaIsle(job) {
     if (Array.isArray(job.partialResults) && job.partialResults.length > 0 && job.kaynak && hasNewData) {
       lastAppFingerprint = currentFingerprint;
       const liveResult = {
-        kaynak: job.kaynak,
+        kaynak: { ...job.kaynak, butce: job.kaynak?.butce ?? job.butce ?? null },
         sonuclar: job.partialResults,
         ozet: {
+          butce: job.kaynak?.butce ?? job.butce ?? null,
           toplamSureMs: job.sureMs,
           harcananIstek: job.partialResults.length,
           bulunanSiteSayisi: job.partialResults.length,
@@ -4714,12 +4848,17 @@ function sonucGoster(sonuc, opts = {}) {
     }
   }
   $('#kaynakBaslik').textContent = k.urun || CANLI_YEREL.sonucEtiketi;
+  const aktifButce = Number(k.butce || sonuc.ozet?.butce || 0);
+  const butceRozet = aktifButce > 0
+    ? `<span class="rozet butce-aktif-rozet">${BASKI_ORTAM.dil === 'ja' ? `予算 ≤ ${esc(tl(aktifButce, k.currency))}` : (BASKI_ORTAM.dil === 'tr' ? `Bütçe ≤ ${esc(tl(aktifButce, k.currency))}` : `Budget ≤ ${esc(tl(aktifButce, k.currency))}`)}</span>`
+    : '';
   $('#kaynakBilgi').innerHTML = [
     `${CANLI_YEREL.kaynakEtiketi}: <b>${SITE_ADLARI[k.site] || k.site || CANLI_YEREL.belirtilmedi}</b>`,
     k.marka ? `${CANLI_YEREL.markaEtiketi}: <b>${esc(k.marka)}</b>` : '',
     k.modelKodu ? `${CANLI_YEREL.modelKoduEtiketi}: <span class="rozet">${esc(k.modelKodu)}</span>` : '',
     k.barkod ? `${CANLI_YEREL.barkodEtiketi}: <b>${esc(k.barkod)}</b>` : '',
     k.renk ? `${DIL_KOPYA_YEREL.renkEtiket}: <span class="rozet renk">${esc(renkYerellestir(k.renk))}</span>` : '',
+    butceRozet,
   ].filter(Boolean).join(' · ');
 
   const o = sonuc.ozet || {};
@@ -5126,6 +5265,23 @@ function birimFiyatPaneli(sonuc) {
   }
 
   // --- Tuzak kartları ---
+  const tuzakMetni = (t) => {
+    const dil = BASKI_ORTAM.dil || 'tr';
+    if (dil === 'tr' || !t.referansGram || !t.tlKg || !t.referansTlKg) return t.neden || '';
+    const g1 = gramMetni(t.gram);
+    const g2 = gramMetni(t.referansGram);
+    const f1 = tl(t.fiyat);
+    const k1 = birimKgMetni(t.tlKg);
+    const k2 = birimKgMetni(t.referansTlKg);
+    const yzd = Number(t.birimFarkYuzde || 0);
+    if (dil === 'fr') {
+      return `${g1} semble moins cher à ${f1}, mais revient à ${k1} contre ${k2} pour ${g2} — +${String(yzd).replace('.', ',')} % au kg.`;
+    }
+    if (dil === 'ja') {
+      return `${g1} は ${f1} と安く見えますが ${k1}（${g2} は ${k2}）— 1kgあたり ${yzd}% 割高です。`;
+    }
+    return `${g1} looks cheaper at ${f1}, but costs ${k1} vs. ${k2} for ${g2} — ${yzd}% pricier per kg.`;
+  };
   const tuzakHtml = tuzaklar.map(t => `
     <div class="birim-tuzak">
       <div class="birim-tuzak-ust">
@@ -5133,7 +5289,7 @@ function birimFiyatPaneli(sonuc) {
         <span class="birim-tuzak-miktar">${esc(gramMetni(t.gram))}</span>
         <span class="birim-tuzak-fiyat">${tl(t.fiyat)}</span>
       </div>
-      <div class="birim-tuzak-not">${esc(t.neden)}</div>
+      <div class="birim-tuzak-not">${esc(tuzakMetni(t))}</div>
     </div>`).join('');
 
   // --- Sıralama tablosu (aynı renkteki teklifler, ₺/kg artan; şüpheliler sonda) ---
