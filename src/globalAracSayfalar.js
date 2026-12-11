@@ -31,7 +31,7 @@ import { normalizeDil, sozlukGetir } from './i18n/index.js';
 import { afiliyeLink, afiliyeAyarlari, aiModelPartnerLinkleri } from './afiliye.js';
 import { adaptersByMarket, taramaAdaptersByMarket } from './sites/index.js';
 import { globalDuelloAlternatifHaritasi } from './globalDuelloRehberleri.js';
-import { anaSayfaKampanyaBannerHtml } from './kampanyalar.js';
+import { anaSayfaKampanyaBannerHtml, maliyetMeshyBannerHtml } from './kampanyalar.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 let _indexSablon = null;
@@ -911,6 +911,7 @@ export function globalMaliyetSayfasiHtml(dil = 'en', tabanUrl = '') {
   });
 
   cikti = cikti
+    .replace('<div id="meshyMaliyetBannerSlot"></div>', maliyetMeshyBannerHtml(kod))
     .replace('<span class="hero-rozet">Atölye &amp; Maker · Gerçek Maliyet Hesabı</span>', `<span class="hero-rozet">${c.rozet}</span>`)
     .replace('<h1>Parçanın <b>gerçek maliyetini</b> ve satış fiyatını hesapla</h1>', `<h1>${c.h1}</h1>`)
     .replace(/Dilimleyiciden aldığınız gramaj ve süreyi girin[\s\S]*?<\/p>/, `${c.alt}</p>`)

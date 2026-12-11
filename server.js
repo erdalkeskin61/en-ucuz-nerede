@@ -82,7 +82,7 @@ import {
   GLOBAL_ANA_YOLLARI, GLOBAL_BORSA_YOLLARI, GLOBAL_MALIYET_YOLLARI, GLOBAL_SEPET_YOLLARI, GLOBAL_SLICER_YOLLARI, GLOBAL_AYARLAR_YOLLARI,
 } from './src/globalAracSayfalar.js';
 import { guvenSayfasiBul, guvenSayfaSitemapKayitlari } from './src/guvenSayfalar.js';
-import { anaSayfaKampanyaBannerHtml, kampanyaApiVerisi } from './src/kampanyalar.js';
+import { anaSayfaKampanyaBannerHtml, kampanyaApiVerisi, maliyetMeshyBannerHtml } from './src/kampanyalar.js';
 import { kampanyalarSayfasiHtml, kampanyalarSitemapKayitlari } from './src/kampanyalarSayfa.js';
 import {
   llmsTxtOlustur, llmsFullTxtOlustur, piyasaEndeksiSayfasiHtml, geoSitemapKayitlari,
@@ -1633,6 +1633,7 @@ function statikHtmlSun(req, res, next, dosyaAdi, { anaSayfa = false, borsaOdak =
       }
     }
     if (req.path === '/maliyet.html') {
+      cikti = cikti.replace('<div id="meshyMaliyetBannerSlot"></div>', maliyetMeshyBannerHtml('tr'));
       const aiLink = aiModelPartnerLinkleri();
       const escAttr = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
       const escTxt = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

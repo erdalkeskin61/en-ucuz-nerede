@@ -1414,6 +1414,18 @@
     stlOlaylariBagla();
     teklifFisiniBagla();
 
+    const meshyKopyaBtn = document.getElementById('meshyKodKopyalaBtn');
+    if (meshyKopyaBtn) {
+      meshyKopyaBtn.addEventListener('click', () => {
+        const kod = meshyKopyaBtn.getAttribute('data-meshy-kod') || 'XMASGIFT70';
+        const okTxt = meshyKopyaBtn.getAttribute('data-etiket-ok') || 'Copied ✓';
+        if (navigator.clipboard) navigator.clipboard.writeText(kod).catch(() => {});
+        const eski = meshyKopyaBtn.innerHTML;
+        meshyKopyaBtn.textContent = okTxt;
+        setTimeout(() => { meshyKopyaBtn.innerHTML = eski; }, 2200);
+      });
+    }
+
     // Slicer sayfasından/eklentiden gelen ?gramaj=...&sure=...&tlKg=... ön doldurması
     try {
       const qs = new URLSearchParams(location.search);

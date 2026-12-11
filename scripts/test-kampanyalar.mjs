@@ -5,8 +5,14 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { KAMPANYALAR, KAMPANYA_ROTASYON_MS, kampanyalarDilIcin, aktifKampanyaSloti, anaSayfaKampanyaBannerHtml, kampanyaApiVerisi } from '../src/kampanyalar.js';
+import {
+  KAMPANYALAR, KAMPANYA_ROTASYON_MS, MESHY_XMAS_URL, MESHY_XMAS_KODU, MESHY_XMAS_BITIS_MS, MESHY_MALIYET_BANNERLAR,
+  kampanyalarDilIcin, aktifKampanyaSloti, anaSayfaKampanyaBannerHtml, kampanyaApiVerisi, maliyetMeshyBannerHtml,
+} from '../src/kampanyalar.js';
 import { kampanyalarSayfasiHtml, kampanyalarSitemapKayitlari, KAMPANYA_YOLLARI } from '../src/kampanyalarSayfa.js';
+
+const TEST_SIMDI_MS = Math.min(Date.now(), MESHY_XMAS_BITIS_MS - 60000);
+const TEST_SONRA_MS = MESHY_XMAS_BITIS_MS + 60000;
 
 let gecen = 0;
 function test(ad, fn) {
@@ -15,8 +21,8 @@ function test(ad, fn) {
   console.log(`  ✓ ${ad}`);
 }
 
-test('8 kampanya ve yerel görsel dosyalarının tamamı mevcut', () => {
-  assert.equal(KAMPANYALAR.length, 8);
+test('11 kampanya ve yerel görsel dosyalarının tamamı (TR maliyet bannerı dahil) mevcut', () => {
+  assert.equal(KAMPANYALAR.length, 11);
   const beklenenUrller = [
     'https://longertechnologyhongkonglimited.pxf.io/c/8295867/4200208/52934',
     'https://crealityofficialstore.sjv.io/c/8295867/4180653/25652',
@@ -26,6 +32,7 @@ test('8 kampanya ve yerel görsel dosyalarının tamamı mevcut', () => {
     'https://elegoo.sjv.io/c/8295867/4178096/19663',
     'https://elegoo.sjv.io/c/8295867/4178079/19663',
     'https://crealityofficialstore.sjv.io/c/8295867/4180641/25652',
+    MESHY_XMAS_URL,
   ];
   for (const url of beklenenUrller) {
     assert.ok(KAMPANYALAR.some(k => k.url === url), `URL eksik: ${url}`);
@@ -34,19 +41,28 @@ test('8 kampanya ve yerel görsel dosyalarının tamamı mevcut', () => {
     const p = path.join(process.cwd(), 'public', k.gorsel.replace(/^\//, ''));
     assert.ok(fs.existsSync(p), `Görsel dosyası yok: ${p}`);
   }
+  for (const dil of ['tr', 'en', 'fr', 'ja']) {
+    const p = path.join(process.cwd(), 'public', MESHY_MALIYET_BANNERLAR[dil].gorsel.replace(/^\//, ''));
+    assert.ok(fs.existsSync(p), `Maliyet Meshy görseli yok (${dil}): ${p}`);
+  }
 });
 
-test('4 saatte bir her ülke yalnızca kendi kampanyaları arasında sırayla döner (TR kampanyasızsa null)', () => {
-  const baz = 1700000000000 - (1700000000000 % KAMPANYA_ROTASYON_MS);
-  assert.equal(kampanyalarDilIcin('tr').length, 0, 'TR için tanımlı kampanya yokken boş dizi dönmeli');
+test('4 saatte bir her ülke yalnızca kendi aktif kampanyaları arasında sırayla döner (TR kampanyasızsa null; 31 Aralık 2026 sonrası Meshy düşer)', () => {
+  const baz = TEST_SIMDI_MS - (TEST_SIMDI_MS % KAMPANYA_ROTASYON_MS);
+  assert.equal(kampanyalarDilIcin('tr', baz).length, 0, 'TR için tanımlı kampanya yokken boş dizi dönmeli');
   assert.equal(aktifKampanyaSloti(baz, 'tr'), null, 'TR kampanyasızken aktif slot null dönmeli');
 
-  assert.equal(kampanyalarDilIcin('en').length, 6, 'EN için 6 İngilizce kampanya olmalı');
-  assert.deepEqual(kampanyalarDilIcin('fr').map((k) => k.id), ['elegoo-fr-728']);
-  assert.deepEqual(kampanyalarDilIcin('ja').map((k) => k.id), ['elegoo-jp-728']);
+  assert.equal(kampanyalarDilIcin('en', baz).length, 7, 'EN için 7 aktif İngilizce kampanya olmalı');
+  assert.deepEqual(kampanyalarDilIcin('fr', baz).map((k) => k.id), ['elegoo-fr-728', 'meshy-70-fr']);
+  assert.deepEqual(kampanyalarDilIcin('ja', baz).map((k) => k.id), ['elegoo-jp-728', 'meshy-70-ja']);
+
+  // 31 Aralık 2026 bitişi geçince Meshy otomatik düşer
+  assert.equal(kampanyalarDilIcin('en', TEST_SONRA_MS).length, 6, 'Süre dolunca EN 6 daimi kampanyaya dönmeli');
+  assert.deepEqual(kampanyalarDilIcin('fr', TEST_SONRA_MS).map((k) => k.id), ['elegoo-fr-728']);
+  assert.deepEqual(kampanyalarDilIcin('ja', TEST_SONRA_MS).map((k) => k.id), ['elegoo-jp-728']);
 
   for (const dil of ['en', 'fr', 'ja']) {
-    const liste = kampanyalarDilIcin(dil);
+    const liste = kampanyalarDilIcin(dil, baz);
     const gorulen = new Set();
     for (let i = 0; i < liste.length; i++) {
       const s = aktifKampanyaSloti(baz + i * KAMPANYA_ROTASYON_MS, dil);
@@ -61,25 +77,36 @@ test('4 saatte bir her ülke yalnızca kendi kampanyaları arasında sırayla d�
 });
 
 test('Ana sayfa banner HTML TR kampanyasızken boş döner; diğer ülkelerde yalnızca kendi orijinal görseli gösterir', () => {
-  assert.equal(anaSayfaKampanyaBannerHtml('tr', Date.now()), '', 'TR ana sayfada yabancı kampanya gösterilmemeli');
-  const trApi = kampanyaApiVerisi('tr');
+  assert.equal(anaSayfaKampanyaBannerHtml('tr', TEST_SIMDI_MS), '', 'TR ana sayfada yabancı kampanya gösterilmemeli');
+  const trApi = kampanyaApiVerisi('tr', TEST_SIMDI_MS);
   assert.equal(trApi.ok, true);
   assert.equal(trApi.toplam, 0);
   assert.equal(trApi.kampanyalar.length, 0);
 
   for (const dil of ['en', 'fr', 'ja']) {
-    const beklenen = kampanyalarDilIcin(dil);
-    const h = anaSayfaKampanyaBannerHtml(dil, Date.now());
+    const beklenen = kampanyalarDilIcin(dil, TEST_SIMDI_MS);
+    const h = anaSayfaKampanyaBannerHtml(dil, TEST_SIMDI_MS);
     assert.ok(h.includes('id="crealityKampanyaAlani"'));
     assert.ok(h.includes('data-afiliye-site='));
     assert.ok(h.includes('rel="noopener sponsored nofollow"'));
     assert.ok(!/4 saatte bir|8\/8|Rotates every/i.test(h), 'Son kullanıcıya rotasyon metni gösterilmemeli');
     assert.ok(!/<a\b(?:(?!<\/a>)[\s\S])*<a\b/i.test(h), 'İç içe <a> etiketi olmamalı');
-    const api = kampanyaApiVerisi(dil);
+    const api = kampanyaApiVerisi(dil, TEST_SIMDI_MS);
     assert.equal(api.ok, true);
     assert.equal(api.dil, dil);
     assert.equal(api.rotasyonSaat, 4);
     assert.equal(api.kampanyalar.length, beklenen.length);
+  }
+});
+
+test('Maliyet sayfası Meshy bannerı TR/EN/FR/JA dillerinde kendi bannerını basar ve 31 Aralık 2026 sonrası kaybolur', () => {
+  for (const dil of ['tr', 'en', 'fr', 'ja']) {
+    const html = maliyetMeshyBannerHtml(dil, TEST_SIMDI_MS);
+    assert.ok(html.includes(MESHY_MALIYET_BANNERLAR[dil].gorsel), `${dil}: maliyet banner görseli eksik`);
+    assert.ok(html.includes(MESHY_XMAS_URL), `${dil}: Meshy Impact URL eksik`);
+    assert.ok(html.includes(MESHY_XMAS_KODU), `${dil}: XMASGIFT70 kodu eksik`);
+    assert.ok(html.includes('data-afiliye-site="meshy"'), `${dil}: affiliate attribute eksik`);
+    assert.equal(maliyetMeshyBannerHtml(dil, TEST_SONRA_MS), '', `${dil}: 31 Aralık 2026 sonrası gizlenmeli`);
   }
 });
 

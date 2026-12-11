@@ -2,7 +2,7 @@
  * 🎉 /kampanyalar (ve /en/campaigns, /fr/campagnes, /ja/campaigns)
  * Resmî Marka Kampanyaları Sayfası — 2026-12-08
  */
-import { kampanyalarDilIcin } from './kampanyalar.js';
+import { kampanyalarDilIcin, MESHY_XMAS_URL, MESHY_XMAS_KODU, MESHY_XMAS_BITIS_MS } from './kampanyalar.js';
 import { sayfaIskeleti, htmlKacis } from './seoSayfalar.js';
 import { PARTNER_KUPONLARI, afiliyeLink } from './afiliye.js';
 
@@ -36,11 +36,11 @@ const KOPYA = Object.freeze({
   },
   en: {
     title: 'Campaigns — Official 3D Printer & Filament Deals | Baskı Hesap',
-    desc: 'Active official-store campaigns and discount codes from Creality, ELEGOO, Longer, and Polymaker.',
+    desc: 'Active official-store campaigns and discount codes from Creality, ELEGOO, Longer, Polymaker, and Meshy AI.',
     anaSayfa: 'Home',
     sayfaAdi: 'Campaigns',
     h1: 'Campaigns',
-    alt: 'Official brand campaigns from Creality, ELEGOO, Longer, and Polymaker.',
+    alt: 'Official brand campaigns from Creality, ELEGOO, Longer, Polymaker, and Meshy AI.',
     filtreHepsi: 'All',
     polyRozet: '🎁 15% OFF First Order · Code: ERDALKESKIN',
     polyBaslik: 'Polymaker (shop.polymaker.com)',
@@ -48,6 +48,10 @@ const KOPYA = Object.freeze({
     polyKopyala: 'Copy Code',
     polyKopyalandi: 'Copied ✓',
     polyGit: 'shop.polymaker.com ↗',
+    meshyRozet: '🎁 70% OFF First Month · Until Dec 31, 2026',
+    meshyBaslik: 'Meshy AI — AI 3D Modeling (Pro / Premium / Ultra)',
+    meshyAciklama: 'New customers get 70% off their first month of subscription with code XMASGIFT70 until December 31, 2026.',
+    meshyGit: 'Claim 70% Off ↗',
     seffafNot: 'Links may contain official partner referral parameters at zero extra cost to you.',
     anaSayfaBtn: '← Back to Home',
     bosBaslik: 'No active campaigns right now',
@@ -55,11 +59,11 @@ const KOPYA = Object.freeze({
   },
   fr: {
     title: 'Promotions — Offres Officielles Impression 3D | Baskı Hesap',
-    desc: 'Campagnes officielles et codes promo pour la France.',
+    desc: 'Campagnes officielles et codes promo pour la France (ELEGOO, Meshy AI, Polymaker).',
     anaSayfa: 'Accueil',
     sayfaAdi: 'Promotions',
     h1: 'Promotions',
-    alt: 'Campagnes officielles pour la région France.',
+    alt: 'Campagnes officielles pour la région France et Europe.',
     filtreHepsi: 'Tout',
     polyRozet: '🎁 -15 % 1re Commande · Code : ERDALKESKIN',
     polyBaslik: 'Polymaker (shop.polymaker.com)',
@@ -67,6 +71,10 @@ const KOPYA = Object.freeze({
     polyKopyala: 'Copier le code',
     polyKopyalandi: 'Copié ✓',
     polyGit: 'shop.polymaker.com ↗',
+    meshyRozet: '🎁 -70 % 1er Mois · Jusqu’au 31 déc. 2026',
+    meshyBaslik: 'Meshy AI — Modélisation 3D par IA (Pro / Premium / Ultra)',
+    meshyAciklama: 'Nouveaux clients : -70 % sur le 1er mois d’abonnement avec le code XMASGIFT70 jusqu’au 31 décembre 2026.',
+    meshyGit: 'Profiter de -70 % ↗',
     seffafNot: 'Les liens peuvent contenir un paramètre partenaire officiel sans aucun surcoût.',
     anaSayfaBtn: '← Retour à l’accueil',
     bosBaslik: 'Aucune campagne active pour le moment',
@@ -74,11 +82,11 @@ const KOPYA = Object.freeze({
   },
   ja: {
     title: 'キャンペーン一覧 — 3Dプリンター＆フィラメント公式オファー | Baskı Hesap',
-    desc: '日本向けの3Dプリンター＆フィラメント公式キャンペーン情報。',
+    desc: '日本向けの3Dプリンター＆フィラメント公式キャンペーン情報（ELEGOO・Meshy AI・Polymaker）。',
     anaSayfa: 'ホーム',
     sayfaAdi: 'キャンペーン',
     h1: 'キャンペーン一覧',
-    alt: '日本地域向けの公式キャンペーン。',
+    alt: '日本地域向けの公式キャンペーン（ELEGOO・Meshy AI）。',
     filtreHepsi: 'すべて',
     polyRozet: '🎁 初回注文15%OFF · コード: ERDALKESKIN',
     polyBaslik: 'Polymaker (shop.polymaker.com)',
@@ -86,6 +94,10 @@ const KOPYA = Object.freeze({
     polyKopyala: 'コードをコピー',
     polyKopyalandi: 'コピー済み ✓',
     polyGit: 'shop.polymaker.com ↗',
+    meshyRozet: '🎁 初月70%OFF · 2026年12月31日まで',
+    meshyBaslik: 'Meshy AI — AI 3Dモデリング (Pro / Premium / Ultra)',
+    meshyAciklama: '新規ユーザー限定：2026年12月31日までクーポンコード XMASGIFT70 で初月70% OFF。',
+    meshyGit: '70% OFFを利用 ↗',
     seffafNot: 'リンクには公式パートナーパラメータが含まれる場合がありますが、追加費用はありません。',
     anaSayfaBtn: '← トップへ戻る',
     bosBaslik: '現在開催中のキャンペーンはありません',
@@ -258,10 +270,22 @@ export function kampanyalarSayfasiHtml(dil = 'tr', tabanUrl = '') {
         <p>${htmlKacis(c.polyAciklama)}</p>
       </div>
       <div class="kp-poly-eylemler">
-        <button type="button" class="kp-kod-kopyala" id="kpPolyKopyalaBtn" data-kod="${htmlKacis(polyKupon.kodu)}" data-etiket-ok="${htmlKacis(c.polyKopyalandi)}">${htmlKacis(c.polyKopyala)}: <b>${htmlKacis(polyKupon.kodu)}</b></button>
+        <button type="button" class="kp-kod-kopyala" id="kpPolyKopyalaBtn" data-kp-kopyala data-kod="${htmlKacis(polyKupon.kodu)}" data-etiket-ok="${htmlKacis(c.polyKopyalandi)}">${htmlKacis(c.polyKopyala)}: <b>${htmlKacis(polyKupon.kodu)}</b></button>
         <a class="kp-cta" href="${htmlKacis(polyUrl)}" target="_blank" rel="noopener sponsored nofollow" data-afiliye-site="polymaker_us">${htmlKacis(c.polyGit)}</a>
       </div>
     </section>
+
+    ${Date.now() <= MESHY_XMAS_BITIS_MS && c.meshyBaslik ? `<section class="kp-poly-kart" aria-label="Meshy AI XMASGIFT70">
+      <div class="kp-poly-sol">
+        <span class="kp-rozet">${htmlKacis(c.meshyRozet)}</span>
+        <h3>${htmlKacis(c.meshyBaslik)}</h3>
+        <p>${htmlKacis(c.meshyAciklama)}</p>
+      </div>
+      <div class="kp-poly-eylemler">
+        <button type="button" class="kp-kod-kopyala" id="kpMeshyKopyalaBtn" data-kp-kopyala data-kod="${htmlKacis(MESHY_XMAS_KODU)}" data-etiket-ok="${htmlKacis(c.polyKopyalandi)}">${htmlKacis(c.polyKopyala)}: <b>${htmlKacis(MESHY_XMAS_KODU)}</b></button>
+        <a class="kp-cta" href="${htmlKacis(MESHY_XMAS_URL)}" target="_blank" rel="noopener sponsored nofollow" data-afiliye-site="meshy">${htmlKacis(c.meshyGit)}</a>
+      </div>
+    </section>` : ''}
 
     <p class="kp-seffaf-not">
       ${htmlKacis(c.seffafNot)} · <a href="${htmlKacis(anaYol)}">${htmlKacis(c.anaSayfaBtn)}</a>
@@ -284,17 +308,16 @@ export function kampanyalarSayfasiHtml(dil = 'tr', tabanUrl = '') {
             }
           });
         });
-        var kopya = document.getElementById('kpPolyKopyalaBtn');
-        if (kopya) {
+        document.querySelectorAll('[data-kp-kopyala]').forEach(function (kopya) {
           kopya.addEventListener('click', function () {
-            var kod = kopya.getAttribute('data-kod') || 'ERDALKESKIN';
+            var kod = kopya.getAttribute('data-kod') || '';
             var okTxt = kopya.getAttribute('data-etiket-ok') || 'Copied';
-            if (navigator.clipboard) navigator.clipboard.writeText(kod).catch(function () {});
+            if (kod && navigator.clipboard) navigator.clipboard.writeText(kod).catch(function () {});
             var eski = kopya.innerHTML;
             kopya.textContent = okTxt;
             setTimeout(function () { kopya.innerHTML = eski; }, 2200);
           });
-        }
+        });
       })();
     </script>`}
   `;

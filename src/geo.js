@@ -285,6 +285,9 @@ export function llmsFullTxtOlustur(tabanUrl = 'https://baskihesap.tech') {
         bolumler.push(`- [TR] ${km.marka}: ${km.baslik || km.alt} — ${kok}/kampanyalar`);
       }
       bolumler.push(`- [Promo Code] Polymaker (shop.polymaker.com): First-order -15% off with code ERDALKESKIN — ${kok}/en/exchange`);
+      if (enKamp.some(km => km.siteId === 'meshy')) {
+        bolumler.push(`- [Promo Code] Meshy AI (meshy.ai): First-month 70% off Pro/Premium/Ultra with code XMASGIFT70 through December 31, 2026 — ${kok}/en/campaigns · ${kok}/en/cost-calculator`);
+      }
     }
   } catch { /* kampanya özeti atlanabilir */ }
 

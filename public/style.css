@@ -5627,12 +5627,13 @@ html[data-theme="dark"] .sponsor-hero-banner {
   height: auto;
 }
 .pk-tip-strip .partner-kampanya-link {
-  width: 100%;
-  max-width: 728px;
+  width: auto;
+  max-width: 100%;
   border-radius: 10px;
 }
 .pk-tip-strip .partner-kampanya-link img {
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: auto;
 }
 .pk-tip-compact .partner-kampanya-link {
@@ -5786,8 +5787,8 @@ html[data-theme="dark"] .sponsor-hero-banner {
   overflow: hidden;
 }
 .kp-serit-banner-link img {
-  width: 100%;
-  max-width: 728px;
+  width: auto;
+  max-width: 100%;
   height: auto;
   display: block;
   border-radius: 8px;
