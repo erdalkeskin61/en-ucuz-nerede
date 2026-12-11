@@ -26,6 +26,7 @@ import { runComparison } from './pipeline.js';
 import { hizliKaynakUrunBul } from './urunArama.js';
 import { afiliyeLink, afiliyeAyarlari } from './afiliye.js';
 import { birimFiyatHesapla } from './birimFiyat.js';
+import { kargoDurumuNormalize } from './kargo.js';
 import { anlikYaz } from './anlikOnbellek.js';
 import { esc, botPara as para, kargoMetni } from './telegramBot.js';
 import {
@@ -2376,8 +2377,11 @@ export function vitrinVerisi(opts = {}) {
     if (!Number.isFinite(id)) continue;
     if (sadeceIdler && !sadeceIdler.has(id)) continue;
 
-    const fiyat = Number.isFinite(Number(r.fiyat)) ? Number(r.fiyat) : null;
-    if (fiyat == null || fiyat <= 0) continue; // fiyatsız kart borsada işe yaramaz
+    const hamFiyat = Number.isFinite(Number(r.fiyat)) ? Number(r.fiyat) : null;
+    if (hamFiyat == null || hamFiyat <= 0) continue; // fiyatsız kart borsada işe yaramaz
+    const eskiKayitMi = !(Number(r.ts) > 0) || Number(r.ts) < Date.parse('2026-12-11T18:00:00Z');
+    const normKargo = kargoDurumuNormalize(sid, hamFiyat, d.kargo, { eskiKayitMi });
+    const fiyat = normKargo.fiyat;
     const stokta = Number(r.stokta) === 1;
     guncelleme = Math.max(guncelleme, Number(r.ts) || 0);
 
@@ -2442,9 +2446,18 @@ export function vitrinVerisi(opts = {}) {
     const guvenliKategori = Object.prototype.hasOwnProperty.call(VITRIN_KOTA, kategori)
       ? kategori : 'genel';
 
-    const ikinci = Array.isArray(d.digerleri)
-      ? d.digerleri.find(x => Number(x?.fiyat) > fiyat + 0.01)
-      : null;
+    const digerNorm = Array.isArray(d.digerleri)
+      ? d.digerleri
+        .map((x) => {
+          const xf = Number(x?.fiyat);
+          if (!Number.isFinite(xf) || xf <= 0) return null;
+          const xn = kargoDurumuNormalize(x.siteId || null, xf, x.kargo, { eskiKayitMi });
+          return { ...x, fiyat: xn.fiyat, kargo: xn.kargo };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.fiyat - b.fiyat)
+      : [];
+    const ikinci = digerNorm.find(x => Number(x?.fiyat) > fiyat + 0.01) || null;
     const ikinciFiyatRaw = ikinci && Number.isFinite(Number(ikinci.fiyat)) ? Number(ikinci.fiyat) : null;
     const ikinciGecerli = ikinciFiyatRaw != null && ikinciFiyatRaw > fiyat && (ikinciFiyatRaw / fiyat) <= 1.55;
     const ikinciFark = ikinciGecerli ? Math.round((ikinciFiyatRaw - fiyat) * 100) / 100 : 0;
@@ -2452,13 +2465,22 @@ export function vitrinVerisi(opts = {}) {
       ? Math.round((ikinciFark / ikinciFiyatRaw) * 100)
       : 0;
 
+    const urunAd = d.ad || r.katalogAd || r.urun || 'Ürün';
+    let birimMetni = d.birimMetni || null;
+    if (Math.abs(fiyat - hamFiyat) > 0.005) {
+      const bf = birimFiyatHesapla(urunAd, fiyat) || birimFiyatHesapla(`${urunAd} ${d.urun || ''}`, fiyat);
+      if (bf?.birimFiyat > 0) {
+        birimMetni = `${para(bf.birimFiyat)} / ${bf.birim === 'L' ? 'L' : 'kg'}`;
+      }
+    }
+
     kartlar.push({
       id,
-      ad: d.ad || r.katalogAd || r.urun || 'Ürün',
+      ad: urunAd,
       kategori: guvenliKategori,
       // 2026-11-11: kategori varsayılanı yerine ÜRÜN bazlı ikon.
       // PETG 💎, TPU 🌀, reçine 🧪, nozzle 🔧, kurutucu ♨️; tanınmayan → kategori.
-      ikon: urunIkonu({ kategori: guvenliKategori, ad: d.ad || r.katalogAd || r.urun || '' })
+      ikon: urunIkonu({ kategori: guvenliKategori, ad: urunAd })
         || VITRIN_KATEGORI_IKON[guvenliKategori]
         || '📦',
       site: d.site || r.site || null,
@@ -2467,8 +2489,10 @@ export function vitrinVerisi(opts = {}) {
       paraBirimi: d.paraBirimi || paraBirimi,
       fiyat,
       stokta,
-      birimMetni: d.birimMetni || null,
-      kargo: d.kargo || null,
+      birimMetni,
+      kargo: normKargo.kargo,
+      kargoDahil: Boolean(normKargo.kargoDahil),
+      kargoUcret: normKargo.kargoUcret ?? null,
       url,
       gorsel: (d.gorselUrl && /^https?:\/\//i.test(d.gorselUrl)) ? d.gorselUrl : ((d.gorsel && /^https?:\/\//i.test(d.gorsel)) ? d.gorsel : null),
       afiliye: !!(d.afiliyeUrl && d.afiliyeUrl !== d.hamUrl),

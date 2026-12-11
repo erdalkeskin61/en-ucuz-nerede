@@ -37,6 +37,7 @@ import { adapterById } from './sites/index.js';
 import { fetchPage } from './scraper.js';
 import { extractSelfHealingPrice } from './selfHealingParser.js';
 import { titleSimilarity } from './util.js';
+import { SITE_KARGO_VARSAYILANLARI } from './kargo.js';
 
 /* ================================================================== */
 /* Ayarlar                                                            */
@@ -92,6 +93,22 @@ const uyu = (ms) => new Promise(r => setTimeout(r, ms));
  * @param {{limit?:number, siteler?:string[]}} [opts]
  * @returns {Array<{siteId:string, urunUrl:string, baslik:string, temizBaslik:string, rakipSite:string}>}
  */
+const HASAT_FILAMENT_RE = /\b(?:filament|pla\+?|petg|tpu|abs|asa)\b/i;
+const HASAT_MARKA_RE = /\b(kingroon|porima|esun|creality|sunlu|microzey|bambu\s*lab|elegoo|anycubic|polymaker|filamix|valment|beta)\b/i;
+
+function hasatAileImzasi(baslik) {
+  const s = String(baslik || '').toLocaleLowerCase('tr-TR')
+    .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
+    .replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c');
+  const marka = s.match(HASAT_MARKA_RE)?.[1]?.replace(/\s+/g, '') || '';
+  if (!marka) return '';
+  if (HASAT_FILAMENT_RE.test(s) && !/\b(?:250\s*g|500\s*g|numune|sample|po[sş]et|kutu|kurutucu|dryer|detektor|sensor|sens[oö]r|cutter|lever|fuse|nozzle|hotend|extruder|hub|tube|ptfe|buffer|guide|bracket|holder|mount|switch|motor|fan|kay[iı]s|belt|yay|vida|rulman)\b/i.test(s)) {
+    const malz = s.match(/\b(petg|pla\+|pla|tpu|abs|asa)\b/i)?.[1] || 'filament';
+    return `${marka}|${malz}`;
+  }
+  return '';
+}
+
 export function hasatAdaylari(opts = {}) {
   const limit = Math.max(1, Math.min(2000, Number(opts.limit) || HASAT_MAKS));
   const simdi = Date.now();
@@ -100,14 +117,15 @@ export function hasatAdaylari(opts = {}) {
 
   try {
     const db = dbBaglantisi();
-    // Fiyatlı ürünlerin başlık kümesi (hangi temizBaslik için rakip var?)
-    const fiyatliBasliklar = db.prepare(`
-      SELECT DISTINCT temizBaslik FROM katalog_urunleri
+    // Fiyatlı ürünlerin başlık ve marka+malzeme aile kümesi
+    const fiyatliSatirlar = db.prepare(`
+      SELECT DISTINCT temizBaslik, baslik FROM katalog_urunleri
       WHERE fiyat IS NOT NULL AND fiyat > 0
-    `).all().map(r => r.temizBaslik);
+    `).all();
 
-    if (!fiyatliBasliklar.length) return [];
-    const kume = new Set(fiyatliBasliklar);
+    if (!fiyatliSatirlar.length) return [];
+    const kume = new Set(fiyatliSatirlar.map(r => r.temizBaslik));
+    const aileKume = new Set(fiyatliSatirlar.map(r => hasatAileImzasi(r.baslik)).filter(Boolean));
 
     // Fiyatsız satırlar (sitemap mağazaları)
     let sql = `
@@ -129,23 +147,44 @@ export function hasatAdaylari(opts = {}) {
       defter.set(d.siteId + '|' + d.urunUrl, d);
     }
 
-    const adaylar = [];
+    const tamAdaylar = [];
+    const aileAdaylar = [];
+    const aileDahil = opts.aileEslesme === true;
+    const aileSayac = new Map(); // aynı siteden aynı marka+malzeme ailesinin tüm renklerini şişirmeden ilk 3'ünü al
     for (const s of satirlar) {
-      if (!kume.has(s.temizBaslik)) continue;   // rakip fiyat yok → kıyas üretmez
+      const tamEslesme = kume.has(s.temizBaslik);
+      let aileEslesme = false;
+      if (!tamEslesme && aileDahil && SITE_KARGO_VARSAYILANLARI[s.siteId]?.fee != null) {
+        const imza = hasatAileImzasi(s.baslik);
+        if (imza && aileKume.has(imza)) {
+          const anahtar = `${s.siteId}|${imza}`;
+          const adet = aileSayac.get(anahtar) || 0;
+          if (adet < 3) {
+            aileEslesme = true;
+            aileSayac.set(anahtar, adet + 1);
+          }
+        }
+      }
+      if (!tamEslesme && !aileEslesme) continue;
       const d = defter.get(s.siteId + '|' + s.urunUrl);
       if (d) {
         const esik = d.durum === 'yok' ? yokEsik : fiyatsizEsik;
         if (Number(d.sonDenemeTs) > esik) continue; // yakında denendi
       }
-      adaylar.push({
+      const oge = {
         siteId: s.siteId,
         urunUrl: s.urunUrl,
         baslik: s.baslik,
         temizBaslik: s.temizBaslik,
-      });
-      if (adaylar.length >= limit) break;
+      };
+      if (tamEslesme) {
+        tamAdaylar.push(oge);
+        if (tamAdaylar.length >= limit) break;
+      } else if (aileAdaylar.length < limit) {
+        aileAdaylar.push(oge);
+      }
     }
-    return adaylar;
+    return [...tamAdaylar, ...aileAdaylar].slice(0, limit);
   } catch {
     return [];
   }
@@ -411,7 +450,7 @@ export function fiyatHasadiniCalistir(opts = {}) {
 
   devamEdiyor = (async () => {
     const t0 = Date.now();
-    const yeniAdaylar = hasatAdaylari({ limit: opts.limit, siteler: opts.siteler });
+    const yeniAdaylar = hasatAdaylari({ limit: opts.limit, siteler: opts.siteler, aileEslesme: true });
     const bayatKota = opts.siteler?.length
       ? 0
       : Math.min(80, Math.max(20, Math.floor((Number(opts.limit) || HASAT_MAKS) * 0.25)));
@@ -518,7 +557,7 @@ export function hasatDurumu() {
       defter[r.durum] = Number(r.c);
       defter.toplam += Number(r.c);
     }
-    bekleyen = hasatAdaylari({ limit: 5000 }).length;
+    bekleyen = hasatAdaylari({ limit: 5000, aileEslesme: true }).length;
   } catch { /* yoksay */ }
 
   return {

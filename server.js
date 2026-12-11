@@ -11,7 +11,7 @@ import crypto from 'node:crypto';
 import './src/httpPool.js';
 import { warmUpHosts, getDnsCacheStats } from './src/httpPool.js';
 import { config, secretProblems } from './src/config.js';
-import { SITE_KARGO_VARSAYILANLARI } from './src/kargo.js';
+import { SITE_KARGO_VARSAYILANLARI, kargoDahilTeklifHesapla } from './src/kargo.js';
 import { runComparison, runComparisonByQuery, runBroadCategoryComparison, runGlobalFallbackComparison } from './src/pipeline.js';
 import { detectSite, adapters, adaptersByMarket, taramaAdaptersByMarket, adapterById, adapterMarket, adapterCurrency, normalizeMarket } from './src/sites/index.js';
 import { parcaMi, kritikVaryantCakismasi, modelSerisiCakismasi, dominantColor, renkAyni, hatCakismasi } from './src/util.js';
@@ -1176,11 +1176,15 @@ function trVitrinVerisiGetir({ limit = 24, kategori = null } = {}) {
     const mevcutIdx = indeksByAd.get(anahtar) ?? (urlAnahtar ? indeksByUrl.get(urlAnahtar) : undefined);
     if (mevcutIdx != null) {
       const m = birlesik[mevcutIdx];
-      const yeniUcuz = Number(k.fiyat) < Number(m.fiyat);
+      const kKargoDahil = k.kargoDahil === true;
+      const mKargoDahil = m.kargoDahil === true;
+      const yeniUcuz = (kKargoDahil !== mKargoDahil)
+        ? kKargoDahil
+        : (Number(k.fiyat) < Number(m.fiyat));
       const pahali = yeniUcuz ? m : k;
       const baz = yeniUcuz ? { ...k } : { ...m };
       // Aynı ürünün farklı ad yazımlarından gelen 2. en ucuz teklif bilgisini koru/daralt
-      if (Number(pahali.fiyat) > Number(baz.fiyat) + 0.01 && (Number(pahali.fiyat) / Number(baz.fiyat)) <= 1.55) {
+      if (kKargoDahil === mKargoDahil && Number(pahali.fiyat) > Number(baz.fiyat) + 0.01 && (Number(pahali.fiyat) / Number(baz.fiyat)) <= 1.55) {
         if (!(Number(baz.ikinciFiyat) > 0) || Number(pahali.fiyat) < Number(baz.ikinciFiyat)) {
           baz.ikinciFiyat = Number(pahali.fiyat);
           baz.ikinciSite = pahali.site || baz.ikinciSite || null;
@@ -1250,7 +1254,7 @@ function trVitrinVerisiGetir({ limit = 24, kategori = null } = {}) {
   if ((kategori === 'filament' || kategori === 'yazici') && limit >= 36) {
     const enUcuzlar = [...birlesik]
       .filter(k => k.stokta === true && Number(k.fiyat) > 0)
-      .sort((a, b) => Number(a.fiyat) - Number(b.fiyat));
+      .sort((a, b) => (Number(b.kargoDahil === true) - Number(a.kargoDahil === true)) || (Number(a.fiyat) - Number(b.fiyat)));
     const secilen = [];
     const gorulen = new Set();
     const ekle = (k) => {
@@ -1318,7 +1322,7 @@ async function vitrinCanliDogrula({ market = 'tr', kategori = null, limit = 16, 
         'UPDATE radar_durum SET stokta = ?, fiyat = COALESCE(?, fiyat), ts = ?, veri = ? WHERE anahtar = ?',
       );
 
-      const dbIslen = (u, yeniStok, yeniUrunFiyat, radarNetFiyat) => {
+      const dbIslen = (u, yeniStok, yeniUrunFiyat, radarNetFiyat, radarKargoMetin = null) => {
         const ts = Date.now();
         const hamUrl = vitrinHamUrl(u.url);
         const resKat = katGuncelle.run(yeniStok ? 1 : 0, yeniUrunFiyat, ts, u.siteId, hamUrl, u.url);
@@ -1336,9 +1340,11 @@ async function vitrinCanliDogrula({ market = 'tr', kategori = null, limit = 16, 
           if (!Number.isFinite(Number(u.id)) && (!rUrl || rUrl !== hedefAnahtarUrl)) continue;
           d.stokta = Boolean(yeniStok);
           if (radarNetFiyat != null) d.fiyat = radarNetFiyat;
+          if (radarKargoMetin) d.kargo = radarKargoMetin;
           if (d.enIyi && typeof d.enIyi === 'object') {
             d.enIyi.stokta = Boolean(yeniStok);
             if (radarNetFiyat != null) d.enIyi.fiyat = radarNetFiyat;
+            if (radarKargoMetin) d.enIyi.kargo = radarKargoMetin;
           }
           radarGuncelle.run(yeniStok ? 1 : 0, radarNetFiyat, ts, JSON.stringify(d), r.anahtar);
           guncellenen++;
@@ -1346,19 +1352,22 @@ async function vitrinCanliDogrula({ market = 'tr', kategori = null, limit = 16, 
       };
 
       const netKargoluFiyat = (siteId, urunFiyati, p) => {
-        if (urunFiyati == null) return null;
-        const kural = siteId ? SITE_KARGO_VARSAYILANLARI[siteId] : null;
-        if (Number(kural?.freeOver) > 0 && urunFiyati >= Number(kural.freeOver)) return urunFiyati;
+        if (urunFiyati == null) return { fiyat: null, kargo: null };
+        if (siteId && SITE_KARGO_VARSAYILANLARI[siteId]) {
+          return kargoDahilTeklifHesapla(siteId, urunFiyati);
+        }
         const pFree = Number(p?.shipping?.freeOver);
         const pFee = Number(p?.shipping?.fee);
-        if (Number.isFinite(pFree) && pFree > 0 && urunFiyati >= pFree) return urunFiyati;
-        let fee = 0;
-        if (p?.shipping?.applies !== false && Number.isFinite(pFee) && pFee > 0) {
-          fee = pFee;
-        } else if (Number(kural?.fee) > 0) {
-          fee = Number(kural.fee);
+        if (p?.shipping?.applies === false || (Number.isFinite(pFree) && pFree > 0 && urunFiyati >= pFree)) {
+          return { fiyat: urunFiyati, kargo: 'Ücretsiz Kargo' };
         }
-        return Math.round((urunFiyati + fee) * 100) / 100;
+        if (Number.isFinite(pFee) && pFee > 0) {
+          return {
+            fiyat: Math.round((urunFiyati + pFee) * 100) / 100,
+            kargo: `+${pFee.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL kargo dahil`,
+          };
+        }
+        return { fiyat: urunFiyati, kargo: 'Kargo sepette' };
       };
 
       let imlec = 0;
@@ -1373,14 +1382,14 @@ async function vitrinCanliDogrula({ market = 'tr', kategori = null, limit = 16, 
             const yeniStok = p?.inStock !== false;
             const rawFiyat = Number(p?.sellingPrice ?? p?.price);
             const yeniUrunFiyat = Number.isFinite(rawFiyat) && rawFiyat > 0 ? Math.round(rawFiyat * 100) / 100 : null;
-            const radarNetFiyat = netKargoluFiyat(u.siteId, yeniUrunFiyat, p);
+            const kargolu = netKargoluFiyat(u.siteId, yeniUrunFiyat, p);
             if (!yeniStok) tukenen++;
-            dbIslen(u, yeniStok, yeniUrunFiyat, radarNetFiyat);
+            dbIslen(u, yeniStok, yeniUrunFiyat, kargolu.fiyat, kargolu.kargo);
           } catch (err) {
             const msg = String(err?.message || err || '');
             if (/\b(?:404|410)\b/.test(msg)) {
               tukenen++;
-              dbIslen(u, false, null, null);
+              dbIslen(u, false, null, null, null);
             }
           }
         }

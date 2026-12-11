@@ -123,6 +123,7 @@
       farkPct: (d) => `2. ile -%${d}`,
       ikinciEk: (site, fiyat) => ` · 2. ${site ? `${site} ` : ''}${fiyat}`,
       altSlogan: 'STOKLU · KARGO DAHİL · ÜCRETSİZ →',
+      altSloganCanli: 'STOKLU · CANLI FİYAT · ÜCRETSİZ →',
       pay: (y) => `%${y} PAY`,
       kuponRozet: (kodu, y) => `İLK SİPARİŞ -%${y} · ${kodu}`,
       kuponKisa: (kodu, y) => `🎁 -%${y} · ${kodu}`,
@@ -150,6 +151,7 @@
       farkPct: (d) => `-${d}% vs #2`,
       ikinciEk: (site, fiyat) => ` · #2 ${site ? `${site} ` : ''}${fiyat}`,
       altSlogan: 'IN STOCK · SHIPPING INCLUDED · FREE →',
+      altSloganCanli: 'IN STOCK · LIVE PRICES · FREE →',
       pay: (y) => `${y}% SHARE`,
       kuponRozet: (kodu, y) => `1ST ORDER -${y}% · ${kodu}`,
       kuponKisa: (kodu, y) => `🎁 -${y}% · ${kodu}`,
@@ -177,6 +179,7 @@
       farkPct: (d) => `-${d} % vs 2e`,
       ikinciEk: (site, fiyat) => ` · 2e ${site ? `${site} ` : ''}${fiyat}`,
       altSlogan: 'EN STOCK · LIVRAISON INCLUSE · GRATUIT →',
+      altSloganCanli: 'EN STOCK · PRIX EN DIRECT · GRATUIT →',
       pay: (y) => `${y} % PART`,
       kuponRozet: (kodu, y) => `1RE COMMANDE -${y}% · ${kodu}`,
       kuponKisa: (kodu, y) => `🎁 -${y}% · ${kodu}`,
@@ -204,6 +207,7 @@
       farkPct: (d) => `2位比 -${d}%`,
       ikinciEk: (site, fiyat) => ` · 2位 ${site ? `${site} ` : ''}${fiyat}`,
       altSlogan: '在庫あり · 送料込み · 無料比較 →',
+      altSloganCanli: '在庫あり · リアルタイム相場 · 無料 →',
       pay: (y) => `${y}% 比率`,
       kuponRozet: (kodu, y) => `初回 -${y}% · ${kodu}`,
       kuponKisa: (kodu, y) => `🎁 -${y}% · ${kodu}`,
@@ -460,6 +464,24 @@
     return baz > 0 ? baz + anaKatBonus : 0;
   }
 
+  const KARGO_DAHIL_RE = /ücretsiz\s*kargo|kargo\s*bedava|kargo\s*dahil|free\s*shipping|livraison\s*gratuite|送料無料|\+[\d.,]+\s*(?:tl|₺|\$|€|¥)\s*kargo/i;
+  const KARGO_BELIRSIZ_RE = /sepette|bilinmiyor|checkout|calcul[ée]e|会計時/i;
+
+  function kargoDahilMi(u) {
+    if (!u) return false;
+    if (typeof u.kargoDahil === 'boolean') return u.kargoDahil;
+    const s = String(u.kargo || '').trim();
+    if (!s) return false;
+    return KARGO_DAHIL_RE.test(s) && !KARGO_BELIRSIZ_RE.test(s);
+  }
+
+  function kargoluFiyatKarsilastir(a, b) {
+    const ka = kargoDahilMi(a) ? 1 : 0;
+    const kb = kargoDahilMi(b) ? 1 : 0;
+    if (kb !== ka) return kb - ka;
+    return etkinFiyat(a) - etkinFiyat(b);
+  }
+
   function adaylariHazirla(sablon, urunler) {
     const stoklu = (urunler || []).filter((u) => u && Number(u.fiyat) > 0 && u.stokta !== false);
     const siralama = el('bkSatirSirala')?.value || 'sablon';
@@ -467,25 +489,25 @@
     if (sablon === 'en_ucuz_filament' || sablon === 'maliyet_borsa') {
       sonuc = stoklu.filter(gercekMakaraMi);
       if (siralama === 'firsat') {
-        sonuc.sort((a, b) => (firsatGucu(b) - firsatGucu(a)) || (etkinFiyat(a) - etkinFiyat(b)));
+        sonuc.sort((a, b) => (firsatGucu(b) - firsatGucu(a)) || kargoluFiyatKarsilastir(a, b));
       } else {
-        sonuc.sort((a, b) => etkinFiyat(a) - etkinFiyat(b));
+        sonuc.sort(kargoluFiyatKarsilastir);
       }
       return sonuc;
     }
     if (sablon === 'yazici_borsasi') {
       sonuc = stoklu.filter((u) => u.kategori === 'yazici');
       if (siralama === 'firsat') {
-        sonuc.sort((a, b) => (firsatGucu(b) - firsatGucu(a)) || (etkinFiyat(a) - etkinFiyat(b)));
+        sonuc.sort((a, b) => (firsatGucu(b) - firsatGucu(a)) || kargoluFiyatKarsilastir(a, b));
       } else {
-        sonuc.sort((a, b) => etkinFiyat(a) - etkinFiyat(b));
+        sonuc.sort(kargoluFiyatKarsilastir);
       }
       return sonuc;
     }
     if (sablon === 'fark_radari') {
       sonuc = stoklu.filter((u) => ikinciFarkTutari(u) > 0 && (magazaFarkYuzde(u) >= 1 || ikinciFarkTutari(u) >= 15));
       if (siralama === 'ucuz') {
-        sonuc.sort((a, b) => etkinFiyat(a) - etkinFiyat(b));
+        sonuc.sort(kargoluFiyatKarsilastir);
       } else {
         sonuc.sort((a, b) => (ikinciFarkTutari(b) - ikinciFarkTutari(a)) || (magazaFarkYuzde(b) - magazaFarkYuzde(a)));
       }
@@ -493,11 +515,11 @@
     }
     sonuc = [...stoklu];
     if (siralama === 'ucuz') {
-      sonuc.sort((a, b) => etkinFiyat(a) - etkinFiyat(b));
+      sonuc.sort(kargoluFiyatKarsilastir);
     } else {
       const firsatlilar = sonuc.filter((u) => firsatGucu(u) > 0);
       if (firsatlilar.length >= 5) sonuc = firsatlilar;
-      sonuc.sort((a, b) => (firsatGucu(b) - firsatGucu(a)) || (etkinFiyat(a) - etkinFiyat(b)));
+      sonuc.sort((a, b) => (firsatGucu(b) - firsatGucu(a)) || kargoluFiyatKarsilastir(a, b));
     }
     return sonuc;
   }
@@ -759,6 +781,7 @@
         sag,
         eskiFiyat,
         kupon,
+        kargoDahil: kargoDahilMi(u),
         rozet,
         uyari: !kupon && (aktifSablon === 'fark_radari' || (gercekDus === 0 && !u.dip && farkPct >= 3)),
         seri: Array.isArray(u.seri) && u.seri.length >= 2 ? u.seri : null,
@@ -1195,7 +1218,8 @@
     ctx.textAlign = 'right';
     ctx.font = `700 ${yatay ? 17 : 18}px Inter, system-ui, sans-serif`;
     ctx.fillStyle = p.altBantVurgu;
-    ctx.fillText(sigdirMetin(ctx, k.altSlogan, icerikW * 0.42), W - padX, H - altBantH / 2 + 2);
+    const tumuKargoDahil = satirlar.length > 0 && satirlar.every((s) => s.kargoDahil !== false);
+    ctx.fillText(sigdirMetin(ctx, tumuKargoDahil ? k.altSlogan : (k.altSloganCanli || k.altSlogan), icerikW * 0.42), W - padX, H - altBantH / 2 + 2);
 
     metinleriGuncelle(satirlar);
   }
@@ -1750,7 +1774,8 @@
 
       const ad = document.createElement('span');
       ad.className = 'bk-satir-ad';
-      ad.textContent = `${u.ad} (${kupon?.host || u.site})`;
+      const kargoEtiket = u.kargo ? ` · ${kargoDahilMi(u) ? u.kargo : `⚠ ${u.kargo}`}` : '';
+      ad.textContent = `${u.ad} (${kupon?.host || u.site}${kargoEtiket})`;
 
       const gercekDus = gercekDususYuzde(u);
       const farkPct = magazaFarkYuzde(u);
@@ -1851,10 +1876,14 @@
           map.set(anahtar, { ...u });
           continue;
         }
-        const yeniUcuz = etkinFiyat(u) < etkinFiyat(mevcut);
+        const uKargoOk = kargoDahilMi(u);
+        const mKargoOk = kargoDahilMi(mevcut);
+        const yeniUcuz = (uKargoOk !== mKargoOk)
+          ? uKargoOk
+          : (etkinFiyat(u) < etkinFiyat(mevcut));
         const pahali = yeniUcuz ? mevcut : u;
         const birlesik = yeniUcuz ? { ...u } : { ...mevcut };
-        if (Number(pahali.fiyat) > Number(birlesik.fiyat) + 0.01 && (Number(pahali.fiyat) / Number(birlesik.fiyat)) <= 1.55) {
+        if (uKargoOk === mKargoOk && Number(pahali.fiyat) > Number(birlesik.fiyat) + 0.01 && (Number(pahali.fiyat) / Number(birlesik.fiyat)) <= 1.55) {
           if (!(Number(birlesik.ikinciFiyat) > 0) || Number(pahali.fiyat) < Number(birlesik.ikinciFiyat)) {
             birlesik.ikinciFiyat = Number(pahali.fiyat);
             birlesik.ikinciSite = pahali.site || birlesik.ikinciSite || null;

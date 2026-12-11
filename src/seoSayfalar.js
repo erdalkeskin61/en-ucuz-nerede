@@ -22,7 +22,7 @@ export { slugYap };
 import { birimFiyatHesapla } from './birimFiyat.js';
 import { afiliyeLink, afiliyeAyarlari, aiModelPartnerLinkleri, magazaIndirimKodu } from './afiliye.js';
 import { dbBaglantisi, kanallarPublicOzet } from './store.js';
-import { SITE_KARGO_VARSAYILANLARI, kademeKargoKurus } from './kargo.js';
+import { SITE_KARGO_VARSAYILANLARI, kademeKargoKurus, kargoDahilTeklifHesapla, kargoDurumuNormalize } from './kargo.js';
 import { siteNames, adapterById, adapterMarket, normalizeMarket, PAZARLAR } from './sites/index.js';
 import { normalizeDil, dilByMarket, sozlukGetir, t, sssSablonlari, DIL_META, dilParaFormati } from './i18n/index.js';
 
@@ -456,28 +456,7 @@ function teklifListesiTopla(kayit, durum, snapshot, afiliyeAyar, market = 'tr') 
 }
 
 function kargoHesaplaTeklif(siteId, urunFiyati) {
-  const kural = SITE_KARGO_VARSAYILANLARI[siteId] || null;
-  if (!kural) {
-    return { fiyat: urunFiyati, kargo: 'Kargo sepette' };
-  }
-  if (Number(kural.freeOver) > 0 && urunFiyati >= Number(kural.freeOver)) {
-    return { fiyat: urunFiyati, kargo: 'Ücretsiz Kargo' };
-  }
-  let ucret = Number(kural.fee);
-  if (Array.isArray(kural.tiers) && kural.tiers.length) {
-    const kademe = kademeKargoKurus(kural.tiers, Math.round(urunFiyati * 100));
-    if (kademe != null) ucret = kademe / 100;
-  }
-  if (ucret > 0) {
-    return {
-      fiyat: Math.round((urunFiyati + ucret) * 100) / 100,
-      kargo: `+${formatTL(ucret)} kargo dahil`,
-    };
-  }
-  if (Number(kural.freeOver) > 0) {
-    return { fiyat: urunFiyati, kargo: `${formatTL(Number(kural.freeOver))} üzeri ücretsiz · Sepette` };
-  }
-  return { fiyat: urunFiyati, kargo: 'Kargo sepette' };
+  return kargoDahilTeklifHesapla(siteId, urunFiyati);
 }
 
 /**
@@ -549,7 +528,7 @@ function beslemeUrunleriniTopla(kullanilanSluglar, afiliyeAyar, market = 'tr') {
     if (Number(r.guncellemeTs) > g.sonTs) g.sonTs = Number(r.guncellemeTs);
 
     const urunFiyati = Math.round(Number(r.fiyat) * 100) / 100;
-    const { fiyat, kargo } = kargoHesaplaTeklif(r.siteId, urunFiyati);
+    const { fiyat, kargo, kargoDahil, kargoUcret } = kargoHesaplaTeklif(r.siteId, urunFiyati);
     const mevcut = g.teklifMap.get(r.siteId);
     if (!mevcut || fiyat < mevcut.fiyat) {
       g.teklifMap.set(r.siteId, {
@@ -560,6 +539,8 @@ function beslemeUrunleriniTopla(kullanilanSluglar, afiliyeAyar, market = 'tr') {
         urunFiyati,
         stokta: true,
         kargo,
+        kargoDahil,
+        kargoUcret,
         kaynakTur: r.kaynakTur || null,
         guncellemeTs: Number(r.guncellemeTs) || null,
         url: guvenliAfiliyeUrl(r.siteId, r.urunUrl, afiliyeAyar),
@@ -2786,8 +2767,10 @@ const VITRIN_RENK_RE = /\b(?:siyah|beyaz|gri|kırmızı|kirmizi|mavi|yeşil|yesi
 function vitrinFilamentAileAnahtari(ad) {
   return String(ad || '')
     .toLocaleLowerCase('tr-TR')
+    .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
+    .replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
     .replace(VITRIN_RENK_RE, ' ')
-    .replace(/[^a-z0-9çğıöşü]+/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -2922,6 +2905,9 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
       ? Math.round((ikinciFark / ikinciFiyatRaw) * 100)
       : 0;
 
+    const kargoNorm = (enIyiTeklif && typeof enIyiTeklif.kargoDahil === 'boolean')
+      ? { kargoDahil: enIyiTeklif.kargoDahil, kargoUcret: enIyiTeklif.kargoUcret ?? null }
+      : kargoDurumuNormalize(enIyiTeklif?.siteId || null, fiyat, enIyiTeklif?.kargo || null);
     const kartKupon = magazaIndirimKodu(enIyiTeklif?.siteId || null, dil, url);
     const kartGorsel = (u.gorsel && /^https?:\/\//i.test(u.gorsel))
       ? u.gorsel
@@ -2939,6 +2925,8 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
       stokta: true,
       birimMetni,
       kargo,
+      kargoDahil: Boolean(kargoNorm.kargoDahil),
+      kargoUcret: kargoNorm.kargoUcret ?? null,
       url,
       gorsel: kartGorsel,
       afiliye: true,
@@ -2990,7 +2978,7 @@ export function globalVitrinVerisi({ limit = 12, market = 'us', rastgele, markaS
     const mevcutId = new Set((secim.urunler || []).map(x => String(x.id)));
     const enUcuzaGore = [...kartlar]
       .filter(k => k.stokta && Number(k.fiyat) > 0 && (!kategori || k.kategori === kategori))
-      .sort((a, b) => Number(a.fiyat) - Number(b.fiyat));
+      .sort((a, b) => (Number(b.kargoDahil === true) - Number(a.kargoDahil === true)) || (Number(a.fiyat) - Number(b.fiyat)));
     const ucuzPay = Math.min(Math.floor(hedef / 2), enUcuzaGore.length);
     const birlesik = [];
     const gorulen = new Set();

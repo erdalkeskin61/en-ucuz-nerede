@@ -509,6 +509,87 @@ export function kademeKargoKurus(tiers, tutarKurus) {
   return Math.round(Number(sirali[sirali.length - 1].fee) * 100);
 }
 
+const KARGO_DAHIL_YAZI_RE = /\+[\d.,]+\s*(?:tl|₺|\$|€|¥)\s*kargo|kargo\s*dahil/i;
+const KARGO_BEDAVA_YAZI_RE = /ücretsiz\s*kargo|kargo\s*bedava|free\s*shipping|livraison\s*gratuite|送料無料/i;
+const KARGO_BELIRSIZ_YAZI_RE = /sepette|bilinmiyor|checkout|calcul[ée]e|会計時/i;
+
+/**
+ * Tek ürün fiyatı için mağazanın doğrulanmış kargo kuralını uygular.
+ * Kargo dahil toplam tutarı, kullanıcıya gösterilecek etiketi ve `kargoDahil` bayrağını döner.
+ */
+export function kargoDahilTeklifHesapla(siteId, urunFiyati) {
+  const baz = Math.round(Number(urunFiyati) * 100) / 100;
+  const kural = siteId ? SITE_KARGO_VARSAYILANLARI[siteId] : null;
+  if (!kural) {
+    return { fiyat: baz, kargo: 'Kargo sepette', kargoDahil: false, kargoUcret: null };
+  }
+  if (kural.fee === 0 && kural.applies === false) {
+    return { fiyat: baz, kargo: 'Ücretsiz Kargo', kargoDahil: true, kargoUcret: 0 };
+  }
+  const esik = Number(kural.freeOver);
+  if (Number.isFinite(esik) && esik > 0) {
+    const ucretsizMi = kural.freeOverExclusive ? baz > esik : baz >= esik;
+    if (ucretsizMi) {
+      return { fiyat: baz, kargo: 'Ücretsiz Kargo', kargoDahil: true, kargoUcret: 0 };
+    }
+  }
+  let ucret = Number(kural.fee);
+  if (Array.isArray(kural.tiers) && kural.tiers.length) {
+    const kademe = kademeKargoKurus(kural.tiers, Math.round(baz * 100));
+    if (kademe != null) ucret = kademe / 100;
+  }
+  if (Number.isFinite(ucret) && ucret > 0) {
+    return {
+      fiyat: Math.round((baz + ucret) * 100) / 100,
+      kargo: `+${formatTL(ucret)} kargo dahil`,
+      kargoDahil: true,
+      kargoUcret: Math.round(ucret * 100) / 100,
+    };
+  }
+  if (Number.isFinite(esik) && esik > 0) {
+    return { fiyat: baz, kargo: `${formatTL(esik)} üzeri ücretsiz · Sepette`, kargoDahil: false, kargoUcret: null };
+  }
+  return { fiyat: baz, kargo: 'Kargo sepette', kargoDahil: false, kargoUcret: null };
+}
+
+/**
+ * Önbellekteki (ör. `radar_durum`) bir teklifin fiyat ve kargo metnini güncel
+ * `SITE_KARGO_VARSAYILANLARI` kuralına göre doğrular.
+ * - Zaten "+X TL kargo dahil" veya "+X TL Kargo" içeriyorsa çift kargo eklemez.
+ * - Eski taramadan kalma hatalı "Ücretsiz Kargo" / "Sepette belli" kayıtlarında
+ *   mağazanın bilinen kargo ücretini toplama ekler.
+ */
+export function kargoDurumuNormalize(siteId, fiyat, kargoMetni = null, { eskiKayitMi = false } = {}) {
+  const baz = Math.round(Number(fiyat) * 100) / 100;
+  const metin = String(kargoMetni || '').trim();
+  if (KARGO_DAHIL_YAZI_RE.test(metin)) {
+    const m = metin.match(/\+([\d.,]+)/);
+    const parsed = m ? parseNum(m[1]) : null;
+    const temizMetin = /kargo\s*dahil/i.test(metin)
+      ? metin
+      : (Number.isFinite(parsed) && parsed > 0 ? `+${formatTL(parsed)} kargo dahil` : metin);
+    return {
+      fiyat: baz,
+      kargo: temizMetin,
+      kargoDahil: true,
+      kargoUcret: Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed * 100) / 100 : null,
+    };
+  }
+  const bedavaYazi = KARGO_BEDAVA_YAZI_RE.test(metin) && !KARGO_BELIRSIZ_YAZI_RE.test(metin);
+  if (siteId && SITE_KARGO_VARSAYILANLARI[siteId]) {
+    if (!bedavaYazi || eskiKayitMi) {
+      return kargoDahilTeklifHesapla(siteId, baz);
+    }
+    return { fiyat: baz, kargo: 'Ücretsiz Kargo', kargoDahil: true, kargoUcret: 0 };
+  }
+  return {
+    fiyat: baz,
+    kargo: bedavaYazi ? 'Ücretsiz Kargo' : (metin || 'Kargo sepette'),
+    kargoDahil: bedavaYazi,
+    kargoUcret: bedavaYazi ? 0 : null,
+  };
+}
+
 /**
  * Ürün sayfası HTML'inden kargo bilgisini çıkarır.
  * @param {string} html ürün sayfası (ham)

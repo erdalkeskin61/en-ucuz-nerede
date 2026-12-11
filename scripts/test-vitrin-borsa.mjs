@@ -461,7 +461,7 @@ try {
 
   const izinli = new Set([
     'id', 'ad', 'kategori', 'ikon', 'site', 'siteId', 'market', 'paraBirimi', 'fiyat', 'stokta',
-    'birimMetni', 'kargo', 'url', 'afiliye', 'dip', 'indirimYuzde', 'tasarruf',
+    'birimMetni', 'kargo', 'kargoDahil', 'kargoUcret', 'url', 'gorsel', 'afiliye', 'dip', 'indirimYuzde', 'tasarruf',
     'ikinciFiyat', 'ikinciSite', 'ikinciFark', 'ikinciFarkYuzde', 'stokluSayisi',
     'gercekFirsat', 'degisim', 'seri', 'ts',
   ]);
