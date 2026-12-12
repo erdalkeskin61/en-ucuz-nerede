@@ -60,7 +60,7 @@
     return TEMA_METNI[d] ? d : 'tr';
   };
 
-  const uygula = (tema) => {
+  const uygula = (tema, yenile = true) => {
     kok.setAttribute('data-theme', tema);
     kok.style.colorScheme = tema === 'dark' ? 'dark' : 'light';
     // Mobil tarayıcı çubuğu rengi de temaya uysun.
@@ -71,11 +71,11 @@
     dugme.title = tema === 'dark' ? metin.dark : metin.light;
     dugme.setAttribute('aria-label', metin.aria);
     try { localStorage.setItem('tema', tema); } catch { /* kapali */ }
-    restyle();
+    if (yenile) restyle();
     window.dispatchEvent(new CustomEvent('tema:degisti', { detail: { tema } }));
   };
 
-  uygula(simdiki());
+  uygula(simdiki(), false);
   dugme.addEventListener('click', () => {
     uygula(simdiki() === 'dark' ? 'light' : 'dark');
   });

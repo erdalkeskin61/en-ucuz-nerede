@@ -110,10 +110,29 @@ function barkodKameraDurdur() {
   if (baslat) baslat.hidden = false;
 }
 
+let _html5QrSoz = null;
+function html5QrcodeYukle() {
+  if (typeof Html5Qrcode !== 'undefined') return Promise.resolve(true);
+  if (_html5QrSoz) return _html5QrSoz;
+  _html5QrSoz = new Promise((resolve) => {
+    const s = document.createElement('script');
+    s.src = '/vendor/html5-qrcode.min.js';
+    s.async = true;
+    s.onload = () => resolve(typeof Html5Qrcode !== 'undefined');
+    s.onerror = () => resolve(false);
+    document.head.appendChild(s);
+  });
+  return _html5QrSoz;
+}
+
 async function barkodKameraBaslat() {
   barkodHataGoster('');
   const not = document.getElementById('barkodKameraNot');
 
+  if (typeof Html5Qrcode === 'undefined') {
+    if (not) not.textContent = 'Barkod okuyucu hazırlanıyor…';
+    await html5QrcodeYukle();
+  }
   if (typeof Html5Qrcode === 'undefined') {
     barkodHataGoster('Barkod okuyucu kütüphanesi yüklenemedi. Barkodu elle yazabilirsin.');
     return;

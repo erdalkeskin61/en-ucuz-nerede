@@ -6751,13 +6751,35 @@ async function fiyatGrafiginiYukle(sonuc) {
   }
 }
 
+let _chartJsYukleme = null;
+function chartJsYukle() {
+  if (typeof window.Chart !== "undefined") return Promise.resolve(window.Chart);
+  if (_chartJsYukleme) return _chartJsYukleme;
+  _chartJsYukleme = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "/vendor/chart.umd.min.js";
+    s.async = true;
+    s.onload = () => resolve(window.Chart);
+    s.onerror = () => {
+      _chartJsYukleme = null;
+      reject(new Error("Chart.js yüklenemedi"));
+    };
+    document.head.appendChild(s);
+  });
+  return _chartJsYukleme;
+}
+
 function cizFiyatGrafigi(timeline) {
   const canvas = document.getElementById("fiyatGrafigiCanvas");
   if (!canvas) return;
   canvas.setAttribute('aria-label', CANLI_YEREL.bentoTrendAria(timeline.length || 30));
 
   if (typeof Chart === "undefined") {
-    console.warn("Chart.js kütüphanesi hazır değil.");
+    chartJsYukle()
+      .then(() => {
+        if (typeof Chart !== "undefined") cizFiyatGrafigi(timeline);
+      })
+      .catch(() => console.warn("Chart.js kütüphanesi hazır değil."));
     return;
   }
 

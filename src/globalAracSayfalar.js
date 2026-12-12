@@ -632,7 +632,7 @@ function ortakKlonSayfaHazirla(sablon, {
     `<header class="ustbar">
     <div class="kap">
       <a class="logo" href="${htmlKacis(nav.ana)}" aria-label="${htmlKacis(sz.meta.siteAdi)}">
-        <img class="logo-gorsel" src="/logo.png" alt="${htmlKacis(sz.meta.siteAdi)}" width="36" height="30" decoding="async" />
+        <img class="logo-gorsel" src="/logo-nav.png" alt="${htmlKacis(sz.meta.siteAdi)}" width="36" height="30" decoding="async" />
       </a>
       <nav class="menu">
         <a href="${htmlKacis(nav.ana)}"${aktifNav === 'karsilastir' ? ' class="etkin"' : ''}>${htmlKacis(sz.nav.karsilastir)}</a>
@@ -2550,7 +2550,7 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
     `<header class="ustbar">
     <div class="kap">
       <a class="logo" href="${htmlKacis(nav.ana)}" aria-label="${htmlKacis(sz.meta.siteAdi)}">
-        <img class="logo-gorsel" src="/logo.png" alt="${htmlKacis(sz.meta.siteAdi)}" width="36" height="30" decoding="async" />
+        <img class="logo-gorsel" src="/logo-nav.png" alt="${htmlKacis(sz.meta.siteAdi)}" width="36" height="30" decoding="async" />
       </a>
       <nav class="menu">
         <a href="${htmlKacis(nav.ana)}"${borsaOdak ? '' : ' class="etkin"'}>${htmlKacis(sz.nav.karsilastir)}</a>

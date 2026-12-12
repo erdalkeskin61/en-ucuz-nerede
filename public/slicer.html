@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="Takeads-verification" content="25d0f656-5702-44e2-87df-5677a9773117">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5290089711270021"
-       crossorigin="anonymous"></script>
+  <meta name="google-adsense-account" content="ca-pub-5290089711270021" />
+  <script>(function(){var d=false;function l(){if(d)return;d=true;var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5290089711270021';document.head.appendChild(s);}['pointerdown','scroll','keydown','touchstart'].forEach(function(e){window.addEventListener(e,l,{once:true,passive:true});});window.addEventListener('load',function(){setTimeout(l,3500);},{once:true});})();</script>
   <meta name="theme-color" content="#1E40AF" />
   <title>Slicer Eklentisi (Cura, OrcaSlicer, Bambu Studio) — Baskı Hesap</title>
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
@@ -37,7 +37,8 @@
   <link rel="icon" href="/ikon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="/style.css?v=23" />
   <link rel="stylesheet" href="/slicer.css?v=19" />
   <script>
@@ -48,7 +49,7 @@
   <header class="ustbar">
     <div class="kap">
       <a class="logo" href="/" aria-label="Baskı Hesap — ana sayfa">
-        <img class="logo-gorsel" src="/logo.png" alt="Baskı Hesap" width="36" height="30" decoding="async" />
+        <img class="logo-gorsel" src="/logo-nav.png" alt="Baskı Hesap" width="36" height="30" decoding="async" />
       </a>
       <nav class="menu">
         <a href="/">Karşılaştır</a>
@@ -280,7 +281,7 @@ pyinstaller --onefile --noconsole en_ucuz_slicer.py</pre>
   <footer class="sl-altbilgi">
     <div class="kap">
       <div class="footer-marka">
-        <img class="footer-marka-logo" src="/logo.png" alt="Baskı Hesap" width="34" height="29" decoding="async" />
+        <img class="footer-marka-logo" src="/logo-nav.png" alt="Baskı Hesap" width="34" height="29" decoding="async" />
         <a class="footer-marka-alan" href="/" rel="home">baskihesap.tech</a>
       </div>
       <nav class="footer-hub" aria-label="Hızlı site dizini">
@@ -335,8 +336,8 @@ pyinstaller --onefile --noconsole en_ucuz_slicer.py</pre>
     </div>
   </footer>
 
-  <script src="/erisim.js"></script>
-  <script src="/tema.js"></script>
-  <script src="/slicer.js"></script>
+  <script defer src="/erisim.js"></script>
+  <script defer src="/tema.js"></script>
+  <script defer src="/slicer.js"></script>
 </body>
 </html>

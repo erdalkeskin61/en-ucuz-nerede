@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import './src/httpPool.js';
+import { statikVarlikKatmani, statikBaslikAyarla } from './src/statikOpt.js';
 import { warmUpHosts, getDnsCacheStats } from './src/httpPool.js';
 import { config, secretProblems } from './src/config.js';
 import { SITE_KARGO_VARSAYILANLARI, kargoDahilTeklifHesapla } from './src/kargo.js';
@@ -1820,7 +1821,13 @@ app.get('/sw.js', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'sw.js'));
 });
 
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(statikVarlikKatmani(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), {
+  maxAge: '30d',
+  etag: true,
+  lastModified: true,
+  setHeaders: statikBaslikAyarla,
+}));
 
 // ---- İş (job) yönetimi: SQLite kalıcı kuyruk + canlı önbellek (2026-10-29) ----
 //

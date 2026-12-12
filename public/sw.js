@@ -12,7 +12,7 @@
  *  - Görseller/vendor kütüphanesi: cache-first (nadiren değişir, bant genişliği önemli).
  *  - `/api/*`: hiç önbelleklenmez.
  */
-const SURUM = 'eun-v36';
+const SURUM = 'eun-v37';
 const KABUK_DOSYALARI = [
   '/style.css',
   '/app.js',
@@ -26,6 +26,7 @@ const KABUK_DOSYALARI = [
   '/sepet.js',
   '/sepetHesap.js',
   '/manifest.json',
+  '/logo-nav.png',
   '/logo.png',
   '/ikon-192.png',
   // Grafik kütüphanesi artık yerel (2026-10-28): CDN yok, çevrimdışı da çalışır.

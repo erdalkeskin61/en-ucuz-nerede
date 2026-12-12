@@ -183,7 +183,6 @@ export function ga4HeadSnip() {
   if (!id) return '';
   const scriptPath = id.startsWith('GTM-') ? 'gtm.js' : 'gtag/js';
   return [
-    `<script async src="https://www.googletagmanager.com/${scriptPath}?id=${id}"></script>`,
     '<script>',
     '  window.dataLayer = window.dataLayer || [];',
     '  function gtag(){dataLayer.push(arguments);}',
@@ -194,6 +193,7 @@ export function ga4HeadSnip() {
     '    if (!a || a.hostname === location.hostname) return;',
     '    try { gtag(\'event\', \'magaza_tiklama\', { magaza: a.hostname.replace(/^www\\./, \'\'), sayfa: location.pathname, etiket: (a.textContent || \'\').trim().slice(0, 80) }); } catch (_) {}',
     '  }, true);',
+    `  (function(){var g=false;function lg(){if(g)return;g=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/${scriptPath}?id=${id}';document.head.appendChild(s);}['pointerdown','scroll','keydown','touchstart'].forEach(function(e){window.addEventListener(e,lg,{once:true,passive:true});});window.addEventListener('load',function(){setTimeout(lg,2200);},{once:true});})();`,
     '</script>',
   ].join('\n  ');
 }
@@ -1158,8 +1158,8 @@ export function sayfaIskeleti({ title, description, canonicalUrl, ogImage, ogTyp
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="Takeads-verification" content="25d0f656-5702-44e2-87df-5677a9773117">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5290089711270021"
-       crossorigin="anonymous"></script>
+  <meta name="google-adsense-account" content="ca-pub-5290089711270021" />
+  <script>(function(){var d=false;function l(){if(d)return;d=true;var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5290089711270021';document.head.appendChild(s);}['pointerdown','scroll','keydown','touchstart'].forEach(function(e){window.addEventListener(e,l,{once:true,passive:true});});window.addEventListener('load',function(){setTimeout(l,3500);},{once:true});})();</script>
   <title>${safeTitle}</title>
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="description" content="${safeDesc}" />
@@ -1186,7 +1186,8 @@ export function sayfaIskeleti({ title, description, canonicalUrl, ogImage, ogTyp
   <link rel="apple-touch-icon" href="/ikon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" /></noscript>
   <script>
     try {
       var t = localStorage.getItem('tema');
@@ -1383,7 +1384,7 @@ export function sayfaIskeleti({ title, description, canonicalUrl, ogImage, ogTyp
   <header class="ustbar">
     <div class="kap">
       <a class="logo" href="${htmlKacis(kokYol)}" aria-label="${htmlKacis(sz.meta.siteAdi)}">
-        <img class="logo-gorsel" src="/logo.png" alt="${htmlKacis(sz.meta.siteAdi)}" width="36" height="30" decoding="async" />
+        <img class="logo-gorsel" src="/logo-nav.png" alt="${htmlKacis(sz.meta.siteAdi)}" width="36" height="30" decoding="async" />
       </a>
       <nav class="menu">
         <a href="${htmlKacis(navYol.ana)}"${aktifNav === 'karsilastir' ? ' class="etkin"' : ''}>${htmlKacis(sz.nav.karsilastir)}</a>
@@ -1408,7 +1409,7 @@ export function sayfaIskeleti({ title, description, canonicalUrl, ogImage, ogTyp
   <footer class="altbar">
     <div class="kap">
       <div class="footer-marka">
-        <img class="footer-marka-logo" src="/logo.png" alt="${htmlKacis(sz.meta.siteAdi)}" width="34" height="29" decoding="async" />
+        <img class="footer-marka-logo" src="/logo-nav.png" alt="${htmlKacis(sz.meta.siteAdi)}" width="34" height="29" decoding="async" />
         <a class="footer-marka-alan" href="${htmlKacis(kokYol)}" rel="home">baskihesap.tech</a>
       </div>
       ${footerHubHtml(sz.meta.dil)}
