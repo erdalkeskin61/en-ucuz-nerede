@@ -185,6 +185,7 @@ console.log('\n6) 📊 Canlı Borsa (/borsa) SEO, Schema.org & /borsa-kart.html 
     && srv.includes("'@type': 'BreadcrumbList'")
     && srv.includes("'@type': 'ItemList'")
     && srv.includes("'@type': 'Product'")
+    && srv.includes('validFrom:')
     && srv.includes('priceValidUntil:')
     && srv.includes('image: [(u.gorsel')
     && srv.includes("req.path === '/borsa-kart.html'"));
@@ -203,7 +204,7 @@ console.log('\n6) 📊 Canlı Borsa (/borsa) SEO, Schema.org & /borsa-kart.html 
       } catch { return []; }
     });
     const urunlerGecerli = borsaUrunler.length > 0 && borsaUrunler.every((p) =>
-      p['@type'] === 'Product' && Array.isArray(p.image) && p.image[0] && /^https:\/\//.test(p.image[0]) && p.offers?.priceValidUntil,
+      p['@type'] === 'Product' && Array.isArray(p.image) && p.image[0] && /^https:\/\//.test(p.image[0]) && p.offers?.validFrom && p.offers?.priceValidUntil,
     );
     kontrol(`${dil.toUpperCase()} sitemap, footer, robots ve SSR ${borsaYol} içerir (Product.image tam, Türkçe JSON-LD sızıntısı yok)`,
       gsm.some(x => x.yol === borsaYol)

@@ -1982,6 +1982,7 @@ export function urunSayfasiHtml(urun, tabanUrl, tumUrunler = [], opts = {}) {
   ];
 
   if (urun.enUcuzFiyat > 0) {
+    const baslangicTarihi = new Date(urun.sonTs || Date.now()).toISOString().slice(0, 10);
     const gecerlilikTarihi = new Date((urun.sonTs || Date.now()) + 7 * 86400000).toISOString().slice(0, 10);
     const stokluTeklifler = (urun.teklifler || []).filter(t => t.stokta && Number(t.fiyat) > 0);
     const ulkeKodu = dil === 'tr' ? 'TR' : (dil === 'fr' ? 'FR' : (dil === 'ja' ? 'JP' : 'US'));
@@ -1992,6 +1993,7 @@ export function urunSayfasiHtml(urun, tabanUrl, tumUrunler = [], opts = {}) {
         '@type': 'Offer',
         priceCurrency: teklifPara,
         price: Number(t.fiyat).toFixed(teklifPara === 'JPY' ? 0 : 2),
+        validFrom: t.guncellemeTs ? new Date(Number(t.guncellemeTs)).toISOString().slice(0, 10) : baslangicTarihi,
         priceValidUntil: gecerlilikTarihi,
         availability: 'https://schema.org/InStock',
         itemCondition: 'https://schema.org/NewCondition',

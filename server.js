@@ -1515,6 +1515,7 @@ function borsaSsrHazirla(html, tamKok) {
               '@type': 'Offer',
               priceCurrency: 'TRY',
               price: Number(u.fiyat || 0).toFixed(2),
+              validFrom: bugun,
               priceValidUntil: gecerlilikTarihi,
               availability: u.stokta === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
               itemCondition: 'https://schema.org/NewCondition',

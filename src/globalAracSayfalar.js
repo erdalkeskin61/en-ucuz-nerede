@@ -2509,6 +2509,7 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
                 '@type': 'Offer',
                 priceCurrency: c.currency,
                 price: Number(u.fiyat || 0).toFixed(c.currency === 'JPY' ? 0 : 2),
+                validFrom: bugun,
                 priceValidUntil: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
                 availability: 'https://schema.org/InStock',
                 itemCondition: 'https://schema.org/NewCondition',
