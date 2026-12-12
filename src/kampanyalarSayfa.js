@@ -2,7 +2,7 @@
  * 🎉 /kampanyalar (ve /en/campaigns, /fr/campagnes, /ja/campaigns)
  * Resmî Marka Kampanyaları Sayfası — 2026-12-08
  */
-import { kampanyalarDilIcin, MESHY_XMAS_URL, MESHY_XMAS_KODU, MESHY_XMAS_BITIS_MS } from './kampanyalar.js';
+import { kampanyalarDilIcin, kampanyaPictureHtml, MESHY_XMAS_URL, MESHY_XMAS_KODU, MESHY_XMAS_BITIS_MS } from './kampanyalar.js';
 import { sayfaIskeleti, htmlKacis } from './seoSayfalar.js';
 import { PARTNER_KUPONLARI, afiliyeLink } from './afiliye.js';
 
@@ -179,10 +179,7 @@ export function kampanyalarSayfasiHtml(dil = 'tr', tabanUrl = '') {
          target="_blank"
          rel="noopener sponsored nofollow"
          data-afiliye-site="${htmlKacis(k.siteId)}">
-        <img src="${htmlKacis(k.gorsel)}"
-             alt="${htmlKacis(k.alt)}"
-             width="${k.width}" height="${k.height}"
-             loading="eager" decoding="async" />
+        ${kampanyaPictureHtml({ gorsel: k.gorsel, alt: k.alt, width: k.width, height: k.height, eager: true, fetchpriority: 'high' })}
       </a>
     </article>
   `).join('');
@@ -198,10 +195,7 @@ export function kampanyalarSayfasiHtml(dil = 'tr', tabanUrl = '') {
          target="_blank"
          rel="noopener sponsored nofollow"
          data-afiliye-site="${htmlKacis(k.siteId)}">
-        <img src="${htmlKacis(k.gorsel)}"
-             alt="${htmlKacis(k.alt)}"
-             width="${k.width}" height="${k.height}"
-             loading="lazy" decoding="async" />
+        ${kampanyaPictureHtml({ gorsel: k.gorsel, alt: k.alt, width: k.width, height: k.height, eager: false })}
       </a>
     </article>
   `).join('');
@@ -217,10 +211,7 @@ export function kampanyalarSayfasiHtml(dil = 'tr', tabanUrl = '') {
          target="_blank"
          rel="noopener sponsored nofollow"
          data-afiliye-site="${htmlKacis(k.siteId)}">
-        <img src="${htmlKacis(k.gorsel)}"
-             alt="${htmlKacis(k.alt)}"
-             width="${k.width}" height="${k.height}"
-             loading="lazy" decoding="async" />
+        ${kampanyaPictureHtml({ gorsel: k.gorsel, alt: k.alt, width: k.width, height: k.height, eager: false })}
       </a>
     </article>
   `).join('');

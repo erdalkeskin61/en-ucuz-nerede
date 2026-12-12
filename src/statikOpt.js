@@ -359,7 +359,7 @@ export function statikVarlikKatmani(publicDir) {
     const surumParam = typeof req.query?.v === 'string' && req.query.v.length > 0;
     const cacheHeader = (surumParam || /\.min\./i.test(temizYol))
       ? 'public, max-age=31536000, immutable'
-      : 'public, max-age=2592000, stale-while-revalidate=604800';
+      : 'public, max-age=31536000, stale-while-revalidate=86400';
 
     res.setHeader('Content-Type', kayit.contentType);
     res.setHeader('Cache-Control', cacheHeader);
@@ -394,6 +394,6 @@ export function statikBaslikAyarla(res, filePath) {
     return;
   }
   if (GORSEL_UZANTILARI.has(ext) || filePath.includes(`${path.sep}vendor${path.sep}`)) {
-    res.setHeader('Cache-Control', 'public, max-age=2592000, stale-while-revalidate=604800');
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
   }
 }

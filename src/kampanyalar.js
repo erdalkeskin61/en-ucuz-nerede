@@ -254,6 +254,36 @@ export function aktifKampanyaSloti(ts = Date.now(), dil = 'tr', offset = 0) {
   };
 }
 
+export function kampanyaWebpSrcset(gorsel, width = 840) {
+  const yol = String(gorsel || '');
+  const webp = yol.replace(/\.(?:jpg|jpeg|png)$/i, '.webp');
+  if (webp === yol) return '';
+  if (/longer-christmas|creality-k3-preorder|creality-kampanya|meshy-70-/.test(webp)) {
+    const mob = webp.replace(/\.webp$/, '-m.webp');
+    const maxW = Math.min(Number(width) || 840, 840);
+    return `${mob} 480w, ${webp} ${maxW}w`;
+  }
+  return webp;
+}
+
+export function kampanyaWebpSizes(width = 840) {
+  const maxW = Math.min(Number(width) || 840, 840);
+  return maxW > 480 ? `(max-width: 640px) calc(100vw - 32px), ${maxW}px` : '';
+}
+
+/** Kampanya bannerları için ortak WebP `<picture>` bileşeni (LCP + mobil bant genişliği tasarrufu). */
+export function kampanyaPictureHtml({ gorsel, alt, width, height, imgId = '', kaynakId = '', eager = true, fetchpriority = '' }) {
+  const srcset = kampanyaWebpSrcset(gorsel, width);
+  const sizes = /480w,/.test(srcset) ? kampanyaWebpSizes(width) : '';
+  const idAttr = imgId ? ` id="${esc(imgId)}"` : '';
+  const srcIdAttr = kaynakId ? ` id="${esc(kaynakId)}"` : '';
+  const fpAttr = fetchpriority ? ` fetchpriority="${esc(fetchpriority)}"` : '';
+  const sizesAttr = sizes ? ` sizes="${esc(sizes)}"` : '';
+  const imgTag = `<img${idAttr} src="${esc(gorsel)}" alt="${esc(alt)}" width="${width}" height="${height}"${fpAttr} loading="${eager ? 'eager' : 'lazy'}" decoding="async" />`;
+  if (!srcset) return imgTag;
+  return `<picture><source${srcIdAttr} srcset="${esc(srcset)}"${sizesAttr} type="image/webp" />${imgTag}</picture>`;
+}
+
 /**
  * Ana sayfa (`/`, `/borsa`, `/en`, `/fr`, `/ja`) üzerindeki 4 saatte bir sessizce
  * o ülkenin kampanyaları arasında dönen `#crealityKampanyaAlani` HTML bloğunu üretir.
@@ -277,11 +307,7 @@ export function anaSayfaKampanyaBannerHtml(dil = 'tr', ts = Date.now()) {
          target="_blank"
          rel="noopener sponsored nofollow"
          data-afiliye-site="${esc(k.siteId)}">
-        <img id="pkGorsel"
-             src="${esc(k.gorsel)}"
-             alt="${esc(k.alt)}"
-             width="${k.width}" height="${k.height}"
-             loading="eager" decoding="async" />
+        ${kampanyaPictureHtml({ gorsel: k.gorsel, alt: k.alt, width: k.width, height: k.height, imgId: 'pkGorsel', kaynakId: 'pkKaynak', eager: true, fetchpriority: 'high' })}
       </a>
     </section>`;
 }
@@ -299,19 +325,24 @@ export function kampanyaApiVerisi(dil = 'tr', ts = Date.now()) {
     aktifIndex: s ? s.index : -1,
     toplam: liste.length,
     sonrakiDegisimTs,
-    kampanyalar: liste.map((k) => ({
-      id: k.id,
-      sira: k.sira,
-      marka: k.marka,
-      siteId: k.siteId,
-      bolge: k.bolge,
-      tip: k.tip,
-      gorsel: k.gorsel,
-      width: k.width,
-      height: k.height,
-      url: k.url,
-      alt: k.alt,
-    })),
+    kampanyalar: liste.map((k) => {
+      const webpSrcset = kampanyaWebpSrcset(k.gorsel, k.width);
+      return {
+        id: k.id,
+        sira: k.sira,
+        marka: k.marka,
+        siteId: k.siteId,
+        bolge: k.bolge,
+        tip: k.tip,
+        gorsel: k.gorsel,
+        webpSrcset,
+        webpSizes: /480w,/.test(webpSrcset) ? kampanyaWebpSizes(k.width) : '',
+        width: k.width,
+        height: k.height,
+        url: k.url,
+        alt: k.alt,
+      };
+    }),
   };
 }
 
@@ -331,10 +362,7 @@ export function maliyetMeshyBannerHtml(dil = 'tr', ts = Date.now()) {
          target="_blank"
          rel="noopener sponsored nofollow"
          data-afiliye-site="meshy">
-        <img src="${esc(b.gorsel)}"
-             alt="${esc(b.alt)}"
-             width="1024" height="128"
-             loading="eager" decoding="async" />
+        ${kampanyaPictureHtml({ gorsel: b.gorsel, alt: b.alt, width: 1024, height: 128, eager: true, fetchpriority: 'high' })}
       </a>
       <div class="meshy-maliyet-alt">
         <span class="meshy-maliyet-not">${esc(b.not)}</span>

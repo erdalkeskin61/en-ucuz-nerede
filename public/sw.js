@@ -12,7 +12,7 @@
  *  - Görseller/vendor kütüphanesi: cache-first (nadiren değişir, bant genişliği önemli).
  *  - `/api/*`: hiç önbelleklenmez.
  */
-const SURUM = 'eun-v37';
+const SURUM = 'eun-v38';
 const KABUK_DOSYALARI = [
   '/style.css',
   '/app.js',
@@ -97,10 +97,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Kod/CSS/JSON: network-first (disk önbelleğinden eski dosya gelmesin)
+  // Kod/CSS/JSON: network-first (disk önbelleğinden eski dosya gelmesin; ETag doğrulaması zorunlu)
   if (tazeOlmali(url.pathname)) {
+    const tazeIstek = new Request(istek.url, { cache: 'no-cache', credentials: istek.credentials });
     event.respondWith(
-      fetch(istek)
+      fetch(tazeIstek)
         .then((yanit) => {
           if (yanit && yanit.status === 200 && !yanit.redirected) {
             const kopya = yanit.clone();

@@ -892,6 +892,12 @@ function kampanyaKartiUygula(idx) {
     link.href = k.url;
     link.setAttribute('data-afiliye-site', k.siteId);
   }
+  const kaynak = document.getElementById('pkKaynak');
+  if (kaynak && k.webpSrcset) {
+    kaynak.srcset = k.webpSrcset;
+    if (k.webpSizes) kaynak.sizes = k.webpSizes;
+    else kaynak.removeAttribute('sizes');
+  }
   const img = document.getElementById('pkGorsel');
   if (img) {
     img.src = k.gorsel;
