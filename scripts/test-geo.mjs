@@ -148,7 +148,18 @@ kontrol('/en/market-index HTML EU satırını ve markdown alternatif bağlantıl
   && piyasaEndeksiSayfasiHtml('en', 'https://baskihesap.tech').includes('href="/llms.txt"'));
 kontrol('robots.txt tüm AI botlarında /en/exchange ve /en/market-index izinlerini içerir',
   (robots.match(/Allow: \/en\/exchange/g) || []).length >= 8
-  && (robots.match(/Allow: \/en\/market-index/g) || []).length >= 8);
+  && (robots.match(/Allow: \/en\/market-index/g) || []).length >= 8
+  && (robots.match(/Allow: \/en\/color-matcher/g) || []).length >= 8
+  && (robots.match(/Allow: \/renk-eslestirici/g) || []).length >= 8);
+kontrol('llms.txt ve llms-full.txt Renk & Doku Eşleştirici metodoloji ve canlı havuz sayılarını içerir',
+  llms.includes(`${'https://baskihesap.tech'}/en/color-matcher`)
+  && llms.includes('CIEDE2000')
+  && llmsFull.includes('## Filament Color & Finish Matcher Coverage')
+  && llmsFull.includes('[TR · TRY]')
+  && llmsFull.includes('[EU · EUR]'));
+kontrol('/piyasa-endeksi ve /en/market-index Renk Eşleştirici CTA bağlantısını içerir',
+  piyasaEndeksiSayfasiHtml('tr', 'https://baskihesap.tech').includes('href="/renk-eslestirici"')
+  && piyasaEndeksiSayfasiHtml('en', 'https://baskihesap.tech').includes('href="/en/color-matcher"'));
 kontrol('index.html /llms.txt bağlantısını ve 86+ mağaza bilgisini taşır',
   idxHtml.includes('href="/llms.txt"') && idxHtml.includes('86+ mağaza'));
 

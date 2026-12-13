@@ -68,7 +68,7 @@
       "email": "info@baskihesap.tech",
       "publishingPrinciples": "https://baskihesap.tech/hakkimizda",
       "areaServed": ["TR", "US", "FR", "EU", "JP"],
-      "knowsAbout": ["3D Printing", "FDM", "Resin Printing", "Filament Pricing", "Print Cost Calculation"]
+      "knowsAbout": ["3D Printing", "FDM", "Resin Printing", "Filament Pricing", "Print Cost Calculation", "Filament Color Matching"]
     },
     "potentialAction": {
       "@type": "SearchAction",
@@ -120,6 +120,14 @@
         "acceptedAnswer": {
           "@type": "Answer",
           "text": "Birden fazla filament veya ürün alırken mağazaların ücretsiz kargo eşiklerini ve aktif kuponlarını birlikte hesaplar; tek mağaza, akıllı bölünmüş ve en ucuz senaryoları kıyaslar."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Fotoğraftan veya paletten filament rengi eşleştirici nasıl çalışır?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Renk ve Doku Eşleştirici tarayıcıda referans fotoğraftan 5×5 piksel örnekleme yapar ya da paletten HEX kodu seçer; CIE Lab (CIEDE2000 ΔE) renk mesafesiyle stoktaki PLA, PETG, Matte ve Silk filamentleri kargo dahil en ucuzdan sıralar."
         }
       }
     ]
@@ -887,6 +895,7 @@
         <a href="/kategori/3d-yazici-yedek-parca">Yedek Parça (Nozzle, Hotend, Anakart)</a>
         <a href="/kategori/recine-ve-sarf">Reçine &amp; Kurutucu</a>
         <a href="/maliyet.html">Baskı Maliyet Hesaplayıcı</a>
+        <a href="/renk-eslestirici">Renk &amp; Doku Eşleştirici</a>
         <a href="/sepet.html">Akıllı Sepet Sihirbazı</a>
         <a href="/rehber">Karşılaştırma &amp; Rehberler</a>
         <a href="/rehber/en-ucuz-pla-filament">En Ucuz PLA Sıralaması</a>
@@ -904,6 +913,10 @@
         <details>
           <summary>Kademeli kargo ve marka + malzeme araması (ör. Porima PLA) nasıl çalışır?</summary>
           <p>Sabit kargo, ücretsiz kargo eşiği ve sipariş tutarına göre kademeli kargo baremleri toplama otomatik yansıtılır. Oto modunda <code>PETG</code> gibi malzemeler veya <code>Porima PLA</code>, <code>eSun PLA+</code> gibi marka+malzeme aramaları 44.500+ ürünlük canlı katalog önerileriyle tüm stoklu mağazalarda karşılaştırılır.</p>
+        </details>
+        <details>
+          <summary>Fotoğraftan veya paletten filament rengi nasıl eşleştirilir?</summary>
+          <p><a href="/renk-eslestirici">Filament Renk &amp; Doku Eşleştirici</a> üzerinden fotoğraf yükleyip damlalıkla renk seçebilir, PLA/PETG/Matte/Silk doku süzgeciyle en yakın stoklu makaraları kargo dahil en ucuzdan sıralayabilir ve 4’lü AMS paletini tek tıkla Akıllı Sepet’e aktarabilirsiniz.</p>
         </details>
       </div>
     </section>

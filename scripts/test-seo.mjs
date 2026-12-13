@@ -20,6 +20,7 @@ import {
 } from '../src/rehberSayfalar.js';
 import { globalKategoriSitemapKayitlari, globalAracSitemapKayitlari, globalAnaSayfaHtml, globalAracSayfasiBul } from '../src/globalAracSayfalar.js';
 import { kampanyalarSayfasiHtml } from '../src/kampanyalarSayfa.js';
+import { RENK_ESLESTIRICI_YOLLARI, renkEslestiriciSayfasiHtml, renkEslestiriciSitemapKayitlari } from '../src/renkSayfa.js';
 import { closeDatabase } from '../src/store.js';
 
 let gecen = 0; let toplam = 0;
@@ -242,6 +243,25 @@ console.log('\n6) 📊 Canlı Borsa (/borsa) SEO, Schema.org & /borsa-kart.html 
     && llms.includes(`${KOK}/fr/bourse`)
     && llms.includes(`${KOK}/ja/exchange`)
     && llms.includes(`${KOK}/en/campaigns`));
+
+  const renkSm = renkEslestiriciSitemapKayitlari();
+  for (const [dil, rYol] of Object.entries(RENK_ESLESTIRICI_YOLLARI).filter(([k]) => ['tr', 'en', 'fr', 'ja'].includes(k))) {
+    const rHtml = renkEslestiriciSayfasiHtml(dil, KOK, { hex: 'D4AF37', market: dil === 'en' ? 'eu' : undefined });
+    kontrol(`Renk Eşleştirici ${dil.toUpperCase()} (${rYol}) temiz canonical, sitemap, footer, robots ve Speakable WebApplication taşır`,
+      renkSm.some((x) => x.yol === rYol)
+      && footerHubHtml(dil).includes(`href="${rYol}"`)
+      && robots.includes(`Allow: ${rYol}`)
+      && rHtml.includes(`<link rel="canonical" href="${KOK}${rYol}" />`)
+      && rHtml.includes('"@type":"WebApplication"')
+      && rHtml.includes('"@type":"SpeakableSpecification"')
+      && rHtml.includes('hreflang="x-default"'));
+  }
+  kontrol('TR ve Global ana sayfalar Renk Eşleştirici iç linkini ve FAQ sorusunu taşır',
+    idxHtml.includes('href="/renk-eslestirici"')
+    && idxHtml.includes('Fotoğraftan veya paletten filament rengi')
+    && globalAnaSayfaHtml('en', KOK).includes('href="/en/color-matcher"')
+    && globalAnaSayfaHtml('fr', KOK).includes('href="/fr/nuancier-filament"')
+    && globalAnaSayfaHtml('ja', KOK).includes('href="/ja/color-matcher"'));
 }
 
 try { closeDatabase(); } catch { /* kapalı */ }

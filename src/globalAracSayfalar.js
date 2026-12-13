@@ -1439,6 +1439,7 @@ function anaSeoRehberKartHtml(kod) {
       yedek: 'Spare Parts (Nozzle, Hotend, Board)',
       recine: 'UV Resin &amp; Dryers',
       mal: '3D Print Cost Calculator',
+      renk: 'Filament Color Matcher',
       sep: 'Smart Basket Optimizer',
       reh: 'Guides &amp; Versus',
       ucuzPla: 'Cheapest PLA ($/kg)',
@@ -1449,6 +1450,8 @@ function anaSeoRehberKartHtml(kod) {
       a2: 'Spool weight and resin volume (500 g, 1 kg, 2.5 kg, 1 L) are parsed automatically to rank offers by $/kg and $/L, while sample coils (<400 g) and Pre-owned/Refurbished listings never outrank brand-new 1 kg spools.',
       q3: 'Can I search generic materials, inline budgets (e.g. PETG under $20) or switch US ↔ EU?',
       a3: 'Yes. Under Auto mode you can search generic materials (PETG, PLA), brand+material (Polymaker PETG), or inline budgets like "PETG under $20" and switch between US (USD) and EU (EUR) stores directly in the search box.',
+      q4: 'How does the Photo & Palette Filament Color Matcher work?',
+      a4: 'Sample any pixel from a reference photo locally in your browser (5×5 averaging) or pick a shade; CIE Lab (CIEDE2000) matches in-stock PLA, PETG, Matte, and Silk spools across US ($) and EU (€) stores sorted by shipping-included price.',
     },
     fr: {
       aria: 'Catégories et Questions Fréquentes',
@@ -1461,6 +1464,7 @@ function anaSeoRehberKartHtml(kod) {
       yedek: 'Pièces Détachées (Buses, Hotends)',
       recine: 'Résine UV &amp; Séchoirs',
       mal: 'Calculateur de Coût STL',
+      renk: 'Nuancier &amp; Couleurs Filament',
       sep: 'Panier Intelligent',
       reh: 'Guides &amp; Comparatifs',
       ucuzPla: 'PLA le moins cher (€/kg)',
@@ -1471,6 +1475,8 @@ function anaSeoRehberKartHtml(kod) {
       a2: 'Le poids net ou volume (500 g, 1 kg, 2,5 kg, 1 L) est extrait automatiquement pour classer les offres par €/kg et €/L, et les échantillons (<400 g) ou articles reconditionnés sont isolés des bobines neuves 1 kg.',
       q3: 'Puis-je chercher par matériau, marque+matériau ou budget (ex. PETG sous 20€) ?',
       a3: 'Oui. La recherche compare plus de 35 boutiques françaises et européennes en EUR avec prise en charge des accents (résine), décimales (1,75 mm) et budgets directs comme « PETG sous 20€ » ou « Arianeplast PLA ».',
+      q4: 'Comment fonctionne le Nuancier & Sélecteur de couleur filament ?',
+      a4: 'Importez une photo dans votre navigateur pour prélever une teinte à la pipette ou choisissez un fini (Mat, Soie, Marbre) : les bobines en stock en France et en Europe sont classées par proximité CIEDE2000 et prix livré.',
     },
     ja: {
       aria: 'カテゴリーとよくある質問',
@@ -1483,6 +1489,7 @@ function anaSeoRehberKartHtml(kod) {
       yedek: '交換パーツ（ノズル・ホットエンド）',
       recine: 'UVレジン＆乾燥機',
       mal: '3Dプリント原価計算',
+      renk: 'フィラメント色合わせ',
       sep: 'スマートカート＆送料最適化',
       reh: '比較ガイド＆記事一覧',
       ucuzPla: '最安PLA (¥/kg)',
@@ -1493,6 +1500,8 @@ function anaSeoRehberKartHtml(kod) {
       a2: '商品名から容量（500g・1kg・2.5kg・1L等）を自動判別し ¥/kg・¥/L で正規化します。50g〜250gの小容量サンプルや中古・訳あり品が1kg新品の最安順位を歪めないよう分離して評価します。',
       q3: '日本語（カタカナ）や「2500円以下」などの予算指定で検索できますか？',
       a3: 'はい。「PLAフィラメント」「レジン」「エレグー」などの日本語表記に加え、「PETG 2500円以下」「3Dプリンター 5万円以下」といった予算条件を直接入力して国内ストアの在庫品を絞り込めます。',
+      q4: '写真スポイトで近い色のフィラメントを探すには？',
+      a4: '「フィラメント色・質感マッチャー」で写真を読み込みタップするだけで、CIE Lab（CIEDE2000）色差により在庫のあるPLA・PETG・マット・シルク等を送料込み最安値順に表示し、4色AMSパレットをスマートカートへ送れます。',
     },
   }[kod];
   return `<section class="seo-rehber-kart" aria-label="${htmlKacis(k.aria)}">
@@ -1509,6 +1518,7 @@ function anaSeoRehberKartHtml(kod) {
         <a href="${htmlKacis(kategoriYoluGetir('petg-tpu-filament', kod))}">${k.petg}</a>
         <a href="${htmlKacis(kategoriYoluGetir('3d-yazici-yedek-parca', kod))}">${k.yedek}</a>
         <a href="${htmlKacis(kategoriYoluGetir('recine-ve-sarf', kod))}">${k.recine}</a>
+        <a href="${htmlKacis(nav.renk)}">${k.renk}</a>
         <a href="${htmlKacis(nav.maliyet)}">${k.mal}</a>
         <a href="${htmlKacis(nav.sepet)}">${k.sep}</a>
         <a href="${htmlKacis(nav.rehber)}">${k.reh}</a>
@@ -1527,6 +1537,10 @@ function anaSeoRehberKartHtml(kod) {
         <details>
           <summary>${htmlKacis(k.q3)}</summary>
           <p>${htmlKacis(k.a3)}</p>
+        </details>
+        <details>
+          <summary>${htmlKacis(k.q4)}</summary>
+          <p>${htmlKacis(k.a4)}</p>
         </details>
       </div>
     </section>`;
@@ -2357,16 +2371,19 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
       { q: 'Are shipping costs included in the comparison?', a: 'Yes. Whenever store shipping rates or free-shipping thresholds are published, we compute the real delivered total using each store’s lowest verified shipping option; checkout-calculated stores are explicitly labeled.' },
       { q: 'How is filament price per kg ($/kg) compared and are samples separated?', a: 'Spool weights and resin volumes (500 g, 1 kg, 2.5 kg, 1 L) are parsed automatically so every listing is normalized to $/kg or $/L, while sample coils (<400 g) and Pre-owned/Refurbished listings never outrank brand-new 1 kg spools.' },
       { q: 'Can I search generic materials, inline budgets (e.g. PETG under $20) or switch US ↔ EU?', a: 'Yes. Under Auto mode you can search generic materials (PETG, PLA, TPU, ABS), brand+material (Polymaker PETG), or inline budgets like "PETG under $20" and switch between US (USD) and EU (EUR) stores directly in the search box.' },
+      { q: 'How does the Photo & Palette Filament Color Matcher work?', a: 'Sample any pixel from a reference photo locally in your browser (5×5 averaging) or pick a shade; CIE Lab (CIEDE2000) matches in-stock PLA, PETG, Matte, and Silk spools across US ($) and EU (€) stores sorted by shipping-included price.' },
     ],
     fr: [
       { q: 'Les frais de livraison sont-ils inclus dans les prix ?', a: 'Oui. Dès que les frais ou seuils de livraison gratuite sont connus, la livraison est intégrée au total TTC en euros (€).' },
       { q: 'Comment le prix au kilo (€/kg) et l’état neuf sont-ils classés ?', a: 'Le poids net (500 g, 1 kg, 2,5 kg, 1 L) est extrait automatiquement pour classer les bobines par €/kg réel, tout en séparant les échantillons (<400 g) et articles reconditionnés des offres neuves.' },
       { q: 'Puis-je chercher par matériau, marque+matériau ou budget (ex. PETG sous 20€) ?', a: 'Oui. La recherche compare plus de 35 boutiques françaises et européennes en EUR avec prise en charge des accents (résine), décimales (1,75 mm) et budgets directs comme « PETG sous 20€ » ou « Arianeplast PLA ».' },
+      { q: 'Comment fonctionne le Nuancier & Sélecteur de couleur filament ?', a: 'Importez une photo dans votre navigateur pour prélever une teinte à la pipette ou choisissez un fini (Mat, Soie, Marbre) : les bobines en stock en France et en Europe sont classées par proximité CIEDE2000 et prix livré.' },
     ],
     ja: [
       { q: '表示価格に送料は含まれていますか？', a: 'はい。送料や送料無料ラインが公開されているストアでは送料込みの実質総額を計算して比較します。' },
       { q: 'フィラメントのkg単価（¥/kg）や中古品・サンプルはどう扱われますか？', a: '容量（500g・1kg・2.5kg・1L等）を自動判別し ¥/kg・¥/L 単位で正規化して比較します。50g〜250gの小容量サンプルや中古・訳あり品は1kg新品の最安判定と分離されます。' },
       { q: '日本語（カタカナ）や「2500円以下」などの予算指定で検索できますか？', a: 'はい。「PLAフィラメント」「レジン」「エレグー」などの日本語表記に加え、「PETG 2500円以下」「3Dプリンター 5万円以下」といった予算条件を直接入力して国内ストアの在庫品を絞り込めます。' },
+      { q: '写真スポイトで近い色のフィラメントを探すには？', a: '「フィラメント色・質感マッチャー」で写真を読み込みタップするだけで、CIE Lab（CIEDE2000）色差により在庫のあるPLA・PETG・マット・シルク等を送料込み最安値順に表示し、4色AMSパレットをスマートカートへ送れます。' },
     ],
   }[kod];
 
@@ -2390,7 +2407,7 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
       logo: `${tamKok}/ikon-512.png`,
       publishingPrinciples: `${tamKok}${nav.hakkimizda || '/en/about'}`,
       areaServed: ['TR', 'US', 'FR', 'EU', 'JP'],
-      knowsAbout: ['3D Printing', 'FDM', 'Resin Printing', 'Filament Pricing', 'Print Cost Calculation'],
+      knowsAbout: ['3D Printing', 'FDM', 'Resin Printing', 'Filament Pricing', 'Print Cost Calculation', 'Filament Color Matching'],
     },
     potentialAction: {
       '@type': 'SearchAction',

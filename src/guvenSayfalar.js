@@ -464,7 +464,7 @@ export function guvenSayfasiHtml(tur, dil = 'tr', tabanUrl = '') {
         founder: { '@type': 'Person', name: 'Erdal Keskin' },
         publishingPrinciples: `${tabanUrl || 'https://baskihesap.tech'}/hakkimizda`,
         areaServed: ['TR', 'US', 'FR', 'EU', 'JP'],
-        knowsAbout: ['3D Printing', 'FDM', 'Resin Printing', 'Filament Pricing', '3D Print Cost Calculation'],
+        knowsAbout: ['3D Printing', 'FDM', 'Resin Printing', 'Filament Pricing', '3D Print Cost Calculation', 'Filament Color Matching'],
       },
     },
     {

@@ -21,6 +21,10 @@ Allow: /kampanyalar
 Allow: /en/campaigns
 Allow: /fr/campagnes
 Allow: /ja/campaigns
+Allow: /renk-eslestirici
+Allow: /en/color-matcher
+Allow: /fr/nuancier-filament
+Allow: /ja/color-matcher
 Allow: /karsilastir/
 Allow: /maliyet.html
 Allow: /sepet.html
@@ -68,6 +72,10 @@ Allow: /kampanyalar
 Allow: /en/campaigns
 Allow: /fr/campagnes
 Allow: /ja/campaigns
+Allow: /renk-eslestirici
+Allow: /en/color-matcher
+Allow: /fr/nuancier-filament
+Allow: /ja/color-matcher
 Disallow: /admin
 Disallow: /api/
 Disallow: /*?url=
@@ -90,6 +98,10 @@ Allow: /kampanyalar
 Allow: /en/campaigns
 Allow: /fr/campagnes
 Allow: /ja/campaigns
+Allow: /renk-eslestirici
+Allow: /en/color-matcher
+Allow: /fr/nuancier-filament
+Allow: /ja/color-matcher
 Disallow: /admin
 Disallow: /api/
 Disallow: /*?url=
@@ -112,6 +124,10 @@ Allow: /kampanyalar
 Allow: /en/campaigns
 Allow: /fr/campagnes
 Allow: /ja/campaigns
+Allow: /renk-eslestirici
+Allow: /en/color-matcher
+Allow: /fr/nuancier-filament
+Allow: /ja/color-matcher
 Disallow: /admin
 Disallow: /api/
 Disallow: /*?url=
@@ -134,6 +150,10 @@ Allow: /kampanyalar
 Allow: /en/campaigns
 Allow: /fr/campagnes
 Allow: /ja/campaigns
+Allow: /renk-eslestirici
+Allow: /en/color-matcher
+Allow: /fr/nuancier-filament
+Allow: /ja/color-matcher
 Disallow: /admin
 Disallow: /api/
 Disallow: /*?url=
@@ -156,6 +176,10 @@ Allow: /kampanyalar
 Allow: /en/campaigns
 Allow: /fr/campagnes
 Allow: /ja/campaigns
+Allow: /renk-eslestirici
+Allow: /en/color-matcher
+Allow: /fr/nuancier-filament
+Allow: /ja/color-matcher
 Disallow: /admin
 Disallow: /api/
 Disallow: /*?url=
@@ -178,6 +202,10 @@ Allow: /kampanyalar
 Allow: /en/campaigns
 Allow: /fr/campagnes
 Allow: /ja/campaigns
+Allow: /renk-eslestirici
+Allow: /en/color-matcher
+Allow: /fr/nuancier-filament
+Allow: /ja/color-matcher
 Disallow: /admin
 Disallow: /api/
 Disallow: /*?url=
@@ -200,6 +228,10 @@ Allow: /kampanyalar
 Allow: /en/campaigns
 Allow: /fr/campagnes
 Allow: /ja/campaigns
+Allow: /renk-eslestirici
+Allow: /en/color-matcher
+Allow: /fr/nuancier-filament
+Allow: /ja/color-matcher
 Disallow: /admin
 Disallow: /api/
 Disallow: /*?url=

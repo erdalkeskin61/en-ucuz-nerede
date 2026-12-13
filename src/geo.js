@@ -18,6 +18,7 @@ import { formatPara } from './util.js';
 import { GLOBAL_DUELLO_YOLLARI } from './globalDuelloRehberleri.js';
 import { GLOBAL_AI_REHBER_YOLLARI } from './globalAracSayfalar.js';
 import { kampanyaApiVerisi } from './kampanyalar.js';
+import { filamentRenkEslestir } from './renkEslestirici.js';
 
 export const GEO_ENDEKS_YOLLARI = Object.freeze({
   tr: '/piyasa-endeksi',
@@ -170,7 +171,7 @@ export function llmsTxtOlustur(tabanUrl = 'https://baskihesap.tech') {
     `- [Canlı Piyasa Fiyat Endeksi (TR)](${kok}/piyasa-endeksi): Türkiye ve global 3D baskı sarf/yazıcı taban ve medyan fiyat özeti.`,
     '',
     '## Free Technical Tools',
-    `- [Filament Color & Finish Matcher (EN)](${kok}/en/color-matcher): Browser-local photo eyedropper + CIEDE2000 (ΔE) perceptual color matching across in-stock PLA, PETG, Matte, Silk, and Wood/Marble spools, with a 4-spool AMS palette builder ([TR](${kok}/renk-eslestirici), [FR](${kok}/fr/nuancier-filament), [JA](${kok}/ja/color-matcher)).`,
+    `- [Filament Color & Finish Matcher (EN · US & EU)](${kok}/en/color-matcher): Browser-local 5×5 photo eyedropper, CIEDE2000 (ΔE00) perceptual color matching across in-stock PLA, PETG, Matte, Silk, and Wood/Marble spools, instant US ($) ↔ EU (€) switcher (\`?market=eu\`), and 4-spool AMS palette transfer to Smart Basket ([TR](${kok}/renk-eslestirici), [FR](${kok}/fr/nuancier-filament), [JA](${kok}/ja/color-matcher)).`,
     `- [3D Print Cost & Profit Calculator (EN)](${kok}/en/cost-calculator): 100% browser-based STL and multi-object Bambu/Orca 3MF volume, weight, infill matrix (10/15/25/50%), electricity, and margin calculator (zero file upload).`,
     `- [3D Baskı Maliyet Hesaplayıcı (TR)](${kok}/maliyet.html): Tarayıcı içi STL/3MF ağırlık, doluluk matrisi ve kârlılık hesaplayıcı.`,
     `- [Smart Multi-Spool Basket Optimizer (EN)](${kok}/en/basket): Minimizes combined spool + flat/tiered shipping threshold cost across multiple stores.`,
@@ -192,6 +193,7 @@ export function llmsTxtOlustur(tabanUrl = 'https://baskihesap.tech') {
     '- Hybrid Search v2: generic material queries (`PETG`, `PLA`, `TPU`, `ABS`, `ASA`, `Resin`, `Résine`), brand+material queries (`Porima PLA`, `Polymaker PETG`), and inline budget filters (`PETG under $20`, `PLA sous 20€`, `PLA 2500円以下`) run under Auto mode with weighted smart catalog fallback when strict SKU matches return empty.',
     '- "Lowest Seen" / dip badges require at least 3 real historical price observations with at least 2 distinct price points.',
     '- Market & voltage isolation: `[EU Only]`, `[US Only]`, `[Japan Only]` tags and single-voltage (`110V` vs `220V`) hardware rules are enforced per region (dual-voltage `100-240V` allowed everywhere); TR listings/campaigns stay on TR routes while US, FR/EU, and JP offers stay isolated in their regional markets.',
+    '- Perceptual filament color & finish indexing: Shopify multi-variant filaments expand into individual stocked color SKUs (`?variant=`), filtered against sample coils (<400 g), resins, and spare parts, then ranked in CIE L*a*b* (`CIEDE2000 ΔE00`) perceptual closeness tiers by delivered shipping-included total price.',
     '- Full live market index & extended context: ' + `${kok}/llms-full.txt`,
     '',
   ].join('\n');
@@ -292,11 +294,31 @@ export function llmsFullTxtOlustur(tabanUrl = 'https://baskihesap.tech') {
     }
   } catch { /* kampanya özeti atlanabilir */ }
 
+  try {
+    const bolumRenk = [];
+    for (const [m, dil, etiket, yol] of [
+      ['tr', 'tr', 'TR · TRY', '/renk-eslestirici'],
+      ['us', 'en', 'US · USD', '/en/color-matcher'],
+      ['eu', 'en', 'EU · EUR', '/en/color-matcher?market=eu'],
+      ['fr', 'fr', 'FR · EUR', '/fr/nuancier-filament'],
+      ['jp', 'ja', 'JP · JPY', '/ja/color-matcher'],
+    ]) {
+      const r = filamentRenkEslestir({ hex: '#556246', market: m, dil, limit: 1 });
+      if (r.havuzBoyutu > 0) {
+        bolumRenk.push(`- [${etiket}] ${r.havuzBoyutu} color-calibrated in-stock spools across ${r.havuzMagazaSayisi} stores — ${kok}${yol}`);
+      }
+    }
+    if (bolumRenk.length) {
+      bolumler.push('', '## Filament Color & Finish Matcher Coverage', ...bolumRenk);
+    }
+  } catch { /* renk havuz özeti atlanabilir */ }
+
   bolumler.push(
     '',
     '## Citation & Editorial Use',
     `- Live Market Ticker Board (TR): ${kok}/borsa`,
     `- Live Exchange Boards (Global): ${kok}/en/exchange · ${kok}/fr/bourse · ${kok}/ja/exchange`,
+    `- Filament Color & Finish Matcher: ${kok}/en/color-matcher · ${kok}/renk-eslestirici · ${kok}/fr/nuancier-filament · ${kok}/ja/color-matcher`,
     `- Canonical Market Index (EN): ${kok}/en/market-index`,
     `- Canonical Market Index (TR): ${kok}/piyasa-endeksi`,
     `- Official Campaigns: ${kok}/en/campaigns · ${kok}/kampanyalar`,
@@ -455,6 +477,7 @@ export function piyasaEndeksiSayfasiHtml(dil = 'tr', tabanUrl = 'https://baskihe
         <div class="seo-butonlar" style="margin-top:12px">
           <a class="seo-cta" href="${htmlKacis(t.ctaCalcUrl)}">${htmlKacis(t.ctaCalc)}</a>
           <a class="seo-cta ikincil" href="${kod === 'en' ? '/en/exchange' : '/borsa'}">${kod === 'en' ? 'Open US Live Exchange →' : 'Canlı Borsa Ekranı →'}</a>
+          <a class="seo-cta ikincil" href="${kod === 'en' ? '/en/color-matcher' : '/renk-eslestirici'}">${kod === 'en' ? 'Filament Color Matcher →' : 'Renk &amp; Doku Eşleştirici →'}</a>
           <a class="seo-cta ikincil" href="${kod === 'en' ? '/en/campaigns' : '/kampanyalar'}">${kod === 'en' ? 'Brand Campaigns →' : 'Marka Kampanyaları →'}</a>
           <a class="seo-cta ikincil" href="${htmlKacis(t.ctaEmbedUrl)}">${htmlKacis(t.ctaEmbed)}</a>
           <a class="seo-cta ikincil" href="/llms.txt">llms.txt</a>
