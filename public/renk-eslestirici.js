@@ -16,9 +16,9 @@
     dokular: {},
   };
 
-  const AMS_DEPO_ANAHTARI = `eun_ams_palet_${ORTAM.market}_v1`;
-  const SEPET_DEPO_ANAHTARI = ORTAM.market === 'tr' ? 'eun_sepet_v1' : `eun_sepet_${ORTAM.market}_v1`;
-  const SEPET_SONUC_ANAHTARI = ORTAM.market === 'tr' ? 'eun_sepet_sonuc_v1' : `eun_sepet_sonuc_${ORTAM.market}_v1`;
+  const amsAnahtari = () => `eun_ams_palet_${ORTAM.market}_v1`;
+  const sepetAnahtari = () => (ORTAM.market === 'tr' ? 'eun_sepet_v1' : `eun_sepet_${ORTAM.market}_v1`);
+  const sepetSonucAnahtari = () => (ORTAM.market === 'tr' ? 'eun_sepet_sonuc_v1' : `eun_sepet_sonuc_${ORTAM.market}_v1`);
 
   const el = {
     makara: document.getElementById('rkMakaraOnizleme'),
@@ -29,6 +29,7 @@
     malzemeFiltre: document.getElementById('rkMalzemeFiltre'),
     dokuFiltre: document.getElementById('rkDokuFiltre'),
     siralamaSec: document.getElementById('rkSiralamaSec'),
+    bolgeSecici: document.getElementById('rkBolgeSecici'),
     sonucSayac: document.getElementById('rkSonucSayac'),
     dokuUyari: document.getElementById('rkDokuUyari'),
     sonucListesi: document.getElementById('rkSonucListesi'),
@@ -116,6 +117,7 @@
     try {
       const p = new URLSearchParams();
       p.set('hex', durum.hex.slice(1));
+      if (ORTAM.dil === 'en' && ORTAM.market === 'eu') p.set('market', 'eu');
       if (durum.malzeme !== 'tumu') p.set('malzeme', durum.malzeme);
       if (durum.doku !== 'tumu') p.set('doku', durum.doku);
       if (durum.siralama !== 'fiyat') p.set('siralama', durum.siralama);
@@ -344,6 +346,25 @@
   if (el.siralamaSec) {
     el.siralamaSec.addEventListener('change', () => {
       durum.siralama = el.siralamaSec.value === 'ton' ? 'ton' : 'fiyat';
+      eslestirmeGetir({ gecikmeMs: 0 });
+    });
+  }
+
+  if (el.bolgeSecici) {
+    el.bolgeSecici.addEventListener('click', (e) => {
+      const btn = e.target.closest('.bolge-pazar-btn');
+      if (!btn) return;
+      const yeniMarket = btn.dataset.bolgeMarket === 'eu' ? 'eu' : 'us';
+      if (yeniMarket === ORTAM.market) return;
+      ORTAM.market = yeniMarket;
+      ORTAM.paraBirimi = yeniMarket === 'eu' ? 'EUR' : 'USD';
+      el.bolgeSecici.querySelectorAll('.bolge-pazar-btn').forEach((b) => {
+        const aktif = b.dataset.bolgeMarket === yeniMarket;
+        b.classList.toggle('aktif', aktif);
+        b.setAttribute('aria-pressed', aktif ? 'true' : 'false');
+      });
+      durum.ams = amsOku();
+      amsCiz();
       eslestirmeGetir({ gecikmeMs: 0 });
     });
   }
@@ -599,7 +620,7 @@
 
   function amsOku() {
     try {
-      const ham = JSON.parse(localStorage.getItem(AMS_DEPO_ANAHTARI) || '[]');
+      const ham = JSON.parse(localStorage.getItem(amsAnahtari()) || '[]');
       if (Array.isArray(ham) && ham.length === 4) return ham;
     } catch { /* boş */ }
     return [null, null, null, null];
@@ -607,7 +628,7 @@
 
   function amsKaydet() {
     try {
-      localStorage.setItem(AMS_DEPO_ANAHTARI, JSON.stringify(durum.ams));
+      localStorage.setItem(amsAnahtari(), JSON.stringify(durum.ams));
     } catch { /* kapalı */ }
   }
 
@@ -750,7 +771,7 @@
       if (!dolular.length) return;
       try {
         let mevcut = [];
-        try { mevcut = JSON.parse(localStorage.getItem(SEPET_DEPO_ANAHTARI) || '[]'); } catch { mevcut = []; }
+        try { mevcut = JSON.parse(localStorage.getItem(sepetAnahtari()) || '[]'); } catch { mevcut = []; }
         if (!Array.isArray(mevcut)) mevcut = [];
         const gorulen = new Set(mevcut.map((x) => String(x?.url || '').toLowerCase()));
         for (const k of dolular) {
@@ -765,10 +786,10 @@
             adet: 1,
           });
         }
-        localStorage.setItem(SEPET_DEPO_ANAHTARI, JSON.stringify(mevcut));
-        localStorage.removeItem(SEPET_SONUC_ANAHTARI);
+        localStorage.setItem(sepetAnahtari(), JSON.stringify(mevcut));
+        localStorage.removeItem(sepetSonucAnahtari());
       } catch { /* kapalı */ }
-      location.href = ORTAM.sepetYol || '/sepet.html';
+      location.href = (ORTAM.dil === 'en' && ORTAM.market === 'eu') ? '/fr/panier' : (ORTAM.sepetYol || '/sepet.html');
     });
   }
 

@@ -23,6 +23,7 @@ import {
   renkEslestiriciSayfasiHtml,
   renkEslestiriciSitemapKayitlari,
 } from '../src/renkSayfa.js';
+import { shopifyUrunleriCoz } from '../src/katalogSync.js';
 import { cssKucult, jsKucultGuvenli } from '../src/statikOpt.js';
 
 let gecen = 0;
@@ -77,7 +78,31 @@ test('Çok dilli (TR / EN / FR / DE / JA) renk, malzeme ve doku çıkarımı do�
   assert.equal(filamentRengiAlgila('DAS FILAMENT PLA Anthrazit V2 1 kg')?.kod, 'antrasit');
   assert.equal(filamentRengiAlgila('PETG Filament 1,75 mm Grasgrün 1 kg')?.kod, 'fistik-yesili');
   assert.equal(filamentRengiAlgila('eSun PLA-Rock Schiste Bleu (Blueschist)')?.kod, 'buz-mavisi');
+  assert.equal(filamentRengiAlgila('Bambu Lab PLA ベーシック — マットチャコール / スプール付き')?.kod, 'antrasit');
+  assert.equal(filamentRengiAlgila('QIDI PLA Matte Basic — サクラピンク / 1kg')?.kod, 'pastel-pembe');
+  assert.equal(filamentRengiAlgila('ELEGOO PLA+ — Olive Green / 1kg')?.kod, 'haki');
   assert.equal(filamentRengiAlgila('PLA', 'https://us.elegoo.com/products/pla-filament-1-75mm-colored-1kg'), null, 'Genel çok renkli sayfaya uydurma renk atanmamalı');
+});
+
+test('Shopify çoklu renk varyantı genişletmesi her ülke mağazasındaki renkleri ayrıştırır', () => {
+  const coklu = shopifyUrunleriCoz({
+    products: [{
+      handle: 'bambu-pla-basic',
+      title: 'Bambu Lab PLA ベーシック',
+      vendor: 'Bambu Lab',
+      images: [{ src: 'https://ornek.test/ana.jpg' }],
+      variants: [
+        { id: 101, title: 'ブラック / 1kg', option1: 'ブラック', price: '2800', available: true },
+        { id: 102, title: 'サクラピンク / 1kg', option1: 'サクラピンク', price: '2950', available: true },
+        { id: 103, title: 'レッド / 1kg', option1: 'レッド', price: '2800', available: false },
+      ],
+    }],
+  }, { siteId: 'skhonpo_jp', base: 'https://skhonpo.com', paraBirimi: 'JPY', simdi: 1700000000000 });
+
+  assert.equal(coklu[0].urunUrl, 'https://skhonpo.com/products/bambu-pla-basic');
+  assert.ok(coklu.some((r) => r.urunUrl.endsWith('?variant=101') && r.fiyat === 2800), 'Stoklu Siyah varyantı eklenmeli');
+  assert.ok(coklu.some((r) => r.urunUrl.endsWith('?variant=102') && r.fiyat === 2950), 'Stoklu Sakura Pembe varyantı eklenmeli');
+  assert.ok(!coklu.some((r) => r.urunUrl.endsWith('?variant=103')), 'Stoksuz varyant eklenmemeli');
 });
 
 test('Canlı mağaza havuzunda kargo dahil sıralama ve ton kademesi çalışır', () => {
@@ -117,6 +142,10 @@ test('4 dilde SSR sayfası, hreflang, Schema.org, AMS paleti ve istemci varlıkl
     assert.ok(html.includes('id="rkFotoTuval"'), `${dil}: fotoğraf damlalık tuvali eksik`);
     assert.ok(html.includes('value="#D4AF37"'), `${dil}: URL query hex parametresi SSR'a yansımadı`);
   }
+
+  const enEuHtml = renkEslestiriciSayfasiHtml('en', 'https://baskihesap.tech', { market: 'eu' });
+  assert.ok(enEuHtml.includes('id="rkBolgeSecici"'), 'EN sayfada US/EU bölge seçicisi olmalı');
+  assert.ok(enEuHtml.includes('"market":"eu","paraBirimi":"EUR"'), 'EN ?market=eu EU (EUR) pazarını yüklemeli');
 
   const jsHam = fs.readFileSync('public/renk-eslestirici.js', 'utf8');
   const cssHam = fs.readFileSync('public/renk-eslestirici.css', 'utf8');

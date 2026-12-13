@@ -264,6 +264,10 @@ const METIN = Object.freeze({
         s: 'Les frais de livraison sont-ils inclus dans le classement ?',
         c: 'Oui, le coût de port et le seuil de livraison gratuite de chaque marchand sont intégrés au prix total affiché.',
       },
+      {
+        s: 'À quoi sert la palette AMS 4 bobines ?',
+        c: 'Elle permet d’épingler jusqu’à 4 couleurs (Bambu Lab AMS, Creality CFS, Anycubic ACE) et de les envoyer en un clic vers le Panier Futé pour optimiser les frais de port.',
+      },
     ],
   },
   ja: {
@@ -339,6 +343,10 @@ const METIN = Object.freeze({
       {
         s: '送料は価格順位に含まれますか？',
         c: 'はい。各ショップの送料および送料無料ラインを加味した支払い総額で比較します。',
+      },
+      {
+        s: '4スプールAMSパレットとは何ですか？',
+        c: 'マルチカラー造形（Bambu Lab AMS、Creality CFS、Anycubic ACE等）向けに最大4色をピン留めし、ワンクリックでスマートカートへ送って送料を最適化できる機能です。',
       },
     ],
   },
@@ -420,7 +428,10 @@ function ssrSonucKartiHtml(u, m, dil) {
 
 export function renkEslestiriciSayfasiHtml(dil = 'tr', tabanUrl = '', query = {}) {
   const kod = ['tr', 'en', 'fr', 'ja'].includes(dil) ? dil : 'tr';
-  const market = PAZAR_DIL_HARITASI[kod] || 'tr';
+  const hamMarket = String(query?.market || '').toLowerCase();
+  const market = (kod === 'en' && (hamMarket === 'eu' || hamMarket === 'us'))
+    ? hamMarket
+    : (PAZAR_DIL_HARITASI[kod] || 'tr');
   const m = METIN[kod];
   const nav = navYollariGetir(kod);
   const tamKok = String(tabanUrl || 'https://baskihesap.tech').replace(/\/+$/, '');
@@ -533,9 +544,17 @@ export function renkEslestiriciSayfasiHtml(dil = 'tr', tabanUrl = '', query = {}
     kuponEtiket: m.kuponEtiket,
   };
 
+  const enBolgeSeciciHtml = kod === 'en'
+    ? `<div class="bolge-pazar-secici" id="rkBolgeSecici" role="group" aria-label="Search region">
+        <button type="button" class="bolge-pazar-btn${market === 'us' ? ' aktif' : ''}" data-bolge-market="us" data-bolge-currency="USD" aria-pressed="${market === 'us' ? 'true' : 'false'}">US · USD ($)</button>
+        <button type="button" class="bolge-pazar-btn${market === 'eu' ? ' aktif' : ''}" data-bolge-market="eu" data-bolge-currency="EUR" aria-pressed="${market === 'eu' ? 'true' : 'false'}">EU · EUR (€)</button>
+      </div>`
+    : '';
+  const ekmekAna = kod === 'tr' ? 'Ana Sayfa' : (kod === 'fr' ? 'Accueil' : (kod === 'ja' ? 'ホーム' : 'Home'));
+
   const govdeHtml = `
     <nav class="seo-ekmek rk-ekmek" aria-label="Breadcrumb">
-      <a href="${htmlKacis(nav.ana)}">${htmlKacis(kod === 'tr' ? 'Ana Sayfa' : 'Home')}</a>
+      <a href="${htmlKacis(nav.ana)}">${htmlKacis(ekmekAna)}</a>
       <span aria-hidden="true">/</span>
       <span>${htmlKacis(m.ekmek)}</span>
     </nav>
@@ -547,6 +566,7 @@ export function renkEslestiriciSayfasiHtml(dil = 'tr', tabanUrl = '', query = {}
         <p class="rk-alt-aciklama">${htmlKacis(m.altBaslik)}</p>
       </div>
       <div class="rk-baslik-eylemler">
+        ${enBolgeSeciciHtml}
         <button type="button" class="rk-ikincil-btn" id="rkPaylasBtn">
           <svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
           <span id="rkPaylasMetin">${htmlKacis(m.paylasBtn)}</span>
@@ -723,7 +743,7 @@ export function renkEslestiriciSayfasiHtml(dil = 'tr', tabanUrl = '', query = {}
 
     <script>window.__RENK_ORTAM__ = ${JSON.stringify(istemciSozluk).replace(/</g, '\\u003c')};</script>
     <script defer src="/para.js"></script>
-    <script defer src="/renk-eslestirici.js?v=2"></script>
+    <script defer src="/renk-eslestirici.js?v=3"></script>
   `;
 
   return sayfaIskeleti({
@@ -731,7 +751,7 @@ export function renkEslestiriciSayfasiHtml(dil = 'tr', tabanUrl = '', query = {}
     description: m.desc,
     canonicalUrl,
     ogImage: `${tamKok}/og-gorsel.png`,
-    extraMeta: '<link rel="stylesheet" href="/renk-eslestirici.css?v=2" />',
+    extraMeta: '<link rel="stylesheet" href="/renk-eslestirici.css?v=3" />',
     jsonLdList,
     govdeHtml,
     aktifNav: 'renk',

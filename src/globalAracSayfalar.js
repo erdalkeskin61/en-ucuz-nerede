@@ -762,12 +762,18 @@ export function globalSepetSayfasiHtml(dil = 'en', tabanUrl = '') {
     title: c.title, desc: c.desc, ogTitle: c.title, ogDesc: c.desc,
   });
 
+  const renkCta = {
+    en: 'Pick via Color Matcher →',
+    fr: 'Choisir au Nuancier →',
+    ja: '色合わせから選ぶ →',
+  }[kod];
+
   cikti = cikti
     .replace('<span class="hero-rozet">Kargo eşikleri · 3 senaryo · tek tıkla paket</span>', `<span class="hero-rozet">${c.rozet}</span>`)
     .replace('<h1>Sepeti böl, <b>kargoyu sıfırla</b>, gerçek toplamı gör</h1>', `<h1>${c.h1}</h1>`)
     .replace(/Birden fazla filament alırken her mağazanın kargo eşiği ayrı hesaplanır\.[\s\S]*?<\/p>/, `${c.alt}</p>`)
     .replace('<h2 id="paketBaslik" class="sepet-baslik">Hazır Filament Paketleri</h2>', `<h2 id="paketBaslik" class="sepet-baslik">${c.paketBaslik}</h2>`)
-    .replace('<span class="sepet-ipucu">Tek tıkla sepete dolar · canlı katalog fiyatları</span>', `<span class="sepet-ipucu">${c.paketIpucu}</span>`)
+    .replace(/<span class="sepet-ipucu">Tek tıkla sepete dolar[\s\S]*?<\/span>/, `<span class="sepet-ipucu">${c.paketIpucu} · <a href="${htmlKacis(nav.renk)}" style="color:var(--ana);font-weight:600;text-decoration:none">${htmlKacis(renkCta)}</a></span>`)
     .replace('<div class="paket-kart paket-yukleniyor">Canlı filament kataloğu okunuyor…</div>', `<div class="paket-kart paket-yukleniyor">${c.paketYukle}</div>`)
     .replace('<h2 id="sepetBaslik" class="sepet-baslik">Sepetim <span class="sepet-sayac" id="sepetSayac">0/10</span></h2>', `<h2 id="sepetBaslik" class="sepet-baslik">${c.sepetim} <span class="sepet-sayac" id="sepetSayac">0/10</span></h2>`)
     .replace('Sepeti boşalt</button>', `${c.temizle}</button>`)

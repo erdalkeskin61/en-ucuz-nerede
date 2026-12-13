@@ -39,7 +39,7 @@ import { dbBaglantisi } from './store.js';
 import { adapterById, marketSiteIds, taramaMarketSiteIds, normalizeMarket, PAZARLAR } from './sites/index.js';
 import { globalKatalogHedefleri } from './sites/global.js';
 import { httpIste } from './impitIstemci.js';
-import { titleSimilarity, toLowerTr, gercekMarkaBul } from './util.js';
+import { titleSimilarity, toLowerTr, gercekMarkaBul, extractColors } from './util.js';
 import { kdvDahilFiyat, kdvOraniBul } from './kdv.js';
 
 /* ================================================================== */
@@ -237,6 +237,7 @@ export function shopifyUrunleriCoz(json, hedef = {}) {
     const baslik = String(p.title).trim();
     const siteAd = hedef.siteName || adapterById(siteId)?.name || siteId;
     const temizMarka = gercekMarkaBul(p.vendor, baslik, siteId, siteAd);
+    const ortakPara = hedef.paraBirimi || VARSAYILAN_PARA;
     satirlar.push({
       siteId,
       urunUrl: base + '/products/' + handle,
@@ -246,10 +247,65 @@ export function shopifyUrunleriCoz(json, hedef = {}) {
       fiyat,
       stokta: varyantlar.length ? (varyantlar.some(v => v && v.available !== false) ? 1 : 0) : null,
       gorselUrl: gorsel,
-      paraBirimi: hedef.paraBirimi || VARSAYILAN_PARA,
+      paraBirimi: ortakPara,
       kaynakTur: 'shopify',
       guncellemeTs: simdi,
     });
+
+    // Çok renkli Shopify filament ilanlarını (ör. Bambu Lab, Polymaker, ELEGOO, SK本舗, Overture)
+    // stoklu her renk varyantı için gerçek `?variant=<id>` fiyat/stok kaydıyla genişlet.
+    const filamentUrunMu = /\b(pla|petg|abs|asa|tpu|filament|bobine)\b|フィラメント/i.test(baslik)
+      && !/\b(printer|yazici|yazıcı|imprimante|dryer|kurutucu|sensor|sensör|nozzle|hotend|plate|cutter|buffer|bundle)\b|プリンタ|ドライヤー|センサー|カッター/i.test(baslik);
+    if (filamentUrunMu && varyantlar.length > 1) {
+      const jpRenkRe = /(ブラック|ホワイト|グレー|グレイ|レッド|ブルー|グリーン|イエロー|オレンジ|ピンク|パープル|ブラウン|ベージュ|ゴールド|シルバー|ネイビー|カーキ|オリーブ|ミント|ラベンダー|シアン|マゼンタ|クリア|ナチュラル|ブロンズ|カッパー|ワインレッド|アイボリー|黒|白|赤|青|緑|黄|茶|灰|紫|桃|紺|金|銀|透明)/;
+      const renkVaryantHaritasi = new Map();
+      for (const v of varyantlar) {
+        if (!v || !v.id || v.available === false) continue;
+        const vTitle = String(v.title || '').trim();
+        if (!vTitle || /^default\s*title$/i.test(vTitle)) continue;
+        const optionText = [v.option1, v.option2, v.option3, vTitle].filter(Boolean).join(' ');
+        const renkEslesme = extractColors(optionText);
+        const jpEslesme = optionText.match(jpRenkRe);
+        if (!renkEslesme.length && !jpEslesme) continue;
+
+        let vf = fiyatSayisi(v.price);
+        if (vf == null || vf <= 0) continue;
+        if (!kdvDahil) vf = kdvDahilFiyat(vf, oran);
+
+        // Aynı rengin "Refill / Spool / 1kg" alt seçeneklerinde en ucuz stokluyu tut
+        const ilkParca = String(v.option1 || vTitle.split('/')[0] || vTitle).trim().toLowerCase();
+        const renkAnahtar = (renkEslesme[0] || jpEslesme[1] || '') + '::' + ilkParca.replace(/\s+/g, ' ');
+        const onceki = renkVaryantHaritasi.get(renkAnahtar);
+        if (!onceki || vf < onceki.fiyat) {
+          renkVaryantHaritasi.set(renkAnahtar, {
+            vId: v.id,
+            vTitle,
+            fiyat: vf,
+            vGorsel: v.featured_image?.src || gorsel,
+          });
+        }
+      }
+      if (renkVaryantHaritasi.size >= 2) {
+        let eklenen = 0;
+        for (const item of renkVaryantHaritasi.values()) {
+          const tamBaslik = `${baslik} — ${item.vTitle}`;
+          satirlar.push({
+            siteId,
+            urunUrl: `${base}/products/${handle}?variant=${item.vId}`,
+            baslik: tamBaslik,
+            temizBaslik: temizBaslik(tamBaslik),
+            marka: temizMarka,
+            fiyat: item.fiyat,
+            stokta: 1,
+            gorselUrl: item.vGorsel,
+            paraBirimi: ortakPara,
+            kaynakTur: 'shopify',
+            guncellemeTs: simdi,
+          });
+          if (++eklenen >= 28 || satirlar.length >= AZAMI_KAYIT) break;
+        }
+      }
+    }
     if (satirlar.length >= AZAMI_KAYIT) break;
   }
   return satirlar;

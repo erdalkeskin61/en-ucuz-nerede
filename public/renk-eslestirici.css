@@ -30,6 +30,12 @@
 .rk-baslik-metin {
   max-width: 720px;
 }
+.rk-baslik-eylemler {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 .rk-ust-etiket {
   display: inline-block;
   font-family: var(--mono);

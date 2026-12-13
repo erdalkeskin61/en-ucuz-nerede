@@ -177,49 +177,49 @@ export const FILAMENT_TONLARI = Object.freeze([
     kod: 'haki',
     hex: '#556246',
     ad: { tr: 'Haki Yeşil', en: 'Matte Olive / Khaki', fr: 'Vert Kaki / Olive', ja: 'オリーブカーキ' },
-    kaliplar: ['mat haki', 'haki yesil', 'haki', 'olive green', 'olive drab', 'army green', 'military green', 'khaki', 'olivgrun', 'olivgruen', 'vert olive', 'kaki', 'nefti', 'カーキ', 'オリーブ'],
+    kaliplar: ['mat haki', 'haki yesil', 'haki', 'olive green', 'olive drab', 'army green', 'military green', 'khaki', 'olivgrun', 'olivgruen', 'oliv', 'vert olive', 'vert militaire', 'kaki', 'nefti', 'カーキ', 'オリーブ', 'オリーブグリーン', 'モスグリーン'],
   },
   {
     kod: 'adacayi',
     hex: '#8FA68E',
     ad: { tr: 'Adaçayı Yeşili', en: 'Sage / Pastel Green', fr: 'Vert Sauge', ja: 'セージグリーン' },
-    kaliplar: ['adacayi', 'sage green', 'sage', 'pastel yesil', 'pastel green', 'celadon', 'pistachio', 'sauge', 'ミントグリーン', 'セージ'],
+    kaliplar: ['adacayi', 'sage green', 'sage', 'pastel yesil', 'pastel green', 'celadon', 'pistachio', 'sauge', 'vert sauge', 'ミントグリーン', 'セージ', 'ピスタチオ'],
   },
   {
     kod: 'ipek-altin',
     hex: '#D4AF37',
     ad: { tr: 'İpek Altın', en: 'Silk Gold', fr: 'Or Soie', ja: 'シルクゴールド' },
-    kaliplar: ['ipek altin', 'silk gold', 'harvest gold', 'shiny gold', 'metallic gold', 'altin', 'gold', 'golden', 'couleur or', 'dore', 'doree', 'シルクゴールド', 'ゴールド', '金色'],
+    kaliplar: ['ipek altin', 'silk gold', 'harvest gold', 'shiny gold', 'metallic gold', 'champagne gold', 'altin', 'gold', 'golden', 'couleur or', 'dore', 'doree', 'oro', 'シルクゴールド', 'シャンパンゴールド', 'ゴールド', '金色'],
   },
   {
     kod: 'rose-gold',
     hex: '#D69A8E',
     ad: { tr: 'Rose Gold', en: 'Rose Gold', fr: 'Or Rose', ja: 'ローズゴールド' },
-    kaliplar: ['rose gold', 'rosegold', 'pembe altin', 'or rose', 'kupferrosa', 'ローズゴールド'],
+    kaliplar: ['rose gold', 'rosegold', 'pembe altin', 'or rose', 'kupferrosa', 'ローズゴールド', 'ローズピンク'],
   },
   {
     kod: 'bakir',
     hex: '#B86B43',
     ad: { tr: 'Bakır', en: 'Copper', fr: 'Cuivre', ja: 'カッパー（銅）' },
-    kaliplar: ['ipek bakir', 'silk copper', 'bakir', 'copper', 'cuivre', 'kupfer', 'カッパー', '銅色'],
+    kaliplar: ['ipek bakir', 'silk copper', 'bakir', 'copper', 'cuivre', 'kupfer', 'rame', 'カッパー', '銅色'],
   },
   {
     kod: 'bronz',
     hex: '#8C6A3E',
     ad: { tr: 'Antik Bronz', en: 'Bronze', fr: 'Bronze', ja: 'ブロンズ' },
-    kaliplar: ['bronz', 'bronze', 'brass', 'pirinc', 'ブロンズ'],
+    kaliplar: ['bronz', 'bronze', 'brass', 'pirinc', 'bronzo', 'ブロンズ'],
   },
   {
     kod: 'ten',
     hex: '#E4B393',
     ad: { tr: 'Ten Rengi', en: 'Skin / Peach', fr: 'Chair / Pêche', ja: 'スキン（肌色）' },
-    kaliplar: ['ten rengi', 'ten', 'skin tone', 'skin', 'flesh', 'hautfarbe', 'chair', 'peche', 'peach', 'yavruagzi', 'apricot', 'スキン', '肌色', 'ベージュピンク'],
+    kaliplar: ['ten rengi', 'ten', 'skin tone', 'skin', 'flesh', 'hautfarbe', 'chair', 'peche', 'peach', 'yavruagzi', 'apricot', 'スキン', '肌色', 'ピーチ', 'アプリコット', 'ベージュピンク'],
   },
   {
     kod: 'antrasit',
     hex: '#2E3238',
     ad: { tr: 'Bambu Antrasit', en: 'Charcoal / Anthracite', fr: 'Anthracite', ja: 'チャコールグレー' },
-    kaliplar: ['bambu antrasit', 'antrasit', 'anthracite', 'anthrazit', 'charcoal', 'komur', 'grafit', 'graphite', 'iron grey', 'iron gray', 'space grey', 'space gray', 'uzay grisi', 'チャコール', 'アンスラサイト'],
+    kaliplar: ['bambu antrasit', 'antrasit', 'anthracite', 'anthrazit', 'antracite', 'charcoal', 'komur', 'grafit', 'graphite', 'iron grey', 'iron gray', 'space grey', 'space gray', 'uzay grisi', 'マットチャコール', 'チャコール', 'アンスラサイト'],
   },
   {
     kod: 'koyu-gri',
@@ -231,13 +231,13 @@ export const FILAMENT_TONLARI = Object.freeze([
     kod: 'acik-gri',
     hex: '#C4C9D0',
     ad: { tr: 'Açık Gri / Gümüş', en: 'Light Grey / Silver', fr: 'Gris Clair / Argent', ja: 'シルバー / ライトグレー' },
-    kaliplar: ['acik gri', 'light grey', 'light gray', 'hellgrau', 'gris clair', 'ash grey', 'ash gray', 'gumus', 'silver', 'silber', 'argent', 'argente', 'platinum', 'platin', 'シルバー', '銀色', 'ライトグレー'],
+    kaliplar: ['acik gri', 'light grey', 'light gray', 'hellgrau', 'gris clair', 'ash grey', 'ash gray', 'gumus', 'silver', 'silber', 'argent', 'argente', 'argento', 'platinum', 'platin', 'シルバー', '銀色', 'ライトグレー', 'アッシュグレー'],
   },
   {
     kod: 'kirik-beyaz',
     hex: '#EFECE4',
     ad: { tr: 'Kırık Beyaz / Kemik', en: 'Bone / Ivory White', fr: 'Ivoire / Blanc Cassé', ja: 'アイボリー / ボーンホワイト' },
-    kaliplar: ['kirik beyaz', 'kemik', 'bone white', 'bone', 'ivory', 'ivoire', 'elfenbein', 'off white', 'off-white', 'ekru', 'ecru', 'krem', 'cream', 'creme', 'warm white', 'jade white', 'アイボリー', 'クリーム'],
+    kaliplar: ['kirik beyaz', 'kemik', 'bone white', 'bone', 'ivory', 'ivoire', 'elfenbein', 'blanc casse', 'off white', 'off-white', 'ekru', 'ecru', 'krem', 'cream', 'creme', 'warm white', 'jade white', 'オフホワイト', 'アイボリー', 'クリーム', 'ジェイドホワイト'],
   },
   {
     kod: 'ahsap-koyu',
@@ -582,10 +582,11 @@ function metindenTonBul(hamMetin) {
       }
     }
   }
-  // Japonca tek karakterli temel renkler (黒, 白, 赤, 青, 緑, 黄, 紫, 茶, 灰)
+  // Japonca tek karakterli temel renkler (黒, 白, 赤, 青, 緑, 黄, 紫, 茶, 灰, 桃, 紺, 金, 銀)
   const tekKanji = [
     ['黒', 'siyah'], ['白', 'beyaz'], ['赤', 'kirmizi'], ['青', 'mavi'],
     ['緑', 'yesil'], ['黄', 'sari'], ['紫', 'mor'], ['茶', 'kahverengi'], ['灰', 'gri'],
+    ['桃', 'pembe'], ['紺', 'lacivert'], ['金', 'ipek-altin'], ['銀', 'acik-gri'],
   ];
   for (const [kanji, kod] of tekKanji) {
     if (new RegExp(`(?:^|[^\\p{Script=Han}])${kanji}(?:色)?(?=$|[^\\p{Script=Han}])`, 'u').test(hamMetin)) {
@@ -846,49 +847,54 @@ export function filamentRenkEslestir({
     return u.doku === doku;
   });
 
-  // Seçilen özel dokuda (ör. Silk veya Mermer) o an hiç stok yoksa tüm dokularda arayıp dokuEslesme bayrağıyla işaretle
-  const dokuGevsetildi = doku && doku !== 'tumu' && dokuFiltreli.length === 0 && malzemeFiltreli.length > 0;
-  const adayHavuz = dokuGevsetildi ? malzemeFiltreli : dokuFiltreli;
+  const havuzuPuanla = (liste) => {
+    const out = [];
+    for (const u of liste) {
+      const de = deltaE2000(hedefLab, u.tonLab);
+      if (de > esik) continue;
+      const uyum = renkUyumPuani(de);
+      // 4 algısal ton kademesi: 0 = Birebir Ton (≤4.5), 1 = Çok Yakın (≤11.5), 2 = Yakın (≤18.5), 3 = Komşu Aile (≤26)
+      const tonKademesi = de <= 4.5 ? 0 : (de <= 11.5 ? 1 : (de <= 18.5 ? 2 : 3));
+      const dokuTam = !doku || doku === 'tumu' || u.doku === doku;
+      out.push({
+        siteId: u.siteId,
+        site: u.site,
+        baslik: u.baslik,
+        marka: u.marka,
+        malzeme: u.malzeme,
+        doku: u.doku,
+        dokuTam,
+        miniMakara: u.miniMakara,
+        tonKod: u.tonKod,
+        tonHex: u.tonHex,
+        tonAd: u.tonAd[etkinDil] || u.tonAd.en,
+        deltaE: Math.round(de * 10) / 10,
+        uyumYuzde: uyum,
+        tonKademesi,
+        urunFiyati: u.urunFiyati,
+        toplamFiyat: u.toplamFiyat,
+        kiyasFiyat: u.kiyasFiyat,
+        kargoUcret: u.kargoUcret,
+        kargoDahil: u.kargoDahil,
+        kargoMetni: u.kargoMetni,
+        birimKgFiyat: u.birimKgFiyat,
+        paraBirimi: u.paraBirimi,
+        gorsel: u.gorsel,
+        url: u.url,
+        hamUrl: u.hamUrl,
+        kuponKodu: u.kuponKodu,
+        kuponOran: u.kuponOran,
+        guncellemeTs: u.guncellemeTs,
+      });
+    }
+    return out;
+  };
 
-  const puanlilar = [];
-  for (const u of adayHavuz) {
-    const de = deltaE2000(hedefLab, u.tonLab);
-    if (de > esik) continue;
-    const uyum = renkUyumPuani(de);
-    // 4 algısal ton kademesi: 0 = Birebir Ton (≤4.5), 1 = Çok Yakın (≤11.5), 2 = Yakın (≤18.5), 3 = Komşu Aile (≤26)
-    const tonKademesi = de <= 4.5 ? 0 : (de <= 11.5 ? 1 : (de <= 18.5 ? 2 : 3));
-    const dokuTam = !doku || doku === 'tumu' || u.doku === doku;
-
-    puanlilar.push({
-      siteId: u.siteId,
-      site: u.site,
-      baslik: u.baslik,
-      marka: u.marka,
-      malzeme: u.malzeme,
-      doku: u.doku,
-      dokuTam,
-      miniMakara: u.miniMakara,
-      tonKod: u.tonKod,
-      tonHex: u.tonHex,
-      tonAd: u.tonAd[etkinDil] || u.tonAd.en,
-      deltaE: Math.round(de * 10) / 10,
-      uyumYuzde: uyum,
-      tonKademesi,
-      urunFiyati: u.urunFiyati,
-      toplamFiyat: u.toplamFiyat,
-      kiyasFiyat: u.kiyasFiyat,
-      kargoUcret: u.kargoUcret,
-      kargoDahil: u.kargoDahil,
-      kargoMetni: u.kargoMetni,
-      birimKgFiyat: u.birimKgFiyat,
-      paraBirimi: u.paraBirimi,
-      gorsel: u.gorsel,
-      url: u.url,
-      hamUrl: u.hamUrl,
-      kuponKodu: u.kuponKodu,
-      kuponOran: u.kuponOran,
-      guncellemeTs: u.guncellemeTs,
-    });
+  let puanlilar = havuzuPuanla(dokuFiltreli);
+  let dokuGevsetildi = false;
+  if (doku && doku !== 'tumu' && puanlilar.length === 0 && malzemeFiltreli.length > dokuFiltreli.length) {
+    puanlilar = havuzuPuanla(malzemeFiltreli);
+    dokuGevsetildi = puanlilar.length > 0;
   }
 
   puanlilar.sort((a, b) => {
