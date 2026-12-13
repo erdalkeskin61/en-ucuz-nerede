@@ -85,6 +85,8 @@ import {
 import { guvenSayfasiBul, guvenSayfaSitemapKayitlari } from './src/guvenSayfalar.js';
 import { anaSayfaKampanyaBannerHtml, kampanyaApiVerisi, maliyetMeshyBannerHtml } from './src/kampanyalar.js';
 import { kampanyalarSayfasiHtml, kampanyalarSitemapKayitlari } from './src/kampanyalarSayfa.js';
+import { filamentRenkEslestir } from './src/renkEslestirici.js';
+import { renkEslestiriciSayfasiHtml, renkEslestiriciSitemapKayitlari } from './src/renkSayfa.js';
 import {
   llmsTxtOlustur, llmsFullTxtOlustur, piyasaEndeksiSayfasiHtml, geoSitemapKayitlari,
 } from './src/geo.js';
@@ -817,8 +819,8 @@ app.get('/sitemap-:dil.xml', (req, res, next) => {
   try {
     const taban = yayinKoku(req);
     const sayfalar = dil === 'tr'
-      ? [...sitemapKayitlari(), ...kampanyalarSitemapKayitlari().filter(x => x.dil === 'tr'), ...rehberSitemapKayitlari(), ...blogSitemapKayitlari('tr'), ...guvenSayfaSitemapKayitlari('tr'), ...geoSitemapKayitlari('tr')]
-      : [...globalAracSitemapKayitlari(dil), ...kampanyalarSitemapKayitlari().filter(x => x.dil === dil), ...globalEmbedSitemapKayitlari(dil), ...globalRehberSitemapKayitlari(dil), ...blogSitemapKayitlari(dil), ...globalKategoriSitemapKayitlari(dil), ...guvenSayfaSitemapKayitlari(dil), ...geoSitemapKayitlari(dil)];
+      ? [...sitemapKayitlari(), ...kampanyalarSitemapKayitlari().filter(x => x.dil === 'tr'), ...renkEslestiriciSitemapKayitlari().filter(x => x.dil === 'tr'), ...rehberSitemapKayitlari(), ...blogSitemapKayitlari('tr'), ...guvenSayfaSitemapKayitlari('tr'), ...geoSitemapKayitlari('tr')]
+      : [...globalAracSitemapKayitlari(dil), ...kampanyalarSitemapKayitlari().filter(x => x.dil === dil), ...renkEslestiriciSitemapKayitlari().filter(x => x.dil === dil), ...globalEmbedSitemapKayitlari(dil), ...globalRehberSitemapKayitlari(dil), ...blogSitemapKayitlari(dil), ...globalKategoriSitemapKayitlari(dil), ...guvenSayfaSitemapKayitlari(dil), ...geoSitemapKayitlari(dil)];
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=1800');
     res.send(sitemapUrlSetXml(taban, sayfalar));
@@ -844,6 +846,7 @@ function tumIndexNowYollari() {
   const ham = [
     ...sitemapKayitlari(),
     ...kampanyalarSitemapKayitlari(),
+    ...renkEslestiriciSitemapKayitlari(),
     ...rehberSitemapKayitlari(),
     ...globalAracSitemapKayitlari(),
     ...globalEmbedSitemapKayitlari(),
@@ -1759,6 +1762,41 @@ app.get(['/kampanyalar', '/en/campaigns', '/fr/campagnes', '/ja/campaigns'], (re
 app.get('/api/kampanyalar', (req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=60');
   res.json(kampanyaApiVerisi(String(req.query.dil || 'tr').toLowerCase()));
+});
+
+app.get(['/renk-eslestirici', '/en/color-matcher', '/fr/nuancier-filament', '/ja/color-matcher'], (req, res) => {
+  try {
+    const p = String(req.path || '').toLowerCase();
+    const dil = p.startsWith('/en') ? 'en' : (p.startsWith('/fr') ? 'fr' : (p.startsWith('/ja') ? 'ja' : 'tr'));
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=60');
+    res.send(renkEslestiriciSayfasiHtml(dil, yayinKoku(req), req.query || {}));
+  } catch {
+    res.status(500).type('text/plain').send('Renk eşleştirici sayfası yüklenemedi');
+  }
+});
+
+app.get('/api/renk-eslestir', (req, res) => {
+  try {
+    const dil = ['tr', 'en', 'fr', 'ja'].includes(String(req.query.dil || '').toLowerCase())
+      ? String(req.query.dil).toLowerCase()
+      : 'tr';
+    const varsayilanMarket = dil === 'en' ? 'us' : (dil === 'fr' ? 'eu' : (dil === 'ja' ? 'jp' : 'tr'));
+    const market = String(req.query.market || varsayilanMarket).toLowerCase();
+    const veri = filamentRenkEslestir({
+      hex: String(req.query.hex || '#556246'),
+      malzeme: String(req.query.malzeme || 'tumu').toLowerCase(),
+      doku: String(req.query.doku || 'tumu').toLowerCase(),
+      siralama: String(req.query.siralama || 'fiyat').toLowerCase() === 'ton' ? 'ton' : 'fiyat',
+      market,
+      dil,
+      limit: Number(req.query.limit) || 36,
+    });
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(veri);
+  } catch {
+    res.status(500).json({ ok: false, error: 'Renk eşleştirme başarısız oldu' });
+  }
 });
 
 app.get('/sepet-paylas.html', (req, res, next) => (

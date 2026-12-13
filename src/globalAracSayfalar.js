@@ -640,6 +640,7 @@ function ortakKlonSayfaHazirla(sablon, {
         <a href="${htmlKacis(nav.katalog)}"${aktifNav === 'katalog' ? ' class="etkin"' : ''}>${htmlKacis(sz.nav.katalog)}</a>
         <a href="${htmlKacis(nav.rehber)}"${aktifNav === 'rehber' ? ' class="etkin"' : ''}>${htmlKacis(sz.nav.rehberler)}</a>
         <a href="${htmlKacis(nav.kampanyalar)}"${aktifNav === 'kampanyalar' ? ' class="etkin"' : ''}>${htmlKacis(nav.kampanyaAd)}</a>
+        <a href="${htmlKacis(nav.renk)}"${aktifNav === 'renk' ? ' class="etkin"' : ''}>${htmlKacis(nav.renkAd)}</a>
         <a href="${htmlKacis(nav.maliyet)}"${aktifNav === 'maliyet' ? ' class="etkin"' : ''}>${htmlKacis(sz.nav.maliyet)}</a>
         <a href="${htmlKacis(nav.sepet)}"${aktifNav === 'sepet' ? ' class="etkin"' : ''}>${htmlKacis(sz.nav.akilliSepet)}</a>
         <a href="${htmlKacis(nav.slicer)}"${aktifNav === 'eklenti' ? ' class="etkin"' : ''}>${htmlKacis(sz.nav.eklenti)}</a>
@@ -2558,6 +2559,7 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
         <a href="${htmlKacis(nav.katalog)}">${htmlKacis(sz.nav.katalog)}</a>
         <a href="${htmlKacis(nav.rehber)}">${htmlKacis(sz.nav.rehberler)}</a>
         <a href="${htmlKacis(nav.kampanyalar)}">${htmlKacis(nav.kampanyaAd)}</a>
+        <a href="${htmlKacis(nav.renk)}">${htmlKacis(nav.renkAd)}</a>
         <a href="${htmlKacis(nav.maliyet)}">${htmlKacis(sz.nav.maliyet)}</a>
         <a href="${htmlKacis(nav.sepet)}">${htmlKacis(sz.nav.akilliSepet)}</a>
         <a href="${htmlKacis(nav.slicer)}">${htmlKacis(sz.nav.eklenti)}</a>
@@ -2750,6 +2752,7 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
         <span class="hizli-etiket">${c.populerEtiket}</span>
         ${c.ornekler.map(o => `<button type="button" class="hizli-cip" data-hizli="${htmlKacis(o)}">${htmlKacis(o)}</button>`).join('\n        ')}
         <button type="button" id="hizliFiltreToggle" class="hizli-filtre-toggle" aria-expanded="false" aria-controls="adAramaAracCubugu">${htmlKacis(filtreKopya.toggle)}</button>
+        <a class="hizli-filtre-toggle" href="${htmlKacis(nav.renk)}">${htmlKacis(nav.renkAd)}</a>
       </div>`,
     )
     .replace(

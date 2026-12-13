@@ -68,6 +68,7 @@ export function navYollariGetir(dil = 'tr') {
     return {
       ana: '/en', borsa: '/en/exchange', borsaAd: 'Exchange',
       katalog: '/en/products', rehber: '/en/guides', kampanyalar: '/en/campaigns', kampanyaAd: 'Campaigns',
+      renk: '/en/color-matcher', renkAd: 'Color Match',
       maliyet: '/en/cost-calculator', sepet: '/en/basket', slicer: '/en/slicer',
       ayarlar: '/en/alerts', kategoriOnEk: '/en/category',
     };
@@ -76,6 +77,7 @@ export function navYollariGetir(dil = 'tr') {
     return {
       ana: '/fr', borsa: '/fr/bourse', borsaAd: 'Bourse',
       katalog: '/fr/produits', rehber: '/fr/guides', kampanyalar: '/fr/campagnes', kampanyaAd: 'Promos',
+      renk: '/fr/nuancier-filament', renkAd: 'Nuancier',
       maliyet: '/fr/calculateur-cout', sepet: '/fr/panier', slicer: '/fr/slicer',
       ayarlar: '/fr/alertes', kategoriOnEk: '/fr/categorie',
     };
@@ -84,6 +86,7 @@ export function navYollariGetir(dil = 'tr') {
     return {
       ana: '/ja', borsa: '/ja/exchange', borsaAd: '相場',
       katalog: '/ja/products', rehber: '/ja/guides', kampanyalar: '/ja/campaigns', kampanyaAd: 'セール',
+      renk: '/ja/color-matcher', renkAd: '色合わせ',
       maliyet: '/ja/cost-calculator', sepet: '/ja/basket', slicer: '/ja/slicer',
       ayarlar: '/ja/alerts', kategoriOnEk: '/ja/category',
     };
@@ -91,6 +94,7 @@ export function navYollariGetir(dil = 'tr') {
   return {
     ana: '/', borsa: '/borsa', borsaAd: 'Borsa',
     katalog: '/urunler', rehber: '/rehber', kampanyalar: '/kampanyalar', kampanyaAd: 'Kampanyalar',
+    renk: '/renk-eslestirici', renkAd: 'Renk Bulucu',
     maliyet: '/maliyet.html', sepet: '/sepet.html', slicer: '/slicer.html',
     ayarlar: '/ayarlar.html', kategoriOnEk: '/kategori',
   };
@@ -1009,6 +1013,7 @@ export const FOOTER_HUB_HTML = `
             <li><a href="/">Canlı Fiyat Karşılaştırma</a></li>
             <li><a href="/borsa">Canlı Filament &amp; Yazıcı Borsası</a></li>
             <li><a href="/kampanyalar">Resmî Marka Kampanyaları</a></li>
+            <li><a href="/renk-eslestirici">Filament Renk &amp; Doku Eşleştirici</a></li>
             <li><a href="/maliyet.html">Baskı Maliyet Hesaplayıcı</a></li>
             <li><a href="/sepet.html">Akıllı Sepet &amp; Kargo</a></li>
             <li><a href="/slicer.html">Cura &amp; Slicer Eklentisi</a></li>
@@ -1036,7 +1041,7 @@ export function footerHubHtml(dil = 'tr') {
       kat: 'Categories', rehber: 'Guides & Versus', arac: 'Tools', kurumsal: 'Trust & Legal',
       k3d: '3D Printers', kpla: 'PLA & PLA+ Filament', kpetg: 'PETG, TPU & ABS', kyedek: 'Spare Parts & Nozzles', krecine: 'UV Resin & Dryers', ktum: 'Full Product Catalog',
       g1: 'Bambu Lab P1S vs Creality K1C', g2: 'A1 Mini vs Ender 3 V3 KE', g3: 'Ender 3 V3 KE vs Neptune 4 Pro', g4: 'Best Budget 3D Printers', g5: 'Cheapest PLA Filaments', gblog: 'US 3D Printing Blog', gendeks: 'Live Regional Price Index', gtum: 'All 3D Buying Guides',
-      a1: 'Live Price Comparison', aborsa: 'Live Filament & Printer Exchange', akampanya: 'Official Brand Deals', a2: '3D Print Cost Calculator', a3: 'Smart Basket & Shipping', a4: 'Cura & Slicer Plugin', aembed: 'Embed Live Price Widget', a5: 'Price Alerts',
+      a1: 'Live Price Comparison', aborsa: 'Live Filament & Printer Exchange', akampanya: 'Official Brand Deals', arenk: 'Filament Color & Finish Matcher', a2: '3D Print Cost Calculator', a3: 'Smart Basket & Shipping', a4: 'Cura & Slicer Plugin', aembed: 'Embed Live Price Widget', a5: 'Price Alerts',
       hakkimizda: 'About & Methodology', hakYol: '/en/about', gizlilik: 'Privacy & Affiliate Disclosure', gizYol: '/en/privacy', iletisim: 'Contact & Partnerships', iltYol: '/en/contact',
       blogYol: '/en/guides/blog', endeksYol: '/en/market-index', embedYol: '/en/embed',
     },
@@ -1044,7 +1049,7 @@ export function footerHubHtml(dil = 'tr') {
       kat: 'Catégories', rehber: 'Guides & Duels', arac: 'Outils', kurumsal: 'Informations & Légal',
       k3d: 'Imprimantes 3D', kpla: 'Filaments PLA & PLA+', kpetg: 'PETG, TPU & ABS', kyedek: 'Pièces détachées & Buses', krecine: 'Résines UV & Séchoirs', ktum: 'Catalogue complet',
       g1: 'Bambu Lab P1S vs Creality K1C', g2: 'A1 Mini vs Ender 3 V3 KE', g3: 'Ender 3 V3 KE vs Neptune 4 Pro', g4: 'Meilleures imprimantes 3D', g5: 'Filaments PLA pas chers', gblog: 'Blog Impression 3D France/UE', gendeks: 'Indice Mondial des Prix', gtum: 'Tous les guides 3D',
-      a1: 'Comparateur de prix en direct', aborsa: 'Bourse Filament & Imprimantes 3D', akampanya: 'Promos Officielles', a2: 'Calculateur de coût STL', a3: 'Panier intelligent & port', a4: 'Extension Cura & Slicer', aembed: 'Widget Prix Intégrable', a5: 'Alertes de prix',
+      a1: 'Comparateur de prix en direct', aborsa: 'Bourse Filament & Imprimantes 3D', akampanya: 'Promos Officielles', arenk: 'Nuancier & Couleurs Filament', a2: 'Calculateur de coût STL', a3: 'Panier intelligent & port', a4: 'Extension Cura & Slicer', aembed: 'Widget Prix Intégrable', a5: 'Alertes de prix',
       hakkimizda: 'À propos & Méthodologie', hakYol: '/fr/a-propos', gizlilik: 'Confidentialité & Affiliation', gizYol: '/fr/confidentialite', iletisim: 'Contact & Partenariats', iltYol: '/fr/contact',
       blogYol: '/fr/guides/blog', endeksYol: '/en/market-index', embedYol: '/fr/embed',
     },
@@ -1052,7 +1057,7 @@ export function footerHubHtml(dil = 'tr') {
       kat: 'カテゴリー', rehber: 'ガイド＆徹底比較', arac: 'ツール', kurumsal: '運営・規約',
       k3d: '3Dプリンター価格', kpla: 'PLA・PLA+ フィラメント', kpetg: 'PETG・TPU・ABS', kyedek: '交換パーツ・ノズル', krecine: 'UVレジン・乾燥機', ktum: '全製品カタログ',
       g1: 'Bambu Lab P1S vs Creality K1C', g2: 'A1 Mini vs Ender 3 V3 KE', g3: 'Ender 3 V3 KE vs Neptune 4 Pro', g4: '初心者向けおすすめ3Dプリンター', g5: '最安PLAフィラメント', gblog: '日本3Dプリント技術ブログ', gendeks: '地域別価格インデックス', gtum: '3Dプリントガイド一覧',
-      a1: 'リアルタイム価格比較', aborsa: 'ライブ最安値相場ボード', akampanya: '公式キャンペーン一覧', a2: '3Dプリント原価計算', a3: 'スマートカート＆送料最適化', a4: 'Cura・スライサー連携', aembed: '埋め込み価格ウィジェット', a5: '価格アラート',
+      a1: 'リアルタイム価格比較', aborsa: 'ライブ最安値相場ボード', akampanya: '公式キャンペーン一覧', arenk: 'フィラメント色・質感マッチャー', a2: '3Dプリント原価計算', a3: 'スマートカート＆送料最適化', a4: 'Cura・スライサー連携', aembed: '埋め込み価格ウィジェット', a5: '価格アラート',
       hakkimizda: '運営情報・比較基準', hakYol: '/ja/about', gizlilik: 'プライバシー・開示表記', gizYol: '/ja/privacy', iletisim: 'お問い合わせ', iltYol: '/ja/contact',
       blogYol: '/ja/guides/blog', endeksYol: '/en/market-index', embedYol: '/ja/embed',
     },
@@ -1101,6 +1106,7 @@ export function footerHubHtml(dil = 'tr') {
             <li><a href="${yol.ana}">${etiket.a1}</a></li>
             <li><a href="${yol.borsa}">${etiket.aborsa}</a></li>
             <li><a href="${yol.kampanyalar}">${etiket.akampanya}</a></li>
+            <li><a href="${yol.renk}">${etiket.arenk}</a></li>
             <li><a href="${yol.maliyet}">${etiket.a2}</a></li>
             <li><a href="${yol.sepet}">${etiket.a3}</a></li>
             <li><a href="${yol.slicer}">${etiket.a4}</a></li>
@@ -1392,6 +1398,7 @@ export function sayfaIskeleti({ title, description, canonicalUrl, ogImage, ogTyp
         <a href="${htmlKacis(navYol.katalog)}"${aktifNav === 'katalog' ? ' class="etkin"' : ''}>${htmlKacis(sz.nav.katalog)}</a>
         <a href="${htmlKacis(navYol.rehber)}"${aktifNav === 'rehber' ? ' class="etkin"' : ''}>${htmlKacis(sz.nav.rehberler)}</a>
         <a href="${htmlKacis(navYol.kampanyalar)}"${aktifNav === 'kampanyalar' ? ' class="etkin"' : ''}>${htmlKacis(navYol.kampanyaAd)}</a>
+        <a href="${htmlKacis(navYol.renk)}"${aktifNav === 'renk' ? ' class="etkin"' : ''}>${htmlKacis(navYol.renkAd)}</a>
         <a href="${htmlKacis(navYol.maliyet)}"${aktifNav === 'maliyet' ? ' class="etkin"' : ''}>${htmlKacis(sz.nav.maliyet)}</a>
         <a href="${htmlKacis(navYol.sepet)}"${aktifNav === 'sepet' ? ' class="etkin"' : ''}>${htmlKacis(sz.nav.akilliSepet)}</a>
         <a href="${htmlKacis(navYol.slicer)}"${aktifNav === 'eklenti' ? ' class="etkin"' : ''}>${htmlKacis(sz.nav.eklenti)}</a>

@@ -170,6 +170,7 @@ export function llmsTxtOlustur(tabanUrl = 'https://baskihesap.tech') {
     `- [Canlı Piyasa Fiyat Endeksi (TR)](${kok}/piyasa-endeksi): Türkiye ve global 3D baskı sarf/yazıcı taban ve medyan fiyat özeti.`,
     '',
     '## Free Technical Tools',
+    `- [Filament Color & Finish Matcher (EN)](${kok}/en/color-matcher): Browser-local photo eyedropper + CIEDE2000 (ΔE) perceptual color matching across in-stock PLA, PETG, Matte, Silk, and Wood/Marble spools, with a 4-spool AMS palette builder ([TR](${kok}/renk-eslestirici), [FR](${kok}/fr/nuancier-filament), [JA](${kok}/ja/color-matcher)).`,
     `- [3D Print Cost & Profit Calculator (EN)](${kok}/en/cost-calculator): 100% browser-based STL and multi-object Bambu/Orca 3MF volume, weight, infill matrix (10/15/25/50%), electricity, and margin calculator (zero file upload).`,
     `- [3D Baskı Maliyet Hesaplayıcı (TR)](${kok}/maliyet.html): Tarayıcı içi STL/3MF ağırlık, doluluk matrisi ve kârlılık hesaplayıcı.`,
     `- [Smart Multi-Spool Basket Optimizer (EN)](${kok}/en/basket): Minimizes combined spool + flat/tiered shipping threshold cost across multiple stores.`,
