@@ -147,6 +147,33 @@ const AY_SZ = {
     aboneOk: '✅ Устройство подписано на алерты цен!', testGonderiliyor: 'Отправка тестового уведомления…',
     testOk: '✅ Тестовое уведомление отправлено!', gonderilemedi: 'Ошибка отправки',
   },
+  it: {
+    grafikAz: 'Servono almeno 2 controlli di prezzo per il grafico',
+    tekKayit: (f) => ` (finora 1 rilevazione: ${f})`,
+    grafikAria: 'Grafico storico dei prezzi',
+    hedefBelirle: '🎯 Imposta un prezzo target sopra per ricevere avvisi quando il prezzo scende.',
+    dogrulanmisYok: '⏳ Nessun prezzo verificato ancora — il progresso apparirà dopo la prima scansione.',
+    ulasildi: (m, h) => `🎉 <b>Prezzo target raggiunto!</b> Attuale ${m} (target: ${h})`,
+    alimFirsati: '✓ Ottimo momento',
+    mevcut: 'Attuale:', hedef: 'Target:',
+    kalan: (k, o) => `Mancano <b>${k}</b> · <b>${o}% al target</b>`,
+    cokYakin: ' · <b class="hedef-yakin-etiket">🔥 Quasi raggiunto!</b>',
+    bosTakip: (url) => `Nessun prodotto monitorato. Cerca un articolo nella pagina <a href="${esc(url)}">confronto prezzi</a> e clicca <b>🔔 Segui prodotto</b>.`,
+    kuponla: ' → con coupon ', kontrolEdilemedi: 'controllo non riuscito → ultimo prezzo ',
+    henuzKontrolYok: 'non ancora controllato',
+    sonKontrol: (t, s, f) => `Ultimo controllo: ${t} · minimo: <b>${esc(s)}</b> ${f}`,
+    takiptenCikar: 'Rimuovi dal monitoraggio', hedefFiyatLbl: 'Prezzo target:', paraPlaceholder: 'EUR', kaydet: 'Salva',
+    gecerliFiyat: 'Inserisci un prezzo valido', kaydedilemedi: 'Salvataggio non riuscito', kaydedildi: 'Salvato',
+    listeYuklenemedi: 'Impossibile caricare gli avvisi.',
+    pushDestekYok: 'ℹ️ Questo browser non supporta le notifiche Web Push.',
+    pushAcik: '🟢 <b>Notifiche browser attive</b> — gli avvisi prezzo arriveranno su questo dispositivo.',
+    pushEngelli: '🔴 <b>Notifiche bloccate</b> — consenti le notifiche dall’icona del lucchetto nella barra degli indirizzi.',
+    pushKapali: '⚪ <b>Notifiche non ancora attive</b> — clicca il pulsante qui sotto per attivarle.',
+    izinIsteniyor: 'Richiesta autorizzazione…', izinVerilmedi: 'Autorizzazione non concessa.',
+    vapidAlinamadi: 'Chiave VAPID non trovata', abonelikKayitHata: 'Impossibile salvare la sottoscrizione',
+    aboneOk: '✅ Dispositivo iscritto agli avvisi di prezzo!', testGonderiliyor: 'Invio notifica di test…',
+    testOk: '✅ Notifica di test inviata!', gonderilemedi: 'Invio non riuscito',
+  },
 }[ORTAM_DIL] || {};
 
 function tl(n) {
@@ -197,7 +224,9 @@ function SITE_ADI(id) {
     if (SITE_SIRASI_AYARLAR.length) {
       liste.innerHTML = SITE_SIRASI_AYARLAR.map(s => `<li>${esc(SITE_ADLARI_AYARLAR[s] || s)}</li>`).join('');
     } else if (ORTAM_MARKET !== 'tr') {
-      const bosNot = ORTAM_DIL === 'ru' ? 'Магазины региона Россия скоро будут добавлены' : 'Regional stores coming soon';
+      const bosNot = ORTAM_DIL === 'ru'
+        ? 'Магазины региона Россия скоро будут добавлены'
+        : (ORTAM_DIL === 'it' ? 'I negozi della regione Italia saranno aggiunti a breve' : 'Regional stores coming soon');
       liste.innerHTML = `<li>${esc(bosNot)}</li>`;
     }
     if (sayiEl) sayiEl.textContent = SITE_SIRASI_AYARLAR.length;
@@ -417,7 +446,7 @@ $('#pushAboneBtn')?.addEventListener('click', async () => {
     const izin = await Notification.requestPermission();
     pushDurumunuGuncelle();
     if (izin !== 'granted') throw new Error(AY_SZ.izinVerilmedi);
-    const reg = await navigator.serviceWorker.register('/sw.js?v=24');
+    const reg = await navigator.serviceWorker.register('/sw.js?v=25');
     await navigator.serviceWorker.ready;
     const keyRes = await fetch('/api/push/vapid-key');
     const keyData = await keyRes.json();

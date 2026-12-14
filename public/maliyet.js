@@ -92,6 +92,20 @@
       ozelAd: 'Своя / Ручная цена', ozelKisa: 'Вручную',
       sunucuHata: 'Не удалось загрузить живые цены филамента.',
     },
+    it: {
+      sureTahmini: (s) => `tempo stimato (${s} h) · materiale + elettricità + ammortamento`,
+      maliyetBas: 'Solo costo (pareggio)', hobi: 'Hobby / Amici', atolye: 'Standard laboratorio', ticari: 'Commerciale / Su misura',
+      karsiz: 'senza margine', karOran: (y, x) => `margine ${y}% · ${x}x`,
+      dolulukKel: 'riempimento', karDahil: (yuz, kr) => `Incluso margine ${yuz} · profitto ${kr}`,
+      ctaMetin: (fKg, site) => `La bobina più conveniente disponibile è <b>${fKg}/kg</b> su <b>${site || 'negozio'}</b>.`,
+      ctaBtn: (fKg) => `Acquista filamento al miglior prezzo (${fKg}) →`,
+      varsayim: (guc, el, amp, sureTah, gs) => `<b>Ipotesi:</b> potenza ${guc} W · elettricità ${el}/kWh · usura ${amp}/h${sureTah ? ` · durata stimata dal peso (${gs} g/h)` : ''}. Prezzi indicativi dai negozi regionali.`,
+      sureIpucuTah: (gs) => `Durata stimata dal peso (${gs} g/h). Per maggiore precisione inserisci il tempo dello slicer.`,
+      sureIpucuN: 'Tempo di stampa stimato dallo slicer.',
+      canliYok: 'Nessuna bobina in cache per questa regione al momento. <a href="#" id="manuelGec">Inserisci il prezzo manualmente</a>.',
+      ozelAd: 'Prezzo personalizzato / manuale', ozelKisa: 'Manuale',
+      sunucuHata: 'Impossibile caricare i prezzi live dei filamenti.',
+    },
   }[ORTAM_DIL] || {};
 
   const GRAM_SAAT = 12.5;
@@ -166,6 +180,12 @@
       'Standart Reçine': 'Стандартная смола', 'ABS-Like Reçine': 'ABS-Like смола',
       'Tough / Dayanıklı': 'Прочная смола', Support: 'Поддержка',
     },
+    it: {
+      'TPU (Esnek)': 'TPU (Flessibile)', 'Karbon Fiber (CF)': 'Fibra di carbonio (CF)',
+      'Hyper / Yüksek Hız': 'Hyper / Alta velocità', 'PVA (Destek)': 'PVA (Supporto)',
+      'Standart Reçine': 'Resina standard', 'ABS-Like Reçine': 'Resina ABS-Like',
+      'Tough / Dayanıklı': 'Resina Tough', Support: 'Supporto',
+    },
   };
   const RENK_CEVIRI = {
     en: {
@@ -199,6 +219,14 @@
       ten: 'Телесный', bej: 'Бежевый', latte: 'Латте', antrasit: 'Антрацит', gümüş: 'Серебристый',
       lacivert: 'Тёмно-синий', turkuaz: 'Бирюзовый', bordo: 'Бордовый', mermer: 'Мрамор', naturel: 'Натуральный',
       kum: 'Песочный', mokka: 'Мокко', 'nane yeşili': 'Мятный', şeffaf: 'Прозрачный', ipek: 'Шёлк',
+    },
+    it: {
+      siyah: 'Nero', beyaz: 'Bianco', gri: 'Grigio', 'açık gri': 'Grigio chiaro', 'koyu gri': 'Grigio scuro',
+      kırmızı: 'Rosso', mavi: 'Blu', yeşil: 'Verde', sarı: 'Giallo', turuncu: 'Arancione',
+      mor: 'Viola', pembe: 'Rosa', altın: 'Oro', bakır: 'Rame', bronz: 'Bronzo',
+      ten: 'Pelle', bej: 'Beige', latte: 'Latte', antrasit: 'Antracite', gümüş: 'Argento',
+      lacivert: 'Blu navy', turkuaz: 'Turchese', bordo: 'Bordeaux', mermer: 'Marmo', naturel: 'Naturale',
+      kum: 'Sabbia', mokka: 'Moka', 'nane yeşili': 'Verde menta', şeffaf: 'Trasparente', ipek: 'Seta',
     },
   };
   const malzemeYerel = (m) => {
@@ -318,8 +346,8 @@
     vurgula('ciktiElektrik', fPara(h.elektrik));
     $('ciktiElektrikAlt').textContent = `${h.kwh.toFixed(2).replace('.', ORTAM_DIL === 'en' || ORTAM_DIL === 'ja' ? '.' : ',')} kWh × ${fPara(h.kwhTl)}`;
     vurgula('ciktiAmortisman', fPara(h.amortisman));
-    const saBirim = ORTAM_DIL === 'ja' ? '時間' : (ORTAM_DIL === 'fr' ? 'h' : (ORTAM_DIL === 'en' ? 'hr' : (ORTAM_DIL === 'ru' ? 'ч' : 'sa')));
-    const netNormal = ORTAM_DIL === 'ja' ? '材料 + 電気 + 償却' : (ORTAM_DIL === 'fr' ? 'matière + électricité + amortissement' : (ORTAM_DIL === 'en' ? 'material + electricity + depreciation' : (ORTAM_DIL === 'ru' ? 'материал + электричество + амортизация' : 'hammadde + elektrik + amortisman')));
+    const saBirim = ORTAM_DIL === 'ja' ? '時間' : (ORTAM_DIL === 'fr' || ORTAM_DIL === 'it' ? 'h' : (ORTAM_DIL === 'en' ? 'hr' : (ORTAM_DIL === 'ru' ? 'ч' : 'sa')));
+    const netNormal = ORTAM_DIL === 'ja' ? '材料 + 電気 + 償却' : (ORTAM_DIL === 'fr' ? 'matière + électricité + amortissement' : (ORTAM_DIL === 'en' ? 'material + electricity + depreciation' : (ORTAM_DIL === 'ru' ? 'материал + электричество + амортизация' : (ORTAM_DIL === 'it' ? 'materiale + elettricità + ammortamento' : 'hammadde + elektrik + amortisman'))));
     $('ciktiAmortismanAlt').textContent = `${h.sureSaat} ${saBirim} × ${fPara(h.yipranmaSaatTl)}`;
     vurgula('ciktiNet', fPara(h.net));
     const fireEki = h.fireYuzde > 0 ? ` + ${yuzdeMetni(h.fireYuzde)}` : '';
@@ -914,8 +942,8 @@
       return;
     }
     kutu.hidden = false;
-    const etiketDil = ORTAM_DIL === 'fr' ? 'remplissage' : (ORTAM_DIL === 'ja' ? '充填率' : (ORTAM_DIL === 'ru' ? 'заполнение' : (ORTAM_DIL === 'en' ? 'infill' : 'doluluk')));
-    const saBir = ORTAM_DIL === 'ja' ? '時間' : (ORTAM_DIL === 'fr' ? 'h' : (ORTAM_DIL === 'ru' ? 'ч' : (ORTAM_DIL === 'en' ? 'h' : 'sa')));
+    const etiketDil = ORTAM_DIL === 'fr' ? 'remplissage' : (ORTAM_DIL === 'ja' ? '充填率' : (ORTAM_DIL === 'ru' ? 'заполнение' : (ORTAM_DIL === 'it' ? 'riempimento' : (ORTAM_DIL === 'en' ? 'infill' : 'doluluk'))));
+    const saBir = ORTAM_DIL === 'ja' ? '時間' : (ORTAM_DIL === 'fr' || ORTAM_DIL === 'it' ? 'h' : (ORTAM_DIL === 'ru' ? 'ч' : (ORTAM_DIL === 'en' ? 'h' : 'sa')));
     const yuzdeGoster = (o) => (ORTAM_DIL === 'tr' ? `%${o}` : `${o}%`);
 
     izgara.innerHTML = '';
@@ -974,7 +1002,8 @@
     const yol = ORTAM_DIL === 'fr' ? 'baskihesap.tech/fr/calculateur-cout'
       : (ORTAM_DIL === 'ja' ? 'baskihesap.tech/ja/cost-calculator'
         : (ORTAM_DIL === 'ru' ? 'baskihesap.tech/ru/cost-calculator'
-          : (ORTAM_DIL === 'en' ? 'baskihesap.tech/en/cost-calculator' : 'baskihesap.tech/maliyet.html')));
+          : (ORTAM_DIL === 'it' ? 'baskihesap.tech/it/cost-calculator'
+            : (ORTAM_DIL === 'en' ? 'baskihesap.tech/en/cost-calculator' : 'baskihesap.tech/maliyet.html'))));
     if (ORTAM_DIL === 'fr') {
       return `Filament : ${stlDurum.malzeme} · ${gram}g (remplissage ${stlDurum.doluluk} %) · Coût total estimé (bobine + électricité + usure) : ${fPara(tot)} — calculé sur ${yol}`;
     }
@@ -983,6 +1012,9 @@
     }
     if (ORTAM_DIL === 'ru') {
       return `Филамент: ${stlDurum.malzeme} · ${gram} г (заполнение ${stlDurum.doluluk}%) · Расчётная себестоимость (пластик + электричество + износ): ${fPara(tot)} — ${yol}`;
+    }
+    if (ORTAM_DIL === 'it') {
+      return `Filamento: ${stlDurum.malzeme} · ${gram} g (riempimento ${stlDurum.doluluk}%) · Costo stimato di stampa (bobina + elettricità + usura): ${fPara(tot)} — ${yol}`;
     }
     if (ORTAM_DIL === 'en') {
       return `Filament: ${stlDurum.malzeme} · ${gram}g (${stlDurum.doluluk}% infill) · Est. print cost (spool + electricity + wear): ${fPara(tot)} — verified on ${yol}`;

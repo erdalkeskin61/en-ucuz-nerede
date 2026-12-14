@@ -164,9 +164,13 @@ test('/kampanyalar sayfası TR’de boş durum gösterir; EN/FR/JA kendi ülkesi
   assert.ok(ruHtml.includes('kp-bos-durum'), 'RU boş durum mesajı olmalı');
   assert.ok(ruHtml.includes('hreflang="ru"'), 'RU hreflang olmalı');
 
+  const itHtml = kampanyalarSayfasiHtml('it', 'https://baskihesap.tech');
+  assert.ok(itHtml.includes('kp-bos-durum'), 'IT boş durum mesajı olmalı');
+  assert.ok(itHtml.includes('hreflang="it"'), 'IT hreflang olmalı');
+
   const sm = kampanyalarSitemapKayitlari();
-  assert.equal(sm.length, 5);
-  assert.ok(KAMPANYA_YOLLARI.tr === '/kampanyalar' && KAMPANYA_YOLLARI.en === '/en/campaigns' && KAMPANYA_YOLLARI.ru === '/ru/campaigns');
+  assert.equal(sm.length, 6);
+  assert.ok(KAMPANYA_YOLLARI.tr === '/kampanyalar' && KAMPANYA_YOLLARI.en === '/en/campaigns' && KAMPANYA_YOLLARI.ru === '/ru/campaigns' && KAMPANYA_YOLLARI.it === '/it/campaigns');
 });
 
 console.log(`\nKampanyalar testi: ${gecen}/${gecen} kontrol geçti ✅\n`);

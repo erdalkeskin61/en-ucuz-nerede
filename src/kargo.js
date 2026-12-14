@@ -32,13 +32,16 @@ const ESIK_RE = [
   // RU (₽ / руб.)
   { para: 'RUB', re: /бесплатн\w*\s+доставк\w*[^{}]{0,40}?от\s*([\d][\d\s\u00a0.,]*)\s*(?:₽|руб\.?|rub)/ },
   { para: 'RUB', re: /от\s*([\d][\d\s\u00a0.,]*)\s*(?:₽|руб\.?|rub)[^{}]{0,40}?бесплатн\w*\s+доставк\w*/ },
+  // IT (€)
+  { para: 'EUR', re: /spedizion[ei]\s+(?:gratuita|gratis)[^{}]{0,40}?(?:da|oltre|sopra\s*i?|per\s+ordini\s+(?:da|superiori\s+a))\s*(?:€\s*([\d][\d\s\u00a0.,]*)|([\d][\d\s\u00a0.,]*)\s*(?:€|eur))/ },
+  { para: 'EUR', re: /(?:da|oltre|sopra\s*i?)\s*(?:€\s*([\d][\d\s\u00a0.,]*)|([\d][\d\s\u00a0.,]*)\s*(?:€|eur))[^{}]{0,40}?spedizion[ei]\s+(?:gratuita|gratis)/ },
 ];
 
-// "Kargo 149 TL" / "Shipping: $9.99" / "Livraison: 7,90 €" / "送料 ¥800" / "Доставка 350 ₽".
+// "Kargo 149 TL" / "Shipping: $9.99" / "Livraison: 7,90 €" / "送料 ¥800" / "Доставка 350 ₽" / "Spedizione: 6,90 €".
 const UCRET_RE = [
   { para: 'TRY', re: /(?:kargo|gönderim|teslimat)\s*(?:ücreti|bedeli|fiyatı)?\s*[:\-–]?\s*([\d][\d.,]*)\s*(?:tl|₺)/g },
   { para: 'USD', re: /(?:shipping|delivery)\s*(?:fee|cost)?\s*[:\-–]?\s*\$\s*([\d][\d.,]*)/g },
-  { para: 'EUR', re: /(?:frais\s*de\s*port|livraison)\s*[:\-–]?\s*([\d][\d\s\u00a0.,]*)\s*(?:€|eur)/g },
+  { para: 'EUR', re: /(?:frais\s*de\s*port|livraison|spedizion[ei]|spese\s*di\s*spedizione)\s*[:\-–]?\s*(?:€\s*([\d][\d\s\u00a0.,]*)|([\d][\d\s\u00a0.,]*)\s*(?:€|eur))/g },
   { para: 'JPY', re: /送料\s*[:\-–]?\s*(?:¥\s*([\d][\d,]*)|([\d][\d,]*)\s*円)/g },
   { para: 'RUB', re: /доставк\w*\s*[:\-–]?\s*(?:от\s*)?([\d][\d\s\u00a0.,]*)\s*(?:₽|руб\.?|rub)/g },
 ];

@@ -765,7 +765,7 @@ app.get('/robots.txt', (req, res, next) => {
   });
 });
 
-const SITEMAP_DILLER = new Set(['tr', 'en', 'fr', 'ja', 'ru']);
+const SITEMAP_DILLER = new Set(['tr', 'en', 'fr', 'ja', 'ru', 'it']);
 
 function sitemapUrlSetXml(taban, sayfalar) {
   const altHarita = globalAracAlternatifHaritasi();
@@ -870,16 +870,17 @@ app.post('/api/admin/indexnow', adminGerekli, async (req, res) => {
   }
 });
 
-/* Bölgesel (EN / FR / JA / RU) katalog, kategori, ürün ve rehber sayfaları */
+/* Bölgesel (EN / FR / JA / RU / IT) katalog, kategori, ürün ve rehber sayfaları */
 function bolgeselDilVePazar(yol) {
   const p = String(yol || '').toLowerCase();
   if (p.startsWith('/fr')) return { dil: 'fr', market: 'fr' };
   if (p.startsWith('/ja')) return { dil: 'ja', market: 'jp' };
   if (p.startsWith('/ru')) return { dil: 'ru', market: 'ru' };
+  if (p.startsWith('/it')) return { dil: 'it', market: 'it' };
   return { dil: 'en', market: 'us' };
 }
 
-app.get(['/en/products', '/fr/produits', '/ja/products', '/ru/products'], (req, res) => {
+app.get(['/en/products', '/fr/produits', '/ja/products', '/ru/products', '/it/products'], (req, res) => {
   try {
     const { dil, market } = bolgeselDilVePazar(req.path);
     const urunler = seoUrunListesi({ market });
@@ -891,7 +892,7 @@ app.get(['/en/products', '/fr/produits', '/ja/products', '/ru/products'], (req, 
   }
 });
 
-app.get(['/en/category/:slug', '/fr/categorie/:slug', '/ja/category/:slug', '/ru/category/:slug'], (req, res) => {
+app.get(['/en/category/:slug', '/fr/categorie/:slug', '/ja/category/:slug', '/ru/category/:slug', '/it/category/:slug'], (req, res) => {
   const { dil, market } = bolgeselDilVePazar(req.path);
   const cozum = globalKategoriSlugCoz(req.params.slug, dil);
   if (!cozum) return res.status(404).type('text/plain').send('Category not found');
@@ -909,7 +910,7 @@ app.get(['/en/category/:slug', '/fr/categorie/:slug', '/ja/category/:slug', '/ru
   }
 });
 
-app.get(['/en/urun/:slug', '/fr/urun/:slug', '/ja/urun/:slug', '/ru/urun/:slug'], (req, res) => {
+app.get(['/en/urun/:slug', '/fr/urun/:slug', '/ja/urun/:slug', '/ru/urun/:slug', '/it/urun/:slug'], (req, res) => {
   try {
     const { dil, market } = bolgeselDilVePazar(req.path);
     const tumUrunler = seoUrunListesi({ market });
@@ -929,7 +930,7 @@ app.get(['/en/urun/:slug', '/fr/urun/:slug', '/ja/urun/:slug', '/ru/urun/:slug']
   }
 });
 
-app.get(['/en/guides', '/fr/guides', '/ja/guides', '/ru/guides'], (req, res) => {
+app.get(['/en/guides', '/fr/guides', '/ja/guides', '/ru/guides', '/it/guides'], (req, res) => {
   try {
     const { dil, market } = bolgeselDilVePazar(req.path);
     const tumUrunler = seoUrunListesi({ market });
@@ -941,7 +942,7 @@ app.get(['/en/guides', '/fr/guides', '/ja/guides', '/ru/guides'], (req, res) => 
   }
 });
 
-app.get(['/en/guides/blog', '/fr/guides/blog', '/ja/guides/blog', '/ru/guides/blog'], (req, res) => {
+app.get(['/en/guides/blog', '/fr/guides/blog', '/ja/guides/blog', '/ru/guides/blog', '/it/guides/blog'], (req, res) => {
   try {
     const { dil, market } = bolgeselDilVePazar(req.path);
     const tumUrunler = seoUrunListesi({ market });
@@ -953,7 +954,7 @@ app.get(['/en/guides/blog', '/fr/guides/blog', '/ja/guides/blog', '/ru/guides/bl
   }
 });
 
-app.get(['/en/guides/blog/:slug', '/fr/guides/blog/:slug', '/ja/guides/blog/:slug', '/ru/guides/blog/:slug'], (req, res) => {
+app.get(['/en/guides/blog/:slug', '/fr/guides/blog/:slug', '/ja/guides/blog/:slug', '/ru/guides/blog/:slug', '/it/guides/blog/:slug'], (req, res) => {
   try {
     const { dil, market } = bolgeselDilVePazar(req.path);
     const html = blogYazisiHtml(dil, req.params.slug, yayinKoku(req), seoUrunListesi({ market }));
@@ -971,6 +972,7 @@ app.get([
   '/fr/guides/meshy-vs-hi3d-cout-impression-3d',
   '/ja/guides/meshy-vs-hi3d-3d-printing-cost',
   '/ru/guides/meshy-vs-hi3d-3d-printing-cost',
+  '/it/guides/meshy-vs-hi3d-3d-printing-cost',
 ], (req, res) => {
   try {
     const { dil, market } = bolgeselDilVePazar(req.path);
@@ -987,7 +989,7 @@ app.get(GLOBAL_DUELLO_TUM_YOLLAR, (req, res, next) => {
   const cozum = globalDuelloBul(req.path);
   if (!cozum) return next();
   try {
-    const market = cozum.dil === 'fr' ? 'fr' : (cozum.dil === 'ja' ? 'jp' : (cozum.dil === 'ru' ? 'ru' : 'us'));
+    const market = cozum.dil === 'fr' ? 'fr' : (cozum.dil === 'ja' ? 'jp' : (cozum.dil === 'ru' ? 'ru' : (cozum.dil === 'it' ? 'it' : 'us')));
     const tumUrunler = seoUrunListesi({ market });
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=120');
@@ -1725,30 +1727,38 @@ app.get([
   '/ja/',
   '/ru',
   '/ru/',
+  '/it',
+  '/it/',
   '/en/exchange',
   '/fr/bourse',
   '/ja/exchange',
   '/ru/exchange',
+  '/it/exchange',
   '/en/cost-calculator',
   '/fr/calculateur-cout',
   '/ja/cost-calculator',
   '/ru/cost-calculator',
+  '/it/cost-calculator',
   '/en/basket',
   '/fr/panier',
   '/ja/basket',
   '/ru/basket',
+  '/it/basket',
   '/en/slicer',
   '/fr/slicer',
   '/ja/slicer',
   '/ru/slicer',
+  '/it/slicer',
   '/en/alerts',
   '/fr/alertes',
   '/ja/alerts',
   '/ru/alerts',
+  '/it/alerts',
   '/en/embed',
   '/fr/embed',
   '/ja/embed',
   '/ru/embed',
+  '/it/embed',
 ], (req, res) => {
   const kayit = globalAracSayfasiBul(req.path);
   if (!kayit) return res.redirect('/maliyet.html');
@@ -1757,10 +1767,10 @@ app.get([
   res.send(kayit.olustur(yayinKoku(req)));
 });
 
-app.get(['/kampanyalar', '/en/campaigns', '/fr/campagnes', '/ja/campaigns', '/ru/campaigns'], (req, res) => {
+app.get(['/kampanyalar', '/en/campaigns', '/fr/campagnes', '/ja/campaigns', '/ru/campaigns', '/it/campaigns'], (req, res) => {
   try {
     const p = String(req.path || '').toLowerCase();
-    const dil = p.startsWith('/en') ? 'en' : (p.startsWith('/fr') ? 'fr' : (p.startsWith('/ja') ? 'ja' : (p.startsWith('/ru') ? 'ru' : 'tr')));
+    const dil = p.startsWith('/en') ? 'en' : (p.startsWith('/fr') ? 'fr' : (p.startsWith('/ja') ? 'ja' : (p.startsWith('/ru') ? 'ru' : (p.startsWith('/it') ? 'it' : 'tr'))));
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=60');
     res.send(kampanyalarSayfasiHtml(dil, yayinKoku(req)));
@@ -1774,10 +1784,10 @@ app.get('/api/kampanyalar', (req, res) => {
   res.json(kampanyaApiVerisi(String(req.query.dil || 'tr').toLowerCase()));
 });
 
-app.get(['/renk-eslestirici', '/en/color-matcher', '/fr/nuancier-filament', '/ja/color-matcher', '/ru/color-matcher'], (req, res) => {
+app.get(['/renk-eslestirici', '/en/color-matcher', '/fr/nuancier-filament', '/ja/color-matcher', '/ru/color-matcher', '/it/color-matcher'], (req, res) => {
   try {
     const p = String(req.path || '').toLowerCase();
-    const dil = p.startsWith('/en') ? 'en' : (p.startsWith('/fr') ? 'fr' : (p.startsWith('/ja') ? 'ja' : (p.startsWith('/ru') ? 'ru' : 'tr')));
+    const dil = p.startsWith('/en') ? 'en' : (p.startsWith('/fr') ? 'fr' : (p.startsWith('/ja') ? 'ja' : (p.startsWith('/ru') ? 'ru' : (p.startsWith('/it') ? 'it' : 'tr'))));
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=60');
     res.send(renkEslestiriciSayfasiHtml(dil, yayinKoku(req), req.query || {}));
@@ -1788,10 +1798,10 @@ app.get(['/renk-eslestirici', '/en/color-matcher', '/fr/nuancier-filament', '/ja
 
 app.get('/api/renk-eslestir', (req, res) => {
   try {
-    const dil = ['tr', 'en', 'fr', 'ja', 'ru'].includes(String(req.query.dil || '').toLowerCase())
+    const dil = ['tr', 'en', 'fr', 'ja', 'ru', 'it'].includes(String(req.query.dil || '').toLowerCase())
       ? String(req.query.dil).toLowerCase()
       : 'tr';
-    const varsayilanMarket = dil === 'en' ? 'us' : (dil === 'fr' ? 'eu' : (dil === 'ja' ? 'jp' : (dil === 'ru' ? 'ru' : 'tr')));
+    const varsayilanMarket = dil === 'en' ? 'us' : (dil === 'fr' ? 'eu' : (dil === 'ja' ? 'jp' : (dil === 'ru' ? 'ru' : (dil === 'it' ? 'it' : 'tr'))));
     const market = String(req.query.market || varsayilanMarket).toLowerCase();
     const veri = filamentRenkEslestir({
       hex: String(req.query.hex || '#556246'),
@@ -1837,11 +1847,11 @@ app.get(['/piyasa-endeksi', '/en/market-index'], (req, res) => {
   }
 });
 
-/* Güven, gizlilik & kurumsal iletişim sayfaları (TR / EN / FR / JA / RU) */
+/* Güven, gizlilik & kurumsal iletişim sayfaları (TR / EN / FR / JA / RU / IT) */
 app.get([
-  '/hakkimizda', '/en/about', '/fr/a-propos', '/ja/about', '/ru/about',
-  '/gizlilik', '/en/privacy', '/fr/confidentialite', '/ja/privacy', '/ru/privacy',
-  '/iletisim', '/en/contact', '/fr/contact', '/ja/contact', '/ru/contact',
+  '/hakkimizda', '/en/about', '/fr/a-propos', '/ja/about', '/ru/about', '/it/about',
+  '/gizlilik', '/en/privacy', '/fr/confidentialite', '/ja/privacy', '/ru/privacy', '/it/privacy',
+  '/iletisim', '/en/contact', '/fr/contact', '/ja/contact', '/ru/contact', '/it/contact',
 ], (req, res) => {
   const sayfa = guvenSayfasiBul(req.path);
   if (!sayfa) return res.status(404).type('text/plain').send('Sayfa bulunamadı');
@@ -3812,6 +3822,14 @@ function dogrulanmisRozetYerellestir(metin, dil = 'tr') {
       ['Aynı Gün Kargo', 'Отправка в день заказа'],
       ['Hızlı Kargo', 'Быстрая доставка'],
     ],
+    it: [
+      ['Resmi Üretici', 'Produttore ufficiale'],
+      ['Resmi Distribütör', 'Distributore ufficiale'],
+      ['Resmi Partner', 'Partner ufficiale'],
+      ['Resmi Satıcı', 'Rivenditore ufficiale'],
+      ['Aynı Gün Kargo', 'Spedizione in giornata'],
+      ['Hızlı Kargo', 'Spedizione rapida'],
+    ],
   }[dil];
   if (!parcalar) return s;
   let out = s;
@@ -3826,7 +3844,7 @@ function dogrulanmisRozetYerellestir(metin, dil = 'tr') {
 app.get('/api/dogrulanmis-magazalar', (req, res) => {
   try {
     const dilHam = String(req.query.dil || '').trim().toLowerCase();
-    const dil = ['en', 'fr', 'ja', 'ru'].includes(dilHam) ? dilHam : 'tr';
+    const dil = ['en', 'fr', 'ja', 'ru', 'it'].includes(dilHam) ? dilHam : 'tr';
     const magazalar = store.dogrulanmisMagazalariGetir().map(m => ({
       ...m,
       rozetMetni: dogrulanmisRozetYerellestir(m.rozetMetni, dil),

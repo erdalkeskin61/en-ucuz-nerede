@@ -262,7 +262,8 @@ console.log('\n6) 📊 Canlı Borsa (/borsa) SEO, Schema.org & /borsa-kart.html 
     && globalAnaSayfaHtml('en', KOK).includes('href="/en/color-matcher"')
     && globalAnaSayfaHtml('fr', KOK).includes('href="/fr/nuancier-filament"')
     && globalAnaSayfaHtml('ja', KOK).includes('href="/ja/color-matcher"')
-    && globalAnaSayfaHtml('ru', KOK).includes('href="/ru/color-matcher"'));
+    && globalAnaSayfaHtml('ru', KOK).includes('href="/ru/color-matcher"')
+    && globalAnaSayfaHtml('it', KOK).includes('href="/it/color-matcher"'));
 
   console.log('\n7) 🌍 Global Ülke İzolasyonu (BASKI_HESAP_ORTAM, Bölgesel Mağaza & Borsa Ayrımı)');
   const globalPazarRotalari = [
@@ -270,26 +271,32 @@ console.log('\n6) 📊 Canlı Borsa (/borsa) SEO, Schema.org & /borsa-kart.html 
     ['/fr', 'fr', 'fr', 'EUR'],
     ['/ja', 'ja', 'jp', 'JPY'],
     ['/ru', 'ru', 'ru', 'RUB'],
+    ['/it', 'it', 'it', 'EUR'],
     ['/en/exchange', 'en', 'us', 'USD'],
     ['/fr/bourse', 'fr', 'fr', 'EUR'],
     ['/ja/exchange', 'ja', 'jp', 'JPY'],
     ['/ru/exchange', 'ru', 'ru', 'RUB'],
+    ['/it/exchange', 'it', 'it', 'EUR'],
     ['/en/cost-calculator', 'en', 'us', 'USD'],
     ['/fr/calculateur-cout', 'fr', 'fr', 'EUR'],
     ['/ja/cost-calculator', 'ja', 'jp', 'JPY'],
     ['/ru/cost-calculator', 'ru', 'ru', 'RUB'],
+    ['/it/cost-calculator', 'it', 'it', 'EUR'],
     ['/en/basket', 'en', 'us', 'USD'],
     ['/fr/panier', 'fr', 'fr', 'EUR'],
     ['/ja/basket', 'ja', 'jp', 'JPY'],
     ['/ru/basket', 'ru', 'ru', 'RUB'],
+    ['/it/basket', 'it', 'it', 'EUR'],
     ['/en/slicer', 'en', 'us', 'USD'],
     ['/fr/slicer', 'fr', 'fr', 'EUR'],
     ['/ja/slicer', 'ja', 'jp', 'JPY'],
     ['/ru/slicer', 'ru', 'ru', 'RUB'],
+    ['/it/slicer', 'it', 'it', 'EUR'],
     ['/en/alerts', 'en', 'us', 'USD'],
     ['/fr/alertes', 'fr', 'fr', 'EUR'],
     ['/ja/alerts', 'ja', 'jp', 'JPY'],
     ['/ru/alerts', 'ru', 'ru', 'RUB'],
+    ['/it/alerts', 'it', 'it', 'EUR'],
   ];
   let tumRotalarIzole = true;
   for (const [yol, beklenenDil, beklenenMarket, beklenenPara] of globalPazarRotalari) {
@@ -309,7 +316,7 @@ console.log('\n6) 📊 Canlı Borsa (/borsa) SEO, Schema.org & /borsa-kart.html 
       console.error('İzolasyon hatası:', yol, { ortam: !!ortam, trMagazaSizintisi });
     }
   }
-  kontrol('24 yabancı ülke rotasının tamamı (/en, /fr, /ja, /ru ana sayfa, borsa ve araçlar) kendi pazar/para birimini ve BASKI_HESAP_ORTAM betiğini eksiksiz taşır, TR mağazası sızdırmaz', tumRotalarIzole);
+  kontrol('30 yabancı ülke rotasının tamamı (/en, /fr, /ja, /ru, /it ana sayfa, borsa ve araçlar) kendi pazar/para birimini ve BASKI_HESAP_ORTAM betiğini eksiksiz taşır, TR mağazası sızdırmaz', tumRotalarIzole);
 }
 
 try { closeDatabase(); } catch { /* kapalı */ }

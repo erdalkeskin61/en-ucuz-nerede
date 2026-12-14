@@ -29,6 +29,7 @@ export const PAZARLAR = Object.freeze({
   eu: { id: 'eu', ad: 'Europe', dil: 'en', currency: 'EUR', yerel: 'de-DE' },
   jp: { id: 'jp', ad: 'Japan', dil: 'ja', currency: 'JPY', yerel: 'ja-JP' },
   ru: { id: 'ru', ad: 'Россия', dil: 'ru', currency: 'RUB', yerel: 'ru-RU' },
+  it: { id: 'it', ad: 'Italia', dil: 'it', currency: 'EUR', yerel: 'it-IT' },
 });
 
 /** Pazar/dil kodunu bilinen pazar anahtarına indirger (varsayılan 'tr'). */

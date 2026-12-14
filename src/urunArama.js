@@ -179,8 +179,8 @@ export function butceCikar(sorgu) {
     }
   }
 
-  // 2) EN / FR / RU karşılaştırıcı + tutar: "under $20", "moins de 20€", "до 2000₽", "до 45000 руб"
-  const enFrRe = /(?:^|\s)((?:under|below|less\s+than|up\s+to|max(?:imum)?|budget|<=?|≤|sous|(?:[àa]\s+)?moins\s+de|jusqu['’]?[àa]|до|дешевле|не\s+дороже|макс(?:имум)?)\s*([$€¥￥₺₽])?\s*(\d{1,3}(?:[\s.,]\d{3})+|\d+(?:[.,]\d{1,2})?)\s*([$€¥￥₺₽]|usd|eur|euros?|dollars?|yen|jpy|rub|руб\.?|рублей|рубля|tl|try)?)(?=$|\s|[,;!?])/i;
+  // 2) EN / FR / RU / IT karşılaştırıcı + tutar: "under $20", "moins de 20€", "до 2000₽", "sotto 20€", "meno di 20€", "fino a 20€"
+  const enFrRe = /(?:^|\s)((?:under|below|less\s+than|up\s+to|max(?:imum)?|budget|<=?|≤|sous|(?:[àa]\s+)?moins\s+de|jusqu['’]?[àa]|sotto|meno\s+di|fino\s+a|до|дешевле|не\s+дороже|макс(?:имум)?)\s*([$€¥￥₺₽])?\s*(\d{1,3}(?:[\s.,]\d{3})+|\d+(?:[.,]\d{1,2})?)\s*([$€¥￥₺₽]|usd|eur|euros?|dollars?|yen|jpy|rub|руб\.?|рублей|рубля|tl|try)?)(?=$|\s|[,;!?])/i;
   const m = ham.match(enFrRe);
   if (m) {
     const tam = m[1];

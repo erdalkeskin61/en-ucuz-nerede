@@ -22,18 +22,21 @@ export const GLOBAL_DUELLO_YOLLARI = Object.freeze({
     fr: '/fr/guides/heygears-reflex-rs-vs-elegoo-saturn-4-ultra',
     ja: '/ja/guides/heygears-reflex-rs-vs-elegoo-saturn-4-ultra',
     ru: '/ru/guides/heygears-reflex-rs-vs-elegoo-saturn-4-ultra',
+    it: '/it/guides/heygears-reflex-rs-vs-elegoo-saturn-4-ultra',
   },
   'snapmaker-vs-k1max': {
     en: '/en/guides/snapmaker-artisan-u1-vs-creality-k1-max',
     fr: '/fr/guides/snapmaker-artisan-u1-vs-creality-k1-max',
     ja: '/ja/guides/snapmaker-artisan-u1-vs-creality-k1-max',
     ru: '/ru/guides/snapmaker-artisan-u1-vs-creality-k1-max',
+    it: '/it/guides/snapmaker-artisan-u1-vs-creality-k1-max',
   },
   'sv08-vs-ad5m-vs-n4max': {
     en: '/en/guides/sovol-sv08-vs-flashforge-ad5m-pro-vs-elegoo-neptune-4-max',
     fr: '/fr/guides/sovol-sv08-vs-flashforge-ad5m-pro-vs-elegoo-neptune-4-max',
     ja: '/ja/guides/sovol-sv08-vs-flashforge-ad5m-pro-vs-elegoo-neptune-4-max',
     ru: '/ru/guides/sovol-sv08-vs-flashforge-ad5m-pro-vs-elegoo-neptune-4-max',
+    it: '/it/guides/sovol-sv08-vs-flashforge-ad5m-pro-vs-elegoo-neptune-4-max',
   },
 });
 
@@ -42,6 +45,7 @@ const MALIYET_YOLLARI = Object.freeze({
   fr: '/fr/calculateur-cout',
   ja: '/ja/cost-calculator',
   ru: '/ru/cost-calculator',
+  it: '/it/cost-calculator',
 });
 
 const UI_KOPYA = Object.freeze({
@@ -88,6 +92,17 @@ const UI_KOPYA = Object.freeze({
     allGuides: '← Все гайды по выбору',
     faqTitle: 'Частые вопросы',
     verdictTitle: 'Какую модель выбрать?',
+  },
+  it: {
+    home: 'Home',
+    guides: 'Guide',
+    liveSearch: 'Verifica prezzi →',
+    liveBadge: 'Prezzo verificato live:',
+    officialStore: 'Negozio Ufficiale',
+    calcBtn: 'Calcola il costo stampa (STL/3MF) →',
+    allGuides: '← Tutte le guide all’acquisto',
+    faqTitle: 'Domande frequenti',
+    verdictTitle: 'Quale modello scegliere?',
   },
 });
 
@@ -234,6 +249,34 @@ const DUELLOLAR = [
         ],
         faq: [
           { soru: 'Какой принтер даёт более мелкий пиксель?', cevap: 'У ELEGOO Saturn 4 Ultra матрица 12K (19×24 мкм), а у HeyGears Reflex RS — 8K (29.7 мкм) с повышенной точностью механики оси Z.' },
+        ],
+      },
+      it: {
+        title: 'HeyGears Reflex RS vs ELEGOO Saturn 4 Ultra: confronto stampanti a resina | Baski Hesap',
+        desc: 'Confronto tra HeyGears Reflex RS (8K, sensore forza 0.1N) ed ELEGOO Saturn 4 Ultra (12K, vasca basculante): precisione, automazione e costi resina.',
+        crumb: 'HeyGears Reflex RS vs Saturn 4 Ultra',
+        rozet: 'Confronto Stampanti MSLA · 2026',
+        h1: 'HeyGears Reflex RS vs ELEGOO Saturn 4 Ultra: <b>automazione o 12K?</b>',
+        alt: 'Sensore residui da 0.1N e stabilità industriale contro display 12K 19×24 µm e vasca basculante ad alta velocità.',
+        stats: ['222×122×230 vs 219×123×220 mm', '8K 29.7 µm vs 12K 19×24 µm', 'Negozi ufficiali'],
+        specTitle: 'Confronto specifiche',
+        headers: ['Parametro', 'HeyGears Reflex RS', 'ELEGOO Saturn 4 Ultra (12K)'],
+        rows: [
+          ['Volume di stampa', '222 × 122 × 230 mm', '218.88 × 122.88 × 220 mm'],
+          ['Display e risoluzione XY', '10.3" 8K mono · 29.7 µm', '10" 12K mono · 19 × 24 µm'],
+          ['Precisione asse Z', 'Vite a ricircolo classe C5 (±15 µm)', '0.02 mm'],
+          ['Velocità di stampa', '≈ 4.5 s/layer', 'Tilt-release fino a 150 mm/h'],
+          ['Automazione', 'Sensore forza 0.1N, riempimento e riscaldamento', 'Fotocamera AI, autolivellamento 1 clic'],
+          ['Compatibilità resine', 'Ottimizzata per UltraCraft', 'Aperta a resine di terze parti'],
+        ],
+        costTitle: 'Costo della resina e stampe fallite',
+        costBody: 'Nella stampa a resina il costo reale dipende non solo dal prezzo al litro, ma anche dalla percentuale di stampe fallite e dall’usura del film FEP/PFA. Reflex RS protegge lo schermo tramite sensore residui, mentre Saturn 4 Ultra vince per libertà di scelta tra resine economiche.',
+        verdicts: [
+          ['Scegli HeyGears Reflex RS:', 'se cerchi ripetibilità dimensionale professionale e pochissima calibrazione manuale.'],
+          ['Scegli ELEGOO Saturn 4 Ultra:', 'se desideri dettaglio 12K, vasca tilt-release veloce e massima libertà con resine di terze parti.'],
+        ],
+        faq: [
+          { soru: 'Quale stampante ha pixel XY più fini?', cevap: 'ELEGOO Saturn 4 Ultra offre un display 12K (19×24 µm), mentre HeyGears Reflex RS è 8K (29.7 µm) ma punta su una meccanica asse Z di classe C5.' },
         ],
       },
     },
@@ -393,6 +436,34 @@ const DUELLOLAR = [
         ],
         faq: [
           { soru: 'Почему Snapmaker U1 экономит филамент при цветной печати?', cevap: 'Каждый цвет закреплён за отдельной печатающей головой, поэтому не нужно каждый раз обрезать и прочищать сопло.' },
+        ],
+      },
+      it: {
+        title: 'Snapmaker Artisan / U1 vs Creality K1 Max: confronto velocità e formati | Baski Hesap',
+        desc: 'Confronto tra Snapmaker U1 a 4 testine, Snapmaker Artisan 3-in-1 da 400 mm e Creality K1 Max CoreXY chiusa ad alta velocità.',
+        crumb: 'Snapmaker Artisan / U1 vs K1 Max',
+        rozet: 'Multi-Toolhead vs CoreXY Veloce · 2026',
+        h1: 'Snapmaker Artisan / U1 vs Creality K1 Max: <b>4 testine, CNC o 600 mm/s?</b>',
+        alt: 'Scarti minimi nel multicolore (U1), piatto 400 mm con laser e CNC (Artisan) oppure CoreXY chiusa da 600 mm/s (K1 Max).',
+        stats: ['270 / 400 / 300 mm', '4 testine vs 1 estrusore', '500 / 180 / 600 mm/s'],
+        specTitle: 'Confronto dei 3 modelli',
+        headers: ['Parametro', 'Snapmaker U1', 'Snapmaker Artisan 3-in-1', 'Creality K1 Max'],
+        rows: [
+          ['Architettura', 'CoreXY con 4 testine indipendenti', '3-in-1 (FDM / laser 10W / CNC 200W)', 'CoreXY chiusa (estrusore singolo)'],
+          ['Volume di stampa', '270 × 270 × 270 mm', '400 × 400 × 400 mm', '300 × 300 × 300 mm'],
+          ['Velocità max', '500 mm/s · 20.000 mm/s²', '180 mm/s · 2.000 mm/s²', '600 mm/s · 20.000 mm/s²'],
+          ['Ugello / Piatto', '300 °C / 100 °C', '300 °C (doppio) / 110 °C', '300 °C / 120 °C'],
+          ['Punto di forza', 'Quasi zero sprechi nei cambi colore', 'Volume 64 L + laser e fresa', 'AI LiDAR e stampa rapida ABS/PLA'],
+        ],
+        costTitle: 'Risparmio di filamento e tempi di stampa',
+        costBody: 'I sistemi multicolore a ugello singolo sprecano il 15–25% del filamento nella torre di spurgo; le 4 testine indipendenti della Snapmaker U1 abbattono gli scarti. Per prototipazione rapida monocolore in ABS/ASA in camera chiusa conviene la Creality K1 Max, mentre Artisan domina nei laboratori 3-in-1.',
+        verdicts: [
+          ['Snapmaker U1:', 'per stampa multicolore frequente e supporti solubili con scarto minimo.'],
+          ['Snapmaker Artisan:', 'se ti serve un’unica macchina per stampa 400 mm, incisione laser e CNC.'],
+          ['Creality K1 Max:', 'per velocità CoreXY 300 mm in camera chiusa su PLA, PETG e ABS.'],
+        ],
+        faq: [
+          { soru: 'Perché Snapmaker U1 risparmia filamento nel multicolore?', cevap: 'Ogni colore usa la propria testina dedicata, evitando di tagliare e spurgare l’ugello a ogni cambio layer.' },
         ],
       },
     },
@@ -556,6 +627,35 @@ const DUELLOLAR = [
           { soru: 'Какой из трёх лучше подходит для печати ABS дома?', cevap: 'Flashforge Adventurer 5M Pro — у него штатная закрытая камера и двойная фильтрация HEPA + угольный фильтр.' },
         ],
       },
+      it: {
+        title: 'Sovol SV08 vs Flashforge AD5M Pro vs ELEGOO Neptune 4 Max | Baski Hesap',
+        desc: 'Confronto tra CoreXY open-source 350 mm Sovol SV08 (700 mm/s), Flashforge AD5M Pro chiusa con filtro HEPA ed ELEGOO Neptune 4 Max da 420 mm.',
+        crumb: 'SV08 vs AD5M Pro vs Neptune 4 Max',
+        rozet: 'Grande Formato, Camera Chiusa e Klipper · 2026',
+        h1: 'Sovol SV08 vs Flashforge AD5M Pro vs ELEGOO Neptune 4 Max',
+        alt: 'CoreXY ispirata a Voron (350 mm), camera chiusa silenziosa con HEPA (220 mm) o piatto gigante 420×420×480 mm — confrontiamo velocità e consumi.',
+        stats: ['350 / 220 / 420 mm', '700 / 600 / 500 mm/s', 'Klipper vs HEPA'],
+        specTitle: 'Tabella comparativa',
+        headers: ['Parametro', 'Sovol SV08', 'Flashforge AD5M Pro', 'ELEGOO Neptune 4 Max'],
+        rows: [
+          ['Volume di stampa', '350 × 350 × 345 mm', '220 × 220 × 220 mm', '420 × 420 × 480 mm'],
+          ['Cinematica', 'CoreXY aperta (Voron 2.4)', 'CoreXY chiusa', 'Piatto mobile (Bedslinger)'],
+          ['Velocità / Accelerazione', '700 mm/s · 40.000 mm/s²', '600 mm/s · 20.000 mm/s²', '500 mm/s · 8.000 mm/s²'],
+          ['Firmware', 'Klipper open-source', 'Proprietario (Orca-Flashforge)', 'Klipper'],
+          ['Ugello max', '300 °C', '280 °C', '300 °C'],
+          ['Camera', 'Aperta (kit chiusura opzionale)', 'Chiusa + filtro HEPA/carboni', 'Aperta'],
+        ],
+        costTitle: 'Consumo elettrico e tempi di stampa',
+        costBody: 'Il piatto riscaldato da 420×420 mm della Neptune 4 Max consuma sensibilmente più energia elettrica rispetto alla compatta AD5M Pro da 220 mm. Sovol SV08 unisce un ampio volume da 350 mm alla cinematica CoreXY fino a 40.000 mm/s².',
+        verdicts: [
+          ['Sovol SV08:', 'ideale per chi cerca 350 mm, Klipper aperto e massima velocità CoreXY.'],
+          ['Flashforge AD5M Pro:', 'perfetta in casa o ufficio grazie a camera chiusa e filtrazione HEPA pronta per ABS/ASA.'],
+          ['ELEGOO Neptune 4 Max:', 'imbattibile per elmi, cosplay e grandi pezzi monolitici fino a 420×420×480 mm.'],
+        ],
+        faq: [
+          { soru: 'Quale delle tre è più sicura per stampare ABS in casa?', cevap: 'Flashforge Adventurer 5M Pro, dotata di camera chiusa di serie e doppio filtro HEPA + carboni attivi.' },
+        ],
+      },
     },
   },
 ];
@@ -590,7 +690,7 @@ function modelKartHtml(m, kod, tumUrunler, tabanUrl) {
 }
 
 function duelloHtmlOlustur(duello, dil = 'en', tabanUrl = '', tumUrunler = []) {
-  const kod = ['fr', 'ja', 'ru'].includes(dil) ? dil : 'en';
+  const kod = ['fr', 'ja', 'ru', 'it'].includes(dil) ? dil : 'en';
   const t = duello.diller[kod];
   const ui = UI_KOPYA[kod];
   const canonicalUrl = `${tabanUrl}${duello.yollar[kod]}`;
@@ -661,7 +761,7 @@ function duelloHtmlOlustur(duello, dil = 'en', tabanUrl = '', tumUrunler = []) {
       </section>
       <section class="seo-kart">
         <div class="seo-fiyat-kutu geo-ozet" style="margin-bottom:14px">
-          <div><b>${kod === 'fr' ? 'Réponse rapide' : (kod === 'ja' ? '要点まとめ' : (kod === 'ru' ? 'Краткий вывод' : 'Quick Answer'))} (${new Date().toISOString().slice(0, 10)}):</b> ${htmlKacis(t.alt)}</div>
+          <div><b>${kod === 'fr' ? 'Réponse rapide' : (kod === 'ja' ? '要点まとめ' : (kod === 'ru' ? 'Краткий вывод' : (kod === 'it' ? 'Risposta rapida' : 'Quick Answer')))} (${new Date().toISOString().slice(0, 10)}):</b> ${htmlKacis(t.alt)}</div>
         </div>
         <div class="seo-izgara" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px">
           ${duello.modeller.map(m => modelKartHtml(m, kod, tumUrunler, tabanUrl)).join('')}

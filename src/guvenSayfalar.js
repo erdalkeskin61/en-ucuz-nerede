@@ -18,6 +18,7 @@ export const GUVEN_YOLLARI = Object.freeze({
     fr: '/fr/a-propos',
     ja: '/ja/about',
     ru: '/ru/about',
+    it: '/it/about',
   }),
   gizlilik: Object.freeze({
     tr: '/gizlilik',
@@ -25,6 +26,7 @@ export const GUVEN_YOLLARI = Object.freeze({
     fr: '/fr/confidentialite',
     ja: '/ja/privacy',
     ru: '/ru/privacy',
+    it: '/it/privacy',
   }),
   iletisim: Object.freeze({
     tr: '/iletisim',
@@ -32,6 +34,7 @@ export const GUVEN_YOLLARI = Object.freeze({
     fr: '/fr/contact',
     ja: '/ja/contact',
     ru: '/ru/contact',
+    it: '/it/contact',
   }),
 });
 
@@ -204,6 +207,39 @@ const KOPYA = Object.freeze({
         },
       ],
     },
+    it: {
+      title: 'Chi siamo e metodologia — Baski Hesap (baskihesap.tech)',
+      desc: 'Come Baski Hesap confronta i prezzi reali spedizione inclusa su stampanti 3D e filamenti in Euro (€/kg) e calcola i costi STL localmente nel browser.',
+      schemaType: 'AboutPage',
+      crumb: 'Chi siamo',
+      rozet: 'Piattaforma indipendente di confronto prezzi e strumenti per la stampa 3D',
+      h1: 'Chi siamo — Baski Hesap',
+      giris: 'Baski Hesap (<b>baskihesap.tech</b>) è un comparatore indipendente focalizzato sui <b>prezzi reali spedizione inclusa e disponibilità effettiva</b> per stampanti 3D, filamenti, resine UV e ricambi in Italia, Europa, USA, Giappone, Russia e Turchia.',
+      bolumler: [
+        {
+          baslik: 'Principi di confronto trasparente',
+          maddeler: [
+            '<b>Totale reale con spedizione:</b> includiamo spese di spedizione note, soglie di spedizione gratuita e sconti pubblici.',
+            '<b>Solo disponibili e nuovi:</b> articoli esauriti, usati o piccoli campioni (<400 g) non distorcono la classifica delle bobine nuove da 1 kg.',
+            '<b>Prezzo unitario €/kg e €/L:</b> normalizziamo formati diversi per un confronto equo al chilogrammo o al litro.',
+            '<b>Ricerca con budget:</b> supportiamo ricerche naturali in italiano come <code>PETG sotto 20€</code> o <code>Stampante 3D sotto 400€</code>.',
+          ],
+        },
+        {
+          baslik: 'Calcolatore STL / 3MF e integrazione Slicer',
+          maddeler: [
+            '<b>100% locale nel browser:</b> i file STL, 3MF e G-Code vengono analizzati sul tuo dispositivo e non vengono mai caricati sul server.',
+          ],
+        },
+        {
+          baslik: 'Indipendenza editoriale e contatti',
+          paragraflar: [
+            'Il progetto è sviluppato da <b>Erdal Keskin</b>. Eventuali link di affiliazione non alterano mai il prezzo né l’ordine del più conveniente.',
+            `Per collaborazioni o aggiunta di negozi italiani: <a href="mailto:${KURUMSAL_EPOSTA}">${KURUMSAL_EPOSTA}</a>.`,
+          ],
+        },
+      ],
+    },
   },
   gizlilik: {
     tr: {
@@ -370,6 +406,38 @@ const KOPYA = Object.freeze({
         },
       ],
     },
+    it: {
+      title: 'Privacy Policy e Trasparenza Affiliazione — Baski Hesap',
+      desc: 'Informativa sulla privacy GDPR di baskihesap.tech, elaborazione locale STL/3MF, cookie e trasparenza sui link di affiliazione.',
+      schemaType: 'WebPage',
+      crumb: 'Privacy & Affiliazione',
+      rozet: 'Conformità GDPR e Trasparenza Commerciale',
+      h1: 'Privacy Policy e Trasparenza Affiliazione',
+      giris: 'Principi di protezione dei dati e trasparenza commerciale su <b>baskihesap.tech</b>. (Aggiornato: 14 dicembre 2026)',
+      bolumler: [
+        {
+          baslik: 'Trasparenza sui link di affiliazione',
+          paragraflar: [
+            'Alcuni link verso negozi esterni possono contenere parametri di affiliazione di programmi ufficiali dei produttori o marketplace.',
+            'Ciò <b>non comporta alcun costo aggiuntivo per l’utente</b> e <b>non modifica mai il prezzo né l’ordinamento</b> del più conveniente.',
+          ],
+        },
+        {
+          baslik: 'Dati personali e file 3D',
+          maddeler: [
+            '<b>Nessuna registrazione:</b> tutti i comparatori e calcolatori funzionano senza account.',
+            '<b>Analisi locale STL / 3MF / G-Code:</b> i tuoi modelli restano nel browser e non vengono mai trasmessi al server.',
+            '<b>Cookie e memoria locale:</b> salviamo solo la lingua scelta (<code>bh_lang</code>), il tema e il carrello locale sul dispositivo.',
+          ],
+        },
+        {
+          baslik: 'Diritti GDPR e contatti',
+          paragraflar: [
+            `Per richieste relative ai dati personali scrivi a <a href="mailto:${KURUMSAL_EPOSTA}">${KURUMSAL_EPOSTA}</a>.`,
+          ],
+        },
+      ],
+    },
   },
   iletisim: {
     tr: {
@@ -499,6 +567,31 @@ const KOPYA = Object.freeze({
         },
       ],
     },
+    it: {
+      title: 'Contatti e Partnership Negozi — Baski Hesap',
+      desc: 'Contatti ufficiali Baski Hesap (baskihesap.tech): aggiunta negozi italiani di stampa 3D, partnership e segnalazioni — info@baskihesap.tech.',
+      schemaType: 'ContactPage',
+      crumb: 'Contatti',
+      rozet: 'Contatto Ufficiale e Partnership',
+      h1: 'Contatti',
+      giris: 'Scrivici per proporre negozi italiani di stampa 3D, collaborazioni di affiliazione o segnalare correzioni di prezzo e spedizione.',
+      bolumler: [
+        {
+          baslik: 'Email ufficiale',
+          paragraflar: [
+            `Email diretta: <b><a href="mailto:${KURUMSAL_EPOSTA}">${KURUMSAL_EPOSTA}</a></b>`,
+            'Fondatore: <b>Erdal Keskin</b> · Sito: <b>https://baskihesap.tech</b>',
+          ],
+        },
+        {
+          baslik: 'Come possiamo aiutarti',
+          maddeler: [
+            '<b>Negozi e Partnership:</b> integrazione di cataloghi italiani di stampanti 3D, filamenti e resine.',
+            '<b>Qualità dei dati:</b> segnalazione di errori di prezzo, soglie di spedizione o abbinamento modelli.',
+          ],
+        },
+      ],
+    },
   },
 });
 
@@ -556,7 +649,7 @@ export function guvenSayfasiHtml(tur, dil = 'tr', tabanUrl = '') {
         email: KURUMSAL_EPOSTA,
         founder: { '@type': 'Person', name: 'Erdal Keskin' },
         publishingPrinciples: `${tabanUrl || 'https://baskihesap.tech'}/hakkimizda`,
-        areaServed: ['TR', 'US', 'FR', 'EU', 'JP', 'RU'],
+        areaServed: ['TR', 'US', 'FR', 'EU', 'JP', 'RU', 'IT'],
         knowsAbout: ['3D Printing', 'FDM', 'Resin Printing', 'Filament Pricing', '3D Print Cost Calculation', 'Filament Color Matching'],
       },
     },
@@ -601,7 +694,7 @@ export function guvenSayfasiBul(yol) {
 
 export function guvenSayfaSitemapKayitlari(dil = null) {
   const bugun = new Date().toISOString().slice(0, 10);
-  const hedefler = dil ? [normalizeDil(dil)] : ['tr', 'en', 'fr', 'ja', 'ru'];
+  const hedefler = dil ? [normalizeDil(dil)] : ['tr', 'en', 'fr', 'ja', 'ru', 'it'];
   const liste = [];
   for (const [tur, harita] of Object.entries(GUVEN_YOLLARI)) {
     const alternates = { ...harita, 'x-default': harita.en };

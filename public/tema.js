@@ -10,7 +10,7 @@
  * baglanarak zorunlu restyle yapilir (yalnizca tema degisiminde, maliyeti yok).
  */
 (function temaBaslat() {
-  // Savunma katmanı: sunucu şablonunda betik özniteliği değişse bile URL önekine (/en, /fr, /ja, /ru)
+  // Savunma katmanı: sunucu şablonunda betik özniteliği değişse bile URL önekine (/en, /fr, /ja, /ru, /it)
   // göre BASKI_HESAP_ORTAM her zaman kendi ülkesinin pazar ve para biriminde başlasın.
   if (typeof window !== 'undefined' && !window.BASKI_HESAP_ORTAM && typeof location !== 'undefined') {
     const p = String(location.pathname || '');
@@ -22,6 +22,8 @@
       window.BASKI_HESAP_ORTAM = { dil: 'ja', market: 'jp', currency: 'JPY', yerel: 'ja-JP', tabanYol: '/ja', maliyetYolu: '/ja/cost-calculator', sepetYolu: '/ja/basket' };
     } else if (p === '/ru' || p.startsWith('/ru/')) {
       window.BASKI_HESAP_ORTAM = { dil: 'ru', market: 'ru', currency: 'RUB', yerel: 'ru-RU', tabanYol: '/ru', maliyetYolu: '/ru/cost-calculator', sepetYolu: '/ru/basket' };
+    } else if (p === '/it' || p.startsWith('/it/')) {
+      window.BASKI_HESAP_ORTAM = { dil: 'it', market: 'it', currency: 'EUR', yerel: 'it-IT', tabanYol: '/it', maliyetYolu: '/it/cost-calculator', sepetYolu: '/it/basket' };
     }
   }
 
@@ -73,6 +75,11 @@
       light: 'Переключить на тёмную тему',
       aria: 'Переключить светлую / тёмную тему',
     },
+    it: {
+      dark: 'Passa al tema chiaro',
+      light: 'Passa al tema scuro',
+      aria: 'Cambia tema chiaro / scuro',
+    },
   };
 
   const sayfaDili = () => {
@@ -109,7 +116,7 @@
       btn.type = 'button';
       btn.id = 'menuAcBtn';
       btn.className = 'menu-ac';
-      const menuLbl = { tr: 'Gezinme menüsü', en: 'Navigation menu', fr: 'Menu de navigation', ja: 'ナビゲーション', ru: 'Меню навигации' }[sayfaDili()] || 'Menü';
+      const menuLbl = { tr: 'Gezinme menüsü', en: 'Navigation menu', fr: 'Menu de navigation', ja: 'ナビゲーション', ru: 'Меню навигации', it: 'Menu di navigazione' }[sayfaDili()] || 'Menü';
       btn.setAttribute('aria-label', menuLbl);
       btn.setAttribute('aria-expanded', 'false');
       btn.innerHTML = '<svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>';

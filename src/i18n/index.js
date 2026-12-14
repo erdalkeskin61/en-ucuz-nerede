@@ -11,10 +11,11 @@ import en from './en.js';
 import fr from './fr.js';
 import ja from './ja.js';
 import ru from './ru.js';
+import it from './it.js';
 import { formatPara, formatTL, paraBirimiNormalize } from '../util.js';
 
-export const SOZLUKLER = Object.freeze({ tr, en, fr, ja, ru });
-export const DESTEKLENEN_DILLER = Object.freeze(['tr', 'en', 'fr', 'ja', 'ru']);
+export const SOZLUKLER = Object.freeze({ tr, en, fr, ja, ru, it });
+export const DESTEKLENEN_DILLER = Object.freeze(['tr', 'en', 'fr', 'ja', 'ru', 'it']);
 
 export const DIL_META = Object.freeze({
   tr: Object.freeze({ dil: 'tr', market: 'tr', ad: 'Türkçe', bayrak: '🇹🇷', currency: 'TRY', yerel: 'tr-TR', yolOnEk: '' }),
@@ -22,9 +23,10 @@ export const DIL_META = Object.freeze({
   fr: Object.freeze({ dil: 'fr', market: 'fr', ad: 'Français', bayrak: '🇫🇷', currency: 'EUR', yerel: 'fr-FR', yolOnEk: '/fr' }),
   ja: Object.freeze({ dil: 'ja', market: 'jp', ad: '日本語', bayrak: '🇯🇵', currency: 'JPY', yerel: 'ja-JP', yolOnEk: '/ja' }),
   ru: Object.freeze({ dil: 'ru', market: 'ru', ad: 'Русский', bayrak: '🇷🇺', currency: 'RUB', yerel: 'ru-RU', yolOnEk: '/ru' }),
+  it: Object.freeze({ dil: 'it', market: 'it', ad: 'Italiano', bayrak: '🇮🇹', currency: 'EUR', yerel: 'it-IT', yolOnEk: '/it' }),
 });
 
-/** Dil veya yerel/pazar kodunu `'tr' | 'en' | 'fr' | 'ja' | 'ru'` koduna indirger. */
+/** Dil veya yerel/pazar kodunu `'tr' | 'en' | 'fr' | 'ja' | 'ru' | 'it'` koduna indirger. */
 export function normalizeDil(dil = 'tr') {
   const s = String(dil || 'tr').trim().toLowerCase().split(/[-_]/)[0];
   if (s === 'jp') return 'ja';
@@ -32,9 +34,10 @@ export function normalizeDil(dil = 'tr') {
   return SOZLUKLER[s] ? s : 'tr';
 }
 
-/** Pazar (`tr`, `us`, `fr`, `eu`, `jp`, `ru`) kodundan varsayılan dili döndürür. */
+/** Pazar (`tr`, `us`, `fr`, `eu`, `jp`, `ru`, `it`) kodundan varsayılan dili döndürür. */
 export function dilByMarket(market = 'tr') {
   const m = String(market || 'tr').trim().toLowerCase();
+  if (m === 'it') return 'it';
   if (m === 'ru') return 'ru';
   if (m === 'jp' || m === 'ja') return 'ja';
   if (m === 'fr') return 'fr';
@@ -148,6 +151,9 @@ const ULKE_DIL_HARITASI = Object.freeze({
   RU: 'ru',
   BY: 'ru',
   KZ: 'ru',
+  IT: 'it',
+  SM: 'it',
+  VA: 'it',
   US: 'en',
   GB: 'en',
   UK: 'en',

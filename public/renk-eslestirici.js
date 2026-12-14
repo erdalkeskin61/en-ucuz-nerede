@@ -99,7 +99,7 @@
     if (typeof window.formatPara === 'function') {
       return window.formatPara(tutar, pb);
     }
-    const yerel = ORTAM.dil === 'tr' ? 'tr-TR' : (ORTAM.dil === 'fr' ? 'fr-FR' : (ORTAM.dil === 'ja' ? 'ja-JP' : (ORTAM.dil === 'ru' ? 'ru-RU' : 'en-US')));
+    const yerel = ORTAM.dil === 'tr' ? 'tr-TR' : (ORTAM.dil === 'fr' ? 'fr-FR' : (ORTAM.dil === 'ja' ? 'ja-JP' : (ORTAM.dil === 'ru' ? 'ru-RU' : (ORTAM.dil === 'it' ? 'it-IT' : 'en-US'))));
     return Number(tutar || 0).toLocaleString(yerel, {
       style: 'currency',
       currency: pb,

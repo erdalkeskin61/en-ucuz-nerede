@@ -12,6 +12,7 @@ export const KAMPANYA_YOLLARI = Object.freeze({
   fr: '/fr/campagnes',
   ja: '/ja/campaigns',
   ru: '/ru/campaigns',
+  it: '/it/campaigns',
   'x-default': '/en/campaigns',
 });
 
@@ -123,12 +124,31 @@ const KOPYA = Object.freeze({
     bosBaslik: 'Активных акций для России пока нет',
     bosAciklama: 'Региональные акции для России появятся здесь сразу после подключения российских магазинов.',
   },
+  it: {
+    title: 'Offerte e Promozioni — Stampanti 3D e Filamenti | Baski Hesap',
+    desc: 'Promozioni ufficiali, sconti e codici coupon su stampanti 3D e filamenti per l’Italia.',
+    anaSayfa: 'Home',
+    sayfaAdi: 'Offerte',
+    h1: 'Offerte ufficiali',
+    alt: 'Promozioni ufficiali e codici sconto per stampanti 3D e filamenti.',
+    filtreHepsi: 'Tutte',
+    polyRozet: '🎁 -15% sul 1° Ordine · Codice: ERDALKESKIN',
+    polyBaslik: 'Polymaker (shop.polymaker.com)',
+    polyAciklama: 'Usa il codice ERDALKESKIN al checkout sul tuo primo ordine per ottenere il 15% di sconto.',
+    polyKopyala: 'Copia codice',
+    polyKopyalandi: 'Copiato ✓',
+    polyGit: 'shop.polymaker.com ↗',
+    seffafNot: 'I link possono contenere parametri di affiliazione ufficiali senza alcun costo aggiuntivo per te.',
+    anaSayfaBtn: '← Torna alla Home',
+    bosBaslik: 'Nessuna promozione attiva per l’Italia al momento',
+    bosAciklama: 'Le offerte ufficiali dedicate ai negozi italiani appariranno qui non appena saranno collegate.',
+  },
 });
 
 export function kampanyalarSitemapKayitlari() {
   const bugun = new Date().toISOString().slice(0, 10);
   return Object.entries(KAMPANYA_YOLLARI)
-    .filter(([k]) => ['tr', 'en', 'fr', 'ja', 'ru'].includes(k))
+    .filter(([k]) => ['tr', 'en', 'fr', 'ja', 'ru', 'it'].includes(k))
     .map(([dil, yol]) => ({
       yol,
       dil,
@@ -140,7 +160,7 @@ export function kampanyalarSitemapKayitlari() {
 }
 
 export function kampanyalarSayfasiHtml(dil = 'tr', tabanUrl = '') {
-  const kod = ['tr', 'en', 'fr', 'ja', 'ru'].includes(dil) ? dil : 'tr';
+  const kod = ['tr', 'en', 'fr', 'ja', 'ru', 'it'].includes(dil) ? dil : 'tr';
   const c = KOPYA[kod];
   const anaYol = kod === 'tr' ? '/' : `/${kod}`;
   const tamKok = String(tabanUrl || 'https://baskihesap.tech').replace(/\/+$/, '');

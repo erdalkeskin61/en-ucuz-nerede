@@ -1194,7 +1194,7 @@ export function globalRehberSitemapKayitlari(dil = null) {
   const bugun = new Date().toISOString().slice(0, 10);
   const alternates = { ...GLOBAL_AI_REHBER_YOLLARI, 'x-default': GLOBAL_AI_REHBER_YOLLARI.en };
   const liste = [
-    ...['en', 'fr', 'ja', 'ru'].map(d => ({
+    ...['en', 'fr', 'ja', 'ru', 'it'].map(d => ({
       dil: d,
       yol: GLOBAL_AI_REHBER_YOLLARI[d],
       oncelik: '0.85',
@@ -1877,6 +1877,151 @@ const GLOBAL_REHBER_KOPYA = Object.freeze({
       },
     ],
   },
+  it: {
+    title: 'Confronto Stampanti 3D e Guide all’Acquisto Filamenti | Baski Hesap',
+    desc: 'Confronti dettagliati tra le migliori stampanti 3D, filamento PLA più economico al €/kg e guida al calcolo dei costi di stampa 3D in Euro.',
+    yolAna: 'Home',
+    yolAd: 'Guide e Confronti',
+    rozet: 'Guide e Confronti Stampa 3D · 2026',
+    h1: 'Scegli stampante 3D e filamento al <b>prezzo reale (€)</b>',
+    alt: 'Confronta le specifiche di Bambu Lab, Creality, Elegoo e Prusa e trova il filamento al miglior €/kg con spedizione inclusa.',
+    ist1: 'guide e confronti',
+    ist2: 'Sfide tra i modelli più richiesti',
+    ist3: 'Calcolo costi in €',
+    cta: 'Apri guida →',
+    aracBaslik: 'Strumenti per calcolare e risparmiare',
+    aracAlt: 'Passa al calcolatore STL, al carrello intelligente o al catalogo prodotti:',
+    aracLink1: 'Catalogo Prodotti (€)',
+    aracLink2: 'Calcolatore Costi STL (€)',
+    aracLink3: 'Carrello Intelligente',
+    aracLink4: 'Plugin Cura e Slicer',
+    kartlar: [
+      {
+        id: 'vs-p1s-k1c',
+        ikon: '⚖️',
+        tur: 'Confronto VS',
+        baslik: 'Bambu Lab P1S vs Creality K1C',
+        ozet: 'CoreXY chiusa da 256 mm con ecosistema AMS contro la K1C su Klipper con ugello temprato pronto per carbonio.',
+        band: '256 mm vs 220 mm · CoreXY Chiuse',
+        sorgu: 'Bambu Lab P1S',
+        urunA: 'Bambu Lab P1S',
+        urunB: 'Creality K1C',
+        detay: 'Confronto su volume di stampa, multicolore AMS, materiali compositi e costo totale.',
+      },
+      {
+        id: 'vs-a1mini-v3ke',
+        ikon: '🚀',
+        tur: 'Confronto VS',
+        baslik: 'Bambu Lab A1 Mini vs Creality Ender 3 V3 KE',
+        ozet: 'Silenziosa 180 mm con AMS Lite contro veloce 220 mm Klipper fino a 500 mm/s.',
+        band: '180 mm silenziosa AMS Lite vs 220 mm Klipper',
+        sorgu: 'Bambu Lab A1 Mini',
+        urunA: 'Bambu Lab A1 Mini',
+        urunB: 'Creality Ender 3 V3 KE',
+        detay: 'Cosa conviene a chi inizia: plug-and-play multicolore o piatto più grande 220×220 mm.',
+      },
+      {
+        id: 'vs-v3ke-n4pro',
+        ikon: '⚡',
+        tur: 'Confronto VS',
+        baslik: 'Creality Ender 3 V3 KE vs Elegoo Neptune 4 Pro',
+        ozet: 'Sfida Klipper accessibile: hotend 300 °C contro piatto bi-zona e guide interamente metalliche.',
+        band: 'Piatto 2 zone vs estrusore 300 °C',
+        sorgu: 'Elegoo Neptune 4 Pro',
+        urunA: 'Creality Ender 3 V3 KE',
+        urunB: 'Elegoo Neptune 4 Pro',
+        detay: 'Analisi consumi del piano riscaldato, raffreddamento ad alta velocità e affidabilità.',
+      },
+      {
+        id: 'guide-printers',
+        ikon: '🖨️',
+        tur: 'Guida Acquisto',
+        baslik: 'Migliori Stampanti 3D per Principianti e Laboratorio',
+        ozet: 'Modelli affidabili con autolivellamento automatico per casa, hobby e piccole serie.',
+        band: 'FDM entry-level e fascia media',
+        sorgu: 'Bambu Lab A1 Mini',
+        urunA: 'Bambu Lab A1 Mini',
+        urunB: 'Prusa MK4S',
+        detay: 'Criteri pratici per budget, silenziosità e disponibilità di ricambi.',
+      },
+      {
+        id: 'guide-pla',
+        ikon: '🥇',
+        tur: 'Filamenti',
+        baslik: 'Il PLA e PLA+ più conveniente al chilo (€/kg)',
+        ozet: 'Confronto bobine da 1 kg eSun, SUNLU, Polymaker, Creality e marchi europei ordinate per €/kg reale.',
+        band: 'Normalizzazione a 1 kg (€/kg)',
+        sorgu: 'eSun PLA+ 1kg',
+        urunA: 'eSun PLA+ 1kg',
+        urunB: 'SUNLU PLA+ 1kg',
+        detay: 'Conversione automatica di bobine 500 g / 750 g / 2 kg in un prezzo unitario trasparente.',
+      },
+      {
+        id: 'guide-cost',
+        ikon: '🧮',
+        tur: 'Costi Stampa',
+        baslik: 'Come calcolare il costo reale di una stampa 3D in Euro',
+        ozet: 'Formula completa: peso del filamento, elettricità (~0,28 €/kWh), ammortamento stampante e scarto.',
+        band: '4 passaggi + calcolo STL locale',
+        sorgu: 'PLA filament 1kg',
+        urunA: 'Creality Hyper PLA 1kg',
+        urunB: 'eSun PLA+ 1kg',
+        detay: 'Costo = (grammi/1000 × €/kg) + (kW × ore × tariffa) + (ore × usura). Calcolalo subito nello strumento.',
+      },
+      {
+        id: 'guide-ai-3d',
+        ikon: '🤖',
+        tur: 'AI 3D e Costi',
+        baslik: 'Meshy vs Hi3D: peso STL reale e costo stampa dei modelli AI',
+        ozet: 'Confronto generazione 3D da foto/testo, scarto torre di spurgo multicolore (+15–25%) e preventivo in Euro.',
+        band: 'Misure STL + stima spurgo multicolore',
+        sorgu: 'eSun PLA+ 1kg',
+        urunA: 'eSun PLA+ 1kg',
+        urunB: 'SUNLU PLA+ 1kg',
+        detayYolu: GLOBAL_AI_REHBER_YOLLARI.it,
+        detay: 'Quando preferire Meshy per miniature monocolore e quando scegliere Hi3D per stampe multicolore pronte senza divisioni.',
+      },
+      {
+        id: 'vs-heygears-saturn',
+        ikon: '🧪',
+        tur: 'Resina MSLA',
+        baslik: 'HeyGears Reflex RS vs ELEGOO Saturn 4 Ultra',
+        ozet: '8K con sensore forza e riempimento automatico contro 12K con vasca basculante rapida.',
+        band: '222×122×230 vs 219×123×220 mm · MSLA',
+        sorgu: 'HeyGears Reflex RS',
+        urunA: 'HeyGears Reflex RS',
+        urunB: 'ELEGOO Saturn 4 Ultra',
+        detayYolu: GLOBAL_DUELLO_YOLLARI['heygears-vs-saturn'].it,
+        detay: 'Confronto tasso di fallimento, precisione asse Z e costi delle resine di terze parti.',
+      },
+      {
+        id: 'vs-snapmaker-k1max',
+        ikon: '⚔️',
+        tur: 'Multi-Toolhead',
+        baslik: 'Snapmaker Artisan / U1 vs Creality K1 Max',
+        ozet: '4 testine indipendenti U1 e 3-in-1 da 400 mm contro CoreXY chiusa da 600 mm/s.',
+        band: '4 testine vs 3-in-1 400 mm vs 600 mm/s',
+        sorgu: 'Snapmaker U1',
+        urunA: 'Snapmaker U1',
+        urunB: 'Creality K1 Max',
+        detayYolu: GLOBAL_DUELLO_YOLLARI['snapmaker-vs-k1max'].it,
+        detay: 'Risparmio di plastica nei cambi colore, laser/CNC e prototipazione rapida in ABS.',
+      },
+      {
+        id: 'vs-sv08-ad5m-n4max',
+        ikon: '🏎️',
+        tur: 'Confronto a 3',
+        baslik: 'Sovol SV08 vs Flashforge AD5M Pro vs ELEGOO Neptune 4 Max',
+        ozet: 'CoreXY aperta 350 mm (700 mm/s) vs chiusa 220 mm con HEPA vs gigante 420×420×480 mm.',
+        band: '350 mm CoreXY vs 220 mm HEPA vs 420 mm',
+        sorgu: 'Sovol SV08',
+        urunA: 'Sovol SV08',
+        urunB: 'Flashforge Adventurer 5M Pro',
+        detayYolu: GLOBAL_DUELLO_YOLLARI['sv08-vs-ad5m-vs-n4max'].it,
+        detay: 'Consumo elettrico dei piatti giganti, velocità Klipper e stampa ABS in casa.',
+      },
+    ],
+  },
 });
 
 function rehberIcinUrunBul(g, tumUrunler = []) {
@@ -1916,16 +2061,16 @@ function rehberIcinUrunBul(g, tumUrunler = []) {
 }
 
 export function globalRehberDiziniHtml(dil = 'en', tabanUrl = '', tumUrunler = []) {
-  const kod = ['fr', 'ja', 'ru'].includes(dil) ? dil : 'en';
+  const kod = ['fr', 'ja', 'ru', 'it'].includes(dil) ? dil : 'en';
   const k = GLOBAL_REHBER_KOPYA[kod];
   const onEk = `/${kod}`;
   const canonicalUrl = `${tabanUrl}${GLOBAL_REHBER_YOLLARI[kod]}`;
-  const varsayilanPara = kod === 'fr' ? 'EUR' : (kod === 'ja' ? 'JPY' : (kod === 'ru' ? 'RUB' : 'USD'));
-  const katYol = kod === 'fr' ? '/fr/produits' : (kod === 'ja' ? '/ja/products' : (kod === 'ru' ? '/ru/products' : '/en/products'));
-  const malYol = kod === 'fr' ? '/fr/calculateur-cout' : (kod === 'ja' ? '/ja/cost-calculator' : (kod === 'ru' ? '/ru/cost-calculator' : '/en/cost-calculator'));
-  const sepYol = kod === 'fr' ? '/fr/panier' : (kod === 'ja' ? '/ja/basket' : (kod === 'ru' ? '/ru/basket' : '/en/basket'));
+  const varsayilanPara = (kod === 'fr' || kod === 'it') ? 'EUR' : (kod === 'ja' ? 'JPY' : (kod === 'ru' ? 'RUB' : 'USD'));
+  const katYol = kod === 'fr' ? '/fr/produits' : (kod === 'ja' ? '/ja/products' : (kod === 'ru' ? '/ru/products' : (kod === 'it' ? '/it/products' : '/en/products')));
+  const malYol = kod === 'fr' ? '/fr/calculateur-cout' : (kod === 'ja' ? '/ja/cost-calculator' : (kod === 'ru' ? '/ru/cost-calculator' : (kod === 'it' ? '/it/cost-calculator' : '/en/cost-calculator')));
+  const sepYol = kod === 'fr' ? '/fr/panier' : (kod === 'ja' ? '/ja/basket' : (kod === 'ru' ? '/ru/basket' : (kod === 'it' ? '/it/basket' : '/en/basket')));
   const slcYol = `/${kod}/slicer`;
-  const karsilastirEtiket = kod === 'fr' ? 'Comparer →' : (kod === 'ja' ? '価格比較 →' : (kod === 'ru' ? 'Сравнить →' : 'Compare →'));
+  const karsilastirEtiket = kod === 'fr' ? 'Comparer →' : (kod === 'ja' ? '価格比較 →' : (kod === 'ru' ? 'Сравнить →' : (kod === 'it' ? 'Confronta →' : 'Compare →')));
 
   const kartlarHtml = k.kartlar.map((g) => {
     const araLinkA = `${onEk}?url=${encodeURIComponent(g.urunA)}`;
@@ -2147,10 +2292,41 @@ const GLOBAL_AI_REHBER_KOPYA = Object.freeze({
       { soru: 'Почему многоцветная печать выходит дороже одноцветной?', cevap: 'При каждой смене филамента сопло сбрасывает остаток предыдущего цвета в башню очистки, что добавляет в среднем 15–25% к расходу пластика.' },
     ],
   },
+  it: {
+    title: 'Meshy vs Hi3D: peso STL reale e costo stampa 3D in Euro | Baski Hesap',
+    desc: 'Confronto tra Meshy AI e Hi3D per la stampa 3D: miniature monocolore contro modelli multicolore senza tagli e preventivo in Euro (€) con torre di spurgo.',
+    home: 'Home', guides: 'Guide', crumb: 'Meshy vs Hi3D',
+    rozet: 'Generazione AI 3D e Costi di Stampa',
+    h1: 'Meshy vs Hi3D: <b>peso STL reale e preventivo stampa 3D</b>',
+    alt: 'Dopo aver generato un modello 3D da testo o immagine, il costo reale dipende da grammatura nello slicer, supporti e spurgo multicolore (+15–25%).',
+    ctaCalc: 'Calcola uno STL di prova nel Calcolatore →',
+    ctaMeshy: 'Apri Meshy AI ↗',
+    ctaHi3d: 'Apri Hi3D ↗',
+    vsH2: 'Meshy vs Hi3D: quale scegliere per la tua stampante 3D',
+    th1: 'Criterio', th2: 'Meshy AI', th3: 'Hi3D',
+    rows: [
+      ['Punto di forza', 'Text/Image-to-3D, texture AI, mesh pulite', 'Modelli multicolore senza separazione manuale, texture 8K'],
+      ['Stampante ideale', 'FDM monocolore (miniature da dipingere, prototipi)', 'Sistemi multicolore AMS, CFS, ACE Pro'],
+      ['Scarto filamento', '~+10% per supporti e brim', '+15%–25% per torre di spurgo ai cambi colore'],
+      ['Scenario tipico', 'Prototipo rapido dalla foto di un cliente', 'Gadget già colorato direttamente dal piatto senza verniciatura'],
+    ],
+    costH2: 'Misure STL di test e stima costi reali (EUR)',
+    mTh1: 'Modello / Scenario', mTh2: 'Netto → con scarto', mTh3: 'Durata', mTh4: 'Filamento', mTh5: 'Costo produzione',
+    s1: 'Statuetta da tavolo (STL test · 56×56×98 mm)', s1n: 'PLA monocolore + 10% supporti',
+    s2: 'Badge multicolore (STL test · 92×92×26 mm)', s2n: 'Margine +20% per cambi colore',
+    s3: 'Busto medio multicolore (scenario 120 g)', s3n: 'Con torre di spurgo AMS (+22%)',
+    note: 'Le prime due righe sono misurate dal parser STL locale di Baski Hesap (riempimento 20%, densità PLA 1.24 g/cm³). Stima basata su 0,28 €/kWh elettricità e 0,30 €/ora ammortamento.',
+    para: 'EUR', bazPla: 18, bazPlus: 21, kwh: 0.28, amp: 0.3,
+    canliEtiket: 'Riferimento prezzo PLA in Italia:',
+    faq: [
+      { soru: 'I file esportati da Meshy e Hi3D sono subito pronti per la stampa?', cevap: 'Sì. Importa .stl, .obj o .3mf in Bambu Studio, OrcaSlicer o Cura, attivando riparazione mesh e supporti se necessario.' },
+      { soru: 'Perché la stampa multicolore costa più di quella monocolore?', cevap: 'A ogni cambio colore l’ugello deve spurgare il filamento precedente, aggiungendo in media il 15–25% di materiale extra.' },
+    ],
+  },
 });
 
 export function globalAi3dRehberiHtml(dil = 'en', tabanUrl = '', tumUrunler = []) {
-  const kod = ['fr', 'ja', 'ru'].includes(dil) ? dil : 'en';
+  const kod = ['fr', 'ja', 'ru', 'it'].includes(dil) ? dil : 'en';
   const t = GLOBAL_AI_REHBER_KOPYA[kod];
   const aiLink = aiModelPartnerLinkleri();
   const meshyRel = aiLink.meshyAfiliye ? 'noopener sponsored nofollow' : 'noopener';
@@ -2228,7 +2404,7 @@ export function globalAi3dRehberiHtml(dil = 'en', tabanUrl = '', tumUrunler = []
         ],
       })}
       <section class="seo-kart">
-        <div class="seo-fiyat-kutu geo-ozet"><div><b>${kod === 'fr' ? 'Réponse rapide' : (kod === 'ja' ? '要点まとめ' : (kod === 'ru' ? 'Краткий ответ' : 'Quick Answer'))} (${new Date().toISOString().slice(0, 10)}):</b> ${canliMetin}</div></div>
+        <div class="seo-fiyat-kutu geo-ozet"><div><b>${kod === 'fr' ? 'Réponse rapide' : (kod === 'ja' ? '要点まとめ' : (kod === 'ru' ? 'Краткий ответ' : (kod === 'it' ? 'Risposta rapida' : 'Quick Answer')))} (${new Date().toISOString().slice(0, 10)}):</b> ${canliMetin}</div></div>
         <div class="seo-butonlar">
           <a class="seo-cta" href="${htmlKacis(malYol)}">${t.ctaCalc}</a>
           <a class="seo-cta ikincil" href="${htmlKacis(aiLink.meshyUrl)}" target="_blank" rel="${meshyRel}" data-afiliye-site="meshy">${t.ctaMeshy}${aiLink.meshyPromo ? ` · ${htmlKacis(aiLink.meshyPromo)}` : ''}</a>

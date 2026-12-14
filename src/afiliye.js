@@ -194,6 +194,7 @@ export const PARTNER_KUPONLARI = Object.freeze({
       fr: '-15 % sur votre 1re commande',
       ja: '初回注文15%OFF',
       ru: 'Скидка 15% на первый заказ',
+      it: '15% di sconto sul primo ordine',
     }),
     kisa: Object.freeze({
       tr: '🎁 İlk alışverişte %15 · Kod: ERDALKESKIN',
@@ -201,6 +202,7 @@ export const PARTNER_KUPONLARI = Object.freeze({
       fr: '🎁 -15 % 1re cmd · Code : ERDALKESKIN',
       ja: '🎁 初回15%OFF · コード: ERDALKESKIN',
       ru: '🎁 -15% на 1-й заказ · Код: ERDALKESKIN',
+      it: '🎁 -15% 1° ordine · Codice: ERDALKESKIN',
     }),
     kosul: Object.freeze({
       tr: 'İlk alışverişte geçerli',
@@ -208,6 +210,7 @@ export const PARTNER_KUPONLARI = Object.freeze({
       fr: 'Valable sur la 1re commande',
       ja: '初回注文限定',
       ru: 'Только на первый заказ',
+      it: 'Valido solo sul primo ordine',
     }),
   }),
 });
@@ -228,7 +231,7 @@ export function magazaIndirimKodu(siteId, dil = 'tr', url = null) {
   }
   const kayit = PARTNER_KUPONLARI[id];
   if (!kayit) return null;
-  const d = ['tr', 'en', 'fr', 'ja', 'ru'].includes(String(dil || '').toLowerCase()) ? String(dil).toLowerCase() : 'tr';
+  const d = ['tr', 'en', 'fr', 'ja', 'ru', 'it'].includes(String(dil || '').toLowerCase()) ? String(dil).toLowerCase() : 'tr';
   return {
     siteId: kayit.siteId,
     magazaAd: kayit.magazaAd,

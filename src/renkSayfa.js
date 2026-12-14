@@ -20,6 +20,7 @@ export const RENK_ESLESTIRICI_YOLLARI = Object.freeze({
   fr: '/fr/nuancier-filament',
   ja: '/ja/color-matcher',
   ru: '/ru/color-matcher',
+  it: '/it/color-matcher',
   'x-default': '/en/color-matcher',
 });
 
@@ -29,6 +30,7 @@ const PAZAR_DIL_HARITASI = Object.freeze({
   fr: 'eu',
   ja: 'jp',
   ru: 'ru',
+  it: 'it',
 });
 
 const METIN = Object.freeze({
@@ -432,17 +434,97 @@ const METIN = Object.freeze({
       },
     ],
   },
+  it: {
+    navAd: 'Colori',
+    title: 'Abbina Colore e Finitura Filamento (da Foto e Palette) — Baski Hesap',
+    desc: 'Scegli una tonalità dalla palette o campiona un colore da una foto. Trova le bobine PLA, PETG, Matte e Silk più vicine disponibili, ordinate per prezzo spedizione inclusa in Euro (€).',
+    ekmek: 'Abbina Colore Filamento',
+    ustEtiket: 'Precisione CIE Lab (CIEDE2000) · Palette AMS 4 bobine',
+    h1: 'Abbina Colore e Finitura del Filamento',
+    altBaslik: 'Scegli un colore dalla palette o carica una foto di riferimento con il contagocce. Troviamo le bobine più simili disponibili al prezzo migliore spedizione inclusa.',
+    geoOzet: (havuzSayi, magazaSayi) => `Lo strumento Abbina Colore di Baski Hesap confronta ${havuzSayi} bobine disponibili in ${magazaSayi} negozi con formula percettiva CIEDE2000 (ΔE), ordinando PLA, PETG, Matte e Silk per prezzo spedizione inclusa.`,
+    seciliRenkBaslik: 'Tonalità target e anteprima bobina',
+    hexEtiket: 'Codice HEX',
+    renkSeciciAria: 'Scegli colore',
+    yakinTonEtiket: 'Tonalità calibrata più vicina',
+    fotoBaslik: 'Contagocce da foto',
+    fotoIpucu: 'Trascina una foto, scegli un file o incolla (Ctrl+V)',
+    fotoButon: 'Carica foto',
+    fotoTemizle: 'Pulisci',
+    fotoNot: 'La foto viene elaborata localmente nel browser e non viene mai inviata al server.',
+    fotoBaskinEtiket: 'Colori dominanti nella foto',
+    paletBaslik: 'Palette laboratorio e miniature',
+    malzemeBaslik: 'Materiale',
+    dokuBaslik: 'Finitura / Superficie',
+    siralamaBaslik: 'Ordina per',
+    siralamaFiyat: 'Prezzo più basso sped. inclusa',
+    siralamaTon: 'Tonalità più vicina (ΔE)',
+    malzemeler: [
+      { kod: 'tumu', ad: 'Tutti' },
+      { kod: 'pla', ad: 'PLA / PLA+' },
+      { kod: 'petg', ad: 'PETG' },
+      { kod: 'abs_asa', ad: 'ABS / ASA' },
+      { kod: 'tpu', ad: 'TPU Flessibile' },
+    ],
+    dokular: [
+      { kod: 'tumu', ad: 'Tutte le finiture' },
+      { kod: 'matte', ad: 'Opaco (Matte)' },
+      { kod: 'silk', ad: 'Seta (Silk)' },
+      { kod: 'standart', ad: 'Standard' },
+      { kod: 'marble_wood', ad: 'Marmo / Legno' },
+      { kod: 'translucent', ad: 'Traslucido' },
+      { kod: 'cf_glow', ad: 'CF / Glitter / Glow' },
+    ],
+    amsBaslik: 'Palette AMS 4 Bobine',
+    amsAciklama: 'Fissa fino a 4 colori per stampe multicolore (AMS / CFS / ACE) e inviali al Carrello Intelligente in un clic.',
+    amsSlotBos: 'Fissa colore',
+    amsSepeteAktar: 'Invia al Carrello',
+    amsTemizle: 'Svuota',
+    amsToplamEtiket: 'Totale stimato',
+    sonucBaslik: 'Bobine più simili disponibili',
+    sonucSayac: (adet, magaza) => `${adet} bobine disponibili · ${magaza} negozi`,
+    dokuGevsetildiNot: 'Nessuna corrispondenza esatta per questa finitura; mostriamo i toni più vicini tra tutte le finiture.',
+    bosDurum: 'Le bobine per l’Italia appariranno qui non appena saranno collegati i negozi italiani.',
+    canliAraBtn: 'Avvia ricerca live',
+    paylasBtn: 'Copia link',
+    paylasildi: 'Link copiato',
+    amsSabitleBtn: 'In AMS',
+    sepeteEkleBtn: 'Nel carrello',
+    sepeteEklendi: 'Aggiunto al carrello',
+    magazayaGit: 'Vai al negozio',
+    kargoDahilEtiket: 'sped. inclusa',
+    ucretsizKargo: 'Spedizione gratuita',
+    tamTonRozet: 'Corrispondenza esatta',
+    yakinTonRozet: 'Tono vicino',
+    komsuTonRozet: 'Gamma simile',
+    kuponEtiket: 'Codice',
+    sssBaslik: 'Domande frequenti',
+    sss: [
+      {
+        s: 'Come funziona l’abbinamento colore del filamento da foto?',
+        c: 'La foto viene aperta localmente su HTML5 Canvas nel browser. Al clic viene eseguita una media 5×5 pixel, convertita in CIE Lab e confrontata con formula CIEDE2000 (ΔE).',
+      },
+      {
+        s: 'Le spese di spedizione sono incluse nella classifica?',
+        c: 'Sì, quando le tariffe o la soglia gratuita del negozio sono note, il totale mostrato include già la spedizione.',
+      },
+      {
+        s: 'A cosa serve la palette AMS da 4 bobine?',
+        c: 'Ti permette di bloccare fino a 4 colori per stampe multicolore (Bambu Lab AMS, Creality CFS, Anycubic ACE) e trasferirli insieme nel Carrello Intelligente.',
+      },
+    ],
+  },
 });
 
 export function renkSayfaNavAdi(dil = 'tr') {
-  const kod = ['tr', 'en', 'fr', 'ja', 'ru'].includes(dil) ? dil : 'tr';
+  const kod = ['tr', 'en', 'fr', 'ja', 'ru', 'it'].includes(dil) ? dil : 'tr';
   return METIN[kod].navAd;
 }
 
 export function renkEslestiriciSitemapKayitlari() {
   const bugun = new Date().toISOString().slice(0, 10);
   return Object.entries(RENK_ESLESTIRICI_YOLLARI)
-    .filter(([k]) => ['tr', 'en', 'fr', 'ja', 'ru'].includes(k))
+    .filter(([k]) => ['tr', 'en', 'fr', 'ja', 'ru', 'it'].includes(k))
     .map(([dil, yol]) => ({
       yol,
       dil,
@@ -509,7 +591,7 @@ function ssrSonucKartiHtml(u, m, dil) {
 }
 
 export function renkEslestiriciSayfasiHtml(dil = 'tr', tabanUrl = '', query = {}) {
-  const kod = ['tr', 'en', 'fr', 'ja', 'ru'].includes(dil) ? dil : 'tr';
+  const kod = ['tr', 'en', 'fr', 'ja', 'ru', 'it'].includes(dil) ? dil : 'tr';
   const hamMarket = String(query?.market || '').toLowerCase();
   const market = (kod === 'en' && (hamMarket === 'eu' || hamMarket === 'us'))
     ? hamMarket

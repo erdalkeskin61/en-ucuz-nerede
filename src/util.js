@@ -1268,7 +1268,7 @@ function paraBirimiBolgeden(paraBirimiVeyaMarket, metin = '') {
   const ham = String(paraBirimiVeyaMarket || '').trim();
   const kucuk = ham.toLowerCase();
   if (kucuk === 'us') return 'USD';
-  if (kucuk === 'fr' || kucuk === 'eu') return 'EUR';
+  if (kucuk === 'fr' || kucuk === 'eu' || kucuk === 'it') return 'EUR';
   if (kucuk === 'jp') return 'JPY';
   if (kucuk === 'ru') return 'RUB';
   if (kucuk === 'tr') return 'TRY';

@@ -1950,9 +1950,9 @@ html[data-theme="dark"] .tema-degistir .tema-ikon-gun { display: inline-block; }
 @media (max-width: 1120px) {
   .ustbar .kap { gap: 8px; }
   .menu { gap: 2px; }
-  .menu a { padding: 7px 10px; font-size: 13.5px; }
+  .menu a { padding: 7px 8px; font-size: 13px; }
 }
-@media (max-width: 860px) {
+@media (max-width: 960px) {
   .ustbar .kap { height: 56px; flex-wrap: nowrap; padding: 0 16px; gap: 8px; }
   .logo-gorsel { width: 44px; height: 36px; border-radius: 6px; padding: 3px; }
   .menu-ac { display: grid; margin-left: auto; }
@@ -5081,6 +5081,7 @@ html[data-theme="dark"] .stl-hizli-kontroller select { background: #0B1220; colo
 }
 .paket-satirlar li:first-child { border-top: 0; }
 .paket-parca-ad { color: var(--metin); font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.paket-satirlar li.paket-parca-ad:only-child { white-space: normal; overflow: visible; text-overflow: unset; line-height: 1.4; color: var(--gri-metin); font-weight: 500; }
 .paket-parca-fiyat { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .paket-eksik { margin: 0; font-size: 11px; font-weight: 700; color: #B45309; }
 .paket-degisim { margin: 0; font-size: 11px; color: var(--gri-metin-hafif); line-height: 1.4; }

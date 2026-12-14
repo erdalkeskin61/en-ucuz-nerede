@@ -268,6 +268,53 @@
         { etiket: 'Синий', deger: 'Blue', hex: '#2563EB' },
       ],
     },
+    it: {
+      gecersizGramaj: 'Inserisci un peso valido in grammi.',
+      sorguBekle: 'Ricerca…',
+      altBaslik: 'Altre offerte convenienti disponibili',
+      parcaEtiket: 'per pezzo', git: 'Apri ↗', magazaFallback: 'Negozio',
+      enUcuzRozet: 'Miglior prezzo disponibile',
+      parcaBasi: 'Costo materiale per pezzo:',
+      elektrikEk: (el, top) => `Elettricità ~${el} · Totale stimato: <b>${top}</b>`,
+      makaradan: (gr, adet) => `Da una bobina da ${gr} g ottieni <b>${adet}</b> pezzi.`,
+      stokVar: 'Disponibile', stokYok: 'Esaurito',
+      magazayaGit: 'Vai al negozio →', tumMagazalar: 'Tutti i negozi', maliyetHesap: 'Calcolatore costi', akilliSepet: 'Carrello intelligente',
+      altMagazaSayi: (ms, m, u) => (m > 0
+        ? `${ms} ms · altri ${m} negozi`
+        : (u > 0 ? `${ms} ms · altre ${u} opzioni` : `${ms} ms`)),
+      bulunamadi: 'Non trovato', uygunYok: 'Nessun filamento disponibile trovato in questa regione al momento.',
+      durustYok: 'Se non ci sono bobine in stock non vengono mostrati prezzi stimati.',
+      sorguHata: (e) => `Errore richiesta: ${e}`,
+      gcodeGramajYok: (fn) => `Peso del filamento non trovato in "${fn}". Abilita i commenti nel tuo slicer.`,
+      gcodeOkundu: (fn, gr, clr, mat, sr) => `"${fn}" letto in locale: ${gr} g ${clr}${mat}${sr}`,
+      gcodeHata: 'Impossibile leggere il file G-Code.',
+      jsonGoster: '{ } Mostra JSON API', jsonGizle: '{ } Nascondi JSON API',
+      kopyala: 'Copia', kopyalandi: '✓ Copiato',
+      cokluBaslik: 'Ripartizione slot AMS / multicolore',
+      cokluToplam: 'Totale materiale:',
+      tumuRenk: 'Qualsiasi',
+      senaryolar: [
+        { id: 'pla340', ad: 'PLA · 340 g Nero', malzeme: 'PLA', gramaj: 340, renk: 'Black', sureDk: 260 },
+        { id: 'ams4', ad: 'AMS 4 colori · 185 g PLA', malzeme: 'PLA', gramaj: 185, renk: 'Black', sureDk: 220,
+          slotlar: [
+            { slot: 1, malzeme: 'PLA', gramaj: 80, renk: 'Black', hex: '#111827' },
+            { slot: 2, malzeme: 'PLA', gramaj: 45, renk: 'White', hex: '#F8FAFC' },
+            { slot: 3, malzeme: 'PLA', gramaj: 35, renk: 'Orange', hex: '#F97316' },
+            { slot: 4, malzeme: 'PLA', gramaj: 25, renk: 'Blue', hex: '#2563EB' },
+          ] },
+        { id: 'petg260', ad: 'PETG · 260 g', malzeme: 'PETG', gramaj: 260, renk: 'Black', sureDk: 250 },
+        { id: 'tpu110', ad: 'TPU Flessibile · 110 g', malzeme: 'TPU', gramaj: 110, renk: 'Black', sureDk: 190 },
+      ],
+      renkCipleri: [
+        { etiket: 'Qualsiasi', deger: '', hex: null },
+        { etiket: 'Nero', deger: 'Black', hex: '#111827' },
+        { etiket: 'Bianco', deger: 'White', hex: '#F8FAFC' },
+        { etiket: 'Grigio', deger: 'Grey', hex: '#94A3B8' },
+        { etiket: 'Arancione', deger: 'Orange', hex: '#F97316' },
+        { etiket: 'Rosso', deger: 'Red', hex: '#DC2626' },
+        { etiket: 'Blu', deger: 'Blue', hex: '#2563EB' },
+      ],
+    },
   }[ORTAM_DIL] || {};
 
   let aktifSureDk = null;

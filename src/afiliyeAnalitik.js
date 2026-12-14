@@ -243,6 +243,7 @@ function pazarCoz(siteId, adapter) {
   if (k === 'meshy' || k === 'hi3d' || k === 'creality') return 'Global';
   if (k.endsWith('_us') || ['protopasta', 'iiidmax', '3dprintingusa', 'matterhackers', 'printedsolid'].includes(k)) return 'US';
   if (k.endsWith('_fr')) return 'FR';
+  if (k.endsWith('_it')) return 'IT';
   if (k.endsWith('_eu')) return 'EU';
   if (k.endsWith('_jp') || k.endsWith('_ja')) return 'JP';
   if (k.endsWith('_ru')) return 'RU';
@@ -253,12 +254,13 @@ function pazarCoz(siteId, adapter) {
   if (mkt === 'EU' || cur === 'EUR') return 'EU';
   if (mkt === 'JP' || cur === 'JPY') return 'JP';
   if (mkt === 'RU' || cur === 'RUB') return 'RU';
+  if (mkt === 'IT') return 'IT';
   return 'TR';
 }
 
 function pazarParaBirimi(pazar) {
   if (pazar === 'US' || pazar === 'Global') return 'USD';
-  if (pazar === 'FR' || pazar === 'EU') return 'EUR';
+  if (pazar === 'FR' || pazar === 'EU' || pazar === 'IT') return 'EUR';
   if (pazar === 'JP') return 'JPY';
   if (pazar === 'RU') return 'RUB';
   return 'TRY';

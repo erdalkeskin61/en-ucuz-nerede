@@ -20,9 +20,10 @@ export const GLOBAL_BLOG_DIZIN_YOLLARI = Object.freeze({
   fr: '/fr/guides/blog',
   ja: '/ja/guides/blog',
   ru: '/ru/guides/blog',
+  it: '/it/guides/blog',
 });
 
-const DIL_PAZAR = Object.freeze({ tr: 'tr', en: 'us', fr: 'fr', ja: 'jp', ru: 'ru' });
+const DIL_PAZAR = Object.freeze({ tr: 'tr', en: 'us', fr: 'fr', ja: 'jp', ru: 'ru', it: 'it' });
 
 const UI = Object.freeze({
   tr: {
@@ -220,6 +221,45 @@ const UI = Object.freeze({
     blogaDon: '← Все статьи блога',
     konuBasliklari: 'Основные темы',
   },
+  it: {
+    anaSayfa: 'Home',
+    rehberler: 'Guide',
+    blog: 'Blog Stampa 3D',
+    ulkeEtiket: '🇮🇹 Italia (EUR)',
+    dizinTitle: 'Blog Stampa 3D Italia: Costi, Essiccazione e Filamenti | Baski Hesap',
+    dizinDesc: 'Articoli tecnici sulla stampa 3D per l’Italia: calcolo costi in Euro (€), essiccazione PETG/TPU, spedizione bobine e listini per laboratori.',
+    dizinRozet: 'Blog Tecnico Italia · 2026',
+    dizinH1: 'Blog Stampa 3D <b>per l’Italia (EUR)</b>',
+    dizinAlt: 'Analisi pratiche sull’economia della stampa 3D in Euro: soglie di spedizione gratuita, tariffe elettriche (~0,28 €/kWh), gestione dell’umidità e calcolo preventivi.',
+    bolumBaslik: '🇮🇹 Blog e Analisi Stampa 3D (Italia)',
+    bolumAlt: 'Matematica reale dei costi in Euro, essiccazione filamenti e strategie per laboratori 3D.',
+    tumBlogBtn: 'Tutti gli articoli →',
+    okuCta: 'Leggi l’articolo →',
+    sureEtiket: 'min di lettura',
+    bolumEtiket: 'sezioni',
+    icindekiler: 'Indice dell’articolo',
+    hizliCevap: 'Risposta rapida',
+    piyasaBaslik: 'Fotografia del mercato Italia (disponibili)',
+    piyasaNot: 'I dati sono calcolati esclusivamente sui prodotti verificati e disponibili nel database.',
+    magazaSayi: 'Negozi Italia collegati',
+    izlenenUrun: 'Prodotti monitorati',
+    plaTaban: 'PLA minimo / mediana',
+    petgTaban: 'PETG minimo / mediana',
+    yaziciTaban: 'Stampanti 3D min / med',
+    stokYokNot: 'Negozi in fase di collegamento',
+    ornekUrunler: 'Offerte disponibili recenti',
+    araclarBaslik: 'Metti in pratica questi calcoli',
+    maliyetBtn: 'Calcolatore STL (€)',
+    sepetBtn: 'Carrello Intelligente',
+    slicerBtn: 'Plugin per Cura',
+    endeksBtn: 'Indice Prezzi',
+    sssBaslik: 'Domande frequenti',
+    digerYazilar: 'Altri articoli per l’Italia',
+    digerUlkeler: 'Altre regioni',
+    rehbereDon: '← Tutte le guide',
+    blogaDon: '← Tutti gli articoli del blog',
+    konuBasliklari: 'Temi principali',
+  },
 });
 
 const ULKE_BAGLARI = [
@@ -228,6 +268,7 @@ const ULKE_BAGLARI = [
   { dil: 'fr', etiket: '🇫🇷 France / UE', yol: GLOBAL_BLOG_DIZIN_YOLLARI.fr },
   { dil: 'ja', etiket: '🇯🇵 日本', yol: GLOBAL_BLOG_DIZIN_YOLLARI.ja },
   { dil: 'ru', etiket: '🇷🇺 Россия', yol: GLOBAL_BLOG_DIZIN_YOLLARI.ru },
+  { dil: 'it', etiket: '🇮🇹 Italia', yol: GLOBAL_BLOG_DIZIN_YOLLARI.it },
 ];
 
 /**
@@ -955,6 +996,94 @@ const BLOG_YAZILARI = [
       { soru: 'Передаются ли мои STL/3MF файлы на сервер в калькуляторе?', cevap: 'Нет, весь расчёт объёма, габаритов и веса выполняется локально в вашем браузере.' },
     ],
   },
+  // ===================== ITALIA (IT) =====================
+  {
+    dil: 'it',
+    konuAnahtari: 'piyasa-ekonomisi',
+    slug: 'economia-filamento-italia-prezzo-al-kg-e-spedizione',
+    kategori: 'Mercato e Prezzi',
+    okumaDk: 7,
+    tarih: '2026-12-14',
+    baslik: 'Economia del filamento in Italia: prezzo reale al €/kg con spedizione e confronto bobine',
+    ozet: 'Perché il prezzo di listino inganna: come valutare peso netto (500 g / 750 g / 1 kg), tariffe di spedizione e soglie gratuite su PLA e PETG.',
+    hizliCevap: 'Confronta sempre il totale spedizione inclusa normalizzato a €/kg: una bobina da 750 g a 16,90 € costa 22,53 €/kg, più di una bobina da 1 kg a 19,90 € con spedizione gratuita.',
+    anahtarKonular: ['Conversione €/kg per bobine 500–2000 g', 'Soglie spedizione gratuita in Italia', 'Ottimizzazione con Carrello Intelligente'],
+    bolumler: [
+      {
+        baslik: '1. La trappola dei formati da 500 g e 750 g',
+        icerik: [
+          'Molti filamenti tecnici e PLA speciali sono venduti in bobine da 500 g o 750 g con confezioni identiche a quelle da 1 kg. Baski Hesap normalizza automaticamente ogni offerta in €/kg reale.',
+        ],
+      },
+      {
+        baslik: '2. Quanto incide la spedizione su 1 o 2 bobine',
+        icerik: [
+          'Su una singola bobina da 18 €, una spedizione da 6,90 € aggiunge quasi il 38% al prezzo unitario. Raggiungere la soglia di spedizione gratuita raggruppando 3–4 colori spesso fa risparmiare più di uno sconto del 10%.',
+        ],
+      },
+    ],
+    sss: [
+      { soru: 'Come ottimizzare un ordine di più bobine in un clic?', cevap: 'Usa il Carrello Intelligente (/it/basket): aggiungi 2–10 articoli e confronta negozio singolo, divisione intelligente e minimo assoluto.' },
+    ],
+  },
+  {
+    dil: 'it',
+    konuAnahtari: 'nem-malzeme',
+    slug: 'essiccazione-filamento-pla-petg-tpu-temperature-conservazione',
+    kategori: 'Materiali e Essiccazione',
+    okumaDk: 8,
+    tarih: '2026-12-14',
+    baslik: 'Essiccazione e conservazione di PLA, PETG, TPU e Nylon: temperature e controllo umidità',
+    ozet: 'Perché PETG e TPU fanno fili e scoppiettii sull’ugello anche da nuovi: tabella temperature di essiccazione e conservazione ermetica.',
+    hizliCevap: 'La maggior parte dei difetti su PETG, TPU e PA dipende dall’umidità assorbita. Essiccare il PETG a 60–65 °C per 4–6 ore ripristina finitura superficiale e adesione tra i layer.',
+    anahtarKonular: ['Temperature di essiccazione PLA / PETG / TPU / ABS / PA', 'Segnali di filamento umido', 'Sacchetti sottovuoto e gel di silice'],
+    bolumler: [
+      {
+        baslik: '1. Temperature consigliate per ciascun materiale',
+        icerik: [
+          'PLA: 45–50 °C (3–4 h). PETG: 60–65 °C (4–6 h). TPU: 50–55 °C (4–6 h). ABS/ASA: 70–80 °C (4–6 h). Nylon (PA): 75–85 °C (8–12 h). Non superare mai la temperatura di transizione vetrosa per evitare che le spire si incollino.',
+        ],
+      },
+      {
+        baslik: '2. Conservazione tra una stampa e l’altra',
+        icerik: [
+          'Riponi subito le bobine aperte in drybox o sacchetti sottovuoto con silica gel indicatore. Mantenendo l’umidità sotto il 20% il filamento resta pronto alla stampa per mesi.',
+        ],
+      },
+    ],
+    sss: [
+      { soru: 'Serve essiccare una bobina appena aperta dal sottovuoto?', cevap: 'Per TPU, Nylon e spesso PETG sì: il raffreddamento ad acqua in produzione lascia umidità residua che sparisce con 3–4 ore di essiccazione.' },
+    ],
+  },
+  {
+    dil: 'it',
+    konuAnahtari: 'fiyatlandirma',
+    slug: 'calcolo-costi-stampa-3d-stl-euro-elettricita-ammortamento',
+    kategori: 'Costi e Preventivi',
+    okumaDk: 8,
+    tarih: '2026-12-14',
+    baslik: 'Calcolo costi stampa 3D in Euro: formula STL, elettricità, ammortamento e margine',
+    ozet: 'Perché tariffare «a grammo» fa perdere denaro sulle stampe lente ad alta risoluzione. La formula completa per preventivi 3D in Italia.',
+    hizliCevap: 'Un preventivo sano separa costo materiale (con +10–25% per supporti/spurgo) e tempo macchina (elettricità ~0,28 €/kWh + usura/manutenzione 0,25–0,45 €/ora).',
+    anahtarKonular: ['Perché il prezzo al grammo è rischioso', 'Calcolo energia elettrica e usura', 'Analisi locale STL/3MF nel browser'],
+    bolumler: [
+      {
+        baslik: '1. Formula base del costo di produzione',
+        icerik: [
+          'Costo netto = [Grammi × (1 + % scarto) × (€/kg ÷ 1000)] + [Ore × (Potenza kW × 0,28 € + Usura €/h)] + Post-produzione. Trascina il tuo STL o 3MF nel calcolatore Baski Hesap (/it/cost-calculator) senza caricare file sul server.',
+        ],
+      },
+      {
+        baslik: '2. Stampare lotti multicolore sullo stesso piatto',
+        icerik: [
+          'Il numero di cambi colore dipende dall’altezza Z, non dal numero di copie. Stampare 6–8 portachiavi uguali insieme riduce lo scarto della torre di spurgo di 6–8 volte per pezzo.',
+        ],
+      },
+    ],
+    sss: [
+      { soru: 'I miei file STL/3MF vengono caricati sui vostri server?', cevap: 'No, il calcolo di volume, dimensioni e peso avviene interamente in locale nel tuo browser.' },
+    ],
+  },
 ];
 
 function yaziUrl(y) {
@@ -1322,7 +1451,7 @@ export function blogYazisiHtml(dil = 'tr', slug = '', tabanUrl = 'https://baskih
 
 export function blogSitemapKayitlari(dil = null) {
   const bugun = new Date().toISOString().slice(0, 10);
-  const diller = dil ? [dil] : ['tr', 'en', 'fr', 'ja', 'ru'];
+  const diller = dil ? [dil] : ['tr', 'en', 'fr', 'ja', 'ru', 'it'];
   const dizinAlternates = { ...GLOBAL_BLOG_DIZIN_YOLLARI, 'x-default': GLOBAL_BLOG_DIZIN_YOLLARI.en };
   const liste = [];
   for (const d of diller) {

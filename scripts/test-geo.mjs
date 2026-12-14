@@ -168,6 +168,7 @@ for (const [dil, bekH1] of [
   ['fr', 'Bourse Filaments &amp; Imprimantes 3D'],
   ['ja', 'ライブ 3Dプリンター・フィラメント相場ボード'],
   ['ru', 'Биржа цен на 3D-принтеры и филамент'],
+  ['it', 'Borsa Prezzi Stampanti 3D e Filamenti'],
 ]) {
   const html = globalAnaSayfaHtml(dil, 'https://baskihesap.tech', { borsaOdak: true });
   kontrol(`/${dil} borsa sayfası .geo-ozet, Dataset, SpeakableSpecification ve FAQPage içerir`,
