@@ -43,7 +43,9 @@ export function htmlEngelKontrol(html, name) {
   if (s.length < 3000 && /Robot or human|Access Denied|validateCaptcha|Pardon Our Interruption|Sorry, something went wrong/i.test(s)) {
     throw new Error(`${name}: Erişim engeli / bot doğrulaması.`);
   }
-  if (/cf-browser-verification|challenge-platform/i.test(s) && !jsonLdUrunBul(s)) {
+  const gercekCfEngeli = /cf-browser-verification|_cf_chl_opt|<title>\s*Just a moment/i.test(s)
+    || (s.length < 40000 && /challenge-platform/i.test(s));
+  if (gercekCfEngeli && !jsonLdUrunBul(s)) {
     throw new Error(`${name}: Bot koruma doğrulaması aşılamadı.`);
   }
 }
@@ -54,7 +56,7 @@ export function htmlEngelKontrol(html, name) {
  */
 export function perakendeciAdaptor({
   id, name, market, currency, origin, hosts,
-  searchPath, productPathRe, linkRe, skipLinkRe = null, preserveQuery = false,
+  searchPath, productPathRe, linkRe, skipLinkRe = null, preserveQuery = false, render = false,
 }) {
   const para = paraBirimiNormalize(currency);
   return {
@@ -73,7 +75,7 @@ export function perakendeciAdaptor({
     },
 
     async searchProducts(query, ctx) {
-      const r = await fetchPage(this.searchUrl(query), { site: id, purpose: 'arama' });
+      const r = await fetchPage(this.searchUrl(query), { site: id, purpose: 'arama', ...(render ? { render: true } : {}) });
       ctx.spend += r.requestsSpent;
       const html = r.body;
       htmlEngelKontrol(html, name);
@@ -110,7 +112,7 @@ export function perakendeciAdaptor({
     },
 
     async getProduct(url, ctx, opts = {}) {
-      const r = await fetchPage(url, { site: id, purpose: 'urun', fresh: !!opts.fresh });
+      const r = await fetchPage(url, { site: id, purpose: 'urun', fresh: !!opts.fresh, ...(render ? { render: true } : {}) });
       ctx.spend += r.requestsSpent;
       const html = r.body;
       htmlEngelKontrol(html, name);
@@ -416,6 +418,19 @@ export const retailGlobalSiteler = [
     searchPath: '/s?searchTerm={q}',
     productPathRe: /^\/p\/[^/?#]+/i,
     linkRe: /href=["']((?:https:\/\/www\.target\.com)?\/p\/[^"'?#]+)/gi,
+  }),
+  perakendeciAdaptor({
+    id: '3dprintersonlinestore_us',
+    name: '3D Printers Online Store',
+    market: 'us',
+    currency: 'USD',
+    origin: 'https://www.3dprintersonlinestore.com',
+    hosts: ['3dprintersonlinestore.com', 'www.3dprintersonlinestore.com'],
+    searchPath: '/index.php?route=product/search&search={q}',
+    productPathRe: /^\/[a-z0-9][a-z0-9-]+$/i,
+    linkRe: /product__inside__name[\s\S]{0,200}?href=["']((?:https:\/\/www\.3dprintersonlinestore\.com)?\/[^"'?]+)(?:\?[^"']*)?["']/gi,
+    skipLinkRe: /\/(?:search|contact|login|register|account|cart|checkout|wishlist|compare|about-us|privacy|terms|3d-printers|diy-kit|resin|3d-scanners|corexy-3d-printers|professional|i3-3d-printers|product)$/i,
+    render: true,
   }),
   ebayAdaptor({
     id: 'ebay_us',

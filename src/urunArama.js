@@ -809,7 +809,7 @@ export const KIRILGAN_KAYNAK_SITELER = new Set([
   'trendyol', 'amazon', 'n11', 'hepsiburada', 'ciceksepeti',
   'teknosa', 'pttavm', 'vatan', 'mediamarkt', 'itopya',
   'amazon_us', 'amazon_fr', 'amazon_jp', 'amazon_it', 'walmart_us', 'bestbuy_us', 'target_us',
-  'ebay_us', 'ebay_fr', 'ebay_it', 'rakuten_jp', 'yodobashi', 'boulanger',
+  'ebay_us', 'ebay_fr', 'ebay_it', '3dprintersonlinestore_us', 'rakuten_jp', 'yodobashi', 'boulanger',
 ]);
 
 function kaynakOncelikSirala(liste) {

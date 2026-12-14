@@ -75,6 +75,16 @@ const OZEL_MAGAZA_AD = Object.freeze({
   amazon_us: 'Amazon US',
   amazon_fr: 'Amazon FR',
   amazon_jp: 'Amazon JP',
+  ebay_it: 'eBay (IT)',
+  iiidmax: 'IIID Max',
+  eryone_us: 'ERYONE (US)',
+  eryone_fr: 'ERYONE (FR)',
+  inslogic_us: 'Inslogic (US)',
+  inslogic_jp: 'Inslogic (JP)',
+  geeetech_us: 'Geeetech (US)',
+  geeetech_fr: 'Geeetech (FR)',
+  geeetech_eu: 'Geeetech (EU)',
+  '3dprintersonlinestore_us': '3D Printers Online Store',
   n11: 'n11',
   mediamarkt: 'MediaMarkt',
   vatan: 'Vatan Bilgisayar',
@@ -345,12 +355,14 @@ export function magazaAffiliateMeta(siteId, ayarlar = null, adapterMap = null) {
       tahminiSepet = 55;
     } else if (komisyonluMu && siteKayit) {
       agId = 'site_sablon';
-      agEtiket = /insaffiliate/i.test(sablonStr)
-        ? 'Inslogic Affiliate'
-        : (/sca_ref/i.test(sablonStr) ? 'SUNLU Affiliate' : 'Doğrudan Ortaklık');
+      agEtiket = /tracking=/i.test(sablonStr)
+        ? '3DPrintersOnlineStore Affiliate'
+        : (/insaffiliate/i.test(sablonStr)
+          ? 'Inslogic Affiliate'
+          : (/sca_ref/i.test(sablonStr) ? 'SUNLU Affiliate' : 'Doğrudan Ortaklık'));
       komisyonAralik = '%5 – %10';
       tahminiKomisyonOran = 0.06;
-      tahminiSepet = 45;
+      tahminiSepet = /3dprintersonlinestore/.test(k) ? 120 : 45;
     } else if (komisyonluMu && eslesenAg) {
       agId = eslesenAg;
       const bilgi = AG_BILGILERI[eslesenAg];
