@@ -319,9 +319,9 @@ export function magazaAffiliateMeta(siteId, ayarlar = null, adapterMap = null) {
       komisyonAralik = '%5 (tüm satışlar)';
       tahminiKomisyonOran = 0.05;
       tahminiSepet = 44;
-    } else if (k === 'iiidmax' && komisyonluMu) {
+    } else if ((k === 'iiidmax' || k === 'eryone_us' || k === 'eryone_fr') && komisyonluMu) {
       agId = 'site_sablon';
-      agEtiket = 'IIID Max Partner';
+      agEtiket = k === 'iiidmax' ? 'IIID Max Partner' : 'ERYONE Affiliate';
       komisyonAralik = '%5 (tüm satışlar)';
       tahminiKomisyonOran = 0.05;
       tahminiSepet = 55;

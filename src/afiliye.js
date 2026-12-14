@@ -162,6 +162,8 @@ const VARSAYILAN_SITE_SABLONLARI = Object.freeze({
   inslogic_us: '?sca_ref=12959714.wl4lXplBWVNF&utm_source=insaffiliate&utm_medium=insaffiliate&utm_campaign=insaffiliate&utm_term=insaffiliate&utm_content=insaffiliate',
   inslogic_jp: '?sca_ref=12959714.wl4lXplBWVNF&utm_source=insaffiliate&utm_medium=insaffiliate&utm_campaign=insaffiliate&utm_term=insaffiliate&utm_content=insaffiliate',
   iiidmax: '?ref=erdalkeskin',
+  eryone_us: '?ref=spvyprps',
+  eryone_fr: '?ref=spvyprps',
   protopasta: '?aff=321',
   polymaker_us: '?ref=superfiliate-ERDALKESKIN&utm_source=superfiliate&utm_medium=influencer&utm_campaign=ERDALKESKIN&utm_link_type=primary',
   flashforge_us: 'https://flashforge.sjv.io/c/8295867/3092803/38200?u={url}',
