@@ -43,7 +43,7 @@ export const GLOBAL_MAGAZA_TANIMLARI = Object.freeze([
   { id: 'siraya_us', name: 'Siraya Tech', market: 'us', currency: 'USD', tur: 'shopify', base: 'https://siraya.tech' },
   { id: 'eryone_us', name: 'ERYONE (US)', market: 'us', currency: 'USD', tur: 'shopify', base: 'https://eryone3d.com' },
   { id: 'iiidmax', name: 'IIID Max', market: 'us', currency: 'USD', tur: 'shopify', base: 'https://iiidmax.com' },
-  { id: 'inslogic_us', name: 'Inslogic (US)', market: 'us', currency: 'USD', tur: 'shopify', base: 'https://store.inslogic3d.com' },
+  { id: 'inslogic_us', name: 'Inslogic (US)', market: 'us', currency: 'USD', tur: 'shopify', base: 'https://store.inslogic3d.com', extraHosts: ['inslogic3d.com', 'www.inslogic3d.com'] },
   { id: 'landu_us', name: 'LANDU 3D (US)', market: 'us', currency: 'USD', tur: 'shopify', base: 'https://store.landu3d.com' },
   { id: 'kingroon_us', name: 'Kingroon', market: 'us', currency: 'USD', tur: 'shopify', base: 'https://kingroon.com' },
   { id: '3dprintersdepot_us', name: '3DPrintersDepot', market: 'us', currency: 'USD', tur: 'shopify', base: 'https://3dprintersdepot.com' },

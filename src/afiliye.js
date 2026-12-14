@@ -159,6 +159,8 @@ const VARSAYILAN_SITE_SABLONLARI = Object.freeze({
   overture_fr: '?aff=322&utm_source=affiliate&utm_medium=referral&utm_campaign=baskihesap',
   sunlu_us: '?sca_ref=12826606.cWbS5xfVJW&utm_source=sunluaffiliate&utm_medium=sunluaffiliate&utm_campaign=sunluaffiliate',
   sunlu_fr: '?sca_ref=12826606.cWbS5xfVJW&utm_source=sunluaffiliate&utm_medium=sunluaffiliate&utm_campaign=sunluaffiliate',
+  inslogic_us: '?sca_ref=12959714.wl4lXplBWVNF&utm_source=insaffiliate&utm_medium=insaffiliate&utm_campaign=insaffiliate&utm_term=insaffiliate&utm_content=insaffiliate',
+  inslogic_jp: '?sca_ref=12959714.wl4lXplBWVNF&utm_source=insaffiliate&utm_medium=insaffiliate&utm_campaign=insaffiliate&utm_term=insaffiliate&utm_content=insaffiliate',
   protopasta: '?aff=321',
   polymaker_us: '?ref=superfiliate-ERDALKESKIN&utm_source=superfiliate&utm_medium=influencer&utm_campaign=ERDALKESKIN&utm_link_type=primary',
   flashforge_us: 'https://flashforge.sjv.io/c/8295867/3092803/38200?u={url}',
@@ -468,6 +470,9 @@ export function afiliyeLink(siteId, url, ayarlar = null) {
   let hedefUrl = url;
   if (site === 'polymaker_us') {
     hedefUrl = hedefUrl.replace(/^https?:\/\/us\.polymaker\.com\b/i, 'https://shop.polymaker.com');
+  }
+  if (site === 'inslogic_us') {
+    hedefUrl = hedefUrl.replace(/^https?:\/\/(?:www\.)?inslogic3d\.com\b/i, 'https://store.inslogic3d.com');
   }
   const agId = a.siteAg[site] || SITE_AGLARI[site];
   const ag = agId ? a.aglar[agId] : null;
