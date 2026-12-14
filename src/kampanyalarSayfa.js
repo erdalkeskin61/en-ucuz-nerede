@@ -302,7 +302,16 @@ export function kampanyalarSayfasiHtml(dil = 'tr', tabanUrl = '') {
       <h2>${htmlKacis(c.bosBaslik)}</h2>
       <p>${htmlKacis(c.bosAciklama)}</p>
       <a class="kp-cta" href="${htmlKacis(anaYol)}">${htmlKacis(c.anaSayfaBtn)}</a>
-    </section>` : `
+    </section>${kod === 'it' ? `<section class="kp-poly-kart" aria-label="eBay Italia Programma Ricondizionato" style="margin-top:16px">
+      <div class="kp-poly-sol">
+        <span class="kp-rozet">♻️ eBay Italia · Programma Ricondizionato</span>
+        <h3>eBay Italia — Stampanti 3D e Elettronica Ricondizionata</h3>
+        <p>Scopri le offerte ufficiali del Programma Ricondizionato su eBay.it con link tracciato ufficiale.</p>
+      </div>
+      <div class="kp-poly-eylemler">
+        <a class="kp-cta" href="https://www.ebay.it/e/campagne-speciali/programma-ricondizionato?mkcid=1&amp;mkrid=724-53478-19255-0&amp;siteid=101&amp;campid=5339259915&amp;toolid=20014&amp;customid=&amp;mkevt=1" target="_blank" rel="noopener sponsored nofollow" data-afiliye-site="ebay_it">ebay.it Ricondizionato ↗</a>
+      </div>
+    </section>` : ''}` : `
     ${genisler.length ? `<section class="kp-bolum" aria-label="${htmlKacis(c.sayfaAdi)}">
       <div class="kp-izgara">
         ${genisHtml}

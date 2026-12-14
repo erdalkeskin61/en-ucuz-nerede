@@ -337,6 +337,12 @@ export function magazaAffiliateMeta(siteId, ayarlar = null, adapterMap = null) {
       komisyonAralik = '%3 – %6';
       tahminiKomisyonOran = 0.04;
       tahminiSepet = 240;
+    } else if (komisyonluMu && (/campid=|mkrid=|mkcid=/i.test(sablonStr) || k.startsWith('ebay_'))) {
+      agId = 'epn';
+      agEtiket = 'eBay Partner Network';
+      komisyonAralik = '%1,5 – %4';
+      tahminiKomisyonOran = 0.03;
+      tahminiSepet = 55;
     } else if (komisyonluMu && siteKayit) {
       agId = 'site_sablon';
       agEtiket = /insaffiliate/i.test(sablonStr)

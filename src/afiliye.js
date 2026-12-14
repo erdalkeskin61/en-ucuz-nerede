@@ -181,6 +181,7 @@ const VARSAYILAN_SITE_SABLONLARI = Object.freeze({
   prusa_us: '#a_aid=baskihesap',
   prusa_fr: '#a_aid=baskihesap',
   prusa_ja: '#a_aid=baskihesap',
+  ebay_it: '?mkcid=1&mkrid=724-53478-19255-0&siteid=101&campid=5339259915&toolid=20014&mkevt=1',
 });
 
 /**

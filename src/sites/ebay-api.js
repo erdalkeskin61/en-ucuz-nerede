@@ -19,6 +19,7 @@ const EBAY_SCOPE = 'https://api.ebay.com/oauth/api_scope';
 const MARKETPLACE_BY_SITE = Object.freeze({
   ebay_us: { marketplaceId: 'EBAY_US', origin: 'https://www.ebay.com', market: 'us', currency: 'USD', name: 'eBay (US)' },
   ebay_fr: { marketplaceId: 'EBAY_FR', origin: 'https://www.ebay.fr', market: 'fr', currency: 'EUR', name: 'eBay (FR)' },
+  ebay_it: { marketplaceId: 'EBAY_IT', origin: 'https://www.ebay.it', market: 'it', currency: 'EUR', name: 'eBay (IT)' },
 });
 
 const URUN_CACHE_TTL_MS = 5 * 60 * 1000;

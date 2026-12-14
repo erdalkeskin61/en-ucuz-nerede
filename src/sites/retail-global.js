@@ -574,6 +574,15 @@ export const retailGlobalSiteler = [
     linkRe: /href=["']((?:https:\/\/bigshopper\.it)?\/(?:product|prodotto|offer|item|p)\/[^"']+)["']/gi,
     skipLinkRe: /\/(?:login|privacy|terms|about)\b/i,
   }),
+  ebayAdaptor({
+    id: 'ebay_it',
+    name: 'eBay (IT)',
+    market: 'it',
+    currency: 'EUR',
+    origin: 'https://www.ebay.it',
+    hosts: ['ebay.it', 'www.ebay.it'],
+    linkRe: /href=["'](https:\/\/www\.ebay\.it\/itm\/\d+)[^"']*/gi,
+  }),
 
   // 🇯🇵 Japonya (JPY)
   rakutenJp,
