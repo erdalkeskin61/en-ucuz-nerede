@@ -15,6 +15,7 @@ import { fetchPage } from '../scraper.js';
 import { dominantColor, paraBirimiNormalize, parcaMi } from '../util.js';
 import { kargoCikar } from '../kargo.js';
 import { jsonLdUrunBul, parseGlobalFiyat } from './creality-global.js';
+import { afiliyeLink } from '../afiliye.js';
 
 const PRUSA_BASE = 'https://www.prusa3d.com';
 const PRUSA_HOSTS = ['prusa3d.com', 'www.prusa3d.com'];
@@ -126,6 +127,7 @@ function prusaAdaptorOlustur({ id, name, market, currency, sitemapUrl, aramaYol,
         siteName: name,
         market,
         url: temizUrl,
+        afiliyeUrl: afiliyeLink(id, temizUrl),
         title: String(ld.name).trim(),
         brand: (typeof ld.brand === 'string' ? ld.brand : ld.brand?.name) || 'Prusa Research',
         modelCode: ld.sku || ld.mpn || null,

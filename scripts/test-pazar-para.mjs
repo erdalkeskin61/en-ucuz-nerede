@@ -1385,6 +1385,24 @@ console.log('\n30) 🛒 Resmî eBay Browse API adaptörü & çoklu para birimi i
       && longerUsLink.startsWith('https://longertechnologyhongkonglimited.pxf.io/c/8295867/3898580/52934?u='),
       JSON.stringify({ ffLink, sovolLink, crealityLink, elegooUsLink, elegooEuLink, elegooJpLink, snapUsLink, hgUsLink, longerUsLink }));
 
+    const prusaUsLink = afiliyeLink('prusa_us', 'https://www.prusa3d.com/product/original-prusa-mk4s-3d-printer/');
+    const prusaFrLink = afiliyeLink('prusa_fr', 'https://www.prusa3d.com/fr/produit/prusament-pla-prusa-galaxy-black-1kg/?variant=1');
+    const prusaJaLink = afiliyeLink('prusa_ja', 'https://www.prusa3d.com/ja/product/prusament-pla-prusa-galaxy-black-1kg/');
+    const { afiliyeMi: prusaAffMi } = await import('../src/afiliye.js');
+    const { magazaAffiliateMeta: prusaMetaFn } = await import('../src/afiliyeAnalitik.js');
+    const prusaJaMeta = prusaMetaFn('prusa_ja');
+    kontrol('Prusa3D (US/EN, FR/EU, JP/JA) ortaklık bağlantısı #a_aid=baskihesap fragment’ını ekler ve analitikte aktif görünür',
+      prusaUsLink === 'https://www.prusa3d.com/product/original-prusa-mk4s-3d-printer/#a_aid=baskihesap'
+      && prusaFrLink === 'https://www.prusa3d.com/fr/produit/prusament-pla-prusa-galaxy-black-1kg/?variant=1#a_aid=baskihesap'
+      && prusaJaLink === 'https://www.prusa3d.com/ja/product/prusament-pla-prusa-galaxy-black-1kg/#a_aid=baskihesap'
+      && prusaAffMi('prusa_us', 'https://www.prusa3d.com/product/test/')
+      && prusaAffMi('prusa_fr', 'https://www.prusa3d.com/fr/produit/test/')
+      && prusaAffMi('prusa_ja', 'https://www.prusa3d.com/ja/product/test/')
+      && prusaJaMeta.komisyonluMu === true
+      && prusaJaMeta.pazar === 'JP'
+      && prusaJaMeta.paraBirimi === 'JPY',
+      JSON.stringify({ prusaUsLink, prusaFrLink, prusaJaLink, prusaJaMeta }));
+
     const { createHash } = await import('node:crypto');
     const cCode = 'challenge_123';
     const vTok = 'token_aaaaaaaaaaaaaaaaaaaaaaaaaaaa';

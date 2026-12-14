@@ -66,6 +66,9 @@ const OZEL_MAGAZA_AD = Object.freeze({
   creality_fr: 'Creality (FR)',
   creality_eu: 'Creality (EU)',
   creality_jp: 'Creality (JP)',
+  prusa_us: 'Prusa3D (US/Global)',
+  prusa_fr: 'Prusa3D (FR)',
+  prusa_ja: 'Prusa3D (JP)',
   trendyol: 'Trendyol',
   hepsiburada: 'Hepsiburada',
   amazon: 'Amazon TR',
@@ -241,7 +244,7 @@ function pazarCoz(siteId, adapter) {
   if (k.endsWith('_us') || ['protopasta', 'iiidmax', '3dprintingusa', 'matterhackers', 'printedsolid'].includes(k)) return 'US';
   if (k.endsWith('_fr')) return 'FR';
   if (k.endsWith('_eu')) return 'EU';
-  if (k.endsWith('_jp')) return 'JP';
+  if (k.endsWith('_jp') || k.endsWith('_ja')) return 'JP';
   const cur = String(adapter?.currency || '').toUpperCase();
   const mkt = String(adapter?.market || '').toUpperCase();
   if (mkt === 'US' || cur === 'USD') return 'US';
@@ -313,7 +316,13 @@ export function magazaAffiliateMeta(siteId, ayarlar = null, adapterMap = null) {
       agEtiket = 'Impact.com';
       komisyonAralik = '%3 – %8';
       tahminiKomisyonOran = 0.05;
-      tahminiSepet = /(?:creality|elegoo|flashforge|sovol|snapmaker|heygears|longer)/.test(k) ? 240 : 55;
+      tahminiSepet = /(?:creality|elegoo|flashforge|sovol|snapmaker|heygears|longer|prusa)/.test(k) ? 240 : 55;
+    } else if (komisyonluMu && /a_aid=/i.test(sablonStr)) {
+      agId = 'site_sablon';
+      agEtiket = 'Prusa Research Affiliate';
+      komisyonAralik = '%3 – %6';
+      tahminiKomisyonOran = 0.04;
+      tahminiSepet = 240;
     } else if (komisyonluMu && siteKayit) {
       agId = 'site_sablon';
       agEtiket = /sca_ref/i.test(sablonStr) ? 'SUNLU Affiliate' : 'Doğrudan Ortaklık';
@@ -495,6 +504,11 @@ function siteIdNormalize(siteId, hedef, bilinenKume) {
       if (/overture3d\.com/.test(h)) return 'overture_us';
       if (/sunlu\.com/.test(h)) return 'sunlu_us';
       if (/proto-pasta\.com/.test(h)) return 'protopasta';
+      if (/prusa3d\.com/.test(h)) {
+        if (/\/fr\//i.test(hedef)) return 'prusa_fr';
+        if (/\/ja\//i.test(hedef)) return 'prusa_ja';
+        return 'prusa_us';
+      }
     } catch { /* geç */ }
   }
   return s;

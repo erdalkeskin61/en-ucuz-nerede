@@ -173,6 +173,9 @@ const VARSAYILAN_SITE_SABLONLARI = Object.freeze({
   snapmaker_eu: 'https://snapmaker.sjv.io/c/8295867/1346054/16240?u={url}',
   heygears_us: 'https://heygears.pxf.io/c/8295867/3929807/53995?u={url}',
   longer_us: 'https://longertechnologyhongkonglimited.pxf.io/c/8295867/3898580/52934?u={url}',
+  prusa_us: '#a_aid=baskihesap',
+  prusa_fr: '#a_aid=baskihesap',
+  prusa_ja: '#a_aid=baskihesap',
 });
 
 /**
@@ -377,8 +380,29 @@ function sablonUygula(sablon, url, token, hedefParametre) {
   if (!s) return null;
   let cikti = s.replaceAll('{token}', encodeURIComponent(token || ''));
 
-  // 0) Sorgu parametresi şablonu (?dt_id=... veya &ref=... — Shopify Collabs / UTM için):
-  //    Ürünün kendi adresini ve mevcut ?variant=... parametrelerini bozmadan eklenir.
+  // 0a) Fragment parametresi şablonu (#a_aid=baskihesap — Post Affiliate Pro / Prusa Research için):
+  //     Mevcut pathname ve query parametrelerini bozmadan hash referansını ekler.
+  if (/^#[^=#\s]+=/.test(cikti)) {
+    try {
+      const u = new URL(url);
+      const yeniParca = cikti.slice(1);
+      const yeniAnahtar = yeniParca.split('=')[0];
+      const mevcutHash = u.hash ? u.hash.slice(1) : '';
+      if (!mevcutHash) {
+        u.hash = yeniParca;
+      } else {
+        const parcalar = mevcutHash.split('&').filter(p => p && !p.startsWith(`${yeniAnahtar}=`));
+        parcalar.push(yeniParca);
+        u.hash = parcalar.join('&');
+      }
+      return u.toString();
+    } catch {
+      return url;
+    }
+  }
+
+  // 0b) Sorgu parametresi şablonu (?dt_id=... veya &ref=... — Shopify Collabs / UTM için):
+  //     Ürünün kendi adresini ve mevcut ?variant=... parametrelerini bozmadan eklenir.
   if (/^[?&][^=]+=/.test(cikti)) {
     try {
       const u = new URL(url);
@@ -490,12 +514,12 @@ export function afiliyeOzet(bilinenSiteler = null) {
   const a = afiliyeAyarlari();
   const bilinen = Array.isArray(bilinenSiteler) ? new Set(bilinenSiteler.map(s => String(s).toLowerCase())) : null;
 
-  /** Şablon "hazır" mı? {url}, {raw_url}, ?param=val ya da hedef parametresi varsa ürün bazlı çalışır. */
+  /** Şablon "hazır" mı? {url}, {raw_url}, ?param=val, #param=val ya da hedef parametresi varsa ürün bazlı çalışır. */
   const sablonHazir = (sablon, hedefParametre) =>
     !!sablon && (
       String(sablon).includes('{url}')
       || String(sablon).includes('{raw_url}')
-      || /^[?&][^=]+=/.test(String(sablon).trim())
+      || /^[?#&][^=]+=/.test(String(sablon).trim())
       || !!String(hedefParametre || '').trim()
     );
 
@@ -526,7 +550,7 @@ export function afiliyeOzet(bilinenSiteler = null) {
     // Dürüst bilgi: {url} ya da hedef parametresi yoksa bağlantı sabit teklif linkidir
     sablonTipi: (v.sablon.includes('{url}') || v.sablon.includes('{raw_url}'))
       ? 'urun'
-      : ((v.hedefParametre || /^[?&][^=]+=/.test(v.sablon)) ? 'parametre' : 'teklif'),
+      : ((v.hedefParametre || /^[?#&][^=]+=/.test(v.sablon)) ? 'parametre' : 'teklif'),
     // Adaptör kayıtlı değilse şablon hiç uygulanmaz → kullanıcı bilsin
     siteKayitli: bilinen ? bilinen.has(site) : null,
   }));
