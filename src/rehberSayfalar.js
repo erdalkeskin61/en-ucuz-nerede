@@ -1194,7 +1194,7 @@ export function globalRehberSitemapKayitlari(dil = null) {
   const bugun = new Date().toISOString().slice(0, 10);
   const alternates = { ...GLOBAL_AI_REHBER_YOLLARI, 'x-default': GLOBAL_AI_REHBER_YOLLARI.en };
   const liste = [
-    ...['en', 'fr', 'ja'].map(d => ({
+    ...['en', 'fr', 'ja', 'ru'].map(d => ({
       dil: d,
       yol: GLOBAL_AI_REHBER_YOLLARI[d],
       oncelik: '0.85',
@@ -1732,6 +1732,151 @@ const GLOBAL_REHBER_KOPYA = Object.freeze({
       },
     ],
   },
+  ru: {
+    title: 'Сравнение 3D-принтеров и гайды по выбору филамента | Baski Hesap',
+    desc: 'Подробные сравнения популярных 3D-принтеров, выгодный PLA филамент по цене за кг (₽/кг) и расчёт себестоимости 3D-печати в рублях.',
+    yolAna: 'Главная',
+    yolAd: 'Гайды и сравнения',
+    rozet: 'Гайды и сравнения 3D-печати · 2026',
+    h1: 'Выбор 3D-принтера и филамента по <b>реальной цене (₽)</b>',
+    alt: 'Сравнивайте характеристики Bambu Lab, Creality, Elegoo, Prusa и находите самый выгодный филамент за килограмм с учётом доставки.',
+    ist1: 'гайдов и сравнений',
+    ist2: 'Дуэли популярных моделей',
+    ist3: 'Расчёт себестоимости в ₽',
+    cta: 'Открыть гайд →',
+    aracBaslik: 'Инструменты для расчёта и покупки',
+    aracAlt: 'Переходите к калькулятору себестоимости STL, умной корзине или каталогу товаров:',
+    aracLink1: 'Каталог товаров (₽)',
+    aracLink2: 'Калькулятор себестоимости (₽)',
+    aracLink3: 'Умная корзина и доставка',
+    aracLink4: 'Плагин Cura и слайсеры',
+    kartlar: [
+      {
+        id: 'vs-p1s-k1c',
+        ikon: '⚖️',
+        tur: 'Сравнение VS',
+        baslik: 'Bambu Lab P1S vs Creality K1C',
+        ozet: 'Закрытый CoreXY 256 мм с поддержкой AMS против скоростного K1C на Klipper с усиленным соплом под карбон.',
+        band: '256 мм vs 220 мм · Закрытые CoreXY',
+        sorgu: 'Bambu Lab P1S',
+        urunA: 'Bambu Lab P1S',
+        urunB: 'Creality K1C',
+        detay: 'Сравнение области печати, многоцветной печати AMS, работы с угленаполненным пластиком и стоимости владения.',
+      },
+      {
+        id: 'vs-a1mini-v3ke',
+        ikon: '🚀',
+        tur: 'Сравнение VS',
+        baslik: 'Bambu Lab A1 Mini vs Creality Ender 3 V3 KE',
+        ozet: 'Тихий 180-мм принтер с AMS Lite против скоростного 220-мм Klipper-принтера до 500 мм/с.',
+        band: '180 мм тихий AMS Lite vs 220 мм Klipper',
+        sorgu: 'Bambu Lab A1 Mini',
+        urunA: 'Bambu Lab A1 Mini',
+        urunB: 'Creality Ender 3 V3 KE',
+        detay: 'Что важнее новичку: простота запуска и многоцветность или более крупный стол 220×220 мм.',
+      },
+      {
+        id: 'vs-v3ke-n4pro',
+        ikon: '⚡',
+        tur: 'Сравнение VS',
+        baslik: 'Creality Ender 3 V3 KE vs Elegoo Neptune 4 Pro',
+        ozet: 'Бюджетный Klipper: хотэнд 300 °C против двухзонного стола и металлических направляющих.',
+        band: '2-зонный стол vs директ 300 °C',
+        sorgu: 'Elegoo Neptune 4 Pro',
+        urunA: 'Creality Ender 3 V3 KE',
+        urunB: 'Elegoo Neptune 4 Pro',
+        detay: 'Сравнение энергопотребления стола, охлаждения на высоких скоростях и качества сборки.',
+      },
+      {
+        id: 'guide-printers',
+        ikon: '🖨️',
+        tur: 'Гайд по выбору',
+        baslik: 'Лучшие 3D-принтеры для новичков и мастерской',
+        ozet: 'Надёжные модели с автокалибровкой стола для дома, хобби и мелкосерийной печати.',
+        band: 'Начальный и средний уровень FDM',
+        sorgu: 'Bambu Lab A1 Mini',
+        urunA: 'Bambu Lab A1 Mini',
+        urunB: 'Prusa MK4S',
+        detay: 'Критерии выбора по бюджету, уровню шума и доступности запчастей.',
+      },
+      {
+        id: 'guide-pla',
+        ikon: '🥇',
+        tur: 'Филамент',
+        baslik: 'Самый выгодный PLA и PLA+ филамент по цене за кг (₽/кг)',
+        ozet: 'Сравнение катушек 1 кг eSun, SUNLU, Polymaker, Creality и локальных брендов по реальной цене за килограмм.',
+        band: 'Нормализация к 1 кг (₽/кг)',
+        sorgu: 'eSun PLA+ 1kg',
+        urunA: 'eSun PLA+ 1kg',
+        urunB: 'SUNLU PLA+ 1kg',
+        detay: 'Автоматический пересчёт нестандартных катушек (500 г / 750 г / 2 кг) в честную цену за килограмм.',
+      },
+      {
+        id: 'guide-cost',
+        ikon: '🧮',
+        tur: 'Себестоимость',
+        baslik: 'Как рассчитать реальную себестоимость 3D-печати в рублях',
+        ozet: 'Формула учёта расхода пластика, электроэнергии (~6 ₽/кВт·ч), амортизации принтера и процента брака.',
+        band: '4 шага + локальный расчёт STL',
+        sorgu: 'PLA filament 1kg',
+        urunA: 'Creality Hyper PLA 1kg',
+        urunB: 'eSun PLA+ 1kg',
+        detay: 'Себестоимость = (граммы/1000 × ₽/кг) + (кВт × часы × тариф) + (часы × амортизация). Проверьте прямо в калькуляторе.',
+      },
+      {
+        id: 'guide-ai-3d',
+        ikon: '🤖',
+        tur: 'AI 3D и расчёт',
+        baslik: 'Meshy vs Hi3D: реальный вес и стоимость печати AI-моделей',
+        ozet: 'Сравнение генерации 3D из фото/текста, расхода на многоцветную очистку (+15–25%) и сметы в рублях.',
+        band: 'Замеры STL + расчёт многоцветного отхода',
+        sorgu: 'eSun PLA+ 1kg',
+        urunA: 'eSun PLA+ 1kg',
+        urunB: 'SUNLU PLA+ 1kg',
+        detayYolu: GLOBAL_AI_REHBER_YOLLARI.ru,
+        detay: 'Когда выбрать Meshy для одноцветных фигурок и прототипов, а когда Hi3D для многоцветных моделей без ручного разделения.',
+      },
+      {
+        id: 'vs-heygears-saturn',
+        ikon: '🧪',
+        tur: 'Фотополимер',
+        baslik: 'HeyGears Reflex RS vs ELEGOO Saturn 4 Ultra',
+        ozet: '8K с датчиком остатков и автоподачей против 12K с быстрой поворотной ванной.',
+        band: '222×122×230 vs 219×123×220 мм · MSLA',
+        sorgu: 'HeyGears Reflex RS',
+        urunA: 'HeyGears Reflex RS',
+        urunB: 'ELEGOO Saturn 4 Ultra',
+        detayYolu: GLOBAL_DUELLO_YOLLARI['heygears-vs-saturn'].ru,
+        detay: 'Сравнение риска брака, точности по оси Z и стоимости сторонних фотополимеров.',
+      },
+      {
+        id: 'vs-snapmaker-k1max',
+        ikon: '⚔️',
+        tur: 'Мультитул VS',
+        baslik: 'Snapmaker Artisan / U1 vs Creality K1 Max',
+        ozet: '4 независимые головы U1 и станок 3-в-1 400 мм против закрытого CoreXY 600 мм/с.',
+        band: '4 головы vs 3-в-1 400 мм vs 600 мм/с',
+        sorgu: 'Snapmaker U1',
+        urunA: 'Snapmaker U1',
+        urunB: 'Creality K1 Max',
+        detayYolu: GLOBAL_DUELLO_YOLLARI['snapmaker-vs-k1max'].ru,
+        detay: 'Экономия пластика на смене цветов, фрезеровка/лазер и скоростная печать ABS.',
+      },
+      {
+        id: 'vs-sv08-ad5m-n4max',
+        ikon: '🏎️',
+        tur: 'Сравнение 3 моделей',
+        baslik: 'Sovol SV08 vs Flashforge AD5M Pro vs ELEGOO Neptune 4 Max',
+        ozet: 'Открытый CoreXY 350 мм (700 мм/с) vs закрытый 220 мм с HEPA vs гигант 420×420×480 мм.',
+        band: '350 мм CoreXY vs 220 мм HEPA vs 420 мм',
+        sorgu: 'Sovol SV08',
+        urunA: 'Sovol SV08',
+        urunB: 'Flashforge Adventurer 5M Pro',
+        detayYolu: GLOBAL_DUELLO_YOLLARI['sv08-vs-ad5m-vs-n4max'].ru,
+        detay: 'Энергопотребление большого стола, скорость Klipper и печать ABS дома.',
+      },
+    ],
+  },
 });
 
 function rehberIcinUrunBul(g, tumUrunler = []) {
@@ -1771,16 +1916,16 @@ function rehberIcinUrunBul(g, tumUrunler = []) {
 }
 
 export function globalRehberDiziniHtml(dil = 'en', tabanUrl = '', tumUrunler = []) {
-  const kod = dil === 'fr' ? 'fr' : (dil === 'ja' ? 'ja' : 'en');
+  const kod = ['fr', 'ja', 'ru'].includes(dil) ? dil : 'en';
   const k = GLOBAL_REHBER_KOPYA[kod];
   const onEk = `/${kod}`;
   const canonicalUrl = `${tabanUrl}${GLOBAL_REHBER_YOLLARI[kod]}`;
-  const varsayilanPara = kod === 'fr' ? 'EUR' : (kod === 'ja' ? 'JPY' : 'USD');
-  const katYol = kod === 'fr' ? '/fr/produits' : (kod === 'ja' ? '/ja/products' : '/en/products');
-  const malYol = kod === 'fr' ? '/fr/calculateur-cout' : (kod === 'ja' ? '/ja/cost-calculator' : '/en/cost-calculator');
-  const sepYol = kod === 'fr' ? '/fr/panier' : (kod === 'ja' ? '/ja/basket' : '/en/basket');
+  const varsayilanPara = kod === 'fr' ? 'EUR' : (kod === 'ja' ? 'JPY' : (kod === 'ru' ? 'RUB' : 'USD'));
+  const katYol = kod === 'fr' ? '/fr/produits' : (kod === 'ja' ? '/ja/products' : (kod === 'ru' ? '/ru/products' : '/en/products'));
+  const malYol = kod === 'fr' ? '/fr/calculateur-cout' : (kod === 'ja' ? '/ja/cost-calculator' : (kod === 'ru' ? '/ru/cost-calculator' : '/en/cost-calculator'));
+  const sepYol = kod === 'fr' ? '/fr/panier' : (kod === 'ja' ? '/ja/basket' : (kod === 'ru' ? '/ru/basket' : '/en/basket'));
   const slcYol = `/${kod}/slicer`;
-  const karsilastirEtiket = kod === 'fr' ? 'Comparer →' : (kod === 'ja' ? '価格比較 →' : 'Compare →');
+  const karsilastirEtiket = kod === 'fr' ? 'Comparer →' : (kod === 'ja' ? '価格比較 →' : (kod === 'ru' ? 'Сравнить →' : 'Compare →'));
 
   const kartlarHtml = k.kartlar.map((g) => {
     const araLinkA = `${onEk}?url=${encodeURIComponent(g.urunA)}`;
@@ -1971,10 +2116,41 @@ const GLOBAL_AI_REHBER_KOPYA = Object.freeze({
       { soru: 'なぜ多色印刷は単色よりフィラメント代が高くなりますか？', cevap: '色を切り替えるたびにノズル内の旧色をパージするため、通常15%〜25%ほど追加のフィラメントを消費します。' },
     ],
   },
+  ru: {
+    title: 'Meshy vs Hi3D: реальный вес STL и стоимость 3D-печати в рублях | Baski Hesap',
+    desc: 'Сравнение Meshy AI и Hi3D для 3D-печати: одноцветные фигурки против многоцветных моделей без разделения и смета в рублях (₽) с учётом башни очистки.',
+    home: 'Главная', guides: 'Гайды', crumb: 'Meshy vs Hi3D',
+    rozet: 'AI 3D-генерация и себестоимость печати',
+    h1: 'Meshy vs Hi3D: <b>реальный вес и смета 3D-печати</b>',
+    alt: 'После генерации 3D-модели из текста или фото реальную цену определяет вес в слайсере, поддержки и расход на смену цветов (+15–25%).',
+    ctaCalc: 'Посчитать тестовый STL в калькуляторе →',
+    ctaMeshy: 'Открыть Meshy AI ↗',
+    ctaHi3d: 'Открыть Hi3D ↗',
+    vsH2: 'Meshy vs Hi3D: что выбрать для вашего 3D-принтера',
+    th1: 'Критерий', th2: 'Meshy AI', th3: 'Hi3D',
+    rows: [
+      ['Сильная сторона', 'Text/Image-to-3D, AI-текстуры, аккуратная сетка', 'Многоцветные модели без ручного разделения, 8K-текстуры'],
+      ['Лучший принтер', 'Одноцветные FDM-принтеры (фигурки под покраску, прототипы)', 'Многоцветные системы AMS, CFS, ACE Pro'],
+      ['Потери пластика', '~+10% на поддержки и кайму', '+15%–25% на башню очистки при смене цветов'],
+      ['Сценарий', 'Быстрый прототип из фото клиента', 'Готовый цветной сувенир прямо со стола без покраски'],
+    ],
+    costH2: 'Замеры встроенных STL и расчёт себестоимости (RUB)',
+    mTh1: 'Модель / Сценарий', mTh2: 'Чистый → с запасом', mTh3: 'Время', mTh4: 'Пластик', mTh5: 'Итоговая себестоимость',
+    s1: 'Настольная фигурка (тест STL · 56×56×98 мм)', s1n: 'Одноцветный PLA + 10% поддержки',
+    s2: 'Многоцветный значок (тест STL · 92×92×26 мм)', s2n: 'Запас +20% на смену цветов',
+    s3: 'Средний цветной бюст (сценарий 120 г)', s3n: 'С учётом башни очистки AMS (+22%)',
+    note: 'Первые две строки измерены локальным STL-парсером Baski Hesap (заполнение 20%, плотность PLA 1.24 г/см³). Расчёт выполнен при тарифе 6 ₽/кВт·ч и амортизации 25 ₽/час.',
+    para: 'RUB', bazPla: 1500, bazPlus: 1750, kwh: 6, amp: 25,
+    canliEtiket: 'Ориентир цены PLA в России:',
+    faq: [
+      { soru: 'Можно ли сразу печатать модели из Meshy и Hi3D?', cevap: 'Да. Импортируйте .stl, .obj или .3mf в Bambu Studio, OrcaSlicer или Cura, при необходимости включите авторемонт сетки и поддержки.' },
+      { soru: 'Почему многоцветная печать выходит дороже одноцветной?', cevap: 'При каждой смене филамента сопло сбрасывает остаток предыдущего цвета в башню очистки, что добавляет в среднем 15–25% к расходу пластика.' },
+    ],
+  },
 });
 
 export function globalAi3dRehberiHtml(dil = 'en', tabanUrl = '', tumUrunler = []) {
-  const kod = dil === 'fr' ? 'fr' : (dil === 'ja' ? 'ja' : 'en');
+  const kod = ['fr', 'ja', 'ru'].includes(dil) ? dil : 'en';
   const t = GLOBAL_AI_REHBER_KOPYA[kod];
   const aiLink = aiModelPartnerLinkleri();
   const meshyRel = aiLink.meshyAfiliye ? 'noopener sponsored nofollow' : 'noopener';
@@ -2052,7 +2228,7 @@ export function globalAi3dRehberiHtml(dil = 'en', tabanUrl = '', tumUrunler = []
         ],
       })}
       <section class="seo-kart">
-        <div class="seo-fiyat-kutu geo-ozet"><div><b>${kod === 'fr' ? 'Réponse rapide' : (kod === 'ja' ? '要点まとめ' : 'Quick Answer')} (${new Date().toISOString().slice(0, 10)}):</b> ${canliMetin}</div></div>
+        <div class="seo-fiyat-kutu geo-ozet"><div><b>${kod === 'fr' ? 'Réponse rapide' : (kod === 'ja' ? '要点まとめ' : (kod === 'ru' ? 'Краткий ответ' : 'Quick Answer'))} (${new Date().toISOString().slice(0, 10)}):</b> ${canliMetin}</div></div>
         <div class="seo-butonlar">
           <a class="seo-cta" href="${htmlKacis(malYol)}">${t.ctaCalc}</a>
           <a class="seo-cta ikincil" href="${htmlKacis(aiLink.meshyUrl)}" target="_blank" rel="${meshyRel}" data-afiliye-site="meshy">${t.ctaMeshy}${aiLink.meshyPromo ? ` · ${htmlKacis(aiLink.meshyPromo)}` : ''}</a>

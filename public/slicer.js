@@ -221,6 +221,53 @@
         { etiket: 'Blue', deger: 'Blue', hex: '#2563EB' },
       ],
     },
+    ru: {
+      gecersizGramaj: 'Введите корректный вес в граммах.',
+      sorguBekle: 'Запрос…',
+      altBaslik: 'Другие выгодные варианты в наличии',
+      parcaEtiket: 'за деталь', git: 'Открыть ↗', magazaFallback: 'Магазин',
+      enUcuzRozet: 'Лучшая цена в наличии',
+      parcaBasi: 'Стоимость материала на деталь:',
+      elektrikEk: (el, top) => `Электричество ~${el} · Оценка итого: <b>${top}</b>`,
+      makaradan: (gr, adet) => `Из катушки ${gr} г выйдет <b>${adet}</b> шт.`,
+      stokVar: 'В наличии', stokYok: 'Нет в наличии',
+      magazayaGit: 'В магазин →', tumMagazalar: 'Все магазины', maliyetHesap: 'Калькулятор себестоимости', akilliSepet: 'Умная корзина',
+      altMagazaSayi: (ms, m, u) => (m > 0
+        ? `${ms} мс · ещё маг.: ${m}`
+        : (u > 0 ? `${ms} мс · ещё вариантов: ${u}` : `${ms} мс`)),
+      bulunamadi: 'Не найдено', uygunYok: 'В этом регионе пока нет подходящего филамента в наличии.',
+      durustYok: 'При отсутствии катушек вымышленные цены не показываются.',
+      sorguHata: (e) => `Ошибка запроса: ${e}`,
+      gcodeGramajYok: (fn) => `Вес филамента не найден в «${fn}». Включите экспорт комментариев в слайсере.`,
+      gcodeOkundu: (fn, gr, clr, mat, sr) => `Файл «${fn}» прочитан локально: ${gr} г ${clr}${mat}${sr}`,
+      gcodeHata: 'Не удалось прочитать файл G-Code.',
+      jsonGoster: '{ } Показать JSON API', jsonGizle: '{ } Скрыть JSON API',
+      kopyala: 'Копировать', kopyalandi: '✓ Скопировано',
+      cokluBaslik: 'Разбивка по слотам AMS / мультицвет',
+      cokluToplam: 'Итого материал:',
+      tumuRenk: 'Любой',
+      senaryolar: [
+        { id: 'pla340', ad: 'PLA · 340 г Чёрный', malzeme: 'PLA', gramaj: 340, renk: 'Black', sureDk: 260 },
+        { id: 'ams4', ad: '4-цвет. AMS · 185 г PLA', malzeme: 'PLA', gramaj: 185, renk: 'Black', sureDk: 220,
+          slotlar: [
+            { slot: 1, malzeme: 'PLA', gramaj: 80, renk: 'Black', hex: '#111827' },
+            { slot: 2, malzeme: 'PLA', gramaj: 45, renk: 'White', hex: '#F8FAFC' },
+            { slot: 3, malzeme: 'PLA', gramaj: 35, renk: 'Orange', hex: '#F97316' },
+            { slot: 4, malzeme: 'PLA', gramaj: 25, renk: 'Blue', hex: '#2563EB' },
+          ] },
+        { id: 'petg260', ad: 'PETG · 260 г', malzeme: 'PETG', gramaj: 260, renk: 'Black', sureDk: 250 },
+        { id: 'tpu110', ad: 'TPU Гибкий · 110 г', malzeme: 'TPU', gramaj: 110, renk: 'Black', sureDk: 190 },
+      ],
+      renkCipleri: [
+        { etiket: 'Любой', deger: '', hex: null },
+        { etiket: 'Чёрный', deger: 'Black', hex: '#111827' },
+        { etiket: 'Белый', deger: 'White', hex: '#F8FAFC' },
+        { etiket: 'Серый', deger: 'Grey', hex: '#94A3B8' },
+        { etiket: 'Оранжевый', deger: 'Orange', hex: '#F97316' },
+        { etiket: 'Красный', deger: 'Red', hex: '#DC2626' },
+        { etiket: 'Синий', deger: 'Blue', hex: '#2563EB' },
+      ],
+    },
   }[ORTAM_DIL] || {};
 
   let aktifSureDk = null;

@@ -10,6 +10,7 @@
     EUR: { yerel: 'fr-FR', ondalik: 2 },
     GBP: { yerel: 'en-GB', ondalik: 2 },
     JPY: { yerel: 'ja-JP', ondalik: 0 },
+    RUB: { yerel: 'ru-RU', ondalik: 0 },
   };
 
   function paraBirimiNormalize(birim) {
@@ -19,6 +20,7 @@
     if (ham === '€') return 'EUR';
     if (ham === '¥' || ham === '￥') return 'JPY';
     if (ham === '£') return 'GBP';
+    if (ham === '₽' || ham === 'РУБ' || ham === 'РУБ.') return 'RUB';
     return /^[A-Z]{3}$/.test(ham) ? ham : 'TRY';
   }
 

@@ -160,9 +160,13 @@ test('/kampanyalar sayfası TR’de boş durum gösterir; EN/FR/JA kendi ülkesi
       assert.ok(!html.includes(k.gorsel), `${dil}: başka ülkenin kampanyası sızmış (${k.id})`);
     }
   }
+  const ruHtml = kampanyalarSayfasiHtml('ru', 'https://baskihesap.tech');
+  assert.ok(ruHtml.includes('kp-bos-durum'), 'RU boş durum mesajı olmalı');
+  assert.ok(ruHtml.includes('hreflang="ru"'), 'RU hreflang olmalı');
+
   const sm = kampanyalarSitemapKayitlari();
-  assert.equal(sm.length, 4);
-  assert.ok(KAMPANYA_YOLLARI.tr === '/kampanyalar' && KAMPANYA_YOLLARI.en === '/en/campaigns');
+  assert.equal(sm.length, 5);
+  assert.ok(KAMPANYA_YOLLARI.tr === '/kampanyalar' && KAMPANYA_YOLLARI.en === '/en/campaigns' && KAMPANYA_YOLLARI.ru === '/ru/campaigns');
 });
 
 console.log(`\nKampanyalar testi: ${gecen}/${gecen} kontrol geçti ✅\n`);

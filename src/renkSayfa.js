@@ -19,6 +19,7 @@ export const RENK_ESLESTIRICI_YOLLARI = Object.freeze({
   en: '/en/color-matcher',
   fr: '/fr/nuancier-filament',
   ja: '/ja/color-matcher',
+  ru: '/ru/color-matcher',
   'x-default': '/en/color-matcher',
 });
 
@@ -27,6 +28,7 @@ const PAZAR_DIL_HARITASI = Object.freeze({
   en: 'us',
   fr: 'eu',
   ja: 'jp',
+  ru: 'ru',
 });
 
 const METIN = Object.freeze({
@@ -350,17 +352,97 @@ const METIN = Object.freeze({
       },
     ],
   },
+  ru: {
+    navAd: 'Подбор цвета',
+    title: 'Подбор цвета и текстуры филамента (по фото и палитре) — Baski Hesap',
+    desc: 'Выберите оттенок из палитры или возьмите цвет пипеткой с фото. Поиск ближайших по оттенку катушек PLA, PETG, Matte и Silk в наличии с сортировкой по итоговой цене в рублях.',
+    ekmek: 'Подбор цвета филамента',
+    ustEtiket: 'Точность CIE Lab (CIEDE2000) · Палитра AMS на 4 катушки',
+    h1: 'Подбор цвета и текстуры филамента',
+    altBaslik: 'Выберите оттенок из палитры или загрузите референс-фото и коснитесь пипеткой. Покажем ближайшие по цвету катушки в наличии по лучшей цене с доставкой.',
+    geoOzet: (havuzSayi, magazaSayi) => `Инструмент подбора цвета Baski Hesap сопоставляет ${havuzSayi} катушек в наличии в ${magazaSayi} магазинах по перцептивной метрике CIEDE2000 (ΔE) и ранжирует PLA, PETG, Matte и Silk по реальной цене с доставкой.`,
+    seciliRenkBaslik: 'Целевой оттенок и превью катушки',
+    hexEtiket: 'HEX-код',
+    renkSeciciAria: 'Выбрать цвет',
+    yakinTonEtiket: 'Ближайший калиброванный оттенок',
+    fotoBaslik: 'Пипетка по фото',
+    fotoIpucu: 'Перетащите фото, выберите файл или вставьте (Ctrl+V)',
+    fotoButon: 'Загрузить фото',
+    fotoTemizle: 'Очистить',
+    fotoNot: 'Фотография обрабатывается локально в браузере и никуда не отправляется.',
+    fotoBaskinEtiket: 'Основные цвета на фото',
+    paletBaslik: 'Палитра для фигурок и мастерской',
+    malzemeBaslik: 'Материал',
+    dokuBaslik: 'Текстура / Поверхность',
+    siralamaBaslik: 'Сортировка',
+    siralamaFiyat: 'Сначала дешевле с доставкой',
+    siralamaTon: 'Ближайший оттенок (ΔE)',
+    malzemeler: [
+      { kod: 'tumu', ad: 'Все' },
+      { kod: 'pla', ad: 'PLA / PLA+' },
+      { kod: 'petg', ad: 'PETG' },
+      { kod: 'abs_asa', ad: 'ABS / ASA' },
+      { kod: 'tpu', ad: 'Гибкий TPU' },
+    ],
+    dokular: [
+      { kod: 'tumu', ad: 'Любая текстура' },
+      { kod: 'matte', ad: 'Матовый (Matte)' },
+      { kod: 'silk', ad: 'Шёлк (Silk)' },
+      { kod: 'standart', ad: 'Стандарт' },
+      { kod: 'marble_wood', ad: 'Мрамор / Дерево' },
+      { kod: 'translucent', ad: 'Прозрачный' },
+      { kod: 'cf_glow', ad: 'CF / Блёстки / Glow' },
+    ],
+    amsBaslik: 'Палитра AMS на 4 катушки',
+    amsAciklama: 'Закрепите до 4 оттенков для многоцветной печати (AMS / CFS / ACE) и отправьте их в Умную корзину одним кликом.',
+    amsSlotBos: 'Закрепить цвет',
+    amsSepeteAktar: 'В умную корзину',
+    amsTemizle: 'Очистить',
+    amsToplamEtiket: 'Примерная сумма',
+    sonucBaslik: 'Ближайшие катушки в наличии',
+    sonucSayac: (adet, magaza) => `${adet} катушек в наличии · ${magaza} маг.`,
+    dokuGevsetildiNot: 'Точного совпадения по этой текстуре пока нет; показаны ближайшие оттенки среди всех текстур.',
+    bosDurum: 'Для России катушки появятся сразу после подключения российских магазинов.',
+    canliAraBtn: 'Запустить живой поиск',
+    paylasBtn: 'Копировать ссылку',
+    paylasildi: 'Ссылка скопирована',
+    amsSabitleBtn: 'В AMS',
+    sepeteEkleBtn: 'В корзину',
+    sepeteEklendi: 'Добавлено в корзину',
+    magazayaGit: 'В магазин',
+    kargoDahilEtiket: 'с доставкой',
+    ucretsizKargo: 'Бесплатная доставка',
+    tamTonRozet: 'Точное совпадение',
+    yakinTonRozet: 'Близкий тон',
+    komsuTonRozet: 'Похожая гамма',
+    kuponEtiket: 'Код',
+    sssBaslik: 'Частые вопросы',
+    sss: [
+      {
+        s: 'Как работает подбор цвета филамента по фотографии?',
+        c: 'Фотография открывается локально на HTML5 Canvas в вашем браузере. При клике усредняется область 5×5 пикселей, цвет переводится в пространство CIE Lab и сравнивается по формуле CIEDE2000 (ΔE).',
+      },
+      {
+        s: 'Учитывается ли стоимость доставки в рейтинге?',
+        c: 'Да, при наличии данных о тарифах и порогах бесплатной доставки итоговая цена катушки включает доставку.',
+      },
+      {
+        s: 'Зачем нужна палитра AMS на 4 катушки?',
+        c: 'Вы можете собрать 4 цвета для многоцветной фигурки (Bambu Lab AMS, Creality CFS, Anycubic ACE) и перенести весь набор в Умную корзину.',
+      },
+    ],
+  },
 });
 
 export function renkSayfaNavAdi(dil = 'tr') {
-  const kod = ['tr', 'en', 'fr', 'ja'].includes(dil) ? dil : 'tr';
+  const kod = ['tr', 'en', 'fr', 'ja', 'ru'].includes(dil) ? dil : 'tr';
   return METIN[kod].navAd;
 }
 
 export function renkEslestiriciSitemapKayitlari() {
   const bugun = new Date().toISOString().slice(0, 10);
   return Object.entries(RENK_ESLESTIRICI_YOLLARI)
-    .filter(([k]) => ['tr', 'en', 'fr', 'ja'].includes(k))
+    .filter(([k]) => ['tr', 'en', 'fr', 'ja', 'ru'].includes(k))
     .map(([dil, yol]) => ({
       yol,
       dil,
@@ -427,7 +509,7 @@ function ssrSonucKartiHtml(u, m, dil) {
 }
 
 export function renkEslestiriciSayfasiHtml(dil = 'tr', tabanUrl = '', query = {}) {
-  const kod = ['tr', 'en', 'fr', 'ja'].includes(dil) ? dil : 'tr';
+  const kod = ['tr', 'en', 'fr', 'ja', 'ru'].includes(dil) ? dil : 'tr';
   const hamMarket = String(query?.market || '').toLowerCase();
   const market = (kod === 'en' && (hamMarket === 'eu' || hamMarket === 'us'))
     ? hamMarket
@@ -574,7 +656,7 @@ export function renkEslestiriciSayfasiHtml(dil = 'tr', tabanUrl = '', query = {}
         <button type="button" class="bolge-pazar-btn${market === 'eu' ? ' aktif' : ''}" data-bolge-market="eu" data-bolge-currency="EUR" aria-pressed="${market === 'eu' ? 'true' : 'false'}">EU · EUR (€)</button>
       </div>`
     : '';
-  const ekmekAna = kod === 'tr' ? 'Ana Sayfa' : (kod === 'fr' ? 'Accueil' : (kod === 'ja' ? 'ホーム' : 'Home'));
+  const ekmekAna = kod === 'tr' ? 'Ana Sayfa' : (kod === 'fr' ? 'Accueil' : (kod === 'ja' ? 'ホーム' : (kod === 'ru' ? 'Главная' : 'Home')));
 
   const govdeHtml = `
     <nav class="seo-ekmek rk-ekmek" aria-label="Breadcrumb">

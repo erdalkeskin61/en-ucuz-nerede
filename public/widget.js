@@ -12,7 +12,7 @@
   var ref = parametreler.get('ref') || '';
   var mPar = (parametreler.get('market') || '').toLowerCase();
   var lPar = (parametreler.get('lang') || '').toLowerCase();
-  var dil = /^(tr|en|fr|ja)$/.test(lPar) ? lPar : (mPar === 'fr' ? 'fr' : mPar === 'jp' || mPar === 'ja' ? 'ja' : (mPar === 'us' || mPar === 'eu' ? 'en' : 'tr'));
+  var dil = /^(tr|en|fr|ja|ru)$/.test(lPar) ? lPar : (mPar === 'fr' ? 'fr' : mPar === 'jp' || mPar === 'ja' ? 'ja' : mPar === 'ru' ? 'ru' : (mPar === 'us' || mPar === 'eu' ? 'en' : 'tr'));
   kok.lang = dil;
   var modPar = (parametreler.get('mod') || '').toLowerCase();
   var sadeMi = modPar === 'karsilastir' || modPar === 'compare' || parametreler.get('sade') === '1';
@@ -22,7 +22,8 @@
     tr: { ok: 'Stokta Var', no: 'Stokta Yok', buy: 'En Ucuza Satın Al', see: 'Fiyatı Sitede Gör', cmp: 'Tüm Mağazaları Gör ↗', free: 'Ücretsiz Kargo', now: 'az önce', m: ' dk önce', h: ' sa önce', d: ' gün önce', u: ' güncellendi', miss: 'Ürün bulunamadı.', nf: ' üzerinde arayın.', err: 'Canlı fiyat şu anda alınamadı.', chk: ' üzerinden kontrol edin.', tip: 'Son 90 günün en düşük fiyatı', dip: 'DİP', st: 'Mağaza', sig: ' — 60+ mağazada canlı fiyat' },
     en: { ok: 'In Stock', no: 'Out of Stock', buy: 'Buy Cheapest', see: 'View on Store', cmp: 'Compare all stores ↗', free: 'Free Shipping', now: 'just now', m: 'm ago', h: 'h ago', d: 'd ago', u: '', miss: 'Product not found.', nf: ' — search there.', err: 'Live price unavailable.', chk: ' — check live stock.', tip: 'Lowest price in 90 days', dip: 'LOW', st: 'Store', sig: ' — live 3D prices' },
     fr: { ok: 'En stock', no: 'Rupture', buy: 'Meilleur prix', see: 'Voir la boutique', cmp: 'Comparer les boutiques ↗', free: 'Livraison gratuite', now: 'à l’instant', m: 'm', h: 'h', d: 'j', u: '', miss: 'Produit introuvable.', nf: ' — rechercher.', err: 'Prix indisponible.', chk: ' — vérifier.', tip: 'Plus bas sur 90 j', dip: 'BAS', st: 'Boutique', sig: ' — prix en direct' },
-    ja: { ok: '在庫あり', no: '在庫切れ', buy: '最安で購入', see: 'ショップで見る', cmp: '全ショップを比較 ↗', free: '送料無料', now: 'たった今', m: '分前', h: '時間前', d: '日前', u: '', miss: '商品が見つかりません。', nf: ' で検索してください。', err: '価格を取得できませんでした。', chk: ' で確認してください。', tip: '過去90日間の最安値', dip: '最安', st: 'ショップ', sig: ' — リアルタイム価格' }
+    ja: { ok: '在庫あり', no: '在庫切れ', buy: '最安で購入', see: 'ショップで見る', cmp: '全ショップを比較 ↗', free: '送料無料', now: 'たった今', m: '分前', h: '時間前', d: '日前', u: '', miss: '商品が見つかりません。', nf: ' で検索してください。', err: '価格を取得できませんでした。', chk: ' で確認してください。', tip: '過去90日間の最安値', dip: '最安', st: 'ショップ', sig: ' — リアルタイム価格' },
+    ru: { ok: 'В наличии', no: 'Нет в наличии', buy: 'Купить дешевле', see: 'В магазин', cmp: 'Сравнить магазины ↗', free: 'Бесплатная доставка', now: 'только что', m: ' мин', h: ' ч', d: ' дн', u: '', miss: 'Товар не найден.', nf: ' — искать там.', err: 'Живая цена недоступна.', chk: ' — проверить наличие.', tip: 'Минимум за 90 дней', dip: 'МИН', st: 'Магазин', sig: ' — живые цены 3D' }
   };
   var L = D[dil] || D.tr;
 
@@ -42,8 +43,9 @@
   function fiyatFmt(n, cur) {
     var s = Number(n);
     if (!isFinite(s)) return '—';
-    var c = String(cur || (dil === 'en' ? 'USD' : dil === 'fr' ? 'EUR' : dil === 'ja' ? 'JPY' : 'TRY')).toUpperCase();
+    var c = String(cur || (dil === 'en' ? 'USD' : dil === 'fr' ? 'EUR' : dil === 'ja' ? 'JPY' : dil === 'ru' ? 'RUB' : 'TRY')).toUpperCase();
     if (c === 'JPY') return '¥' + Math.round(s).toLocaleString('ja-JP');
+    if (c === 'RUB') return Math.round(s).toLocaleString('ru-RU') + ' ₽';
     if (c === 'EUR') return '€' + s.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     if (c === 'USD') return '$' + s.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return '₺' + s.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

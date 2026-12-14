@@ -11,6 +11,7 @@ export const KAMPANYA_YOLLARI = Object.freeze({
   en: '/en/campaigns',
   fr: '/fr/campagnes',
   ja: '/ja/campaigns',
+  ru: '/ru/campaigns',
   'x-default': '/en/campaigns',
 });
 
@@ -103,12 +104,31 @@ const KOPYA = Object.freeze({
     bosBaslik: '現在開催中のキャンペーンはありません',
     bosAciklama: '現在この地域向けのアクティブな公式キャンペーンはありません。',
   },
+  ru: {
+    title: 'Акции и скидки — 3D-принтеры и филамент | Baski Hesap',
+    desc: 'Официальные акции, скидки и промокоды на 3D-принтеры и филамент для региона Россия.',
+    anaSayfa: 'Главная',
+    sayfaAdi: 'Акции',
+    h1: 'Официальные акции',
+    alt: 'Актуальные акции и промокоды на 3D-принтеры и расходники.',
+    filtreHepsi: 'Все',
+    polyRozet: '🎁 Скидка 15% на 1-й заказ · Код: ERDALKESKIN',
+    polyBaslik: 'Polymaker (shop.polymaker.com)',
+    polyAciklama: 'Используйте промокод ERDALKESKIN при первом заказе для скидки 15%.',
+    polyKopyala: 'Копировать код',
+    polyKopyalandi: 'Скопировано ✓',
+    polyGit: 'shop.polymaker.com ↗',
+    seffafNot: 'Ссылки могут содержать партнёрские параметры без доплат для покупателя и без влияния на рейтинг цен.',
+    anaSayfaBtn: '← На главную',
+    bosBaslik: 'Активных акций для России пока нет',
+    bosAciklama: 'Региональные акции для России появятся здесь сразу после подключения российских магазинов.',
+  },
 });
 
 export function kampanyalarSitemapKayitlari() {
   const bugun = new Date().toISOString().slice(0, 10);
   return Object.entries(KAMPANYA_YOLLARI)
-    .filter(([k]) => ['tr', 'en', 'fr', 'ja'].includes(k))
+    .filter(([k]) => ['tr', 'en', 'fr', 'ja', 'ru'].includes(k))
     .map(([dil, yol]) => ({
       yol,
       dil,
@@ -120,7 +140,7 @@ export function kampanyalarSitemapKayitlari() {
 }
 
 export function kampanyalarSayfasiHtml(dil = 'tr', tabanUrl = '') {
-  const kod = ['tr', 'en', 'fr', 'ja'].includes(dil) ? dil : 'tr';
+  const kod = ['tr', 'en', 'fr', 'ja', 'ru'].includes(dil) ? dil : 'tr';
   const c = KOPYA[kod];
   const anaYol = kod === 'tr' ? '/' : `/${kod}`;
   const tamKok = String(tabanUrl || 'https://baskihesap.tech').replace(/\/+$/, '');

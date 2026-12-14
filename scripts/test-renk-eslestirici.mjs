@@ -128,10 +128,10 @@ test('Canlı mağaza havuzunda kargo dahil sıralama ve ton kademesi çalışır
   }
 });
 
-test('4 dilde SSR sayfası, hreflang, Schema.org, AMS paleti ve istemci varlıkları geçerli üretilir', () => {
+test('5 dilde SSR sayfası, hreflang, Schema.org, AMS paleti ve istemci varlıkları geçerli üretilir', () => {
   const sm = renkEslestiriciSitemapKayitlari();
-  assert.equal(sm.length, 4);
-  for (const dil of ['tr', 'en', 'fr', 'ja']) {
+  assert.equal(sm.length, 5);
+  for (const dil of ['tr', 'en', 'fr', 'ja', 'ru']) {
     const html = renkEslestiriciSayfasiHtml(dil, 'https://baskihesap.tech', { hex: 'D4AF37', doku: 'silk' });
     assert.ok(html.includes(RENK_ESLESTIRICI_YOLLARI[dil]), `${dil}: canonical yol eksik`);
     assert.ok(html.includes('hreflang="x-default" href="https://baskihesap.tech/en/color-matcher"'), `${dil}: x-default hreflang eksik`);

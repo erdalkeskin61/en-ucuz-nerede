@@ -70,12 +70,14 @@ export const GLOBAL_ANA_YOLLARI = Object.freeze({
   en: '/en',
   fr: '/fr',
   ja: '/ja',
+  ru: '/ru',
 });
 
 export const GLOBAL_BORSA_YOLLARI = Object.freeze({
   en: BORSA_YOLLARI.en,
   fr: BORSA_YOLLARI.fr,
   ja: BORSA_YOLLARI.ja,
+  ru: BORSA_YOLLARI.ru,
 });
 
 export const BORSA_YOL_HARITASI = BORSA_YOLLARI;
@@ -84,30 +86,35 @@ export const GLOBAL_MALIYET_YOLLARI = Object.freeze({
   en: '/en/cost-calculator',
   fr: '/fr/calculateur-cout',
   ja: '/ja/cost-calculator',
+  ru: '/ru/cost-calculator',
 });
 
 export const GLOBAL_SLICER_YOLLARI = Object.freeze({
   en: '/en/slicer',
   fr: '/fr/slicer',
   ja: '/ja/slicer',
+  ru: '/ru/slicer',
 });
 
 export const GLOBAL_AYARLAR_YOLLARI = Object.freeze({
   en: '/en/alerts',
   fr: '/fr/alertes',
   ja: '/ja/alerts',
+  ru: '/ru/alerts',
 });
 
 export const GLOBAL_EMBED_YOLLARI = Object.freeze({
   en: '/en/embed',
   fr: '/fr/embed',
   ja: '/ja/embed',
+  ru: '/ru/embed',
 });
 
 const CREALITY_MAGAZA_KOK = Object.freeze({
   en: { siteId: 'creality_us', base: 'https://store.creality.com', searchYol: '/search?q=' },
   fr: { siteId: 'creality_fr', base: 'https://store.creality.com/fr', searchYol: '/search?q=' },
   ja: { siteId: 'creality_jp', base: 'https://store.creality.com/jp', searchYol: '/search?q=' },
+  ru: { siteId: 'creality_us', base: 'https://store.creality.com', searchYol: '/search?q=' },
 });
 
 function hreflangEtiketleri(tabanUrl, yolHaritasi) {
@@ -116,6 +123,7 @@ function hreflangEtiketleri(tabanUrl, yolHaritasi) {
     `<link rel="alternate" hreflang="en" href="${htmlKacis(tabanUrl + yolHaritasi.en)}" />`,
     `<link rel="alternate" hreflang="fr" href="${htmlKacis(tabanUrl + yolHaritasi.fr)}" />`,
     `<link rel="alternate" hreflang="ja" href="${htmlKacis(tabanUrl + yolHaritasi.ja)}" />`,
+    ...(yolHaritasi.ru ? [`<link rel="alternate" hreflang="ru" href="${htmlKacis(tabanUrl + yolHaritasi.ru)}" />`] : []),
     `<link rel="alternate" hreflang="x-default" href="${htmlKacis(tabanUrl + yolHaritasi.en)}" />`,
   ];
   return satirlar.join('\n  ');
@@ -127,6 +135,7 @@ function dilSeciciCubugu(aktifDil, yolHaritasi) {
     { dil: 'en', etiket: 'EN' },
     { dil: 'fr', etiket: 'FR' },
     { dil: 'ja', etiket: 'JA' },
+    { dil: 'ru', etiket: 'RU' },
   ];
   return `<div class="seo-ic-linkler" aria-label="Language" style="margin:0 0 14px">
     ${ogeler.map(o => `<a class="seo-ic-link"${o.dil === aktifDil ? ' style="background:var(--ana);color:#fff;border-color:var(--ana)"' : ''} href="${htmlKacis(yolHaritasi[o.dil])}">${o.etiket}</a>`).join('')}
@@ -326,6 +335,65 @@ const MALIYET_KOPYA = Object.freeze({
       { soru: '3Dプリントの原価はどのように計算されますか？', cevap: '材料費（失敗・サポート分のロス率加算）＋ 電気代（消費電力×時間×電力単価）＋ プリンター消耗費の合計で算出されます。' },
     ],
   },
+  ru: {
+    title: 'Калькулятор себестоимости 3D-печати (STL / 3MF) — Baski Hesap',
+    desc: 'Загрузите файл STL или 3MF в браузере (без отправки на сервер) и рассчитайте вес пластика, электроэнергию (₽/кВт·ч), амортизацию и цену продажи в рублях.',
+    rozet: 'Мастерская и хобби · 100% локально в браузере',
+    h1: 'Рассчитайте <b>реальную себестоимость</b> и цену продажи 3D-детали',
+    alt: 'Перетащите STL/3MF-модель или введите граммы и часы из слайсера. Полный расчёт материала, электричества, износа и маржи в рублях (₽).',
+    stlBaslik: 'Перетащите STL / 3MF для мгновенной оценки веса',
+    stlGizlilik: 'Обрабатывается 100% на вашем устройстве',
+    stlBirakAna: 'Перетащите файл STL / 3MF сюда',
+    stlBirakAlt: 'или выберите файл · до 100 МБ · не загружается на сервер',
+    ornekEtiket: 'Попробуйте на тестовом STL в 1 клик:',
+    ornekFigur: 'Фигурка (~43 г)',
+    ornekRozet: 'Цветной значок (~36 г)',
+    aiIpucu: 'Нет STL? Создайте с помощью ИИ:',
+    akisBaslik: 'От идеи или фото к печати и смете за 3 шага',
+    akisRehberLink: 'Гайд Meshy vs Hi3D →',
+    akisAdim1Bas: '1. Фото / идея → 3D-модель',
+    akisAdim1Aciklama: (m, h) => `Сгенерируйте <code>.stl/.3mf</code> из фото или текста в ${m} (фигурки) или ${h} (многоцветные модели без разделения).`,
+    akisAdim2Bas: '2. Себестоимость, прибыль и смета',
+    akisAdim2Aciklama: 'Перетащите модель выше — мгновенно рассчитаем вес пластика, электричество, амортизацию и цену для клиента.',
+    akisAdim3Bas: '3. Выгодный филамент с доставкой',
+    akisAdim3Aciklama: (ana, sep) => `<a href="${ana}">Сравните цены в рублях</a> или соберите набор в <a href="${sep}">Умной корзине</a>.`,
+    boyut: 'Габариты',
+    hacim: 'Объём',
+    agirlik: 'Расчётный вес',
+    dolulukLabel: 'Заполнение',
+    malzemeLabel: 'Материал',
+    inceAyar: 'Точно:',
+    aktarBtn: 'Перенести вес в калькулятор',
+    girdiBaslik: 'Параметры печати',
+    gramajLabel: 'Вес модели (г)',
+    sureLabel: 'Время печати (ч)',
+    gucLabel: 'Мощность (Вт)',
+    filamentFiyatLabel: 'Цена филамента (₽ / кг)',
+    elektrikLabel: 'Электричество (₽ / кВт·ч)',
+    yipranmaLabel: 'Амортизация (₽ / час)',
+    fireLabel: 'Запас на брак и поддержки (%)',
+    varsayilanFilamentKg: 1500,
+    varsayilanElektrikKwh: 6.0,
+    varsayilanYipranma: 25,
+    varsayilanPara: 'RUB',
+    varsayilanYerel: 'ru-RU',
+    ciktiBaslik: 'Структура затрат и цена продажи',
+    hammadde: 'Пластик (с запасом)',
+    elektrik: 'Электричество',
+    amortisman: 'Амортизация принтера',
+    netMaliyet: 'Итоговая себестоимость',
+    satisBaslik: 'Рекомендуемая цена продажи',
+    magazaBaslik: 'Официальный магазин Creality',
+    magazaMetin: 'Подберите филамент и скоростные 3D-принтеры:',
+    magazaButonFilament: 'Смотреть филамент Creality ↗',
+    magazaButonK3: 'Creality K3 Multi-Color ↗',
+    slicerPromo: 'Рассчитывайте стоимость сразу после нарезки в UltiMaker Cura:',
+    slicerPromoBtn: 'Скачать плагин Cura →',
+    sss: [
+      { soru: 'Отправляются ли мои STL / 3MF файлы на сервер?', cevap: 'Нет. Весь расчёт геометрии, объёма и веса выполняется локально в вашем браузере.' },
+      { soru: 'Как считается себестоимость 3D-печати?', cevap: 'Складывается стоимость пластика (с учётом процента брака и поддержек), расход электроэнергии и почасовая амортизация принтера.' },
+    ],
+  },
 });
 
 const SLICER_KOPYA = Object.freeze({
@@ -384,6 +452,25 @@ const SLICER_KOPYA = Object.freeze({
       '<b>BaskiHesap.curapackage</b> をダウンロードし、UltiMaker Cura のウィンドウへドラッグ＆ドロップします。',
       'Cura を再起動してモデルをスライス後、メニューの <b>Extensions → Baski Hesap</b> を開きます。',
       'OrcaSlicer / Bambu Studio / PrusaSlicer では <i>Post-processing scripts</i> に <b>en_ucuz_slicer.py</b> を指定します。',
+    ],
+  },
+  ru: {
+    title: 'Плагин для UltiMaker Cura и слайсеров — Baski Hesap',
+    desc: 'Бесплатный плагин для UltiMaker Cura, OrcaSlicer, Bambu Studio и PrusaSlicer. Показывает вес пластика и стоимость печати сразу после нарезки.',
+    rozet: 'Cura · OrcaSlicer · Bambu Studio · PrusaSlicer',
+    h1: 'Узнавайте вес и стоимость филамента <b>сразу после нарезки</b>',
+    alt: 'Установите BaskiHesap.curapackage в UltiMaker Cura или перетащите файл .gcode ниже для мгновенного локального анализа.',
+    dropBaslik: 'Перетащите .gcode сюда (или нажмите) для локального разбора',
+    dropAlt: 'Читает ; filament used [g] и материал прямо в вашем браузере.',
+    indirBaslik: 'Скачивание и установка',
+    curaBtn: 'Скачать плагин Cura (BaskiHesap.curapackage)',
+    pyBtn: 'Скачать скрипт Python (en_ucuz_slicer.py)',
+    maliyetBtn: 'Открыть калькулятор STL →',
+    magazaBtn: 'Официальный магазин Creality ↗',
+    adimlar: [
+      'Скачайте <b>BaskiHesap.curapackage</b> и перетащите файл в окно UltiMaker Cura.',
+      'Перезапустите Cura, нарежьте модель и откройте <b>Extensions → Baski Hesap</b>.',
+      'Для OrcaSlicer, Bambu Studio или PrusaSlicer укажите <b>en_ucuz_slicer.py</b> в <i>Post-processing scripts</i>.',
     ],
   },
 });
@@ -520,6 +607,43 @@ const GLOBAL_ARIA_NITELIK = Object.freeze({
     ['aria-label="Hızlı renk seçimi"', 'aria-label="クイックカラー選択"'],
     ['placeholder="ör. PETG Siyah"', 'placeholder="例: PETG ブラック"'],
     ['placeholder="Örn. sessiz başlangıç 3D yazıcısı, bütçem 15.000 TL"', 'placeholder="例: 予算5万円以内、静音な初心者向け3Dプリンター"'],
+    ['>%150 · 2.5x<', '>150% · 2.5x<'],
+  ],
+  ru: [
+    ['aria-label="Arama önerileri"', 'aria-label="Подсказки поиска"'],
+    ['aria-label="Ürün önerileri"', 'aria-label="Подсказки товаров"'],
+    ['aria-label="Borsayı yenile"', 'aria-label="Обновить биржу"'],
+    ['aria-label="Sonucu kapat"', 'aria-label="Закрыть результат"'],
+    ['aria-label="Modeli kaldır"', 'aria-label="Удалить модель"'],
+    ['aria-label="Teklif fişini kapat"', 'aria-label="Закрыть смету"'],
+    ['aria-label="G-Code dosyasını sürükleyip bırakın veya seçin"', 'aria-label="Перетащите или выберите файл G-Code"'],
+    ['aria-label="STL veya 3MF dosyasını sürükleyip bırakın ya da seçin"', 'aria-label="Перетащите или выберите файл STL/3MF"'],
+    ['aria-label="Modelin izometrik tel çerçeve silüeti"', 'aria-label="Изометрический каркас модели"'],
+    ['aria-label="Doluluk oranı ince ayar (%)"', 'aria-label="Точная настройка заполнения (%)"'],
+    ['aria-label="Model gramajı kaydırıcı"', 'aria-label="Ползунок веса модели"'],
+    ['aria-label="Model gramajı (gram)"', 'aria-label="Вес модели (г)"'],
+    ['aria-label="Baskı süresi kaydırıcı"', 'aria-label="Ползунок времени печати"'],
+    ['aria-label="Baskı süresi (saat)"', 'aria-label="Время печати (ч)"'],
+    ['aria-label="3D yazıcı modeli"', 'aria-label="Модель 3D-принтера"'],
+    ['aria-label="Hızlı yazıcı seçimi"', 'aria-label="Быстрый выбор принтера"'],
+    ['aria-label="Filament fiyat kaynağı"', 'aria-label="Источник цены филамента"'],
+    ['aria-label="Kâr marjı kaydırıcı"', 'aria-label="Ползунок маржи"'],
+    ['aria-label="Hızlı kâr çarpanı"', 'aria-label="Быстрый множитель прибыли"'],
+    ['aria-label="Karanlık / aydınlık temayı değiştir"', 'aria-label="Переключить светлую / тёмную тему"'],
+    ['aria-label="Özet Finansal Göstergeler"', 'aria-label="Сводка затрат и прибыли"'],
+    ['aria-label="Hızlı malzeme seçimi"', 'aria-label="Быстрый выбор материала"'],
+    ['aria-label="Atık ve baskı hatası koruma payı (%)"', 'aria-label="Запас на брак и поддержки (%)"'],
+    ['aria-label="Hızlı atık ve hata payı"', 'aria-label="Быстрый выбор запаса на брак"'],
+    ['aria-label="Maliyet Dağılım Grafiği"', 'aria-label="Диаграмма структуры затрат"'],
+    ['aria-label="Hızlı ürün filtresi ekle"', 'aria-label="Добавить быстрый фильтр"'],
+    ['aria-label="Aramayı temizle"', 'aria-label="Очистить поиск"'],
+    ['title="Aramaya odaklanmak için / tuşuna bas"', 'title="Нажмите / для перехода к поиску"'],
+    ['aria-label="Sonuçlar içinde filtrele"', 'aria-label="Фильтр в результатах"'],
+    ['placeholder="Sonuçlarda ara (mağaza, renk, seri)…"', 'placeholder="Поиск в результатах (магазин, цвет, серия)…"'],
+    ['aria-label="Hazır baskı senaryoları"', 'aria-label="Готовые сценарии печати"'],
+    ['aria-label="Hızlı renk seçimi"', 'aria-label="Быстрый выбор цвета"'],
+    ['placeholder="ör. PETG Siyah"', 'placeholder="напр. PETG Чёрный"'],
+    ['placeholder="Örn. sessiz başlangıç 3D yazıcısı, bütçem 15.000 TL"', 'placeholder="Напр. тихий 3D-принтер для новичка до 40 000 ₽"'],
     ['>%150 · 2.5x<', '>150% · 2.5x<'],
   ],
 });
@@ -760,14 +884,41 @@ const SEPET_KOPYA = Object.freeze({
     kargoIpucu: '送料を払う代わりに小物追加で送料無料に',
     footerNot: '複数ショップの送料無料条件と在庫状況をリアルタイムで照合しています。',
   },
+  ru: {
+    title: 'Умная корзина и оптимизация доставки — Baski Hesap',
+    desc: 'Сравните покупку в одном магазине, гибридную корзину из 2–3 магазинов и минимум по каждой позиции с учётом доставки в рублях.',
+    rozet: 'Пороги доставки · 3 сценария · готовые наборы',
+    h1: 'Соберите корзину, <b>обнулите доставку</b>, сравните реальный итог',
+    alt: 'У каждого магазина свой порог бесплатной доставки. Сравните покупку в одном месте, умное разделение и минимум по товарам.',
+    paketBaslik: 'Готовые наборы филамента',
+    paketIpucu: 'Заполнение в 1 клик · актуальные цены каталога',
+    paketYukle: 'Загружаем каталог филамента…',
+    sepetim: 'Моя корзина',
+    temizle: 'Очистить корзину',
+    aramaPh: 'Введите название (напр. eSun PLA+ чёрный) или вставьте ссылку…',
+    ekleBtn: 'Добавить',
+    bosAna: 'Корзина пуста. Выберите готовый набор выше или найдите товары.',
+    bosAlt: 'Сравнение от 2 до 10 позиций.',
+    tahminiEtiket: 'Предварительная сумма товаров',
+    altNot: 'Доставка зависит от выбранного сценария',
+    hesaplaBtn: 'Сравнить 3 сценария',
+    fazBekle: 'Подготовка…',
+    durdur: 'Остановить',
+    senaryoBaslik: '3 сценария — 3 реальных итога',
+    paylasBtn: 'Поделиться корзиной',
+    dipnot: 'Цены проверяются напрямую в магазинах; финальные условия доставки действуют на кассе магазина.',
+    kargoBaslik: 'Добор до бесплатной доставки',
+    kargoIpucu: 'Добавьте полезную мелочь вместо оплаты доставки',
+    footerNot: 'Пороги бесплатной доставки и наличие проверяются по подключённым магазинам.',
+  },
 });
 
 export function globalSepetSayfasiHtml(dil = 'en', tabanUrl = '') {
-  const kod = ['en', 'fr', 'ja'].includes(normalizeDil(dil)) ? normalizeDil(dil) : 'en';
+  const kod = ['en', 'fr', 'ja', 'ru'].includes(normalizeDil(dil)) ? normalizeDil(dil) : 'en';
   const c = SEPET_KOPYA[kod];
   const sz = sozlukGetir(kod);
   const nav = navYollariGetir(kod);
-  const sifirPara = kod === 'ja' ? '¥0' : (kod === 'fr' ? '0,00 €' : '$0.00');
+  const sifirPara = kod === 'ja' ? '¥0' : (kod === 'fr' ? '0,00 €' : (kod === 'ru' ? '0 ₽' : '$0.00'));
   const ortam = {
     dil: kod,
     market: sz.meta.market,
@@ -785,6 +936,7 @@ export function globalSepetSayfasiHtml(dil = 'en', tabanUrl = '') {
     en: 'Pick via Color Matcher →',
     fr: 'Choisir au Nuancier →',
     ja: '色合わせから選ぶ →',
+    ru: 'Подобрать по цвету →',
   }[kod];
 
   cikti = cikti
@@ -819,7 +971,7 @@ export function globalSepetSayfasiHtml(dil = 'en', tabanUrl = '') {
 }
 
 export function globalMaliyetSayfasiHtml(dil = 'en', tabanUrl = '') {
-  const kod = ['en', 'fr', 'ja'].includes(normalizeDil(dil)) ? normalizeDil(dil) : 'en';
+  const kod = ['en', 'fr', 'ja', 'ru'].includes(normalizeDil(dil)) ? normalizeDil(dil) : 'en';
   const c = MALIYET_KOPYA[kod];
   const sz = sozlukGetir(kod);
   const nav = navYollariGetir(kod);
@@ -830,7 +982,7 @@ export function globalMaliyetSayfasiHtml(dil = 'en', tabanUrl = '') {
   const meshyPromoHtml = aiLink.meshyPromo ? ` <span class="stl-promo-rozet">${htmlKacis(aiLink.meshyPromo)}</span>` : '';
   const hi3dPromoHtml = aiLink.hi3dPromo ? ` <span class="stl-promo-rozet">${htmlKacis(aiLink.hi3dPromo)}</span>` : '';
   const sembol = sz.para.sembol;
-  const sifirPara = kod === 'ja' ? '¥0' : (kod === 'fr' ? '0,00 €' : '$0.00');
+  const sifirPara = kod === 'ja' ? '¥0' : (kod === 'fr' ? '0,00 €' : (kod === 'ru' ? '0 ₽' : '$0.00'));
   const k = {
     en: {
       eylemSatis: 'Recommended selling price', secili: 'Selected price', kar: 'Profit',
@@ -914,6 +1066,33 @@ export function globalMaliyetSayfasiHtml(dil = 'en', tabanUrl = '') {
       fireBaslik: 'ロス・造形失敗バッファ (%)', fireAd: 'ロス・失敗予備',
       matTumu: 'すべて', matRecine: 'レジン',
     },
+    ru: {
+      eylemSatis: 'Рекомендуемая цена продажи', secili: 'Выбранная цена', kar: 'Прибыль',
+      canliPiyasa: 'Рынок онлайн', manuel: 'Вручную',
+      modelYukleAlt: 'Файл остаётся на устройстве · 100% локально',
+      girdi: 'Входные данные', cikti: 'Детализация затрат', hammaddeAd: 'Пластик', elektrikAd: 'Электричество', amortAd: 'Амортизация', netAd: 'Себестоимость',
+      kopyala: 'Скопировать смету для клиента',
+      varsayimAlt: 'Электроэнергия и амортизация — расчётные ориентиры; их можно изменить в любой момент.',
+      crealityBtn: 'Официальный магазин Creality ↗',
+      gramajIpucu: 'Значение «Filament used» из Bambu Studio, Cura или OrcaSlicer.',
+      yaziciLbl: 'Модель 3D-принтера',
+      malzemeAdLbl: 'Название материала',
+      gelismisSum: 'Расширенные настройки (электричество · износ · брак · маржа)',
+      hedefKarLbl: 'Целевая маржа',
+      footerUstNot: 'Цены филамента обновляются по региональному каталогу; проверяйте итог в магазине.',
+      dolulukSecenek: ['10% — черновик', '20% — стандарт', '40% — прочный', '100% — монолит'],
+      sureTahminBtn: 'Оценить', sureTahminTitle: 'Автооценка времени по весу',
+      filamentLbl: 'Филамент', filamentAria: 'Источник цены филамента', gucLbl: 'Мощность (Вт)',
+      kaydiriciAria: 'Ползунок маржи', carpanAria: 'Быстрый множитель прибыли',
+      ctaNot: 'Партнёрские ссылки не увеличивают вашу цену.',
+      fisBaslik: 'Смета и себестоимость 3D-печати', fisOnerilen: 'Рекомендуемая цена',
+      fisWa: 'Отправить в WhatsApp', fisKopya: 'Копировать смету', fisYaz: 'Печать / PDF',
+      kpiMaliyet: 'Итоговая себестоимость', kpiKar: 'Чистая прибыль', kpiKarAlt: 'выбранный уровень цены',
+      kpiSatis: 'Цена для клиента', kpiSatisAlt: 'ориентир без НДС', kpiMarj: 'Рентабельность',
+      donutBaslik: 'Структура себестоимости', donutAlt: 'Доли на 1 деталь', donutOrta: 'Себестоимость',
+      fireBaslik: 'Запас на брак и поддержки (%)', fireAd: 'Брак / Поддержки',
+      matTumu: 'Все', matRecine: 'Смола',
+    },
   }[kod];
 
   const ortam = {
@@ -986,9 +1165,9 @@ export function globalMaliyetSayfasiHtml(dil = 'en', tabanUrl = '') {
     .replace('<option value="100">%100 — katı</option>', `<option value="100">${k.dolulukSecenek[3]}</option>`)
     .replace('<label for="stlMalzeme">Malzeme</label>', `<label for="stlMalzeme">${c.malzemeLabel}</label>`)
     .replace('İnce ayar: <b id="stlDolulukEtiket">%20</b>', `${c.inceAyar} <b id="stlDolulukEtiket">20%</b>`)
-    .replace('<h3 class="stl-infill-baslik" id="stlInfillBaslik">Doluluk Oranına Göre Gramaj &amp; Maliyet</h3>', `<h3 class="stl-infill-baslik" id="stlInfillBaslik">${kod === 'fr' ? 'Poids &amp; Coût selon le Remplissage (%)' : (kod === 'ja' ? 'インフィル率ごとの重量・原価比較' : 'Infill % → Weight &amp; Real Cost Matrix')}</h3>`)
-    .replace('<p class="stl-infill-alt" id="stlInfillAlt">Bir doluluk kartına tıklayarak anında uygula · kWh ve makara fiyatına göre canlı güncellenir</p>', `<p class="stl-infill-alt" id="stlInfillAlt">${kod === 'fr' ? 'Cliquez sur un palier pour l’appliquer · calculé en direct' : (kod === 'ja' ? 'カードをクリックして充填率と原価を即時反映' : 'Click any infill card to apply · scales live with spool &amp; kWh rates')}</p>`)
-    .replace('<button type="button" class="stl-make-kopyala" id="stlMakeKopyalaBtn">📋 Baskı Kartını Kopyala</button>', `<button type="button" class="stl-make-kopyala" id="stlMakeKopyalaBtn">${kod === 'fr' ? '📋 Copier la fiche Make' : (kod === 'ja' ? '📋 造形コストをコピー' : '📋 Copy Print Card')}</button>`)
+    .replace('<h3 class="stl-infill-baslik" id="stlInfillBaslik">Doluluk Oranına Göre Gramaj &amp; Maliyet</h3>', `<h3 class="stl-infill-baslik" id="stlInfillBaslik">${kod === 'fr' ? 'Poids &amp; Coût selon le Remplissage (%)' : (kod === 'ja' ? 'インフィル率ごとの重量・原価比較' : (kod === 'ru' ? 'Заполнение % → Вес и себестоимость' : 'Infill % → Weight &amp; Real Cost Matrix'))}</h3>`)
+    .replace('<p class="stl-infill-alt" id="stlInfillAlt">Bir doluluk kartına tıklayarak anında uygula · kWh ve makara fiyatına göre canlı güncellenir</p>', `<p class="stl-infill-alt" id="stlInfillAlt">${kod === 'fr' ? 'Cliquez sur un palier pour l’appliquer · calculé en direct' : (kod === 'ja' ? 'カードをクリックして充填率と原価を即時反映' : (kod === 'ru' ? 'Нажмите на карточку для применения · пересчитывается мгновенно' : 'Click any infill card to apply · scales live with spool &amp; kWh rates'))}</p>`)
+    .replace('<button type="button" class="stl-make-kopyala" id="stlMakeKopyalaBtn">📋 Baskı Kartını Kopyala</button>', `<button type="button" class="stl-make-kopyala" id="stlMakeKopyalaBtn">${kod === 'fr' ? '📋 Copier la fiche Make' : (kod === 'ja' ? '📋 造形コストをコピー' : (kod === 'ru' ? '📋 Копировать карточку' : '📋 Copy Print Card'))}</button>`)
     .replace('Bu gramajı hesaplayıcıya aktar', c.aktarBtn)
     .replace('<h2 id="girdiBaslik" class="mz-baslik">Girdiler</h2>', `<h2 id="girdiBaslik" class="mz-baslik">${k.girdi}</h2>`)
     .replace('<label for="gramaj">Model gramajı</label>', `<label for="gramaj">${c.gramajLabel}</label>`)
@@ -1066,7 +1245,7 @@ export function globalMaliyetSayfasiHtml(dil = 'en', tabanUrl = '') {
 }
 
 export function globalSlicerSayfasiHtml(dil = 'en', tabanUrl = '') {
-  const kod = ['en', 'fr', 'ja'].includes(normalizeDil(dil)) ? normalizeDil(dil) : 'en';
+  const kod = ['en', 'fr', 'ja', 'ru'].includes(normalizeDil(dil)) ? normalizeDil(dil) : 'en';
   const c = SLICER_KOPYA[kod];
   const sz = sozlukGetir(kod);
   const nav = navYollariGetir(kod);
@@ -1242,6 +1421,63 @@ export function globalSlicerSayfasiHtml(dil = 'en', tabanUrl = '') {
     "yonlendirmeLinki": "https://baskihesap.tech/yonlendir?urunId=4&amp;kaynak=cura"
   },
   "bildirimMetni": "この造形には 340 g のブラック PLA が必要です（最安 ¥1,013）。"`,
+    },
+    ru: {
+      canliBaslik: 'Живое API-демо и анализ G-Code',
+      canliEtiket: 'Регион Россия · реальные данные',
+      dropMeta: 'Читает заголовки G-Code из Bambu Studio, OrcaSlicer, PrusaSlicer и Cura локально в браузере.',
+      malzemeLbl: 'Материал', gramajLbl: 'Вес (г)', renkLbl: 'Цвет (опционально)', renkVal: 'Чёрный',
+      indirmeBaslik: 'Скачивание и установка',
+      curaAlt: 'Cura 4.13 и новее',
+      bambuAlt: 'Скрипт постобработки',
+      nasilBaslik: 'Как это работает',
+      adim1t: 'Нарезка завершена', adim1d: 'Слайсер записывает вес и тип филамента в заголовок G-Code.',
+      adim2t: 'Плагин читает', adim2d: 'Считываются только filament_used [g], filament_type и цвет.',
+      adim3t: 'Запрос к API', adim3d: 'Находит самую дешёвую катушку в наличии (<50 мс).',
+      adim4t: 'Уведомление', adim4d: 'Показывает себестоимость детали и ссылку на магазин.',
+      guvenBaslik: 'Приватность и честность',
+      apiBaslik: 'Публичное API (для ваших скриптов)',
+      apiNot: 'Открытое, с CORS, кэш 60 сек.',
+      crealityBtn: 'Официальный магазин Creality ↗',
+      footerNot: 'Плагин бесплатен и не требует регистрации. Партнёрские ссылки не влияют на цену.',
+      heroGuven1: 'Передаются только вес и материал',
+      heroGuven2: 'Бесплатно, без аккаунта',
+      jsonBtn: '{ } Показать JSON-ответ API',
+      curaAdim1: 'Перетащите файл <code>.curapackage</code> в окно UltiMaker Cura.',
+      curaAdim2: '<b>Перезапустите</b> Cura.',
+      curaAdim3: 'После нарезки модели появится уведомление с лучшей ценой.',
+      bambuAdim1: 'Сохраните скрипт (напр. <code>C:\\BaskiHesap\\en_ucuz_slicer.py</code>).',
+      bambuAdim2: 'Добавьте путь в <b>Print Settings → Output options → Post-processing scripts</b>.',
+      bambuAdim3: 'При сохранении G-Code отобразится расчёт.',
+      pySum: 'Нет Python? (Windows)',
+      pyP1: 'Установите Python 3 с <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a> с галочкой <b>Add python.exe to PATH</b>:',
+      pyP2: 'Опционально — сборка в <code>.exe</code>:',
+      pyP3: 'С флагом <code>--noconsole</code> вывод теста скрыт, но уведомления работают.',
+      testSum: 'Проверка установки',
+      testP1: 'Запустите в терминале:',
+      testP2: 'Показывает тестовое уведомление (без интернета нарезка не прерывается).',
+      guvenHtml: `<li><b>Что передаётся:</b> только материал (PLA/PETG…), вес (г) и источник (<code>cura</code>).</li>
+        <li><b>Что НЕ передаётся:</b> имена файлов, 3D-модели, G-Code и личные данные.</li>
+        <li><b>Безопасность G-Code:</b> режим только чтения — файл печати не меняется.</li>
+        <li><b>Без задержек:</b> выполняется фоном и не тормозит слайсер.</li>
+        <li><b>Офлайн-режим:</b> при отсутствии сети тихо завершается без ошибок.</li>
+        <li><b>Только в наличии:</b> при отсутствии катушек вымышленные цены не показываются.</li>`,
+      apiParamHtml: 'Параметры: <code>malzeme</code> · <code>gramaj</code> (обязательно) · <code>renk</code> · <code>market</code> · <code>kaynak</code>.',
+      apiOrnek: `GET /api/embed/oner?malzeme=PLA&amp;gramaj=340&amp;market=ru&amp;kaynak=cura
+
+{
+  "status": "success",
+  "talep": { "malzeme": "PLA", "gramaj": 340, "renk": "Чёрный" },
+  "enUcuz": {
+    "urunAdi": "PLA+ Чёрный 1 кг",
+    "magaza": "Магазин РФ",
+    "fiyat": 1490,
+    "parcaBasiMaliyet": 507,
+    "makaradanCikanAdet": 2,
+    "stok": true,
+    "yonlendirmeLinki": "https://baskihesap.tech/yonlendir?urunId=4&amp;kaynak=cura"
+  },
+  "bildirimMetni": "Для печати требуется 340 г PLA (от 507 ₽ за деталь)."`,
     },
   }[kod];
 
@@ -1436,6 +1672,51 @@ const ANA_KOPYA = Object.freeze({
     git: 'ショップへ ↗',
     magazaListeBaslik: 'この地域の比較対象ストア',
   },
+  ru: {
+    market: 'ru',
+    currency: 'RUB',
+    title: 'Baski Hesap Россия — Реальные лучшие цены на 3D-принтеры и филамент (₽)',
+    desc: 'Сравнивайте цены в рублях (₽) на 3D-принтеры, филамент PLA/PETG/TPU/ABS и фотополимерные смолы в наличии с учётом доставки, цены за кг (₽/кг) и фильтра бюджета (напр. PETG до 2000₽).',
+    rozet: '3D-печать · Актуальное наличие и реальные цены (RUB)',
+    h1: 'Найдите <b>реально лучшую цену</b> на 3D-принтеры и филамент',
+    alt: 'Не только ценник на витрине — мы проверяем наличие, условия доставки и стоимость за кг (₽/кг) среди подключённых магазинов региона Россия.',
+    statMagaza: 'магазинов подключено',
+    statBirim: 'В наличии + цена ₽/кг',
+    statEslesme: 'Модель + цвет',
+    modOto: 'Авто',
+    modLink: 'По ссылке',
+    modAd: 'По названию',
+    placeholderOto: 'Вставьте ссылку или введите товар, бренд или бюджет… напр. "PETG до 2000₽", "PLA пластик 1кг", "Creality K1C"',
+    placeholderLink: 'Вставьте ссылку на товар в магазине 3D-печати…',
+    placeholderAd: 'Введите товар, материал или бюджет… напр. "PETG до 2000₽", "PLA Чёрный 1кг", "Bambu Lab A1 Mini"',
+    araBtn: 'Найти цены',
+    populerEtiket: 'Популярное:',
+    ornekler: ['PLA пластик 1кг', 'PETG до 2000₽', 'Creality K1C', 'Bambu Lab A1 Mini', 'Фотополимерная смола'],
+    ipucu: 'Вставьте ссылку или введите название, материал или бюджет (напр. «PETG до 2000₽») для сравнения реальных цен с доставкой',
+    durumBaslik: 'Сканируем магазины региона…',
+    iptalBtn: '✕ Отмена',
+    ozetEnUcuz: 'Лучшая итоговая цена',
+    stoktaLabel: 'В наличии',
+    tukendiLabel: 'Нет в наличии',
+    fiyatYokLabel: 'Цена в магазине',
+    stlBaslik: 'Перетащите 3D-модель и узнайте <b>себестоимость детали</b>',
+    stlGizlilik: 'Файл не покидает устройство',
+    stlBirakAna: 'Перетащите файл STL / 3MF сюда',
+    stlBirakAlt: 'Мгновенный локальный расчёт веса, объёма и расхода филамента — без загрузки на сервер',
+    stlRozet: 'Мгновенно · Локально',
+    stlDetay: 'Полный калькулятор электричества, амортизации и наценки (₽) →',
+    aracBaslik: 'Бесплатные инструменты 3D-печати',
+    kartMaliyetBaslik: 'Калькулятор стоимости STL / 3MF',
+    kartMaliyetMetin: 'Рассчитайте вес, расход филамента, электричество, износ принтера и цену продажи в рублях (₽) локально.',
+    kartSlicerBaslik: 'Плагин для UltiMaker Cura и слайсеров',
+    kartSlicerMetin: 'Автоматически получает расход пластика сразу после нарезки в Cura, OrcaSlicer, Bambu Studio и PrusaSlicer.',
+    kartStoreBaslik: 'Официальный магазин Creality',
+    kartStoreMetin: 'Смотрите 3D-принтеры, хотэнды, сопла и фирменный филамент Creality.',
+    araniyor: 'Проверяем магазины региона…',
+    bulunamadi: 'По этому запросу пока нет предложений в наличии. Попробуйте изменить запрос или проверьте позже:',
+    git: 'В магазин ↗',
+    magazaListeBaslik: 'Сравниваемые магазины региона',
+  },
 });
 
 function anaSeoRehberKartHtml(kod) {
@@ -1515,6 +1796,31 @@ function anaSeoRehberKartHtml(kod) {
       a3: 'はい。「PLAフィラメント」「レジン」「エレグー」などの日本語表記に加え、「PETG 2500円以下」「3Dプリンター 5万円以下」といった予算条件を直接入力して国内ストアの在庫品を絞り込めます。',
       q4: '写真スポイトで近い色のフィラメントを探すには？',
       a4: '「フィラメント色・質感マッチャー」で写真を読み込みタップするだけで、CIE Lab（CIEDE2000）色差により在庫のあるPLA・PETG・マット・シルク等を送料込み最安値順に表示し、4色AMSパレットをスマートカートへ送れます。',
+    },
+    ru: {
+      aria: 'Категории и частые вопросы',
+      baslik: 'Категории 3D-принтеров и филамента',
+      alt: 'Просматривайте отслеживаемые категории 3D-принтеров, филамента, смол и запчастей в рублях (₽):',
+      tum: 'Весь каталог →',
+      y: 'Цены на 3D-принтеры',
+      pla: 'PLA и PLA+ филамент',
+      petg: 'PETG, TPU и ABS филамент',
+      yedek: 'Запчасти (сопла, хотэнды)',
+      recine: 'UV-смолы и сушилки',
+      mal: 'Калькулятор себестоимости 3D',
+      renk: 'Подбор цвета филамента',
+      sep: 'Умная корзина',
+      reh: 'Гайды и сравнения',
+      ucuzPla: 'Дешёвый PLA (₽/кг)',
+      vs: 'P1S vs K1C',
+      q1: 'Учитывается ли доставка в итоговой цене?',
+      a1: 'Да. Если для магазина известны тариф доставки или порог бесплатной доставки, система автоматически включает их в итог; иначе отображается пометка о расчёте при оформлении.',
+      q2: 'Как сравнивается цена за килограмм (₽/кг) и отсеиваются пробники?',
+      a2: 'Вес катушки и объём смолы (500 г, 1 кг, 2,5 кг, 1 л) распознаются автоматически для ранжирования по ₽/кг и ₽/л, а пробники (<400 г) и б/у товары не смешиваются с новыми катушками 1 кг.',
+      q3: 'Можно ли искать по материалу и бюджету (например, «PETG до 2000₽»)?',
+      a3: 'Да. В режиме «Авто» можно искать материалы (PLA, PETG, TPU, ABS), бренд + материал или указывать бюджет прямо в запросе — например, «PETG до 2000₽» или «3D-принтер до 40000₽».',
+      q4: 'Как работает подбор цвета филамента по фото и палитре?',
+      a4: 'Загрузите референсное фото локально в браузер и возьмите цвет пипеткой (усреднение 5×5) или выберите готовый оттенок: алгоритм CIE Lab (CIEDE2000) подберёт ближайшие PLA, PETG, Matte и Silk катушки и отсортирует их по цене с доставкой.',
     },
   }[kod];
   return `<section class="seo-rehber-kart" aria-label="${htmlKacis(k.aria)}">
@@ -1950,20 +2256,156 @@ const ANA_BOLUM_KOPYA = Object.freeze({
     sponsorRozet: '今週の注目プロモーション',
     sponsorCta: 'セールを見る',
   },
+  ru: {
+    vitrinBaslik: 'Биржа цен на 3D-принтеры и филамент',
+    vitrinAlt: 'Актуальные минимальные цены в наличии по региону Россия (₽)',
+    vitrinPaylas: 'Поделиться',
+    vitrinPaylasTitle: 'Поделиться биржей цен',
+    vitrinKatalog: 'Весь каталог',
+    vitrinFirsat: 'Скидки',
+    vitrinYenileAria: 'Обновить биржу',
+    vitrinYenileTitle: 'Обновить',
+    vitrinKatAria: 'Категории предложений',
+    vitrinHepsi: 'Все',
+    vitrinFilament: 'Филамент',
+    vitrinYazici: '3D-принтеры',
+    vitrinParca: 'Запчасти и смолы',
+    vitrinBosBaslik: 'В этом регионе пока нет кэшированных предложений.',
+    vitrinBosAlt: 'Как только будут подключены магазины региона Россия и завершится сканирование, здесь появятся минимальные цены в наличии.',
+    vitrinDipnot: 'Цены по данным последнего регионального сканирования',
+    sepetBaslik: 'Разделите корзину — заплатите меньше',
+    sepetAciklama: 'Вставьте 2–10 ссылок на товары. Движок проверит каждую позицию, <b>учтёт пороги бесплатной доставки</b> и построит три сценария: один магазин, умное разделение и максимальная экономия.',
+    sepetIpucu: 'Каждый товар проверяется отдельно: 2 товара ≈ 2–4 мин, 5 товаров ≈ 8–10 мин. Прогресс виден ниже, отмена в любой момент.',
+    sepetPh: 'По одной ссылке на товар в строке\nhttps://example-3d-store.ru/...\nhttps://example-filament.ru/...',
+    sepetBtn: 'Оптимизировать корзину',
+    sepetHizliTitle: 'Быстрый режим проверяет основные магазины региона; отключите для полного сканирования.',
+    sepetHizliEtiket: 'Быстрый режим',
+    sepetSayac: '0/10 товаров',
+    sepetDurumBaslik: 'Расчёт корзины…',
+    sepetSonucBaslik: 'Сценарии корзины',
+    sepetKuponBaslik: 'Подходящие промокоды',
+    sepetKuponAlt: 'Скопируйте код в один клик и вставьте при оформлении',
+    sepetPaylasBaslik: 'Поделиться корзиной',
+    sepetPaylasAlt: 'Отправьте список в WhatsApp или создайте публичную ссылку',
+    sepetWaBtn: 'Отправить в WhatsApp',
+    sepetLinkBtn: 'Создать ссылку',
+    sepetKopyaBtn: 'Копировать ссылку',
+    sepetNot: 'Цены указаны до учёта доставки; пороги бесплатной доставки рассчитываются отдельно для каждого сценария. Промокоды отображаются выше.',
+    tarayiciBaslik: 'В магазине? Отсканируйте штрихкод',
+    tarayiciAciklama: 'Наведите камеру на штрихкод (EAN-13/UPC), чтобы за секунды проверить онлайн-цены. Введите цену с полки, чтобы увидеть <b>вашу экономию</b>.',
+    sekmeBarkod: 'Сканер штрихкода',
+    sekmeGorsel: 'Поиск по фото',
+    sekmeElle: 'Ввести код',
+    kameraBaslat: 'Включить камеру',
+    kameraDurdur: 'Остановить камеру',
+    rafEtiket: 'Цена на полке (₽):',
+    rafPh: 'напр. 1890',
+    kameraNot: 'Требуется доступ к камере. Работает по HTTPS или localhost.',
+    gorselSecHtml: '<b>Сделайте фото</b>, перетащите файл или вставьте через <kbd>Ctrl</kbd>+<kbd>V</kbd>',
+    gorselAltIpucu: 'Деталь 3D-принтера, сопло, хотэнд, шаговый двигатель или катушка филамента (макс. 4 МБ)',
+    gorselBirak: 'Отпустите фото здесь',
+    gorselOnizlemeAlt: 'Выбранное фото',
+    gorselIpucuEtiket: 'Подсказка (необязательно):',
+    gorselIpucuPh: 'напр. Хотэнд Bambu P1S 0.4мм, PLA чёрный',
+    gorselAraBtn: 'Искать по фото',
+    ellePh: '6938936709664',
+    elleAraBtn: 'Найти',
+    elleIpucu: 'Штрихкод расположен на обратной или нижней стороне коробки (обычно 12–13 цифр).',
+    barkodDurum: 'Поиск штрихкода…',
+    gorselDurum: 'Анализ фото…',
+    gecmisBaslik: 'Недавние поиски',
+    altNavAria: 'Быстрая навигация',
+    altAra: 'Поиск и сравнение',
+    altBorsa: 'Биржа цен',
+    altBorsaAria: 'Минимальные цены дня — живая биржа',
+    altAlarm: 'Мои алерты',
+    altAlarmAria: 'Мои алерты цен — отслеживаемые товары',
+    altTercih: 'Настройки',
+    modalKapatAria: 'Закрыть',
+    fisRozet: 'Смета 3D-печати',
+    fisKapatAria: 'Закрыть смету',
+    fisBaslik: 'Расчёт себестоимости и смета 3D',
+    fisModel: 'Модель:',
+    fisEbat: 'Габариты:',
+    fisGramaj: 'Вес:',
+    fisMalzeme: 'Материал:',
+    fisSure: 'Оценка времени:',
+    fisFilament: 'Филамент:',
+    fisElektrik: 'Электричество:',
+    fisAmortisman: 'Амортизация:',
+    fisNet: 'Чистая себестоимость:',
+    fisOnerilen: 'Рекомендуемая цена продажи',
+    fisKarNot: 'С учётом наценки мастерской',
+    fisDipnot: 'Проверка цен: <b>Baskı Hesap</b> · живой радар магазинов',
+    fisWa: 'Отправить в WhatsApp',
+    fisKopyala: 'Копировать смету',
+    fisYazdir: 'Печать / PDF',
+    oneriBaslik: 'Рекомендуемые модели для вас',
+    oneriDurdur: 'Остановить и показать',
+    sifirdanTara: '↻ Пересканировать',
+    dogrulama: 'Проверено в реальном времени по магазинам региона',
+    nedenUcuz: 'Почему дешевле (анализ цены)',
+    birimBaslik: 'Цена за килограмм',
+    muadilBaslik: 'Альтернативные модели в наличии',
+    muadilBtn: 'Найти аналоги',
+    trendBaslik: 'Тренд цены за 30 дней и анализ скидок',
+    trendAlt: 'Динамика цен и рыночная аналитика',
+    trendRozet: 'На минимуме',
+    trendDusuk: 'Минимум за 30 дн.',
+    trendDusukAlt: 'Нижняя граница рынка',
+    trendOrt: 'Средняя за 30 дн.',
+    trendYuksek: 'Максимум за 30 дн.',
+    trendYuksekAlt: 'Верхняя граница рынка',
+    trendIndirim: 'Скидка',
+    trendIndirimAlt: 'К средней за 30 дн.',
+    filtreEtiket: 'Фильтр:',
+    filtreTumu: 'Все',
+    filtreStokta: 'В наличии',
+    filtreYok: 'Нет в наличии',
+    filtreKargo: 'Бесплатная доставка',
+    filtreResmi: 'Официальный магазин',
+    filtreTaksit: 'Рассрочка 0%',
+    filtreBirim: 'Лучшая цена ₽/кг',
+    lejant1: '<span class="ok-isaret">✓</span> <b>Реальная цена</b> = цена − общие скидки + доставка',
+    lejant2: '<span class="uyari-isaret">!</span> <b>Условные акции</b> (приложение / карта / подписка) не учитываются',
+    lejant3: '<span class="uyari-isaret">•</span> Доставка: известные тарифы и пороги бесплатной доставки включены в итог',
+    lejant4: '<span class="uyari-isaret">•</span> Другие цвета исключаются из прямого сравнения минимума',
+    tabloOzet: 'Сводная таблица (магазин, товар, цвет, наличие, итого, акции, доставка, запросы)',
+    thSite: 'Магазин', thUrun: 'Найденный товар', thRenk: 'Цвет', thStok: 'Наличие', thToplam: 'Итого (с доставкой)', thKamp: 'Акции', thKargo: 'Доставка', thIstek: 'Запр.',
+    alarmBaslik: 'Создать алерт цены',
+    alarmHedef: 'Целевая цена (₽):',
+    alarmPh: 'напр. 1490',
+    alarmBtn: 'Отслеживать товар',
+    alarmIpucu: 'Управляйте уведомлениями браузера в разделе «Алерты».',
+    pushBtn: 'Отправлять уведомления на это устройство',
+    stlDoluluk: 'Заполнение',
+    stlMalzeme: 'Материал',
+    stlEbatKucuk: 'габариты (мм)',
+    stlHacimKucuk: 'объём',
+    stlGramKucuk: 'филамент',
+    stlCta: 'Купить этот филамент →',
+    stlTeklif: 'Сформировать смету',
+    sponsorRozet: 'Предложение недели',
+    sponsorCta: 'Смотреть акцию',
+  },
 });
 
 function anaBolumleriYerellestirHtml(kod, nav, cikti) {
   const b = ANA_BOLUM_KOPYA[kod] || ANA_BOLUM_KOPYA.en;
-  const fPara = kod === 'ja' ? '¥0' : (kod === 'fr' ? '0,00 €' : '$0.00');
+  const fPara = kod === 'ja' ? '¥0' : (kod === 'fr' ? '0,00 €' : (kod === 'ru' ? '0 ₽' : '$0.00'));
   const bolgeSayisi = taramaAdaptersByMarket(sozlukGetir(kod).meta.market).length;
   const hizliTitle = kod === 'fr'
     ? `Analyse les ${bolgeSayisi} boutiques vérifiées de la région.`
     : (kod === 'ja'
       ? `この地域の対象 ${bolgeSayisi} ストアを並列検索します。`
-      : `Scans ${bolgeSayisi} verified stores in this region.`);
+      : (kod === 'ru'
+        ? `Проверяет ${bolgeSayisi} подключённых магазинов этого региона.`
+        : `Scans ${bolgeSayisi} verified stores in this region.`));
   const hizliEtiket = kod === 'fr'
     ? `Mode rapide (${bolgeSayisi} boutiques)`
-    : (kod === 'ja' ? `高速モード (${bolgeSayisi}ストア)` : `Fast mode (${bolgeSayisi} stores)`);
+    : (kod === 'ja'
+      ? `高速モード (${bolgeSayisi}ストア)`
+      : (kod === 'ru' ? `Быстрый режим (${bolgeSayisi})` : `Fast mode (${bolgeSayisi} stores)`));
   return cikti
     .replace(
       /<section id="vitrinAlani"[\s\S]*?<\/section>/,
@@ -2267,15 +2709,17 @@ function anaBolumleriYerellestirHtml(kod, nav, cikti) {
       </div>
       <aside class="kanal-cta-kart" id="kanalCtaKart">
         <div class="kanal-cta-metin">
-          <span class="kanal-cta-rozet">${kod === 'fr' ? '-15 %+ &amp; STOCK CRITIQUE' : (kod === 'ja' ? '15%以上の値下げ・在庫速報' : '15%+ DROPS &amp; LOW STOCK')}</span>
+          <span class="kanal-cta-rozet">${kod === 'fr' ? '-15 %+ &amp; STOCK CRITIQUE' : (kod === 'ja' ? '15%以上の値下げ・在庫速報' : (kod === 'ru' ? 'СКИДКИ ОТ 15% И ОСТАТКИ' : '15%+ DROPS &amp; LOW STOCK'))}</span>
           <p>${kod === 'fr'
             ? 'Baisses de prix de 15 %+ et alertes de stock critique en direct sur notre canal <strong>Telegram / WhatsApp</strong>.'
             : (kod === 'ja'
               ? '15%以上の大幅値下げや残りわずかの在庫速報を<strong>Telegram / WhatsApp</strong>でリアルタイム配信中。'
-              : 'Instant 15%+ price drops and critical low-stock alerts on our <strong>Telegram / WhatsApp</strong> channel.')}</p>
+              : (kod === 'ru'
+                ? 'Мгновенные уведомления о скидках 15%+ и критических остатках в нашем канале <strong>Telegram / WhatsApp</strong>.'
+                : 'Instant 15%+ price drops and critical low-stock alerts on our <strong>Telegram / WhatsApp</strong> channel.'))}</p>
         </div>
         <div class="kanal-cta-butonlar">
-          <a id="kanalTelegramBtn" class="kanal-cta-btn tg" href="https://t.me/erdal_fiyat_takip_bot" target="_blank" rel="noopener">✈️ ${kod === 'fr' ? 'Canal Telegram' : (kod === 'ja' ? 'Telegramで受け取る' : 'Telegram Deal Channel')}</a>
+          <a id="kanalTelegramBtn" class="kanal-cta-btn tg" href="https://t.me/erdal_fiyat_takip_bot" target="_blank" rel="noopener">✈️ ${kod === 'fr' ? 'Canal Telegram' : (kod === 'ja' ? 'Telegramで受け取る' : (kod === 'ru' ? 'Telegram-канал скидок' : 'Telegram Deal Channel'))}</a>
           <a id="kanalWhatsappBtn" class="kanal-cta-btn wa" href="https://whatsapp.com/channel/" target="_blank" rel="noopener" hidden>💬 WhatsApp</a>
         </div>
       </aside>
@@ -2328,10 +2772,21 @@ const GLOBAL_BORSA_META = Object.freeze({
     stokRozet: '在庫あり',
     anaAd: 'ホーム',
   },
+  ru: {
+    title: 'Биржа цен на 3D-принтеры и филамент (₽) — Baski Hesap Россия',
+    desc: 'Минимальные цены в наличии на 3D-филамент (₽/кг) и 3D-принтеры с учётом доставки по региону Россия.',
+    h1: 'Биржа цен на 3D-принтеры и филамент',
+    ozetPrefix: 'Сводка рынка:',
+    endeksLink: 'Индекс цен →',
+    stokta: 'В наличии',
+    dipRozet: 'Лучшее снижение',
+    stokRozet: 'В наличии',
+    anaAd: 'Главная',
+  },
 });
 
 export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = false } = {}) {
-  const kod = ['en', 'fr', 'ja'].includes(normalizeDil(dil)) ? normalizeDil(dil) : 'en';
+  const kod = ['en', 'fr', 'ja', 'ru'].includes(normalizeDil(dil)) ? normalizeDil(dil) : 'en';
   const c = ANA_KOPYA[kod];
   const sz = sozlukGetir(kod);
   const nav = navYollariGetir(kod);
@@ -2398,6 +2853,12 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
       { q: '日本語（カタカナ）や「2500円以下」などの予算指定で検索できますか？', a: 'はい。「PLAフィラメント」「レジン」「エレグー」などの日本語表記に加え、「PETG 2500円以下」「3Dプリンター 5万円以下」といった予算条件を直接入力して国内ストアの在庫品を絞り込めます。' },
       { q: '写真スポイトで近い色のフィラメントを探すには？', a: '「フィラメント色・質感マッチャー」で写真を読み込みタップするだけで、CIE Lab（CIEDE2000）色差により在庫のあるPLA・PETG・マット・シルク等を送料込み最安値順に表示し、4色AMSパレットをスマートカートへ送れます。' },
     ],
+    ru: [
+      { q: 'Учитывается ли стоимость доставки при сравнении цен?', a: 'Да. Когда тарифы или пороги бесплатной доставки магазина известны, мы автоматически рассчитываем реальный итог с доставкой в рублях (₽).' },
+      { q: 'Как сравнивается цена филамента за килограмм (₽/кг) и отсеиваются пробники?', a: 'Вес катушки и объём смолы (500 г, 1 кг, 2,5 кг, 1 л) распознаются автоматически для расчёта ₽/кг и ₽/л; пробники (<400 г) и б/у товары не смешиваются с новыми катушками 1 кг.' },
+      { q: 'Можно ли искать по материалу и бюджету (напр. «PETG до 2000₽»)?', a: 'Да. В режиме «Авто» доступны поиск по материалу (PLA, PETG, TPU, ABS), бренд + материал и встроенные фильтры бюджета вроде «PETG до 2000₽».' },
+      { q: 'Как работает подбор цвета филамента по фото и палитре?', a: 'Загрузите референсное фото локально в браузер, возьмите цвет пипеткой (усреднение 5×5) или выберите готовый оттенок: CIE Lab (CIEDE2000) подберёт ближайшие PLA, PETG, Matte и Silk катушки по лучшей цене.' },
+    ],
   }[kod];
 
   const websiteLd = {
@@ -2412,14 +2873,16 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
       ? 'comparateur prix imprimante 3D, filament PLA PETG EUR/kg, calculateur coût STL 3MF, plugin Cura'
       : (kod === 'ja'
         ? '3Dプリンター 価格比較, フィラメント PLA PETG 単価, 2500円以下, STL 原価計算, Cura プラグイン'
-        : '3D printer price comparison, PLA PETG $/kg unit cost, EU filament price comparison, STL 3MF cost calculator, Cura plugin'),
+        : (kod === 'ru'
+          ? 'сравнение цен 3D-принтеров, филамент PLA PETG ₽/кг, калькулятор себестоимости STL 3MF, плагин Cura'
+          : '3D printer price comparison, PLA PETG $/kg unit cost, EU filament price comparison, STL 3MF cost calculator, Cura plugin')),
     publisher: {
       '@type': 'Organization',
       name: sz.meta.siteAdi,
       url: `${tamKok}/`,
       logo: `${tamKok}/ikon-512.png`,
       publishingPrinciples: `${tamKok}${nav.hakkimizda || '/en/about'}`,
-      areaServed: ['TR', 'US', 'FR', 'EU', 'JP'],
+      areaServed: ['TR', 'US', 'FR', 'EU', 'JP', 'RU'],
       knowsAbout: ['3D Printing', 'FDM', 'Resin Printing', 'Filament Pricing', 'Print Cost Calculation', 'Filament Color Matching'],
     },
     potentialAction: {
@@ -2463,6 +2926,11 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
         + (enUcuzYaz ? ` / 最安3Dプリンター: ${enUcuzYaz.ad} ${fmtFiyat(enUcuzYaz.fiyat)}・${enUcuzYaz.site}` : '')
         + (enUcuzFil ? '）' : '')
         + '。送料込み実質価格と2番手ストアとの価格差を比較しています。';
+    } else if (kod === 'ru') {
+      globalGeoOzet = `На ${bugun} Baski Hesap отслеживает ${takipSayi} предложений в наличии по подключённым магазинам региона Россия (${bolgeMagazalari.length})`
+        + (enUcuzFil ? `; самый дешёвый филамент 1 кг: ${enUcuzFil.ad} (${fmtFiyat(enUcuzFil.fiyat)} — ${enUcuzFil.site})` : '')
+        + (enUcuzYaz ? `, минимальный 3D-принтер: ${enUcuzYaz.ad} (${fmtFiyat(enUcuzYaz.fiyat)} — ${enUcuzYaz.site})` : '')
+        + '. Итог учитывает наличие, условия доставки и разницу со 2-м магазином.';
     } else {
       globalGeoOzet = `As of ${bugun}, Baski Hesap tracks ${takipSayi} verified in-stock listings across ${bolgeMagazalari.length}+ regional stores`
         + (enUcuzFil ? `; cheapest 1 kg filament: ${enUcuzFil.ad} (${fmtFiyat(enUcuzFil.fiyat)} at ${enUcuzFil.site})` : '')
@@ -2482,6 +2950,10 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
       ja: [
         { q: '相場ボードの価格はどのように更新されますか？', a: globalGeoOzet },
         { q: 'ストア価格差はどのように計算されますか？', a: '極端な高値ではなく、在庫あり最安ストアと2番目に安いストアの実質差額を表示しています。' },
+      ],
+      ru: [
+        { q: 'Как рассчитываются цены на Бирже 3D-печати (₽)?', a: globalGeoOzet },
+        { q: 'Как считается разница между магазинами?', a: 'Вместо завышенного максимума система сравнивает реальную разницу между самым дешёвым предложением в наличии (#1) и вторым по цене магазином (#2).' },
       ],
     }[kod];
 
@@ -2545,7 +3017,7 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
               offers: {
                 '@type': 'Offer',
                 priceCurrency: c.currency,
-                price: Number(u.fiyat || 0).toFixed(c.currency === 'JPY' ? 0 : 2),
+                price: Number(u.fiyat || 0).toFixed((c.currency === 'JPY' || c.currency === 'RUB') ? 0 : 2),
                 validFrom: bugun,
                 priceValidUntil: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
                 availability: 'https://schema.org/InStock',
@@ -2612,6 +3084,7 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
     en: { baslik: 'Pricing Method', etiket: 'Live Check', r1k: 'Real Total', r1v: 'List − Promo + Ship', r2k: 'Unit Cost', r2v: '$/kg · €/kg · ¥/kg', r3k: 'STL / 3MF Engine', r3v: 'In-browser · 0 B upload' },
     fr: { baslik: 'Méthode de Calcul', etiket: 'En Direct', r1k: 'Total Réel', r1v: 'Prix − Promo + Port', r2k: 'Coût Unitaire', r2v: '€/kg · $/kg normalisés', r3k: 'Moteur STL / 3MF', r3v: 'Local · 0 o envoyé' },
     ja: { baslik: '実質価格の算出ロジック', etiket: 'ライブ確認', r1k: '実質総額', r1v: '本体 − 割引 + 送料', r2k: '単価比較', r2v: '¥/kg・¥/L 正規化', r3k: 'STL / 3MF 解析', r3v: 'ブラウザ完結 · 送信なし' },
+    ru: { baslik: 'Методика расчёта', etiket: 'В реальном времени', r1k: 'Итоговая цена', r1v: 'Цена − Скидка + Доставка', r2k: 'Цена за ед.', r2v: '₽/кг · ₽/л нормализация', r3k: 'Движок STL / 3MF', r3v: 'В браузере · 0 Б загрузки' },
   }[kod];
   const heroEtiket = borsaOdak ? 'h2' : 'h1';
   cikti = cikti.replace(
@@ -2743,6 +3216,35 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
       barTaksit: '分割払い',
       barBirim: '¥/kg 最安',
     },
+    ru: {
+      aria: 'Быстрые фильтры поиска',
+      toggle: 'Быстрые фильтры',
+      g1: 'Материал',
+      m: [
+        ['PLA', 'PLA'], ['PLA+', 'PLA+'], ['PETG', 'PETG'], ['TPU', 'TPU'],
+        ['ABS', 'ABS'], ['ASA', 'ASA'], ['Смола', 'Смола'],
+      ],
+      g2: 'Цвет / Тип',
+      r: [
+        ['Чёрный', 'Чёрный'], ['Белый', 'Белый'], ['Серый', 'Серый'], ['Красный', 'Красный'],
+        ['Синий', 'Синий'], ['1кг', '1кг'], ['3D-принтер', '3D-принтер'], ['Combo', 'Combo'],
+      ],
+      g3: 'Бюджет',
+      b: [
+        { ekle: 'до 1500₽', lbl: '≤ 1 500 ₽' },
+        { ekle: 'до 2500₽', lbl: '≤ 2 500 ₽' },
+        { ekle: 'до 40000₽', lbl: '≤ 40 000 ₽' },
+        { ekle: 'до 80000₽', lbl: '≤ 80 000 ₽' },
+      ],
+      barEtiket: 'Фильтр:',
+      barTumu: 'Все',
+      barStokVar: 'В наличии',
+      barStokYok: 'Нет в наличии',
+      barKargo: 'Бесплатная доставка',
+      barResmi: 'Официальный магазин',
+      barTaksit: 'Рассрочка 0%',
+      barBirim: 'Лучшая цена ₽/кг',
+    },
   }[kod];
 
   const adAramaAracHtml = `<div id="adAramaAracCubugu" class="ad-arama-araclar" aria-label="${htmlKacis(filtreKopya.aria)}" hidden>
@@ -2775,7 +3277,7 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
   }
 
   cikti = cikti
-    .replace('aria-label="Arama modu"', `aria-label="${htmlKacis(kod === 'fr' ? 'Mode de recherche' : (kod === 'ja' ? '検索モード' : 'Search mode'))}"`)
+    .replace('aria-label="Arama modu"', `aria-label="${htmlKacis(kod === 'fr' ? 'Mode de recherche' : (kod === 'ja' ? '検索モード' : (kod === 'ru' ? 'Режим поиска' : 'Search mode')))}"`)
     .replace('Otomatik', c.modOto)
     .replaceAll('Linkte ara', c.modLink)
     .replaceAll('Ürün adıyla ara', c.modAd)
@@ -2821,13 +3323,15 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
         ? '<b>Transparence :</b> Les liens « Voir l’offre » peuvent contenir un paramètre d’affiliation. Cela <b>ne modifie jamais le prix, le classement ni le choix du moins cher</b> et n’entraîne <b>aucun surcoût</b>.'
         : (kod === 'ja'
           ? '<b>透明性ポリシー:</b> 「ショップへ」リンクにはアフィリエイト紹介パラメータが含まれる場合がありますが、<b>価格・順位・最安判定には一切影響せず</b>、購入者への<b>追加費用もありません</b>。'
-          : '<b>Transparency:</b> Outbound store links may contain affiliate referral parameters. This <b>never changes prices, rankings, or lowest-price selection</b> and adds <b>zero extra cost</b> to you.')
+          : (kod === 'ru'
+            ? '<b>Прозрачность:</b> Ссылки на магазины могут содержать партнёрский параметр. Это <b>никогда не влияет на цену, сортировку и выбор самого дешёвого предложения</b> и не добавляет <b>никаких наценок</b>.'
+            : '<b>Transparency:</b> Outbound store links may contain affiliate referral parameters. This <b>never changes prices, rankings, or lowest-price selection</b> and adds <b>zero extra cost</b> to you.'))
     }</p>`)
     .replace('Karşılaştırılan siteler (<span id="footerSiteSayisi">—</span>):', `${c.magazaListeBaslik} (<span id="footerSiteSayisi">${taramaMagazalari.length}</span>):`)
     .replace('<a class="footer-marka-alan" href="/" rel="home">baskihesap.tech</a>', `<a class="footer-marka-alan" href="${htmlKacis(GLOBAL_ANA_YOLLARI[kod])}" rel="home">baskihesap.tech</a>`)
     .replace(/<nav class="footer-hub"[\s\S]*?<\/nav>/, footerHubHtml(kod))
-    .replace('<span id="genelToastMetin" class="mikro-toast-metin">Bağlantı kopyalandı!</span>', `<span id="genelToastMetin" class="mikro-toast-metin">${kod === 'fr' ? 'Lien copié !' : (kod === 'ja' ? 'リンクをコピーしました！' : 'Link copied!')}</span>`)
-    .replace('<ul id="footerSiteler" class="footer-siteler"></ul>', `<ul id="footerSiteler" class="footer-siteler">${bolgeMagazalari.map(m => `<li>${htmlKacis(m.name)}</li>`).join('')}</ul>`);
+    .replace('<span id="genelToastMetin" class="mikro-toast-metin">Bağlantı kopyalandı!</span>', `<span id="genelToastMetin" class="mikro-toast-metin">${kod === 'fr' ? 'Lien copié !' : (kod === 'ja' ? 'リンクをコピーしました！' : (kod === 'ru' ? 'Ссылка скопирована!' : 'Link copied!'))}</span>`)
+    .replace('<ul id="footerSiteler" class="footer-siteler"></ul>', `<ul id="footerSiteler" class="footer-siteler">${bolgeMagazalari.length ? bolgeMagazalari.map(m => `<li>${htmlKacis(m.name)}</li>`).join('') : `<li>${htmlKacis(kod === 'ru' ? 'Магазины региона Россия скоро будут добавлены' : 'Regional stores coming soon')}</li>`}</ul>`);
 
   cikti = cikti.replace(
     /<section id="crealityKampanyaAlani"[\s\S]*?<\/section>/,
@@ -2870,7 +3374,7 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
 }
 
 export function globalAyarlarSayfasiHtml(dil = 'en', tabanUrl = '') {
-  const kod = ['en', 'fr', 'ja'].includes(normalizeDil(dil)) ? normalizeDil(dil) : 'en';
+  const kod = ['en', 'fr', 'ja', 'ru'].includes(normalizeDil(dil)) ? normalizeDil(dil) : 'en';
   const sz = sozlukGetir(kod);
   const nav = navYollariGetir(kod);
   const taramaMagazalari = taramaAdaptersByMarket(sz.meta.market);
@@ -2913,6 +3417,19 @@ export function globalAyarlarSayfasiHtml(dil = 'en', tabanUrl = '') {
       testBtn: 'テスト通知を送信',
       temaBtn: 'テーマを切り替え',
       footerSitelerBaslik: 'この地域の比較対象ストア',
+    },
+    ru: {
+      title: 'Алерты цен и настройки — Baski Hesap Россия',
+      h1a: 'Отслеживаемые товары и алерты цен',
+      p1: 'Цены отслеживаемых товаров регулярно перепроверяются в течение дня: вы получите мгновенное уведомление в браузере, как только цена опустится ниже целевой или изменится самый выгодный магазин.',
+      yukleniyor: 'Загрузка…',
+      h1b: 'Уведомления и оформление',
+      p2: 'Без регистрации и e-mail: включите мгновенные Web Push уведомления о снижении цен на этом устройстве и переключите светлую или тёмную тему.',
+      durumBekle: 'Проверка статуса уведомлений браузера…',
+      aboneBtn: 'Включить уведомления',
+      testBtn: 'Отправить тестовое уведомление',
+      temaBtn: 'Переключить тему',
+      footerSitelerBaslik: 'Сравниваемые магазины региона',
     },
   }[kod];
 
@@ -3047,6 +3564,39 @@ const EMBED_KOPYA = Object.freeze({
       ['多通貨対応（$ / € / ¥ / ₺）', '市場に合わせて自動通貨フォーマット。'],
     ],
   },
+  ru: {
+    title: 'Встраиваемый виджет живых цен 3D-принтеров и филамента — Baski Hesap',
+    desc: 'Добавьте лёгкий (<15 КБ, без трекеров) виджет актуальных цен в ваш блог или обзор 3D-принтеров в рублях (₽), USD, EUR или JPY.',
+    rozet: 'Для блогов, обзорщиков и YouTube-каналов о 3D-печати',
+    h1: 'Встройте <b>блок живых цен</b>, который никогда не устареет',
+    alt: 'Забудьте о битых ссылках в старых обзорах. Один компактный iframe 320×180 показывает актуальное наличие и лучшую цену в ₽ / $ / € / ¥.',
+    ayarBaslik: '1. Настройте виджет',
+    marketLbl: 'Регион и валюта',
+    modLbl: 'Режим кнопки CTA',
+    modTam: 'Полная карточка — переход в самый дешёвый магазин',
+    modSade: 'Для блогеров — только «Сравнить магазины» (не мешает вашей основной ссылке)',
+    temaLbl: 'Тема',
+    temaKoyu: 'Тёмная',
+    temaAcik: 'Светлая',
+    urunLbl: 'Название товара или slug',
+    urunPh: 'напр. Bambu Lab P1S, ELEGOO Saturn 4 Ultra, eSUN PLA+',
+    refLbl: 'Тег блога (необязательный ref)',
+    refPh: 'напр. my-3d-blog',
+    ornekBaslik: 'Отслеживаемые товары региона (нажмите для выбора):',
+    ornekYukle: 'Загрузка товаров…',
+    ornekBos: 'В этом регионе пока нет кэшированных товаров — введите любой запрос выше.',
+    onizlemeBaslik: '2. Живой предпросмотр и код iframe',
+    kopyalaBtn: 'Копировать HTML <iframe>',
+    kopyalandi: 'Скопировано!',
+    notBaslik: 'Необязательная подпись источника:',
+    kopyalaAtifBtn: 'Копировать подпись',
+    nedenBaslik: 'Почему авторы обзоров выбирают Baski Hesap',
+    nedenler: [
+      ['<15 КБ и без трекеров', 'Чистый HTML/CSS/JS внутри iframe, без cookies и сторонней аналитики, с отложенной загрузкой.'],
+      ['Совместим с вашими партнёрскими ссылками', 'Режим «Сравнить магазины» дополняет вашу главную кнопку покупки проверкой цен по рынку.'],
+      ['Мультивалютность (₽ / $ / € / ¥ / ₺)', 'Автоматическое форматирование цен под выбранный регион.'],
+    ],
+  },
 });
 
 export function globalEmbedSayfasiHtml(dil = 'en', tabanUrl = '') {
@@ -3054,7 +3604,7 @@ export function globalEmbedSayfasiHtml(dil = 'en', tabanUrl = '') {
   const c = EMBED_KOPYA[kod] || EMBED_KOPYA.en;
   const yol = GLOBAL_EMBED_YOLLARI[kod] || '/en/embed';
   const canonicalUrl = `${tabanUrl}${yol}`;
-  const varsayilanMarket = kod === 'fr' ? 'fr' : (kod === 'ja' ? 'jp' : 'us');
+  const varsayilanMarket = kod === 'fr' ? 'fr' : (kod === 'ja' ? 'jp' : (kod === 'ru' ? 'ru' : 'us'));
 
   const govdeHtml = `
     <style>
@@ -3097,6 +3647,7 @@ export function globalEmbedSayfasiHtml(dil = 'en', tabanUrl = '') {
               <option value="us|en"${varsayilanMarket === 'us' ? ' selected' : ''}>🇺🇸 US · USD ($) · English</option>
               <option value="fr|fr"${varsayilanMarket === 'fr' ? ' selected' : ''}>🇫🇷 France / EU · EUR (€) · Français</option>
               <option value="jp|ja"${varsayilanMarket === 'jp' ? ' selected' : ''}>🇯🇵 Japan · JPY (¥) · 日本語</option>
+              <option value="ru|ru"${varsayilanMarket === 'ru' ? ' selected' : ''}>🇷🇺 Россия · RUB (₽) · Русский</option>
               <option value="tr|tr">🇹🇷 Turkey · TRY (₺) · Türkçe</option>
             </select>
           </div>
@@ -3290,9 +3841,10 @@ export const GLOBAL_AI_REHBER_YOLLARI = Object.freeze({
   en: '/en/guides/meshy-vs-hi3d-3d-printing-cost',
   fr: '/fr/guides/meshy-vs-hi3d-cout-impression-3d',
   ja: '/ja/guides/meshy-vs-hi3d-3d-printing-cost',
+  ru: '/ru/guides/meshy-vs-hi3d-3d-printing-cost',
 });
 
-/** Çok dilli alternatif haritası (TR + EN + FR + JA + x-default). */
+/** Çok dilli alternatif haritası (TR + EN + FR + JA + RU + x-default). */
 export function globalAracAlternatifHaritasi() {
   const ana = { ...ANA_YOL_HARITASI, 'x-default': '/' };
   const borsa = { ...BORSA_YOL_HARITASI, 'x-default': GLOBAL_BORSA_YOLLARI.en };
@@ -3309,41 +3861,51 @@ export function globalAracAlternatifHaritasi() {
     '/en': ana,
     '/fr': ana,
     '/ja': ana,
+    '/ru': ana,
     '/borsa': borsa,
     '/en/exchange': borsa,
     '/fr/bourse': borsa,
     '/ja/exchange': borsa,
+    '/ru/exchange': borsa,
     '/maliyet.html': maliyet,
     '/en/cost-calculator': maliyet,
     '/fr/calculateur-cout': maliyet,
     '/ja/cost-calculator': maliyet,
+    '/ru/cost-calculator': maliyet,
     '/sepet.html': sepet,
     '/en/basket': sepet,
     '/fr/panier': sepet,
     '/ja/basket': sepet,
+    '/ru/basket': sepet,
     '/slicer.html': slicer,
     '/en/slicer': slicer,
     '/fr/slicer': slicer,
     '/ja/slicer': slicer,
+    '/ru/slicer': slicer,
     '/urunler': katalog,
     '/en/products': katalog,
     '/fr/produits': katalog,
     '/ja/products': katalog,
+    '/ru/products': katalog,
     '/rehber': rehber,
     '/en/guides': rehber,
     '/fr/guides': rehber,
     '/ja/guides': rehber,
+    '/ru/guides': rehber,
     '/rehber/meshy-vs-hi3d-3d-baski-maliyeti': aiRehber,
     '/en/guides/meshy-vs-hi3d-3d-printing-cost': aiRehber,
     '/fr/guides/meshy-vs-hi3d-cout-impression-3d': aiRehber,
     '/ja/guides/meshy-vs-hi3d-3d-printing-cost': aiRehber,
+    '/ru/guides/meshy-vs-hi3d-3d-printing-cost': aiRehber,
     '/ayarlar.html': ayarlar,
     '/en/alerts': ayarlar,
     '/fr/alertes': ayarlar,
     '/ja/alerts': ayarlar,
+    '/ru/alerts': ayarlar,
     '/en/embed': embed,
     '/fr/embed': embed,
     '/ja/embed': embed,
+    '/ru/embed': embed,
     ...globalDuelloAlternatifHaritasi(),
   };
 }
@@ -3386,7 +3948,7 @@ export function globalEmbedSitemapKayitlari(dil = null) {
   return hepsi.filter(x => x.dil === hedef);
 }
 
-/** Bölgesel (EN / FR / JA) kategori sayfaları için sitemap kayıtlarını üretir. */
+/** Bölgesel (EN / FR / JA / RU) kategori sayfaları için sitemap kayıtlarını üretir. */
 export function globalKategoriSitemapKayitlari(dil = null) {
   const bugun = new Date().toISOString().slice(0, 10);
   const hepsi = [];
@@ -3396,9 +3958,10 @@ export function globalKategoriSitemapKayitlari(dil = null) {
       en: kategoriYoluGetir(kat.slug, 'en'),
       fr: kategoriYoluGetir(kat.slug, 'fr'),
       ja: kategoriYoluGetir(kat.slug, 'ja'),
+      ru: kategoriYoluGetir(kat.slug, 'ru'),
       'x-default': kategoriYoluGetir(kat.slug, 'en'),
     };
-    for (const d of ['en', 'fr', 'ja']) {
+    for (const d of ['en', 'fr', 'ja', 'ru']) {
       hepsi.push({ dil: d, yol: alternates[d], oncelik: '0.85', siklik: 'daily', lastmod: bugun, alternates });
     }
   }

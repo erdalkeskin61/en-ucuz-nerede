@@ -43,6 +43,13 @@ export const MESHY_OYUN_BANNERLAR = Object.freeze({
     kopyalaEtiket: 'コード',
     kopyalandiMetin: 'コピー済み ✓',
   }),
+  ru: Object.freeze({
+    gorsel: '/kampanyalar/meshy-game-720-en.png',
+    alt: 'Meshy AI Christmas Game Party — Бесплатные 3D-игры + скидка 70% на Meshy Pro (Код: XMASGIFT70 · до 31 дек. 2026)',
+    not: 'Новогодняя акция: бесплатные 3D-игры + скидка 70% на Meshy Pro (Код: XMASGIFT70)',
+    kopyalaEtiket: 'Код',
+    kopyalandiMetin: 'Скопировано ✓',
+  }),
 });
 
 export const MESHY_MALIYET_BANNERLAR = Object.freeze({
@@ -73,6 +80,13 @@ export const MESHY_MALIYET_BANNERLAR = Object.freeze({
     not: '初月サブスクリプション70% OFF（2026年12月31日まで有効）',
     kopyalaEtiket: 'コード',
     kopyalandiMetin: 'コピー済み ✓',
+  }),
+  ru: Object.freeze({
+    gorsel: '/kampanyalar/meshy-70-en.jpg',
+    alt: 'Meshy AI — Скидка 70% на все тарифы AI 3D-моделирования (Код: XMASGIFT70 · до 31 дек. 2026)',
+    not: 'Скидка 70% на первый месяц подписки (действует до 31 дек. 2026)',
+    kopyalaEtiket: 'Код',
+    kopyalandiMetin: 'Скопировано ✓',
   }),
 });
 
@@ -308,7 +322,7 @@ export function kampanyaAktifMi(kampanya, ts = Date.now()) {
 
 /** Verilen ülke/dil (`tr`, `en`, `fr`, `ja`) için geçerli kampanyaları döndürür. Ülkede kampanya yoksa boş dizi döner. */
 export function kampanyalarDilIcin(dil = 'tr', ts = Date.now()) {
-  const kod = ['tr', 'en', 'fr', 'ja'].includes(dil) ? dil : 'tr';
+  const kod = ['tr', 'en', 'fr', 'ja', 'ru'].includes(dil) ? dil : 'tr';
   return KAMPANYALAR.filter((k) => Array.isArray(k.diller) && k.diller.includes(kod) && kampanyaAktifMi(k, ts));
 }
 
@@ -370,7 +384,7 @@ export function kampanyaPictureHtml({ gorsel, alt, width, height, imgId = '', ka
  * İlgili ülkede aktif kampanya yoksa boş string (`''`) döndürür.
  */
 export function anaSayfaKampanyaBannerHtml(dil = 'tr', ts = Date.now()) {
-  const kod = ['tr', 'en', 'fr', 'ja'].includes(dil) ? dil : 'tr';
+  const kod = ['tr', 'en', 'fr', 'ja', 'ru'].includes(dil) ? dil : 'tr';
   const slotBilgi = aktifKampanyaSloti(ts, kod);
   if (!slotBilgi) return '';
   const { index, kampanya: k } = slotBilgi;
@@ -394,7 +408,7 @@ export function anaSayfaKampanyaBannerHtml(dil = 'tr', ts = Date.now()) {
 
 /** İstemci/API için seçili ülkeye özel kampanya rotasyon verisi döndürür. */
 export function kampanyaApiVerisi(dil = 'tr', ts = Date.now()) {
-  const kod = ['tr', 'en', 'fr', 'ja'].includes(dil) ? dil : 'tr';
+  const kod = ['tr', 'en', 'fr', 'ja', 'ru'].includes(dil) ? dil : 'tr';
   const liste = kampanyalarDilIcin(kod, ts);
   const s = aktifKampanyaSloti(ts, kod);
   const sonrakiDegisimTs = s?.sonrakiDegisimTs || (Math.floor(Date.now() / KAMPANYA_ROTASYON_MS) + 1) * KAMPANYA_ROTASYON_MS;
@@ -434,7 +448,7 @@ export function kampanyaApiVerisi(dil = 'tr', ts = Date.now()) {
 export function maliyetMeshySlotlari(dil = 'tr', ts = Date.now()) {
   const simdi = Number.isFinite(Number(ts)) ? Number(ts) : Date.now();
   if (simdi > MESHY_XMAS_BITIS_MS) return [];
-  const kod = ['tr', 'en', 'fr', 'ja'].includes(dil) ? dil : 'tr';
+  const kod = ['tr', 'en', 'fr', 'ja', 'ru'].includes(dil) ? dil : 'tr';
   const genel = MESHY_MALIYET_BANNERLAR[kod] || MESHY_MALIYET_BANNERLAR.en;
   const oyun = MESHY_OYUN_BANNERLAR[kod] || MESHY_OYUN_BANNERLAR.en;
   return [
@@ -465,7 +479,7 @@ export function maliyetMeshySlotlari(dil = 'tr', ts = Date.now()) {
 
 export function maliyetMeshyApiVerisi(dil = 'tr', ts = Date.now()) {
   const simdi = Number.isFinite(Number(ts)) ? Number(ts) : Date.now();
-  const kod = ['tr', 'en', 'fr', 'ja'].includes(dil) ? dil : 'tr';
+  const kod = ['tr', 'en', 'fr', 'ja', 'ru'].includes(dil) ? dil : 'tr';
   const slotlar = maliyetMeshySlotlari(kod, simdi);
   const hamSlot = Math.floor(simdi / KAMPANYA_ROTASYON_MS);
   const sonrakiDegisimTs = (hamSlot + 1) * KAMPANYA_ROTASYON_MS;

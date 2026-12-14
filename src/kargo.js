@@ -29,14 +29,18 @@ const ESIK_RE = [
   // JP (¥ / 円)
   { para: 'JPY', re: /(?:¥\s*([\d][\d,]*)|([\d][\d,]*)\s*円)\s*(?:以上|から)[^{}]{0,25}?送料\s*無料/ },
   { para: 'JPY', re: /送料\s*無料[^{}]{0,25}?(?:¥\s*([\d][\d,]*)|([\d][\d,]*)\s*円)\s*(?:以上|から)/ },
+  // RU (₽ / руб.)
+  { para: 'RUB', re: /бесплатн\w*\s+доставк\w*[^{}]{0,40}?от\s*([\d][\d\s\u00a0.,]*)\s*(?:₽|руб\.?|rub)/ },
+  { para: 'RUB', re: /от\s*([\d][\d\s\u00a0.,]*)\s*(?:₽|руб\.?|rub)[^{}]{0,40}?бесплатн\w*\s+доставк\w*/ },
 ];
 
-// "Kargo 149 TL" / "Shipping: $9.99" / "Livraison: 7,90 €" / "送料 ¥800".
+// "Kargo 149 TL" / "Shipping: $9.99" / "Livraison: 7,90 €" / "送料 ¥800" / "Доставка 350 ₽".
 const UCRET_RE = [
   { para: 'TRY', re: /(?:kargo|gönderim|teslimat)\s*(?:ücreti|bedeli|fiyatı)?\s*[:\-–]?\s*([\d][\d.,]*)\s*(?:tl|₺)/g },
   { para: 'USD', re: /(?:shipping|delivery)\s*(?:fee|cost)?\s*[:\-–]?\s*\$\s*([\d][\d.,]*)/g },
   { para: 'EUR', re: /(?:frais\s*de\s*port|livraison)\s*[:\-–]?\s*([\d][\d\s\u00a0.,]*)\s*(?:€|eur)/g },
   { para: 'JPY', re: /送料\s*[:\-–]?\s*(?:¥\s*([\d][\d,]*)|([\d][\d,]*)\s*円)/g },
+  { para: 'RUB', re: /доставк\w*\s*[:\-–]?\s*(?:от\s*)?([\d][\d\s\u00a0.,]*)\s*(?:₽|руб\.?|rub)/g },
 ];
 
 // "Kargo 109 TL'den başlar" — alt sınır ücreti (Hepsijet/DHL başlangıç tarifesi).
@@ -57,6 +61,7 @@ const KARGO_SINIRLARI = {
   USD: { ucretMin: 1, ucretMax: 150, esikMin: 15, esikMax: 2000 },
   EUR: { ucretMin: 1, ucretMax: 150, esikMin: 15, esikMax: 2000 },
   JPY: { ucretMin: 100, ucretMax: 15000, esikMin: 1500, esikMax: 200000 },
+  RUB: { ucretMin: 50, ucretMax: 10000, esikMin: 500, esikMax: 100000 },
 };
 
 function tutarBicimle(tutar, paraBirimi = 'TRY') {

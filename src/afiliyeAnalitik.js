@@ -245,12 +245,14 @@ function pazarCoz(siteId, adapter) {
   if (k.endsWith('_fr')) return 'FR';
   if (k.endsWith('_eu')) return 'EU';
   if (k.endsWith('_jp') || k.endsWith('_ja')) return 'JP';
+  if (k.endsWith('_ru')) return 'RU';
   const cur = String(adapter?.currency || '').toUpperCase();
   const mkt = String(adapter?.market || '').toUpperCase();
   if (mkt === 'US' || cur === 'USD') return 'US';
   if (mkt === 'FR') return 'FR';
   if (mkt === 'EU' || cur === 'EUR') return 'EU';
   if (mkt === 'JP' || cur === 'JPY') return 'JP';
+  if (mkt === 'RU' || cur === 'RUB') return 'RU';
   return 'TR';
 }
 
@@ -258,6 +260,7 @@ function pazarParaBirimi(pazar) {
   if (pazar === 'US' || pazar === 'Global') return 'USD';
   if (pazar === 'FR' || pazar === 'EU') return 'EUR';
   if (pazar === 'JP') return 'JPY';
+  if (pazar === 'RU') return 'RUB';
   return 'TRY';
 }
 

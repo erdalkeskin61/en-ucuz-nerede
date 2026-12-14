@@ -312,7 +312,9 @@ export function slicerOneri(girdi = {}) {
           ? `Cette impression nécessite ${gramaj} g de ${malzeme}, mais aucune bobine en stock n'a été trouvée.`
           : market === 'jp'
             ? `この造形には ${gramaj} g の ${malzeme} が必要ですが、在庫のあるフィラメントが見つかりません。`
-            : `Bu baskı ${gramaj} g ${malzeme} gerektiriyor, ancak stokta ${malzeme} filament bulunamadı.`,
+            : market === 'ru'
+              ? `Для этой печати требуется ${gramaj} г ${malzeme}, но катушки в наличии не найдены.`
+              : `Bu baskı ${gramaj} g ${malzeme} gerektiriyor, ancak stokta ${malzeme} filament bulunamadı.`,
     };
   }
 
@@ -334,7 +336,7 @@ export function slicerOneri(girdi = {}) {
       yonlendirmeLinki = `${taban}/yonlendir?${parametreler.toString()}`;
     }
     const slug = slugYap(item.ad);
-    const urunOnEk = market === 'us' ? '/en' : (market === 'fr' ? '/fr' : (market === 'jp' ? '/ja' : ''));
+    const urunOnEk = market === 'us' ? '/en' : (market === 'fr' ? '/fr' : (market === 'jp' ? '/ja' : (market === 'ru' ? '/ru' : '')));
     const karsilastirmaUrl = slug
       ? (taban ? `${taban}${urunOnEk}/urun/${slug}` : `${urunOnEk}/urun/${slug}`)
       : null;
@@ -368,15 +370,15 @@ export function slicerOneri(girdi = {}) {
   if (sureDk) maliyetParam.set('sure', String(yuvarla(sureDk / 60, 2)));
   const maliyetYol = market === 'us'
     ? '/en/cost-calculator'
-    : (market === 'fr' ? '/fr/calculateur-cout' : (market === 'jp' ? '/ja/cost-calculator' : '/maliyet.html'));
+    : (market === 'fr' ? '/fr/calculateur-cout' : (market === 'jp' ? '/ja/cost-calculator' : (market === 'ru' ? '/ru/cost-calculator' : '/maliyet.html')));
   const maliyetUrl = `${taban || ''}${maliyetYol}?${maliyetParam.toString()}`;
   const sepetYol = market === 'us'
     ? '/en/basket'
-    : (market === 'fr' ? '/fr/panier' : (market === 'jp' ? '/ja/basket' : '/sepet.html'));
+    : (market === 'fr' ? '/fr/panier' : (market === 'jp' ? '/ja/basket' : (market === 'ru' ? '/ru/basket' : '/sepet.html')));
   const sepetUrl = `${taban || ''}${sepetYol}?ekle=${encodeURIComponent(u.ad)}`;
 
   // Baskı süresi (sureDk) biliniyorsa gerçek bölgesel tarife üzerinden tahmini elektrik payı (~120 W)
-  const KWH_VARSAYILAN = { tr: 3.1, us: 0.16, fr: 0.25, jp: 31 };
+  const KWH_VARSAYILAN = { tr: 3.1, us: 0.16, fr: 0.25, jp: 31, ru: 6.0 };
   const elektrikTahmini = sureDk
     ? yuvarla((sureDk / 60) * 0.12 * (KWH_VARSAYILAN[market] || 3.1), 2)
     : null;
@@ -396,7 +398,9 @@ export function slicerOneri(girdi = {}) {
       ? `Cette impression nécessite ${gramaj} g de ${malzeme}${renk ? ' (' + renk + ')' : ''}. Moins cher chez ${u.site} : ${fPara(u.fiyat)} (${fPara(enUcuz.parcaBasiMaliyet)} / pièce).`
       : market === 'jp'
         ? `この造形には ${gramaj} g の ${malzeme}${renk ? '（' + renk + '）' : ''} が必要です。最安値 ${u.site}: ${fPara(u.fiyat)}（1個あたり ${fPara(enUcuz.parcaBasiMaliyet)}）。`
-        : `Bu baskı ${gramaj} g ${renkNotu}${malzeme} gerektiriyor. `
+        : market === 'ru'
+          ? `Для печати требуется ${gramaj} г ${malzeme}${renk ? ' (' + renk + ')' : ''}. Выгоднее всего в ${u.site}: ${fPara(u.fiyat)} (${fPara(enUcuz.parcaBasiMaliyet)} за деталь).`
+          : `Bu baskı ${gramaj} g ${renkNotu}${malzeme} gerektiriyor. `
           + `En ucuz alternatif ₺${u.fiyat.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} `
           + `ile ${u.site} mağazasında! (Parça maliyeti: ₺${enUcuz.parcaBasiMaliyet.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`;
 

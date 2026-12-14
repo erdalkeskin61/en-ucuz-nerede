@@ -171,6 +171,20 @@ const BOLGE_POPULER_URUNLER = Object.freeze({
     'TPU フィラメント 1kg',
     '3D レジン 1kg',
   ],
+  ru: [
+    'Bambu Lab P1S 3D-принтер',
+    'Bambu Lab A1 Mini 3D-принтер',
+    'Elegoo Saturn 4 Ultra 16K',
+    'Creality K1C 3D-принтер',
+    'Polymaker PolyLite PLA 1кг',
+    'eSun PLA+ Чёрный 1кг',
+    'PETG пластик 1кг',
+    'PLA пластик 1кг',
+    'ABS пластик 1кг',
+    'TPU пластик 1кг',
+    'Фотополимерная смола 1кг',
+    'Сопло 0.4 мм',
+  ],
 });
 
 /** Pazara göre yerelleştirilmiş typeahead etiketleri (non-TR'de sıfır Türkçe sızıntısı). */
@@ -214,6 +228,14 @@ const ONERI_ETIKET = Object.freeze({
     takip: '追跡中',
     tarama: '解析済',
     magaza: (n) => `${n}店舗`,
+  },
+  ru: {
+    populer: 'Популярное',
+    katalog: 'Каталог',
+    gecmis: 'Недавние',
+    takip: 'Отслеживается',
+    tarama: 'Проверено',
+    magaza: (n) => `${n} маг.`,
   },
 });
 
@@ -411,7 +433,7 @@ export function puanla(metin, sorgu) {
   return p;
 }
 
-const PARA_SEMBOL = { TRY: '₺', USD: '$', EUR: '€', JPY: '¥' };
+const PARA_SEMBOL = { TRY: '₺', USD: '$', EUR: '€', JPY: '¥', RUB: '₽' };
 
 function birimMetniUret(baslik, fiyat, paraBirimi) {
   if (!(Number(fiyat) > 0)) return null;
@@ -421,9 +443,10 @@ function birimMetniUret(baslik, fiyat, paraBirimi) {
   const sembol = PARA_SEMBOL[para] || '₺';
   let yuvarlak;
   if (para === 'JPY') yuvarlak = Math.round(b.birimFiyat).toLocaleString('ja-JP');
+  else if (para === 'RUB') yuvarlak = Math.round(b.birimFiyat).toLocaleString('ru-RU');
   else if (para === 'TRY') yuvarlak = Math.round(b.birimFiyat).toLocaleString('tr-TR');
   else yuvarlak = b.birimFiyat.toFixed(2);
-  return `${sembol}${yuvarlak}/${b.birim}`;
+  return para === 'RUB' ? `${yuvarlak} ${sembol}/${b.birim}` : `${sembol}${yuvarlak}/${b.birim}`;
 }
 
 /** Dinamik kayıtları (geçmiş + takip + snapshot) TTL'li önbellekle toplar. */
@@ -604,8 +627,8 @@ function katalogOneriHavuzu(market) {
   }
 
   // Popüler öneri listesini gerçek katalog dip fiyatıyla zenginleştir (0 ms/sorgu)
-  const YAZICI_MIN_FIYAT = { TRY: 7500, USD: 149, EUR: 149, JPY: 20000 };
-  const FILAMENT_MIN_FIYAT = { TRY: 250, USD: 8, EUR: 8, JPY: 1200 };
+  const YAZICI_MIN_FIYAT = { TRY: 7500, USD: 149, EUR: 149, JPY: 20000, RUB: 15000 };
+  const FILAMENT_MIN_FIYAT = { TRY: 250, USD: 8, EUR: 8, JPY: 1200, RUB: 500 };
   const AYIRT_EDICI = ['mini', 'combo', 'pro', 'max', 'ultra', 'plus', '16k', 'xpla', 'eco', 'silk', 'matte', 'hyper', 'rapid', 'hs'];
 
   const hamPopuler = m === 'tr' ? POPULER_URUNLER : (BOLGE_POPULER_URUNLER[m] || POPULER_URUNLER);
@@ -865,7 +888,7 @@ export function onerileriGetir(sorgu, opts = {}) {
     (b._puan - a._puan)
     || (maxFiyat != null ? ((a.fiyat || Infinity) - (b.fiyat || Infinity)) : 0)
     || (a._sira - b._sira)
-    || a.metin.localeCompare(b.metin, hedefMarket === 'jp' ? 'ja' : (hedefMarket === 'fr' ? 'fr' : 'tr'))
+    || a.metin.localeCompare(b.metin, hedefMarket === 'jp' ? 'ja' : (hedefMarket === 'fr' ? 'fr' : (hedefMarket === 'ru' ? 'ru' : 'tr')))
   );
   return puanli.slice(0, limit).map(({ _puan, _sira, ...k }) => k);
 }

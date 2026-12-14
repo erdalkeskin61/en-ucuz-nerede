@@ -82,7 +82,7 @@ export function beslemeFilamentAdaylari(opts = {}) {
     }
 
     // Bölgesel minimum fiyat eşiği: yanlış para birimi yazılmış kayıtları (örn. JPY pazarında 54.99) ele.
-    const minMakaraFiyat = beklenenPara === 'JPY' ? 300 : (beklenenPara === 'TRY' ? 50 : 4);
+    const minMakaraFiyat = beklenenPara === 'JPY' ? 300 : (beklenenPara === 'RUB' ? 200 : (beklenenPara === 'TRY' ? 50 : 4));
     if (fiyat < minMakaraFiyat) continue;
 
     const bf = birimFiyatHesapla(ad, fiyat, rowPara);
@@ -90,7 +90,7 @@ export function beslemeFilamentAdaylari(opts = {}) {
     const makaraGram = Math.round(Number(bf.gram) || 0);
     const tlKg = Number(bf.birimFiyat);
     if (makaraGram < 100 || !Number.isFinite(tlKg) || tlKg <= 0) continue;
-    const minTlKg = beklenenPara === 'JPY' ? 600 : (beklenenPara === 'TRY' ? 150 : 6);
+    const minTlKg = beklenenPara === 'JPY' ? 600 : (beklenenPara === 'RUB' ? 400 : (beklenenPara === 'TRY' ? 150 : 6));
     if (tlKg < minTlKg) continue;
 
     const anahtar = ad.toLocaleLowerCase('tr-TR');

@@ -434,26 +434,26 @@ const TON_HARITASI = new Map(FILAMENT_TONLARI.map((t) => [t.kod, t]));
 
 /** Arayüzde tek tıkla seçilebilen 16 küratörlü atölye ve figür rengi. */
 export const HAZIR_ATOLYE_PALETI = Object.freeze([
-  { kod: 'haki', hex: '#556246', onerilenDoku: 'matte', etiket: { tr: 'Mat Haki Yeşil', en: 'Matte Olive', fr: 'Kaki Mat', ja: 'マットカーキ' } },
-  { kod: 'ipek-altin', hex: '#D4AF37', onerilenDoku: 'silk', etiket: { tr: 'İpek Altın', en: 'Silk Gold', fr: 'Or Soie', ja: 'シルクゴールド' } },
-  { kod: 'ten', hex: '#E4B393', onerilenDoku: 'matte', etiket: { tr: 'Ten Rengi', en: 'Skin Tone', fr: 'Teinte Chair', ja: 'スキン（肌色）' } },
-  { kod: 'antrasit', hex: '#2E3238', onerilenDoku: 'matte', etiket: { tr: 'Bambu Antrasit', en: 'Charcoal', fr: 'Anthracite', ja: 'チャコール' } },
-  { kod: 'kirik-beyaz', hex: '#EFECE4', onerilenDoku: 'tumu', etiket: { tr: 'Kemik / Lithophane', en: 'Bone White', fr: 'Blanc Ivoire', ja: 'ボーンホワイト' } },
-  { kod: 'siyah', hex: '#17181A', onerilenDoku: 'tumu', etiket: { tr: 'Jet Siyah', en: 'Jet Black', fr: 'Noir Pur', ja: 'ジェットブラック' } },
-  { kod: 'beyaz', hex: '#F5F6F8', onerilenDoku: 'tumu', etiket: { tr: 'Soğuk Beyaz', en: 'Pure White', fr: 'Blanc Pur', ja: 'ピュアホワイト' } },
-  { kod: 'acik-gri', hex: '#C4C9D0', onerilenDoku: 'tumu', etiket: { tr: 'Gümüş / Açık Gri', en: 'Silver Grey', fr: 'Gris Argent', ja: 'シルバーグレー' } },
-  { kod: 'bakir', hex: '#B86B43', onerilenDoku: 'silk', etiket: { tr: 'İpek Bakır', en: 'Silk Copper', fr: 'Cuivre Soie', ja: 'シルクカッパー' } },
-  { kod: 'kiremit', hex: '#B85A3A', onerilenDoku: 'matte', etiket: { tr: 'Kiremit / Terracotta', en: 'Terracotta', fr: 'Terre Cuite', ja: 'テラコッタ' } },
-  { kod: 'kirmizi', hex: '#C8232C', onerilenDoku: 'tumu', etiket: { tr: 'İtfaiye Kırmızısı', en: 'Fire Red', fr: 'Rouge Vif', ja: 'ファイアレッド' } },
-  { kod: 'turuncu', hex: '#EA6A1F', onerilenDoku: 'tumu', etiket: { tr: 'Atölye Turuncusu', en: 'Workshop Orange', fr: 'Orange Atelier', ja: 'オレンジ' } },
-  { kod: 'sari', hex: '#F0C829', onerilenDoku: 'tumu', etiket: { tr: 'Limon Sarısı', en: 'Lemon Yellow', fr: 'Jaune Citron', ja: 'レモンイエロー' } },
-  { kod: 'adacayi', hex: '#8FA68E', onerilenDoku: 'matte', etiket: { tr: 'Adaçayı Yeşili', en: 'Sage Green', fr: 'Vert Sauge', ja: 'セージグリーン' } },
-  { kod: 'lacivert', hex: '#1F3158', onerilenDoku: 'tumu', etiket: { tr: 'Gece Laciverti', en: 'Midnight Navy', fr: 'Bleu Marine', ja: 'ネイビー' } },
-  { kod: 'buz-mavisi', hex: '#7EBCE8', onerilenDoku: 'tumu', etiket: { tr: 'Buz Mavisi', en: 'Ice Blue', fr: 'Bleu Glace', ja: 'アイスブルー' } },
-  { kod: 'lavanta', hex: '#A98FD8', onerilenDoku: 'matte', etiket: { tr: 'Lavanta', en: 'Lavender', fr: 'Lavande', ja: 'ラベンダー' } },
-  { kod: 'pastel-pembe', hex: '#F2B6C6', onerilenDoku: 'matte', etiket: { tr: 'Sakura Pembe', en: 'Sakura Pink', fr: 'Rose Sakura', ja: 'サクラピンク' } },
-  { kod: 'mermer', hex: '#D8D7D2', onerilenDoku: 'marble_wood', etiket: { tr: 'Mermer Dokulu', en: 'Marble', fr: 'Marbre', ja: 'マーブル' } },
-  { kod: 'ahsap-acik', hex: '#CFAF82', onerilenDoku: 'marble_wood', etiket: { tr: 'Huş Ahşap', en: 'Birch Wood', fr: 'Bois Bouleau', ja: 'ウッド（木目）' } },
+  { kod: 'haki', hex: '#556246', onerilenDoku: 'matte', etiket: { tr: 'Mat Haki Yeşil', en: 'Matte Olive', fr: 'Kaki Mat', ja: 'マットカーキ', ru: 'Матовый хаки' } },
+  { kod: 'ipek-altin', hex: '#D4AF37', onerilenDoku: 'silk', etiket: { tr: 'İpek Altın', en: 'Silk Gold', fr: 'Or Soie', ja: 'シルクゴールド', ru: 'Шёлковое золото' } },
+  { kod: 'ten', hex: '#E4B393', onerilenDoku: 'matte', etiket: { tr: 'Ten Rengi', en: 'Skin Tone', fr: 'Teinte Chair', ja: 'スキン（肌色）', ru: 'Телесный' } },
+  { kod: 'antrasit', hex: '#2E3238', onerilenDoku: 'matte', etiket: { tr: 'Bambu Antrasit', en: 'Charcoal', fr: 'Anthracite', ja: 'チャコール', ru: 'Антрацит' } },
+  { kod: 'kirik-beyaz', hex: '#EFECE4', onerilenDoku: 'tumu', etiket: { tr: 'Kemik / Lithophane', en: 'Bone White', fr: 'Blanc Ivoire', ja: 'ボーンホワイト', ru: 'Слоновая кость' } },
+  { kod: 'siyah', hex: '#17181A', onerilenDoku: 'tumu', etiket: { tr: 'Jet Siyah', en: 'Jet Black', fr: 'Noir Pur', ja: 'ジェットブラック', ru: 'Глубокий чёрный' } },
+  { kod: 'beyaz', hex: '#F5F6F8', onerilenDoku: 'tumu', etiket: { tr: 'Soğuk Beyaz', en: 'Pure White', fr: 'Blanc Pur', ja: 'ピュアホワイト', ru: 'Чистый белый' } },
+  { kod: 'acik-gri', hex: '#C4C9D0', onerilenDoku: 'tumu', etiket: { tr: 'Gümüş / Açık Gri', en: 'Silver Grey', fr: 'Gris Argent', ja: 'シルバーグレー', ru: 'Серебристо-серый' } },
+  { kod: 'bakir', hex: '#B86B43', onerilenDoku: 'silk', etiket: { tr: 'İpek Bakır', en: 'Silk Copper', fr: 'Cuivre Soie', ja: 'シルクカッパー', ru: 'Шёлковая медь' } },
+  { kod: 'kiremit', hex: '#B85A3A', onerilenDoku: 'matte', etiket: { tr: 'Kiremit / Terracotta', en: 'Terracotta', fr: 'Terre Cuite', ja: 'テラコッタ', ru: 'Терракотовый' } },
+  { kod: 'kirmizi', hex: '#C8232C', onerilenDoku: 'tumu', etiket: { tr: 'İtfaiye Kırmızısı', en: 'Fire Red', fr: 'Rouge Vif', ja: 'ファイアレッド', ru: 'Ярко-красный' } },
+  { kod: 'turuncu', hex: '#EA6A1F', onerilenDoku: 'tumu', etiket: { tr: 'Atölye Turuncusu', en: 'Workshop Orange', fr: 'Orange Atelier', ja: 'オレンジ', ru: 'Оранжевый' } },
+  { kod: 'sari', hex: '#F0C829', onerilenDoku: 'tumu', etiket: { tr: 'Limon Sarısı', en: 'Lemon Yellow', fr: 'Jaune Citron', ja: 'レモンイエロー', ru: 'Лимонно-жёлтый' } },
+  { kod: 'adacayi', hex: '#8FA68E', onerilenDoku: 'matte', etiket: { tr: 'Adaçayı Yeşili', en: 'Sage Green', fr: 'Vert Sauge', ja: 'セージグリーン', ru: 'Шалфейно-зелёный' } },
+  { kod: 'lacivert', hex: '#1F3158', onerilenDoku: 'tumu', etiket: { tr: 'Gece Laciverti', en: 'Midnight Navy', fr: 'Bleu Marine', ja: 'ネイビー', ru: 'Тёмно-синий' } },
+  { kod: 'buz-mavisi', hex: '#7EBCE8', onerilenDoku: 'tumu', etiket: { tr: 'Buz Mavisi', en: 'Ice Blue', fr: 'Bleu Glace', ja: 'アイスブルー', ru: 'Ледяной голубой' } },
+  { kod: 'lavanta', hex: '#A98FD8', onerilenDoku: 'matte', etiket: { tr: 'Lavanta', en: 'Lavender', fr: 'Lavande', ja: 'ラベンダー', ru: 'Лавандовый' } },
+  { kod: 'pastel-pembe', hex: '#F2B6C6', onerilenDoku: 'matte', etiket: { tr: 'Sakura Pembe', en: 'Sakura Pink', fr: 'Rose Sakura', ja: 'サクラピンク', ru: 'Розовая сакура' } },
+  { kod: 'mermer', hex: '#D8D7D2', onerilenDoku: 'marble_wood', etiket: { tr: 'Mermer Dokulu', en: 'Marble', fr: 'Marbre', ja: 'マーブル', ru: 'Мраморный' } },
+  { kod: 'ahsap-acik', hex: '#CFAF82', onerilenDoku: 'marble_wood', etiket: { tr: 'Huş Ahşap', en: 'Birch Wood', fr: 'Bois Bouleau', ja: 'ウッド（木目）', ru: 'Дерево (берёза)' } },
 ]);
 
 /** Verilen herhangi bir #HEX rengine en yakın kalibre filament ton adını döndürür. */
@@ -501,8 +501,8 @@ function metinDuzlestir(ham) {
     .trim();
 }
 
-const FILAMENT_KABUL_RE = /\b(filament|bobine|spool|pla\+?|htpla|epla|xpla|polyterra|polylite|panchroma|prusament|petg|tpu|tpe|abs\+?|asa)\b|フィラメント/i;
-const FILAMENT_RED_RE = /\b(yazici|yazıcı|printer|imprimante|tarayici|tarayıcı|scanner|lazer|laser|gravur|gravür|recine|reçine|resin|resine|plaka|cover\s*plate|build\s*plate|pei|peo|pey|tabla|board|anakart|motherboard|toolhead|hotend|nozzle|nozul|extruder|buffer|cutter|sensor|sensör|dryer|kurutucu|ptfe|teflon|rulman|bearing|belt|kayis|kayış|step\s*motor|fan|blower|gift\s*card|hediye\s*ceki|hediye\s*çeki|shipping\s*insurance|safeguard|tungsten|carbide|lathe|voron|kabelbaum|platine|run[\s-]*out|components\s*kit|puck\s*light|piano\s*box|wireless\s*mouse|outlet|teshir|teşhir|refurbished|kusurlu|sample\s*coil|sample\s*pack|numune|echantillon|échantillon)\b|プリンタ|レジン|ノズル|ホットエンド|バッファー|カッター|センサー|ドライヤー|プレート/i;
+const FILAMENT_KABUL_RE = /\b(filament|bobine|spool|pla\+?|htpla|epla|xpla|polyterra|polylite|panchroma|prusament|petg|tpu|tpe|abs\+?|asa)\b|フィラメント|филамент|пластик\s+для\s+3d|катушк/i;
+const FILAMENT_RED_RE = /\b(yazici|yazıcı|printer|imprimante|tarayici|tarayıcı|scanner|lazer|laser|gravur|gravür|recine|reçine|resin|resine|plaka|cover\s*plate|build\s*plate|pei|peo|pey|tabla|board|anakart|motherboard|toolhead|hotend|nozzle|nozul|extruder|buffer|cutter|sensor|sensör|dryer|kurutucu|ptfe|teflon|rulman|bearing|belt|kayis|kayış|step\s*motor|fan|blower|gift\s*card|hediye\s*ceki|hediye\s*çeki|shipping\s*insurance|safeguard|tungsten|carbide|lathe|voron|kabelbaum|platine|run[\s-]*out|components\s*kit|puck\s*light|piano\s*box|wireless\s*mouse|outlet|teshir|teşhir|refurbished|kusurlu|sample\s*coil|sample\s*pack|numune|echantillon|échantillon)\b|プリンタ|レジン|ノズル|ホットエンド|バッファー|カッター|センサー|ドライヤー|プレート|принтер|фотополимер|смола|сопло|хотэнд|экструдер|сушилка/i;
 const COKLU_TOPTAN_RE = /\b(?:moq\s*:\s*\d+|10\s*rolls|10\s*pack|20\s*kg|10\s*kg|5\s*パック|10\s*set|(?:25|50|100)\s*g(?:r|ram)?)\b/i;
 const MINI_MAKARA_RE = /\b(?:200|250|300|330|350)\s*g(?:r|ram)?\b|\b0[.,]25\s*kg\b/i;
 
@@ -520,6 +520,7 @@ export function gercekFilamentMi(baslik, urunUrl = '', fiyat = 0, paraBirimi = '
   if (paraBirimi === 'USD' && (n < 3.5 || n > 240)) return false;
   if (paraBirimi === 'EUR' && (n < 3.5 || n > 240)) return false;
   if (paraBirimi === 'JPY' && (n < 600 || n > 38000)) return false;
+  if (paraBirimi === 'RUB' && (n < 300 || n > 25000)) return false;
   return true;
 }
 
@@ -638,7 +639,7 @@ function marketFilamentHavuzu(market = 'tr', { taze = false } = {}) {
 
   const izinliSiteler = taramaMarketSiteIds(etkinMarket);
   const afiliyeAyar = afiliyeAyarlari();
-  const dil = etkinMarket === 'tr' ? 'tr' : (etkinMarket === 'jp' ? 'ja' : 'en');
+  const dil = etkinMarket === 'tr' ? 'tr' : (etkinMarket === 'jp' ? 'ja' : (etkinMarket === 'ru' ? 'ru' : 'en'));
   const tekilAnahtar = new Set();
   const havuz = [];
 
@@ -707,7 +708,7 @@ function marketFilamentHavuzu(market = 'tr', { taze = false } = {}) {
   // 1) Katalog beslemeleri (Shopify, WooCommerce, XML — binlerce stoklu varyant)
   try {
     const db = dbBaglantisi();
-    const minFiyat = etkinMarket === 'tr' ? 110 : (etkinMarket === 'jp' ? 600 : 3.5);
+    const minFiyat = etkinMarket === 'tr' ? 110 : (etkinMarket === 'jp' ? 600 : (etkinMarket === 'ru' ? 300 : 3.5));
     const siteDizisi = [...izinliSiteler];
     let rows = [];
     if (etkinMarket === 'tr') {
@@ -829,7 +830,7 @@ export function filamentRenkEslestir({
   const temizHex = hexNormalize(hex) || '#556246';
   const hedefLab = hexToLab(temizHex);
   const etkinMarket = normalizeMarket(market);
-  const etkinDil = ['tr', 'en', 'fr', 'ja'].includes(dil) ? dil : 'tr';
+  const etkinDil = ['tr', 'en', 'fr', 'ja', 'ru'].includes(dil) ? dil : 'tr';
   const ustLimit = Math.max(1, Math.min(80, Number(limit) || 36));
   const esik = Math.max(8, Math.min(45, Number(maxDeltaE) || 26));
 

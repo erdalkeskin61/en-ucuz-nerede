@@ -137,6 +137,7 @@ export function butceCikar(sorgu) {
     if (s === '$' || s === 'usd' || s.startsWith('dollar')) return 'USD';
     if (s === '€' || s === 'eur' || s.startsWith('euro')) return 'EUR';
     if (s === '¥' || s === '￥' || s === 'jpy' || s === 'yen' || s.includes('円')) return 'JPY';
+    if (s === '₽' || s === 'rub' || s.startsWith('руб')) return 'RUB';
     if (s === '₺' || s === 'tl' || s === 'try') return 'TRY';
     return null;
   };
@@ -178,8 +179,8 @@ export function butceCikar(sorgu) {
     }
   }
 
-  // 2) EN / FR karşılaştırıcı + tutar: "under $20", "below 25€", "moins de 20 euros", "≤ $400", "max €25"
-  const enFrRe = /(?:^|\s)((?:under|below|less\s+than|up\s+to|max(?:imum)?|budget|<=?|≤|sous|(?:[àa]\s+)?moins\s+de|jusqu['’]?[àa])\s*([$€¥￥₺])?\s*(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d{1,2})?)\s*([$€¥￥₺]|usd|eur|euros?|dollars?|yen|jpy|tl|try)?)(?=$|\s|[,;!?])/i;
+  // 2) EN / FR / RU karşılaştırıcı + tutar: "under $20", "moins de 20€", "до 2000₽", "до 45000 руб"
+  const enFrRe = /(?:^|\s)((?:under|below|less\s+than|up\s+to|max(?:imum)?|budget|<=?|≤|sous|(?:[àa]\s+)?moins\s+de|jusqu['’]?[àa]|до|дешевле|не\s+дороже|макс(?:имум)?)\s*([$€¥￥₺₽])?\s*(\d{1,3}(?:[\s.,]\d{3})+|\d+(?:[.,]\d{1,2})?)\s*([$€¥￥₺₽]|usd|eur|euros?|dollars?|yen|jpy|rub|руб\.?|рублей|рубля|tl|try)?)(?=$|\s|[,;!?])/i;
   const m = ham.match(enFrRe);
   if (m) {
     const tam = m[1];

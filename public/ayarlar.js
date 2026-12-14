@@ -120,6 +120,33 @@ const AY_SZ = {
     aboneOk: '✅ この端末への通知登録が完了しました！', testGonderiliyor: 'テスト通知を送信中…',
     testOk: '✅ サンプル通知を送信しました！', gonderilemedi: '送信に失敗しました',
   },
+  ru: {
+    grafikAz: 'Для графика нужно минимум 2 проверки цены',
+    tekKayit: (f) => ` (пока 1 запись: ${f})`,
+    grafikAria: 'График истории цен',
+    hedefBelirle: '🎯 Укажите целевую цену выше, чтобы получать уведомления о снижении.',
+    dogrulanmisYok: '⏳ Проверенной цены пока нет — прогресс появится после первого сканирования.',
+    ulasildi: (m, h) => `🎉 <b>Целевая цена достигнута!</b> Сейчас ${m} (цель: ${h})`,
+    alimFirsati: '✓ Выгодный момент',
+    mevcut: 'Сейчас:', hedef: 'Цель:',
+    kalan: (k, o) => `Осталось <b>${k}</b> · <b>${o}% до цели</b>`,
+    cokYakin: ' · <b class="hedef-yakin-etiket">🔥 Почти у цели!</b>',
+    bosTakip: (url) => `Пока нет отслеживаемых товаров. Найдите товар на странице <a href="${esc(url)}">сравнения цен</a> и нажмите <b>🔔 Отслеживать товар</b>.`,
+    kuponla: ' → с купоном ', kontrolEdilemedi: 'ошибка проверки → прошлая цена ',
+    henuzKontrolYok: 'ещё не проверялся',
+    sonKontrol: (t, s, f) => `Последняя проверка: ${t} · минимум: <b>${esc(s)}</b> ${f}`,
+    takiptenCikar: 'Убрать из отслеживания', hedefFiyatLbl: 'Целевая цена:', paraPlaceholder: 'RUB', kaydet: 'Сохранить',
+    gecerliFiyat: 'Введите корректную цену', kaydedilemedi: 'Не удалось сохранить', kaydedildi: 'Сохранено',
+    listeYuklenemedi: 'Не удалось загрузить список алертов.',
+    pushDestekYok: 'ℹ️ Этот браузер не поддерживает Web Push уведомления.',
+    pushAcik: '🟢 <b>Уведомления браузера включены</b> — алерты цен будут приходить на это устройство.',
+    pushEngelli: '🔴 <b>Уведомления заблокированы</b> — разрешите их в значке замка в адресной строке.',
+    pushKapali: '⚪ <b>Уведомления ещё не включены</b> — нажмите кнопку ниже, чтобы активировать.',
+    izinIsteniyor: 'Запрос разрешения…', izinVerilmedi: 'Разрешение не выдано.',
+    vapidAlinamadi: 'Ключ VAPID не найден', abonelikKayitHata: 'Не удалось сохранить подписку',
+    aboneOk: '✅ Устройство подписано на алерты цен!', testGonderiliyor: 'Отправка тестового уведомления…',
+    testOk: '✅ Тестовое уведомление отправлено!', gonderilemedi: 'Ошибка отправки',
+  },
 }[ORTAM_DIL] || {};
 
 function tl(n) {
@@ -142,11 +169,11 @@ function tarih(iso) {
 
 // ---- Site adları & altbar ----
 
-let SITE_ADLARI_AYARLAR = {
+let SITE_ADLARI_AYARLAR = ORTAM_MARKET === 'tr' ? {
   trendyol: 'Trendyol', hepsiburada: 'Hepsiburada', amazon: 'Amazon.tr',
   vatan: 'Vatan', mediamarkt: 'MediaMarkt', itopya: 'İtopya',
   pazarama: 'Pazarama', incehesap: 'İncehesap',
-};
+} : {};
 let SITE_SIRASI_AYARLAR = Object.keys(SITE_ADLARI_AYARLAR);
 
 function SITE_ADI(id) {
@@ -158,7 +185,7 @@ function SITE_ADI(id) {
     const res = await fetch('/api/durum?market=' + encodeURIComponent(ORTAM_MARKET));
     if (res.ok) {
       const d = await res.json();
-      if (Array.isArray(d.siteler) && d.siteler.length) {
+      if (Array.isArray(d.siteler)) {
         SITE_ADLARI_AYARLAR = Object.fromEntries(d.siteler.map(s => [s.id, s.ad]));
         SITE_SIRASI_AYARLAR = d.siteler.map(s => s.id);
       }
@@ -167,7 +194,12 @@ function SITE_ADI(id) {
   const liste = document.getElementById('footerSiteler');
   const sayiEl = document.getElementById('footerSiteSayisi');
   if (liste) {
-    liste.innerHTML = SITE_SIRASI_AYARLAR.map(s => `<li>${esc(SITE_ADLARI_AYARLAR[s] || s)}</li>`).join('');
+    if (SITE_SIRASI_AYARLAR.length) {
+      liste.innerHTML = SITE_SIRASI_AYARLAR.map(s => `<li>${esc(SITE_ADLARI_AYARLAR[s] || s)}</li>`).join('');
+    } else if (ORTAM_MARKET !== 'tr') {
+      const bosNot = ORTAM_DIL === 'ru' ? 'Магазины региона Россия скоро будут добавлены' : 'Regional stores coming soon';
+      liste.innerHTML = `<li>${esc(bosNot)}</li>`;
+    }
     if (sayiEl) sayiEl.textContent = SITE_SIRASI_AYARLAR.length;
   }
 })();
@@ -385,7 +417,7 @@ $('#pushAboneBtn')?.addEventListener('click', async () => {
     const izin = await Notification.requestPermission();
     pushDurumunuGuncelle();
     if (izin !== 'granted') throw new Error(AY_SZ.izinVerilmedi);
-    const reg = await navigator.serviceWorker.register('/sw.js?v=21');
+    const reg = await navigator.serviceWorker.register('/sw.js?v=24');
     await navigator.serviceWorker.ready;
     const keyRes = await fetch('/api/push/vapid-key');
     const keyData = await keyRes.json();

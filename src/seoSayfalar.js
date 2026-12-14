@@ -31,6 +31,7 @@ export const GLOBAL_KATALOG_YOLLARI = Object.freeze({
   en: '/en/products',
   fr: '/fr/produits',
   ja: '/ja/products',
+  ru: '/ru/products',
 });
 
 export const GLOBAL_KATEGORI_ON_EKLERI = Object.freeze({
@@ -38,6 +39,7 @@ export const GLOBAL_KATEGORI_ON_EKLERI = Object.freeze({
   en: '/en/category',
   fr: '/fr/categorie',
   ja: '/ja/category',
+  ru: '/ru/category',
 });
 
 export const GLOBAL_REHBER_YOLLARI = Object.freeze({
@@ -45,6 +47,7 @@ export const GLOBAL_REHBER_YOLLARI = Object.freeze({
   en: '/en/guides',
   fr: '/fr/guides',
   ja: '/ja/guides',
+  ru: '/ru/guides',
 });
 
 export const GLOBAL_SEPET_YOLLARI = Object.freeze({
@@ -52,6 +55,7 @@ export const GLOBAL_SEPET_YOLLARI = Object.freeze({
   en: '/en/basket',
   fr: '/fr/panier',
   ja: '/ja/basket',
+  ru: '/ru/basket',
 });
 
 export const BORSA_YOLLARI = Object.freeze({
@@ -59,6 +63,7 @@ export const BORSA_YOLLARI = Object.freeze({
   en: '/en/exchange',
   fr: '/fr/bourse',
   ja: '/ja/exchange',
+  ru: '/ru/exchange',
   'x-default': '/en/exchange',
 });
 
@@ -91,6 +96,15 @@ export function navYollariGetir(dil = 'tr') {
       ayarlar: '/ja/alerts', kategoriOnEk: '/ja/category',
     };
   }
+  if (kod === 'ru') {
+    return {
+      ana: '/ru', borsa: '/ru/exchange', borsaAd: 'Биржа',
+      katalog: '/ru/products', rehber: '/ru/guides', kampanyalar: '/ru/campaigns', kampanyaAd: 'Акции',
+      renk: '/ru/color-matcher', renkAd: 'Цвета',
+      maliyet: '/ru/cost-calculator', sepet: '/ru/basket', slicer: '/ru/slicer',
+      ayarlar: '/ru/alerts', kategoriOnEk: '/ru/category',
+    };
+  }
   return {
     ana: '/', borsa: '/borsa', borsaAd: 'Borsa',
     katalog: '/urunler', rehber: '/rehber', kampanyalar: '/kampanyalar', kampanyaAd: 'Kampanyalar',
@@ -105,6 +119,7 @@ const TEMA_DUGME_ETIKETLERI = Object.freeze({
   en: { aria: 'Toggle dark / light theme', title: 'Switch to dark theme' },
   fr: { aria: 'Changer de thème clair / sombre', title: 'Passer au thème sombre' },
   ja: { aria: 'ライト／ダークテーマ切替', title: 'ダークテーマに切替' },
+  ru: { aria: 'Переключить светлую / тёмную тему', title: 'Переключить на тёмную тему' },
 });
 
 /** Seçili dilde yerelleştirilmiş #temaDegistir SSR düğmesini üretir. */
@@ -118,19 +133,22 @@ export function temaDugmesiHtml(dil = 'tr') {
 /** Üst bar için kompakt bölge + dil seçici HTML'i üretir (Googlebot tarafından taranabilir linkler). */
 export function dilSeciciHtml(aktifDil = 'tr', yolHaritasi = null) {
   const kod = normalizeDil(aktifDil);
-  const harita = yolHaritasi || { tr: '/', en: '/en', fr: '/fr', ja: '/ja' };
+  const harita = yolHaritasi || { tr: '/', en: '/en', fr: '/fr', ja: '/ja', ru: '/ru' };
   const ogeler = [
     { dil: 'tr', kisa: 'TR', ad: 'TR · Türkçe (TRY)' },
     { dil: 'en', kisa: 'EN', ad: 'EN · English (USD)' },
     { dil: 'fr', kisa: 'FR', ad: 'FR · Français (EUR)' },
     { dil: 'ja', kisa: 'JA', ad: 'JA · 日本語 (JPY)' },
+    { dil: 'ru', kisa: 'RU', ad: 'RU · Русский (RUB)' },
   ];
   const secili = ogeler.find(o => o.dil === kod) || ogeler[0];
   const ariaEtiket = kod === 'en'
     ? `Region and language selector (${secili.ad})`
     : (kod === 'fr'
       ? `Sélecteur de région et de langue (${secili.ad})`
-      : (kod === 'ja' ? `地域と言語の選択 (${secili.ad})` : `Bölge ve dil seçici (${secili.ad})`));
+      : (kod === 'ja'
+        ? `地域と言語の選択 (${secili.ad})`
+        : (kod === 'ru' ? `Выбор региона и языка (${secili.ad})` : `Bölge ve dil seçici (${secili.ad})`)));
   return `<details class="dil-secici" id="dilSecici">
         <summary aria-label="${htmlKacis(ariaEtiket)}"><svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span>${secili.kisa}</span><span aria-hidden="true">▾</span></summary>
         <div class="dil-menu" role="menu">
@@ -334,12 +352,12 @@ export const SEO_KATEGORILER = Object.freeze([
 ]);
 
 export const KATEGORI_SLUG_HARITASI = Object.freeze({
-  '3d-yazici': { tr: '3d-yazici', en: '3d-printers', fr: 'imprimantes-3d', ja: '3d-printers' },
-  'pla-filament': { tr: 'pla-filament', en: 'pla-filament', fr: 'filament-pla', ja: 'pla-filament' },
-  'petg-tpu-filament': { tr: 'petg-tpu-filament', en: 'petg-tpu-abs-filament', fr: 'filament-petg-tpu-abs', ja: 'petg-tpu-abs-filament' },
-  filament: { tr: 'filament', en: 'all-filaments', fr: 'tous-filaments', ja: 'all-filaments' },
-  '3d-yazici-yedek-parca': { tr: '3d-yazici-yedek-parca', en: 'spare-parts', fr: 'pieces-detachees', ja: 'spare-parts' },
-  'recine-ve-sarf': { tr: 'recine-ve-sarf', en: 'resin-and-dryers', fr: 'resines-et-sechoirs', ja: 'resin-and-dryers' },
+  '3d-yazici': { tr: '3d-yazici', en: '3d-printers', fr: 'imprimantes-3d', ja: '3d-printers', ru: '3d-printers' },
+  'pla-filament': { tr: 'pla-filament', en: 'pla-filament', fr: 'filament-pla', ja: 'pla-filament', ru: 'pla-filament' },
+  'petg-tpu-filament': { tr: 'petg-tpu-filament', en: 'petg-tpu-abs-filament', fr: 'filament-petg-tpu-abs', ja: 'petg-tpu-abs-filament', ru: 'petg-tpu-abs-filament' },
+  filament: { tr: 'filament', en: 'all-filaments', fr: 'tous-filaments', ja: 'all-filaments', ru: 'all-filaments' },
+  '3d-yazici-yedek-parca': { tr: '3d-yazici-yedek-parca', en: 'spare-parts', fr: 'pieces-detachees', ja: 'spare-parts', ru: 'spare-parts' },
+  'recine-ve-sarf': { tr: 'recine-ve-sarf', en: 'resin-and-dryers', fr: 'resines-et-sechoirs', ja: 'resin-and-dryers', ru: 'resin-and-dryers' },
 });
 
 export function kategoriSlugGetir(icSlug, dil = 'tr') {
@@ -354,7 +372,7 @@ export function kategoriYoluGetir(icSlug, dil = 'tr') {
 
 export function globalKategoriSlugCoz(urlSlug, dil = 'en') {
   const temiz = String(urlSlug || '').trim().toLowerCase();
-  const d = ['fr', 'ja'].includes(normalizeDil(dil)) ? normalizeDil(dil) : 'en';
+  const d = ['fr', 'ja', 'ru'].includes(normalizeDil(dil)) ? normalizeDil(dil) : 'en';
   if (!temiz) return null;
   for (const kat of SEO_KATEGORILER) {
     if (kategoriSlugGetir(kat.slug, d) === temiz) {
@@ -965,6 +983,7 @@ export function sitemapKayitlari() {
         en: kategoriYoluGetir(kat.slug, 'en'),
         fr: kategoriYoluGetir(kat.slug, 'fr'),
         ja: kategoriYoluGetir(kat.slug, 'ja'),
+        ru: kategoriYoluGetir(kat.slug, 'ru'),
         'x-default': kategoriYoluGetir(kat.slug, 'en'),
       },
     });
@@ -1061,6 +1080,14 @@ export function footerHubHtml(dil = 'tr') {
       hakkimizda: '運営情報・比較基準', hakYol: '/ja/about', gizlilik: 'プライバシー・開示表記', gizYol: '/ja/privacy', iletisim: 'お問い合わせ', iltYol: '/ja/contact',
       blogYol: '/ja/guides/blog', endeksYol: '/en/market-index', embedYol: '/ja/embed',
     },
+    ru: {
+      kat: 'Категории', rehber: 'Гайды и сравнения', arac: 'Инструменты', kurumsal: 'О проекте и правила',
+      k3d: 'Цены на 3D-принтеры', kpla: 'Филамент PLA и PLA+', kpetg: 'PETG, TPU и ABS', kyedek: 'Запчасти и сопла', krecine: 'Смолы и сушилки', ktum: 'Весь каталог',
+      g1: 'Bambu Lab P1S vs Creality K1C', g2: 'A1 Mini vs Ender 3 V3 KE', g3: 'Ender 3 V3 KE vs Neptune 4 Pro', g4: 'Лучшие 3D-принтеры для новичков', g5: 'Самый выгодный PLA (₽/кг)', gblog: 'Блог о 3D-печати', gendeks: 'Глобальный индекс цен', gtum: 'Все гайды по 3D-печати',
+      a1: 'Сравнение цен онлайн', aborsa: 'Живая биржа цен', akampanya: 'Официальные акции', arenk: 'Подбор цвета филамента', a2: 'Калькулятор себестоимости STL', a3: 'Умная корзина и доставка', a4: 'Плагин для Cura и слайсеров', aembed: 'Виджет цен для сайта', a5: 'Уведомления о ценах',
+      hakkimizda: 'О проекте и методика', hakYol: '/ru/about', gizlilik: 'Конфиденциальность и партнёрство', gizYol: '/ru/privacy', iletisim: 'Контакты и магазины', iltYol: '/ru/contact',
+      blogYol: '/ru/guides/blog', endeksYol: '/en/market-index', embedYol: '/ru/embed',
+    },
   }[kod];
   let discordLi = '';
   try {
@@ -1070,6 +1097,7 @@ export function footerHubHtml(dil = 'tr') {
         en: '🎮 Join Live 3D Deals Discord',
         fr: '🎮 Rejoindre le Discord Bons Plans 3D',
         ja: '🎮 3Dプリント最安 Discord に参加',
+        ru: '🎮 Скидки 3D-печати в Discord',
       }[kod] || '🎮 Join Live 3D Deals Discord';
       discordLi = `\n            <li><a href="${htmlKacis(discordUrl)}" target="_blank" rel="noopener">${dcYazi}</a></li>`;
     }
@@ -1142,7 +1170,7 @@ export function sayfaIskeleti({ title, description, canonicalUrl, ogImage, ogTyp
   let otoHreflang = '';
   if (!String(extraMeta || '').includes('hreflang=') && safeUrl) {
     if (dilYolHaritasi && alanKok && /^https?:\/\//i.test(alanKok)) {
-      const parcalar = ['tr', 'en', 'fr', 'ja']
+      const parcalar = ['tr', 'en', 'fr', 'ja', 'ru']
         .filter(d => dilYolHaritasi[d])
         .map(d => `<link rel="alternate" hreflang="${d}" href="${htmlKacis(alanKok + dilYolHaritasi[d])}" />`);
       const xDef = dilYolHaritasi['x-default'] || dilYolHaritasi.tr || dilYolHaritasi.en;
@@ -1445,6 +1473,7 @@ function seoUrunKartiHtml(u, gizli = false, dil = 'tr') {
     en: { canli: 'Live Scan →', bekliyor: 'Ready to scan', magaza: 'stores', kargo: 'Incl. shipping →', bul: 'Find Price →' },
     fr: { canli: 'Scan en direct →', bekliyor: 'Prêt à scanner', magaza: 'boutiques', kargo: 'Port inclus →', bul: 'Voir le prix →' },
     ja: { canli: '最安値検索 →', bekliyor: 'スキャン待機中', magaza: '店舗', kargo: '送料込 →', bul: '価格を探す →' },
+    ru: { canli: 'Проверить цену →', bekliyor: 'Ожидание проверки', magaza: 'маг.', kargo: 'с доставкой →', bul: 'Найти цены →' },
   }[kod];
   const gorselHtml = u.gorsel
     ? `<img class="seo-urun-img" src="${htmlKacis(u.gorsel)}" alt="${htmlKacis(u.ad)}" width="56" height="56" loading="lazy" decoding="async" />`
@@ -1856,6 +1885,7 @@ function cokRenkliUrunBolumuHtml(urun, kat, dil) {
     en: '/en/guides/meshy-vs-hi3d-3d-printing-cost',
     fr: '/fr/guides/meshy-vs-hi3d-cout-impression-3d',
     ja: '/ja/guides/meshy-vs-hi3d-3d-printing-cost',
+    ru: '/ru/guides/meshy-vs-hi3d-3d-printing-cost',
   }[dil] || '/en/guides/meshy-vs-hi3d-3d-printing-cost';
 
   const kopya = {
@@ -1891,6 +1921,14 @@ function cokRenkliUrunBolumuHtml(urun, kat, dil) {
       ctaPla: '🧵 最安PLAフィラメントを比較 →',
       ctaRehber: '🧮 多色プリント原価・パージガイド →',
     },
+    ru: {
+      baslik: '🎨 Совет для многоцветной печати: модели без разделения и план на 3–4 катушки',
+      metin: `Для многоцветных принтеров вроде ${htmlKacis(urun.ad)} удобно готовить модели в <b>Hi3D</b> без ручного разделения сетки — закладывайте +15–25% филамента на башню очистки при смене цветов.`,
+      ctaHi3d: '🎨 Посмотреть Hi3D для многоцветной печати ↗',
+      ctaSepet: '🧺 Собрать 3–4 цвета в умной корзине →',
+      ctaPla: '🧵 Сравнить цены на PLA филамент →',
+      ctaRehber: '🧮 Гайд по расчёту многоцветной печати →',
+    },
   }[dil] || {};
 
   return `<section class="seo-kart" id="cokRenkliHi3dKart">
@@ -1898,10 +1936,10 @@ function cokRenkliUrunBolumuHtml(urun, kat, dil) {
     <p style="margin:0 0 12px;font-size:14px;color:var(--gri-metin);line-height:1.55">${kopya.metin}</p>
     <div class="seo-butonlar">
       <a class="seo-cta" href="${htmlKacis(plaKatYol)}">${kopya.ctaPla}</a>
-      <a class="seo-cta ikincil" href="${htmlKacis(canliCokRenkAraYol)}" rel="nofollow">🌈 ${dil === 'tr' ? 'Çok Renkli PLA+ Ara' : (dil === 'fr' ? 'Comparer PLA+ Couleurs' : (dil === 'ja' ? '多色向けPLA+比較' : 'Search PLA+ Colors'))} →</a>
+      <a class="seo-cta ikincil" href="${htmlKacis(canliCokRenkAraYol)}" rel="nofollow">🌈 ${dil === 'tr' ? 'Çok Renkli PLA+ Ara' : (dil === 'fr' ? 'Comparer PLA+ Couleurs' : (dil === 'ja' ? '多色向けPLA+比較' : (dil === 'ru' ? 'Поиск PLA+ по цветам' : 'Search PLA+ Colors')))} →</a>
       <a class="seo-cta ikincil" href="${htmlKacis(nav.sepet)}">${kopya.ctaSepet}</a>
       <a class="seo-cta ikincil" href="${htmlKacis(rehberYol)}">${kopya.ctaRehber}</a>
-      <a class="seo-cta ikincil" href="${htmlKacis(maliyetYol)}">🧮 ${dil === 'tr' ? 'Hesapla' : (dil === 'fr' ? 'Calculateur' : (dil === 'ja' ? '原価試算' : 'Cost Calculator'))} →</a>
+      <a class="seo-cta ikincil" href="${htmlKacis(maliyetYol)}">🧮 ${dil === 'tr' ? 'Hesapla' : (dil === 'fr' ? 'Calculateur' : (dil === 'ja' ? '原価試算' : (dil === 'ru' ? 'Калькулятор' : 'Cost Calculator')))} →</a>
       <a class="seo-cta ikincil" href="${htmlKacis(aiLink.hi3dUrl)}" target="_blank" rel="${hi3dRel}" data-afiliye-site="hi3d">${kopya.ctaHi3d}${hi3dPromo}</a>
     </div>
   </section>`;
@@ -1959,6 +1997,7 @@ export function urunSayfasiHtml(urun, tabanUrl, tumUrunler = [], opts = {}) {
       en: { baslik: `${partnerKupon.magazaAd} First-Order Gift:`, detay: `at checkout to get <b>${partnerKupon.yuzde}% OFF</b> your first order.`, kopyala: '📋 Copy Code', kopyalandi: '✅ Copied!' },
       fr: { baslik: `Offre ${partnerKupon.magazaAd} 1re commande :`, detay: `au panier pour obtenir <b>-${partnerKupon.yuzde} %</b> sur votre 1re commande.`, kopyala: '📋 Copier le code', kopyalandi: '✅ Copié !' },
       ja: { baslik: `${partnerKupon.magazaAd} 初回限定特典:`, detay: `を入力すると初回注文が <b>${partnerKupon.yuzde}%OFF</b> になります。`, kopyala: '📋 コードをコピー', kopyalandi: '✅ コピー完了' },
+      ru: { baslik: `Скидка ${partnerKupon.magazaAd} на 1-й заказ:`, detay: `в корзине для скидки <b>-${partnerKupon.yuzde}%</b>.`, kopyala: '📋 Копировать код', kopyalandi: '✅ Скопировано!' },
     }[dil] || { baslik: `${partnerKupon.magazaAd} Deal:`, detay: `for <b>${partnerKupon.yuzde}% OFF</b> first order.`, kopyala: '📋 Copy Code', kopyalandi: '✅ Copied!' };
     return `
       <div class="seo-kupon-bant">
@@ -1993,7 +2032,7 @@ export function urunSayfasiHtml(urun, tabanUrl, tumUrunler = [], opts = {}) {
     const baslangicTarihi = new Date(urun.sonTs || Date.now()).toISOString().slice(0, 10);
     const gecerlilikTarihi = new Date((urun.sonTs || Date.now()) + 7 * 86400000).toISOString().slice(0, 10);
     const stokluTeklifler = (urun.teklifler || []).filter(t => t.stokta && Number(t.fiyat) > 0);
-    const ulkeKodu = dil === 'tr' ? 'TR' : (dil === 'fr' ? 'FR' : (dil === 'ja' ? 'JP' : 'US'));
+    const ulkeKodu = dil === 'tr' ? 'TR' : (dil === 'fr' ? 'FR' : (dil === 'ja' ? 'JP' : (dil === 'ru' ? 'RU' : 'US')));
     const altTeklifler = stokluTeklifler.slice(0, 12).map(t => {
       const teklifPara = paraBirimiNormalize(t.paraBirimi || paraBirimi);
       const ucretsizKargoMu = t.kargo === 'Ücretsiz Kargo';
@@ -2078,6 +2117,12 @@ export function urunSayfasiHtml(urun, tabanUrl, tumUrunler = [], opts = {}) {
       tg: '✈️ Telegramで受け取る',
       wa: '💬 WhatsApp',
     },
+    ru: {
+      rozet: 'СКИДКИ ОТ 15% И ОСТАТКИ',
+      yazi: 'Мгновенные оповещения о падении цен от 15% и редких остатках в нашем канале <strong>Telegram / WhatsApp</strong>.',
+      tg: '✈️ Канал в Telegram',
+      wa: '💬 Канал WhatsApp',
+    },
   }[dil] || {
     rozet: '%15+ DİP & KRİTİK STOK',
     yazi: 'Anlık %15+ fiyat düşüşleri ve kritik stok uyarıları <strong>Telegram / WhatsApp</strong> kanalında.',
@@ -2109,6 +2154,9 @@ export function urunSayfasiHtml(urun, tabanUrl, tumUrunler = [], opts = {}) {
     }
     if (dil === 'ja') {
       return `${urun.lastmod} 時点の ${urun.ad} の在庫あり最安値は ${siteStr} の ${fiyatStr}${birimEk} です（比較対象 ${adet} 件）。`;
+    }
+    if (dil === 'ru') {
+      return `По состоянию на ${urun.lastmod} самая низкая проверенная цена на ${urun.ad} в наличии — ${fiyatStr}${birimEk} в ${siteStr} (сравнено предложений: ${adet}).`;
     }
     return `${urun.lastmod} itibarıyla ${urun.ad} için doğrulanan en düşük stoklu fiyat ${siteStr} mağazasında ${fiyatStr}${birimEk} olup ${adet} stoklu teklif karşılaştırılmıştır.`;
   })();
@@ -2310,6 +2358,7 @@ export function kategoriSayfasiHtml(kat, tumUrunler, tabanUrl) {
       en: kategoriYoluGetir(kat.slug, 'en'),
       fr: kategoriYoluGetir(kat.slug, 'fr'),
       ja: kategoriYoluGetir(kat.slug, 'ja'),
+      ru: kategoriYoluGetir(kat.slug, 'ru'),
     },
     jsonLdList,
     govdeHtml,
@@ -2511,6 +2560,33 @@ const GLOBAL_KAT_CEVIRI = Object.freeze({
       'recine-ve-sarf': { kisaAd: 'レジン・乾燥機', ad: 'UVレジン＆フィラメント乾燥機', aciklama: '光造形用UVレジン（水洗い・ABSライク・タフ）と防湿・乾燥ボックス。' },
     },
   },
+  ru: {
+    title: 'Каталог 3D-принтеров, филамента и смол — Лучшие цены в рублях | Baski Hesap',
+    desc: 'Сравнивайте цены в рублях (₽) с учётом доставки на 3D-принтеры, PLA/PETG/TPU/ABS филамент, фотополимерную смолу и запчасти.',
+    yolAna: 'Главная',
+    yolKatalog: 'Каталог товаров',
+    heroRozet: 'Регион Россия (₽) · Живой каталог',
+    heroH1: 'Каталог цен на <b>3D-принтеры и филамент</b>',
+    istTakip: 'товаров в каталоге',
+    istStok: 'предложений в наличии',
+    istBirim: 'Цена за кг (₽/кг) и доставка',
+    araPlaceholder: 'Фильтр по каталогу (напр. Bambu, PLA, Creality, PETG)…',
+    urunKelime: 'товаров',
+    tumunuGor: 'Показать все →',
+    rehberBaslik: 'Гайды по выбору и инструменты 3D-печати',
+    rehberAlt: 'Сравнения принтеров, калькулятор себестоимости STL (₽) и умная корзина:',
+    tumRehber: 'Все гайды →',
+    enDusukEtiket: 'Минимум:',
+    kargoDahilEtiket: 'Итого с доставкой',
+    kategoriler: {
+      '3d-yazici': { kisaAd: '3D-принтеры', ad: 'Цены на 3D-принтеры (FDM и фотополимерные)', aciklama: 'Сравнение цен с доставкой на Bambu Lab, Creality, Elegoo, QIDI, Anycubic и Prusa.' },
+      'pla-filament': { kisaAd: 'PLA филамент', ad: 'Филамент PLA, PLA+ и High-Speed PLA', aciklama: 'Катушки PLA 1 кг по лучшей цене за килограмм (₽/кг).' },
+      'petg-tpu-filament': { kisaAd: 'PETG / TPU / ABS', ad: 'Филамент PETG, TPU, ABS и инженерные пластики', aciklama: 'Термостойкий PETG, гибкий TPU 95A, ABS/ASA и композитные нити с доставкой.' },
+      'filament': { kisaAd: 'Весь филамент', ad: 'Все цены на филамент для 3D-принтеров', aciklama: 'Сравнивайте катушки PLA, PETG, TPU и ABS в наличии по цене за кг (₽/кг).' },
+      '3d-yazici-yedek-parca': { kisaAd: 'Запчасти', ad: 'Сопла, хотэнды, столы PEI и комплектующие', aciklama: 'Закалённые сопла, керамические хотэнды, текстурированные пластины PEI и экструдеры.' },
+      'recine-ve-sarf': { kisaAd: 'Смолы и сушилки', ad: 'Фотополимерные смолы и сушилки филамента', aciklama: 'UV-смолы 405 нм (стандартные, водосмываемые, ABS-like) и камеры сушки катушек.' },
+    },
+  },
 });
 
 const GLOBAL_KESIF_URUNLERI = Object.freeze([
@@ -2551,7 +2627,7 @@ function globalKesifUrunleriOlustur(dil = 'en') {
 }
 
 export function globalKatalogDiziniHtml(dil = 'en', tumUrunler = [], tabanUrl = '') {
-  const kod = dil === 'fr' ? 'fr' : (dil === 'ja' ? 'ja' : 'en');
+  const kod = ['fr', 'ja', 'ru'].includes(dil) ? dil : 'en';
   const tKat = GLOBAL_KAT_CEVIRI[kod];
   const nav = navYollariGetir(kod);
   const canonicalUrl = `${tabanUrl}${GLOBAL_KATALOG_YOLLARI[kod]}`;
@@ -2670,7 +2746,7 @@ export function globalKatalogDiziniHtml(dil = 'en', tumUrunler = [], tabanUrl = 
 }
 
 export function globalKategoriSayfasiHtml(dil = 'en', kat, tumUrunler = [], tabanUrl = '') {
-  const kod = dil === 'fr' ? 'fr' : (dil === 'ja' ? 'ja' : 'en');
+  const kod = ['fr', 'ja', 'ru'].includes(dil) ? dil : 'en';
   const tKat = GLOBAL_KAT_CEVIRI[kod];
   const nav = navYollariGetir(kod);
   const kc = tKat.kategoriler[kat.slug] || {};
@@ -2687,6 +2763,7 @@ export function globalKategoriSayfasiHtml(dil = 'en', kat, tumUrunler = [], taba
     en: kategoriYoluGetir(kat.slug, 'en'),
     fr: kategoriYoluGetir(kat.slug, 'fr'),
     ja: kategoriYoluGetir(kat.slug, 'ja'),
+    ru: kategoriYoluGetir(kat.slug, 'ru'),
   };
 
   const katBar = SEO_KATEGORILER.map(c => {
@@ -2799,11 +2876,11 @@ function vitrinBaslikTemizle(ad) {
 function vitrinKargoYerellestir(kargoHam, dil, paraBirimi, yerel) {
   const s = String(kargoHam || '').trim();
   if (!s) return null;
-  if (/ücretsiz\s*kargo|free\s*shipping|livraison\s*gratuite|送料無料/i.test(s)) {
-    return dil === 'en' ? 'Free shipping' : (dil === 'fr' ? 'Livraison gratuite' : (dil === 'ja' ? '送料無料' : 'Ücretsiz Kargo'));
+  if (/ücretsiz\s*kargo|free\s*shipping|livraison\s*gratuite|送料無料|бесплатн/i.test(s)) {
+    return dil === 'en' ? 'Free shipping' : (dil === 'fr' ? 'Livraison gratuite' : (dil === 'ja' ? '送料無料' : (dil === 'ru' ? 'Бесплатная доставка' : 'Ücretsiz Kargo')));
   }
-  if (/kargo\s*sepette|sepette\s*belli|at\s*checkout|au\s*panier|カート/i.test(s)) {
-    return dil === 'en' ? 'Shipping at checkout' : (dil === 'fr' ? 'Frais de port au panier' : (dil === 'ja' ? '送料はカートで確認' : 'Kargo sepette'));
+  if (/kargo\s*sepette|sepette\s*belli|at\s*checkout|au\s*panier|カート|в\s*корзине/i.test(s)) {
+    return dil === 'en' ? 'Shipping at checkout' : (dil === 'fr' ? 'Frais de port au panier' : (dil === 'ja' ? '送料はカートで確認' : (dil === 'ru' ? 'Доставка в корзине' : 'Kargo sepette')));
   }
   if (dil === 'tr') return s;
   const tutarEs = /\+?\s*([0-9]+(?:[.,][0-9]+)?)/.exec(s);
@@ -2811,7 +2888,7 @@ function vitrinKargoYerellestir(kargoHam, dil, paraBirimi, yerel) {
     const ucret = Number(String(tutarEs[1]).replace(',', '.'));
     if (Number.isFinite(ucret) && ucret > 0) {
       const p = formatPara(ucret, paraBirimi, yerel);
-      return dil === 'en' ? `+${p} shipping` : (dil === 'fr' ? `+${p} livraison` : `+${p} 送料`);
+      return dil === 'en' ? `+${p} shipping` : (dil === 'fr' ? `+${p} livraison` : (dil === 'ru' ? `+${p} доставка` : `+${p} 送料`));
     }
   }
   return null;

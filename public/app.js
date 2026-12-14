@@ -289,6 +289,21 @@ const VITRIN_YEREL = {
     sayac: (s, t) => `在庫あり ${s} 件 · 全 ${t} 件 · 60秒ごとに更新`,
     dahaFazla: 'さらに表示 (+24件)',
   },
+  ru: {
+    azOnce: 'только что', dkOnce: (d) => `${d} мин назад`, saOnce: (s) => `${s} ч назад`, gunOnce: (g) => `${g} дн назад`,
+    sparkAria: (n) => `Тренд последних ${n} точек цены`,
+    fil: (n) => `${n} филамент`, yaz: (n) => `${n} 3D-принт.`, gen: (n) => `${n} запчасти/смолы`,
+    gercekFirsat: '🔥 РЕАЛЬНАЯ СКИДКА', gercekFirsatTitle: 'Минимум за последние 90 дней — проверено по истории цен',
+    enDip: '🔥 Минимум цены',
+    indirim: (p) => `Разница ${p}%`,
+    indirimTitle: 'Разница с предложением 2-го по цене магазина в наличии',
+    stokta: 'В наличии', stoktaYok: 'Нет в наличии', stoktaYokAlt: ' · нет в наличии',
+    magazaFallback: 'Магазин', magazaGit: 'В магазин',
+    henuzYok: 'данных сканирования пока нет',
+    radarOnEk: 'Региональный трекер · ', sonTarama: (y) => `обновлено ${y}`, canliFiyatlar: 'живые цены',
+    sayac: (s, t) => `${s} в наличии · ${t} предложений · обновление каждые 60 сек`,
+    dahaFazla: 'Показать ещё (+24)',
+  },
 };
 
 function vitrinOrtam() {
@@ -299,7 +314,7 @@ function vitrinOrtam() {
     dil,
     market: o.market || 'tr',
     currency: o.currency || 'TRY',
-    yerel: o.yerel || (dil === 'tr' ? 'tr-TR' : (dil === 'fr' ? 'fr-FR' : (dil === 'ja' ? 'ja-JP' : 'en-US'))),
+    yerel: o.yerel || (dil === 'tr' ? 'tr-TR' : (dil === 'fr' ? 'fr-FR' : (dil === 'ja' ? 'ja-JP' : (dil === 'ru' ? 'ru-RU' : 'en-US')))),
   };
 }
 
@@ -401,7 +416,9 @@ function vitrinOzetCiz() {
       ? { fil: 'Bobine 1 kg moins chère', yaz: 'Imprimante 3D moins chère', fir: 'Écart max / Plancher', bosFir: 'Offres en direct' }
       : (d === 'ja'
         ? { fil: '最安 1kg フィラメント', yaz: '最安 3Dプリンター', fir: '最大店舗差・最安', bosFir: 'リアルタイム追跡' }
-        : { fil: 'En Ucuz 1 kg Filament', yaz: 'En Ucuz 3D Yazıcı', fir: 'Öne Çıkan Fırsat', bosFir: 'Canlı stoklu teklif' }));
+        : (d === 'ru'
+          ? { fil: 'Дешевле всех 1 кг филамент', yaz: 'Дешевле всех 3D-принтер', fir: 'Макс. разница / минимум', bosFir: 'Живые предложения' }
+          : { fil: 'En Ucuz 1 kg Filament', yaz: 'En Ucuz 3D Yazıcı', fir: 'Öne Çıkan Fırsat', bosFir: 'Canlı stoklu teklif' })));
 
   const minFil = havuz
     .filter(u => u.kategori === 'filament' && !VITRIN_FILAMENT_HARIC.test(String(u.ad || '')))
@@ -558,7 +575,8 @@ function vitrinKartHtml(u) {
   if (Number(u.tasarruf) >= 10 && Number(u.indirimYuzde) >= 5) {
     const makasEtiket = vitrinOrtam().dil === 'en' ? 'spread'
       : (vitrinOrtam().dil === 'fr' ? 'écart'
-      : (vitrinOrtam().dil === 'ja' ? '差額' : 'makas'));
+      : (vitrinOrtam().dil === 'ja' ? '差額'
+      : (vitrinOrtam().dil === 'ru' ? 'разница' : 'makas')));
     altParcalar.push(`<span class="vitrin-degisim dusuk">-${vitrinPara(u.tasarruf, u.paraBirimi)} ${makasEtiket}</span>`);
   } else if (u.degisim != null && Number(u.degisim) !== 0) {
     const ok = Number(u.degisim) < 0 ? '↓' : '↑';
@@ -755,7 +773,7 @@ function dogrulanmisRozetHtml(site) {
   const kisa = String(metin).split('·')[0].trim();
   const prefix = BASKI_ORTAM.dil === 'en'
     ? 'Verified Partner: '
-    : (BASKI_ORTAM.dil === 'fr' ? 'Partenaire vérifié : ' : (BASKI_ORTAM.dil === 'ja' ? '認証パートナー: ' : 'Doğrulanmış Partner: '));
+    : (BASKI_ORTAM.dil === 'fr' ? 'Partenaire vérifié : ' : (BASKI_ORTAM.dil === 'ja' ? '認証パートナー: ' : (BASKI_ORTAM.dil === 'ru' ? 'Проверенный партнёр: ' : 'Doğrulanmış Partner: ')));
   return `<span class="magaza-dogrulanmis" title="${esc(prefix + metin)}">`
     + '<svg class="mavi-tik" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
     + '<path d="M12 2.4 14.7 5l3.7.5.6 3.7 2.5 2.8-2.5 2.8-.6 3.7-3.7.6-2.7 2.6-2.7-2.6-3.7-.6-.6-3.7L2.5 12 5 9.2l.6-3.7L9.3 5z" '
@@ -947,8 +965,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const alan = document.getElementById('vitrinAlani');
   if (!alan) return;
   const qs = new URLSearchParams(window.location.search);
-  const borsaYollari = new Set(['/borsa', '/en/exchange', '/fr/bourse', '/ja/exchange']);
-  const anaYollari = new Set(['/', '/en', '/fr', '/ja']);
+  const borsaYollari = new Set(['/borsa', '/en/exchange', '/fr/bourse', '/ja/exchange', '/ru/exchange']);
+  const anaYollari = new Set(['/', '/en', '/fr', '/ja', '/ru']);
   const borsaOdak = document.documentElement.dataset.borsaOdak === '1'
     || borsaYollari.has(window.location.pathname.replace(/\/+$/, '') || '/')
     || qs.has('borsa')
@@ -983,7 +1001,7 @@ document.addEventListener('DOMContentLoaded', () => {
       await navigator.clipboard.writeText(url);
       if (btn) {
         const eski = btn.textContent;
-        btn.textContent = dil === 'fr' ? '✓ Lien copié' : (dil === 'ja' ? '✓ コピー済み' : (dil === 'en' ? '✓ Link Copied' : '✓ Link Kopyalandı'));
+        btn.textContent = dil === 'fr' ? '✓ Lien copié' : (dil === 'ja' ? '✓ コピー済み' : (dil === 'ru' ? '✓ Скопировано' : (dil === 'en' ? '✓ Link Copied' : '✓ Link Kopyalandı')));
         setTimeout(() => { btn.textContent = eski; }, 1800);
       }
     } catch { /* paylaşım iptal edildiyse sessiz geç */ }
@@ -1082,6 +1100,9 @@ function varsayilanOrtamCoz() {
     if (p === '/ja' || p.startsWith('/ja/')) {
       return (window.BASKI_HESAP_ORTAM = { dil: 'ja', market: 'jp', currency: 'JPY', yerel: 'ja-JP', tabanYol: '/ja', maliyetYolu: '/ja/cost-calculator', sepetYolu: '/ja/basket' });
     }
+    if (p === '/ru' || p.startsWith('/ru/')) {
+      return (window.BASKI_HESAP_ORTAM = { dil: 'ru', market: 'ru', currency: 'RUB', yerel: 'ru-RU', tabanYol: '/ru', maliyetYolu: '/ru/cost-calculator', sepetYolu: '/ru/basket' });
+    }
   }
   return { market: 'tr', currency: 'TRY', dil: 'tr' };
 }
@@ -1100,16 +1121,20 @@ if (BASKI_ORTAM.dil === 'en' && typeof document !== 'undefined' && document.getE
 }
 
 // Site listesi sunucudan (/api/durum) dinamik olarak yüklenir; yüklenene kadar
-// bilinen temel siteler gösterilir.
-let SITE_SIRASI = Array.isArray(BASKI_ORTAM.siteler) && BASKI_ORTAM.siteler.length
+// yalnızca TR pazarında bilinen temel siteler gösterilir (global pazarlara TR sızmaz).
+let SITE_SIRASI = Array.isArray(BASKI_ORTAM.siteler)
   ? BASKI_ORTAM.siteler.map(s => s.id)
-  : ['trendyol', 'hepsiburada', 'amazon', 'vatan', 'mediamarkt', 'itopya', 'pazarama', 'incehesap'];
-let SITE_ADLARI = Array.isArray(BASKI_ORTAM.siteler) && BASKI_ORTAM.siteler.length
+  : (BASKI_ORTAM.market === 'tr'
+    ? ['trendyol', 'hepsiburada', 'amazon', 'vatan', 'mediamarkt', 'itopya', 'pazarama', 'incehesap']
+    : []);
+let SITE_ADLARI = Array.isArray(BASKI_ORTAM.siteler)
   ? Object.fromEntries(BASKI_ORTAM.siteler.map(s => [s.id, s.ad]))
-  : {
-    trendyol: 'Trendyol', hepsiburada: 'Hepsiburada', amazon: 'Amazon.tr', vatan: 'Vatan Bilgisayar',
-    mediamarkt: 'MediaMarkt', itopya: 'İtopya', pazarama: 'Pazarama', incehesap: 'İncehesap',
-  };
+  : (BASKI_ORTAM.market === 'tr'
+    ? {
+      trendyol: 'Trendyol', hepsiburada: 'Hepsiburada', amazon: 'Amazon.tr', vatan: 'Vatan Bilgisayar',
+      mediamarkt: 'MediaMarkt', itopya: 'İtopya', pazarama: 'Pazarama', incehesap: 'İncehesap',
+    }
+    : {});
 
 async function bolgeDurumYukle(hedefMarket = BASKI_ORTAM.market) {
   try {
@@ -1119,7 +1144,7 @@ async function bolgeDurumYukle(hedefMarket = BASKI_ORTAM.market) {
     const res = await fetch(durumUrl);
     if (!res.ok) return null;
     const d = await res.json();
-    if (Array.isArray(d.siteler) && d.siteler.length) {
+    if (Array.isArray(d.siteler)) {
       SITE_SIRASI = d.siteler.map(s => s.id);
       SITE_ADLARI = Object.fromEntries(d.siteler.map(s => [s.id, s.ad]));
     }
@@ -1127,7 +1152,14 @@ async function bolgeDurumYukle(hedefMarket = BASKI_ORTAM.market) {
     const liste = document.getElementById('footerSiteler');
     const sayi = document.getElementById('footerSiteSayisi');
     if (liste) {
-      liste.innerHTML = SITE_SIRASI.map(s => `<li>${SITE_ADLARI[s] || s}</li>`).join('');
+      if (SITE_SIRASI.length) {
+        liste.innerHTML = SITE_SIRASI.map(s => `<li>${SITE_ADLARI[s] || s}</li>`).join('');
+      } else if (hedefMarket && hedefMarket !== 'tr') {
+        const bosNot = BASKI_ORTAM.dil === 'ru'
+          ? 'Магазины региона Россия скоро будут добавлены'
+          : 'Regional stores coming soon';
+        liste.innerHTML = `<li>${bosNot}</li>`;
+      }
       if (sayi) sayi.textContent = SITE_SIRASI.length;
     }
     // Hero ve giriş kartındaki site sayıları
@@ -1156,14 +1188,18 @@ async function bolgeDurumYukle(hedefMarket = BASKI_ORTAM.market) {
         ? `Analyse les ${hizliSayi} boutiques vérifiées de la région.`
         : (dil === 'ja'
           ? `この地域の対象 ${hizliSayi} ストアを並列検索します。`
-          : (dil === 'en'
-            ? `Scans ${hizliSayi} verified stores in this region.`
-            : `Hızlı mod ${hizliSayi} mağazada arar; kapatırsanız ${toplamSayi} mağazanın tamamı taranır (daha yavaş, daha kapsamlı).`));
+          : (dil === 'ru'
+            ? `Проверяет ${hizliSayi} подключённых магазинов этого региона.`
+            : (dil === 'en'
+              ? `Scans ${hizliSayi} verified stores in this region.`
+              : `Hızlı mod ${hizliSayi} mağazada arar; kapatırsanız ${toplamSayi} mağazanın tamamı taranır (daha yavaş, daha kapsamlı).`)));
       const etiketMetin = dil === 'fr'
         ? ` Mode rapide (${hizliSayi} boutiques)`
         : (dil === 'ja'
           ? ` 高速モード (${hizliSayi}ストア)`
-          : (dil === 'en' ? ` Fast mode (${hizliSayi} stores)` : ` Hızlı mod (${hizliSayi} site)`));
+          : (dil === 'ru'
+            ? ` Быстрый режим (${hizliSayi})`
+            : (dil === 'en' ? ` Fast mode (${hizliSayi} stores)` : ` Hızlı mod (${hizliSayi} site)`)));
       for (const n of [...hizliLbl.childNodes]) {
         if (n.nodeType === 3) n.remove();
       }
@@ -1444,8 +1480,8 @@ function paraBicimle(n, paraBirimi = 'TRY', yerel = null) {
   }
   if (n == null || isNaN(n)) return '—';
   const kod = String(paraBirimi || 'TRY').toUpperCase();
-  const varsayilanYerel = kod === 'USD' ? 'en-US' : (kod === 'EUR' ? 'fr-FR' : (kod === 'JPY' ? 'ja-JP' : 'tr-TR'));
-  const ondalik = kod === 'JPY' ? 0 : 2;
+  const varsayilanYerel = kod === 'USD' ? 'en-US' : (kod === 'EUR' ? 'fr-FR' : (kod === 'JPY' ? 'ja-JP' : (kod === 'RUB' ? 'ru-RU' : 'tr-TR')));
+  const ondalik = (kod === 'JPY' || kod === 'RUB') ? 0 : 2;
   return new Intl.NumberFormat(yerel || varsayilanYerel, {
     style: 'currency', currency: kod, minimumFractionDigits: ondalik, maximumFractionDigits: ondalik,
   }).format(Number(n)).replace(/[\u00a0\u202f]/g, ' ').replace(/\uFFE5/g, '¥');
@@ -1521,6 +1557,7 @@ function oneriFiyatMetni(fiyat, paraBirimi) {
   if (p === 'USD') return '$' + n.toFixed(2);
   if (p === 'EUR') return '€' + n.toFixed(2).replace('.', ',');
   if (p === 'JPY') return '¥' + Math.round(n).toLocaleString('ja-JP');
+  if (p === 'RUB') return Math.round(n).toLocaleString('ru-RU') + ' ₽';
   return '₺' + Math.round(n).toLocaleString('tr-TR');
 }
 
@@ -1614,7 +1651,8 @@ function onerileriCiz(liste, sorgu, { duzeltme = null, bosMod = false } = {}) {
   if (duzeltme) {
     const duzEtiket = BASKI_ORTAM.dil === 'en' ? 'Did you mean?'
       : (BASKI_ORTAM.dil === 'fr' ? 'Vouliez-vous dire ?'
-      : (BASKI_ORTAM.dil === 'ja' ? 'もしかして:' : 'Bunu mu demek istediniz?'));
+      : (BASKI_ORTAM.dil === 'ja' ? 'もしかして:'
+      : (BASKI_ORTAM.dil === 'ru' ? 'Возможно, вы искали:' : 'Bunu mu demek istediniz?')));
     ustHtml += `
       <div class="oneri-duzeltme">
         <span>${duzEtiket}</span>
@@ -1631,10 +1669,12 @@ function onerileriCiz(liste, sorgu, { duzeltme = null, bosMod = false } = {}) {
         sonGrup = grup;
         const sonLbl = BASKI_ORTAM.dil === 'en' ? 'Recent Searches'
           : (BASKI_ORTAM.dil === 'fr' ? 'Recherches récentes'
-          : (BASKI_ORTAM.dil === 'ja' ? '最近の検索' : 'Son Aramaların'));
+          : (BASKI_ORTAM.dil === 'ja' ? '最近の検索'
+          : (BASKI_ORTAM.dil === 'ru' ? 'Недавние поиски' : 'Son Aramaların')));
         const popLbl = BASKI_ORTAM.dil === 'en' ? 'Popular with Live Prices'
           : (BASKI_ORTAM.dil === 'fr' ? 'Populaires avec prix en direct'
-          : (BASKI_ORTAM.dil === 'ja' ? '人気のライブ価格' : 'Canlı Fiyatlı Popüler Aramalar'));
+          : (BASKI_ORTAM.dil === 'ja' ? '人気のライブ価格'
+          : (BASKI_ORTAM.dil === 'ru' ? 'Популярное с ценами' : 'Canlı Fiyatlı Popüler Aramalar')));
         grupBaslik = `<div class="oneri-bolum-baslik">${grup === 'son' ? sonLbl : popLbl}</div>`;
       }
     }
@@ -1644,7 +1684,8 @@ function onerileriCiz(liste, sorgu, { duzeltme = null, bosMod = false } = {}) {
     if (o.magazaSayisi && o.magazaSayisi > 1) {
       const mSayiEtiket = BASKI_ORTAM.dil === 'en' ? `${o.magazaSayisi} stores`
         : (BASKI_ORTAM.dil === 'fr' ? `${o.magazaSayisi} boutiques`
-        : (BASKI_ORTAM.dil === 'ja' ? `${o.magazaSayisi}店舗` : `${o.magazaSayisi} mağaza`));
+        : (BASKI_ORTAM.dil === 'ja' ? `${o.magazaSayisi}店舗`
+        : (BASKI_ORTAM.dil === 'ru' ? `${o.magazaSayisi} маг.` : `${o.magazaSayisi} mağaza`)));
       altParcalar.push(mSayiEtiket);
     }
     if (o.birimMetni) altParcalar.push(o.birimMetni);
@@ -1657,9 +1698,10 @@ function onerileriCiz(liste, sorgu, { duzeltme = null, bosMod = false } = {}) {
       : `<span class="oneri-ikon" aria-hidden="true">${ikonYedek}</span>`;
     const silAria = BASKI_ORTAM.dil === 'en' ? 'Remove from history'
       : (BASKI_ORTAM.dil === 'fr' ? 'Supprimer de l’historique'
-      : (BASKI_ORTAM.dil === 'ja' ? '履歴から削除' : 'Geçmişten sil'));
+      : (BASKI_ORTAM.dil === 'ja' ? '履歴から削除'
+      : (BASKI_ORTAM.dil === 'ru' ? 'Удалить из истории' : 'Geçmişten sil')));
     const silTitle = BASKI_ORTAM.dil === 'en' ? 'Remove'
-      : (BASKI_ORTAM.dil === 'fr' ? 'Supprimer' : (BASKI_ORTAM.dil === 'ja' ? '削除' : 'Sil'));
+      : (BASKI_ORTAM.dil === 'fr' ? 'Supprimer' : (BASKI_ORTAM.dil === 'ja' ? '削除' : (BASKI_ORTAM.dil === 'ru' ? 'Удалить' : 'Sil')));
     const sagHtml = o.tur === 'yerel_gecmis'
       ? `<button type="button" class="oneri-sil-btn" data-sil-gecmis="${esc(o.metin)}" aria-label="${silAria}" title="${silTitle}">×</button>`
       : `${fiyatStr ? `<span class="oneri-fiyat">${esc(fiyatStr)}</span>` : ''}${o.etiket ? `<span class="oneri-etiket">${esc(o.etiket)}</span>` : ''}<span class="oneri-ok" aria-hidden="true">↗</span>`;
@@ -1714,7 +1756,8 @@ async function bosOnerileriGoster() {
 
   const yerelEtiket = BASKI_ORTAM.dil === 'en' ? 'Recent'
     : (BASKI_ORTAM.dil === 'fr' ? 'Récent'
-    : (BASKI_ORTAM.dil === 'ja' ? '履歴' : 'Son arama'));
+    : (BASKI_ORTAM.dil === 'ja' ? '履歴'
+    : (BASKI_ORTAM.dil === 'ru' ? 'Недавнее' : 'Son arama')));
   const yerel = sonAramalariOku().map((m) => ({
     metin: m,
     tur: 'yerel_gecmis',
@@ -1983,24 +2026,26 @@ if (BASKI_ORTAM.dil && BASKI_ORTAM.dil !== 'tr') {
   const toggleBtn = $('#hizliFiltreToggle');
   if (toggleBtn) {
     toggleBtn.textContent = BASKI_ORTAM.dil === 'fr' ? 'Filtres rapides'
-      : (BASKI_ORTAM.dil === 'ja' ? 'クイック絞り込み' : 'Quick Filters');
+      : (BASKI_ORTAM.dil === 'ja' ? 'クイック絞り込み'
+      : (BASKI_ORTAM.dil === 'ru' ? 'Быстрые фильтры' : 'Quick Filters'));
   }
   const sonucAra = $('#sonucIcindeAra');
   if (sonucAra) {
     sonucAra.placeholder = BASKI_ORTAM.dil === 'fr' ? 'Filtrer les résultats (boutique, couleur)…'
-      : (BASKI_ORTAM.dil === 'ja' ? '結果内を検索（ストア・色・モデル）…' : 'Filter results (store, color, series)…');
+      : (BASKI_ORTAM.dil === 'ja' ? '結果内を検索（ストア・色・モデル）…'
+      : (BASKI_ORTAM.dil === 'ru' ? 'Поиск в результатах (магазин, цвет, модель)…' : 'Filter results (store, color, series)…'));
   }
   const etiketler = document.querySelectorAll('.ad-filtre-grup-etiket');
-  if (etiketler[0]) etiketler[0].textContent = BASKI_ORTAM.dil === 'fr' ? 'Matériau' : (BASKI_ORTAM.dil === 'ja' ? '素材' : 'Material');
-  if (etiketler[1]) etiketler[1].textContent = BASKI_ORTAM.dil === 'fr' ? 'Couleur / Type' : (BASKI_ORTAM.dil === 'ja' ? '色 / タイプ' : 'Color / Type');
+  if (etiketler[0]) etiketler[0].textContent = BASKI_ORTAM.dil === 'fr' ? 'Matériau' : (BASKI_ORTAM.dil === 'ja' ? '素材' : (BASKI_ORTAM.dil === 'ru' ? 'Материал' : 'Material'));
+  if (etiketler[1]) etiketler[1].textContent = BASKI_ORTAM.dil === 'fr' ? 'Couleur / Type' : (BASKI_ORTAM.dil === 'ja' ? '色 / タイプ' : (BASKI_ORTAM.dil === 'ru' ? 'Цвет / Тип' : 'Color / Type'));
   const enCeviri = {
-    'Reçine': BASKI_ORTAM.dil === 'fr' ? 'Résine' : 'Resin',
-    'Siyah': BASKI_ORTAM.dil === 'fr' ? 'Noir' : 'Black',
-    'Beyaz': BASKI_ORTAM.dil === 'fr' ? 'Blanc' : 'White',
-    'Gri': BASKI_ORTAM.dil === 'fr' ? 'Gris' : 'Gray',
-    'Kırmızı': BASKI_ORTAM.dil === 'fr' ? 'Rouge' : 'Red',
-    'Mavi': BASKI_ORTAM.dil === 'fr' ? 'Bleu' : 'Blue',
-    '3D Yazıcı': BASKI_ORTAM.dil === 'fr' ? 'Imprimante 3D' : '3D Printer',
+    'Reçine': BASKI_ORTAM.dil === 'fr' ? 'Résine' : (BASKI_ORTAM.dil === 'ru' ? 'Смола' : 'Resin'),
+    'Siyah': BASKI_ORTAM.dil === 'fr' ? 'Noir' : (BASKI_ORTAM.dil === 'ru' ? 'Чёрный' : 'Black'),
+    'Beyaz': BASKI_ORTAM.dil === 'fr' ? 'Blanc' : (BASKI_ORTAM.dil === 'ru' ? 'Белый' : 'White'),
+    'Gri': BASKI_ORTAM.dil === 'fr' ? 'Gris' : (BASKI_ORTAM.dil === 'ru' ? 'Серый' : 'Gray'),
+    'Kırmızı': BASKI_ORTAM.dil === 'fr' ? 'Rouge' : (BASKI_ORTAM.dil === 'ru' ? 'Красный' : 'Red'),
+    'Mavi': BASKI_ORTAM.dil === 'fr' ? 'Bleu' : (BASKI_ORTAM.dil === 'ru' ? 'Синий' : 'Blue'),
+    '3D Yazıcı': BASKI_ORTAM.dil === 'fr' ? 'Imprimante 3D' : (BASKI_ORTAM.dil === 'ru' ? '3D-принтер' : '3D Printer'),
   };
   document.querySelectorAll('.ad-filtre-cip').forEach((btn) => {
     const tr = btn.dataset.ekle;
@@ -2166,6 +2211,40 @@ const DIL_KOPYA_YEREL = {
       + ` · ${esc(String(h.gramaj))} g · ${esc(String(bk.capMm ?? '1.75'))} mm`
       + ` · ${esc(f(bk.metreMaliyeti))}/m</span>`,
     renkler: { siyah: 'ブラック', beyaz: 'ホワイト', gri: 'グレー', kirmizi: 'レッド', mavi: 'ブルー', yesil: 'グリーン', sari: 'イエロー', turuncu: 'オレンジ', mor: 'パープル', pembe: 'ピンク', kahverengi: 'ブラウン', altin: 'ゴールド', gumus: 'シルバー', lacivert: 'ネイビー', seffaf: 'クリア', naturel: 'ナチュラル', natural: 'ナチュラル', bej: 'ベージュ' },
+  },
+  ru: {
+    placeholder: BASKI_ORTAM.placeholders || {
+      oto: 'Вставьте ссылку или введите товар, бренд или бюджет… напр. "PETG до 2000₽", "Creality K1C"',
+      link: 'Вставьте ссылку на товар в магазине 3D-печати…',
+      ad: 'Введите товар, материал или бюджет… напр. "PETG до 2000₽", "PLA Чёрный 1кг"',
+    },
+    buton: { oto: 'Найти цены', link: 'Проверить ссылку', ad: 'Найти цены' },
+    araniyor: 'Поиск…',
+    taramaSayac: (bitti, toplam, bulundu) => `Проверено ${bitti}/${toplam} маг. · найдено: ${bulundu}`,
+    iptal: '✕ Отмена',
+    iptalEdiliyor: 'Отмена…',
+    iptalNotu: 'Сравнение остановлено — показаны уже найденные предложения.',
+    modBasladi: '⚡ Сравнение цен запущено',
+    modDanisman: '🤖 ИИ-советник подбирает модели',
+    fazKatalog: '🗂️ Товар найден в каталоге — проверяем актуальные цены…',
+    fazAra: '🔎 Ищем товар по магазинам…',
+    fazTara: '🛒 Сканируем магазины региона…',
+    renkEtiket: 'Цвет',
+    istekBirimi: 'запр.',
+    sorguBirimi: 'запрос',
+    dkOnce: 'мин назад',
+    sepetOptimize: 'Оптимизировать корзину',
+    baskiBaslik: '🖨️ Расчёт стоимости печати детали',
+    baskiGramajLbl: 'Вес модели',
+    baskiAria: 'Вес модели из слайсера',
+    baskiYok: 'Невозможно рассчитать стоимость (не указан вес катушки).',
+    baskiOndalikVirgul: true,
+    baskiSonuc: (h, bk, f) => `Стоимость печати детали с этой катушкой: <b>${esc(f(h.parca))}</b>`
+      + ` · Из одной катушки выйдет <b>${h.adet ?? '—'} шт.</b>`
+      + `<span class="baski-alt">Материал ${esc(f(h.hammadde))} + электричество ~${esc(f(h.elektrik))}`
+      + ` · ${esc(String(h.gramaj).replace('.', ','))} г · ${esc(String(bk.capMm ?? '1,75').replace('.', ','))} мм`
+      + ` · ${esc(f(bk.metreMaliyeti))}/м</span>`,
+    renkler: { siyah: 'Чёрный', beyaz: 'Белый', gri: 'Серый', kirmizi: 'Красный', mavi: 'Синий', yesil: 'Зелёный', sari: 'Жёлтый', turuncu: 'Оранжевый', mor: 'Фиолетовый', pembe: 'Розовый', kahverengi: 'Коричневый', altin: 'Золотой', gumus: 'Серебристый', lacivert: 'Тёмно-синий', seffaf: 'Прозрачный', naturel: 'Натуральный', natural: 'Натуральный', bej: 'Бежевый' },
   },
 }[BASKI_ORTAM.dil] || {
   placeholder: {
@@ -2929,6 +3008,185 @@ const CANLI_SOZLUK = {
     grafikEnDusuk: '最安値',
     grafikOrt30: '30日間平均',
   },
+  ru: {
+    erkenSonucBtn: (n) => `⚡ Показать найденные (${n} готово)`,
+    erkenSonucHazirlaniyor: '⏳ Подготовка результатов…',
+    cipAraniyor: 'Поиск',
+    cipHata: 'Ошибка',
+    cipIptal: 'Отменено',
+    cipYok: 'Не найдено',
+    iptalKalan: (k) => 'Сравнение остановлено' + (k > 0 ? ` — пропущено магазинов: ${k}.` : '.') + ' Показаны уже найденные предложения.',
+    tazeSrw: (yas, sayac) => `⚡ Показаны данные ${yas || 'ранее'} · проверяем актуальные цены${sayac}...`,
+    tazeHata: (m) => `⚠️ Не удалось обновить цены (${m}) — показан прошлый результат.`,
+    tazeGuncellendi: (n, ornek, yeni, kayb) => `✅ Обновлено магазинов: ${n} ✓${ornek ? ` (${ornek})` : ''}${yeni ? ` · новых: ${yeni}` : ''}${kayb ? ` · снято: ${kayb}` : ''}.`,
+    tazeKaybolan: (k) => `⚠️ ${k} магазин(ов) сняли товар с продажи (остальные цены актуальны).`,
+    tazeDogrulandi: '✅ Все цены подтверждены как актуальные ✓',
+    tazeAnlik: (yas) => `⚡ Проверено ${yas || 'недавно'} (кэш).`,
+    kaynakEtiketi: 'Источник',
+    belirtilmedi: 'Не указано',
+    markaEtiketi: 'Бренд',
+    modelKoduEtiketi: 'Артикул',
+    barkodEtiketi: 'Штрихкод',
+    tumundeTukendi: '⚠️ Нет в наличии во всех магазинах',
+    stokYokKisa: 'Нет в наличии',
+    hepsiTukenmis: (n) => `Нет в наличии во всех найденных магазинах (${n})`,
+    ozetEnUcuzDahil: '🏷️ Лучшая цена (с доставкой)',
+    ozetEnUcuzKargo: '🏷️ Лучшая цена (доставка отдельно)',
+    kargoDahilUcret: (u) => `📦 С доставкой ${u}`,
+    kargoDahilBedava: '📦 Бесплатная доставка',
+    kargoSepetteEklenir: '⚠️ +Доставка при оформлении',
+    stoktaMagazaSayi: (n) => ` · в наличии в ${n} маг.`,
+    sonucEtiketi: 'Результат',
+    stoktaUrunYok: 'Предложений в наличии не найдено',
+    tasarrufTutar: (u) => `Вы экономите <b>${u}</b>!`,
+    tasarrufDetay: (u, us, p, y) => `Минимум: ${u} (${us}) · на ${y} дешевле максимума (${p}).`,
+    ayniDipFiyat: (u) => `Одинаковая минимальная цена: ${u}`,
+    ayniDipDetay: (n) => `В ${n} магазинах одинаковая лучшая цена.`,
+    kismiTarama: (yas, t, top) => `⚠️ ${yas ? yas + ' · ' : ''}Частичная проверка (${t}/${top} маг.)`,
+    dogrulandiSaat: (yas, top) => yas ? `🕒 Проверено ${yas} по ${top} маг.` : `🕒 Только что проверено по ${top} маг.`,
+    tukendiAltBaslik: '⚠️ Похоже, товар сейчас распродан во всех магазинах.',
+    bulunamadiAltBaslik: '🔍 Подходящих предложений в магазинах региона не найдено.',
+    benzerAlternatifler: (baslik) => `${baslik} Похожие товары в наличии:`,
+    muadilAra: 'Найти аналоги',
+    muadilAraniyor: 'Поиск…',
+    muadilStokYokBaslik: 'Сейчас нет в наличии',
+    muadilHicYokBaslik: 'Предложений не найдено',
+    muadilStokYokAciklama: (n) => `Товар распродан во всех ${n} магазинах. Посмотрите подходящие аналоги в наличии.`,
+    muadilHicYokAciklama: 'Вы можете найти похожие модели для тех же задач.',
+    muadilVarMi: 'Искать альтернативы?',
+    muadilKesifAciklama: 'Можно подобрать более доступный аналог.',
+    muadilYukleniyor: 'Ищем аналоги… (это займёт пару секунд)',
+    muadilHataBaslatilamadi: 'Не удалось запустить поиск аналогов',
+    bentoEnUcuzUst: '🏷️ Лучшая цена',
+    bentoMagazayaGit: 'В магазин',
+    bentoFiyatTrendi: '📈 Тренд цены',
+    bentoFiyatDagilimi: '📊 Разброс цен',
+    bentoDip: 'Мин.',
+    bentoOrt: 'Средн.',
+    bentoTepe: 'Макс.',
+    bentoTrendAria: (g) => `Тренд цены за последние ${g} дн.`,
+    bentoSonGunGecmis: (g) => `Последние ${g} дн. · история цен`,
+    bentoYetersizTrend: '📈 Истории цен пока недостаточно.',
+    bentoYetersizTrendAlt: 'Каждая проверка добавляет новую точку в график.',
+    bentoEnUcuz: 'Минимум',
+    bentoEnPahali: 'Максимум',
+    bentoFarkMetni: (f) => `разница ${f}`,
+    bentoTumAyniFiyat: 'Одинаковая цена',
+    bentoDahaAzOde: (y) => `на ${y} дешевле`,
+    bentoFarkYok: 'Без разницы',
+    bentoMagazaStok: (m, s) => `Магазинов: ${m} · В наличии: ${s}`,
+    bentoKargoUcretsiz: '<span class="bento-rozet yesil">📦 Бесплатная доставка</span>',
+    bentoKargoUcretli: (u) => `<span class="bento-rozet yesil">📦 С доставкой (+${u})</span>`,
+    bentoKargoEsikli: (t, esik) => `<span class="bento-rozet uyari" title="${t}">⚠️ +Доставка (бесплатно от ${esik})</span>`,
+    bentoKargoEsikliVarsayilanAciklama: 'Доставка рассчитывается в корзине',
+    bentoKargoBilinmiyorTitle: 'Стоимость доставки не указана на карточке и может добавиться при оформлении.',
+    bentoKargoBilinmiyor: '⚠️ +Доставка в корзине',
+    bentoStokTukendi: '<span class="bento-rozet kirmizi">🔴 Нет в наличии</span>',
+    bentoStokta: '<span class="bento-rozet yesil">🟢 В наличии</span>',
+    zekaSimdiAl: 'Выгодно брать сейчас',
+    zekaBekle: 'Лучше подождать',
+    zekaFiyatNormal: 'Рыночная цена',
+    zekaVeriAz: 'Мало данных',
+    zekaGecmisAlt: (g, n) => `История за ${g} дн. · записей: ${n}`,
+    zekaFarkUcuz: (y) => `на ${y} ниже средней за 30 дн.`,
+    zekaFarkPahali: (y) => `на ${y} выше средней за 30 дн.`,
+    zekaEnDusuk: (v) => `Мин: <b>${v}</b>`,
+    zekaOrt30: (v) => `Средн. 30 дн.: <b>${v}</b>`,
+    zekaEnYuksek: (v) => `Макс: <b>${v}</b>`,
+    birimSahteBaslik: '⚠️ Внимание: цена за кг выше',
+    birimSahteAciklama: 'Катушка может казаться дешевле, но в пересчёте на 1 кг выходит дороже.',
+    birimNormalBaslik: '⚖️ Цена за килограмм',
+    birimNormalAciklama: 'Разные фасовки приведены к единой шкале ₽/кг.',
+    birimSupheliTitle: 'Цена требует проверки',
+    birimSupheli: 'Проверить',
+    birimTahminTitle: 'Оценка по стандартной плотности',
+    birimDogrulanmali: (n, nedeni) => `<b>⚠️ Требуют проверки позиций: ${n}.</b> ${nedeni} Они исключены из рейтинга лучшей цены за кг.`,
+    birimSupheliVarsayilan: 'Подозрительно ниже среднего уровня.',
+    birimAltReferans: (g) => `Сравнение по базе ${g}. Цена/ед = итог ÷ нетто.`,
+    birimAltDuz: 'Цена/ед = итог ÷ нетто.',
+    birimThMagaza: 'Магазин',
+    birimThMiktar: 'Вес/объём',
+    birimThFiyat: 'Цена',
+    birimThBirim: 'За кг/л',
+    filtreStoktaVar: (n) => `🟢 В наличии (${n})`,
+    filtreStoktaYok: (n) => `🔴 Нет в наличии (${n})`,
+    filtreCapEtiket: 'Диаметр:',
+    filtreCap175: (n) => `Диаметр: 1.75 мм (${n})`,
+    filtreCap285: (n) => `⚠️ Диаметр: 2.85 мм (${n})`,
+    filtreHammaddeEtiket: 'Материал:',
+    filtreYuksekBirim: (n) => `⚠️ Высокая цена/кг (${n})`,
+    okunamadiOnEk: '⚠️ Ошибка загрузки: ',
+    bulunamadiVarsayilan: 'Товар не найден',
+    eslesme: { model_kodu: 'Совпадение артикула', barkod: 'Совпадение штрихкода', benzerlik: 'Схожее название', kaynak: 'Исходный товар', kategori: 'Категория' },
+    rozetUcretsizKargo: '📦 Бесплатная доставка',
+    rozetUcretliKargo: (u) => `🚚 +Доставка ${u}`,
+    rozetResmiSatici: '🏢 Официальный магазин',
+    rozetVadeFarksiz: '💳 Рассрочка 0%',
+    capOkTitle: 'Подходит для стандартных FDM-принтеров 1.75 мм',
+    birimTahminiEk: (u) => `≈ ${u}/кг (оценка)`,
+    birimIpucuHacim: 'Рассчитано по объёму и плотности',
+    birimIpucuTahmini: 'Оценка по объёму и стандартной плотности',
+    birimIpucuNet: 'Рассчитано по чистому весу',
+    kdvTitle: 'Итоговая сумма приведена с учётом налогов.',
+    kdvDahil: (oran, haric) => `🧾 С НДС${oran ? ` (${oran})` : ''} — без НДС ${haric}`,
+    taksitBaslik: 'Рассрочка',
+    fiyataDahilBaslik: 'Включено в цену',
+    hesapEtiketi: 'Расчёт:',
+    cashbackSatir: (p, e) => `🪙 Кэшбэк ${p} — итого <b>${e}</b>`,
+    kuponSatir: (f, i, kod, kosul) => `🎟️ По купону <b>${f}</b> (−${i})${kod ? ` — Код: <b>${kod}</b>` : ''}${kosul ? `<span class="kupon-kosul"> · ${kosul}</span>` : ''}`,
+    kampanyaOnizlemeSatir: (f, kosul) => `🏷️ По акции <b>~${f}</b>${kosul ? `<span class="kampanya-kosul"> · ${kosul}</span>` : ''}`,
+    kargoEsikTitle: 'Добавьте товары до порога бесплатной доставки.',
+    kargoEsikMetin: (e, u) => `💡 Добавьте ещё на <b>${e}</b>, чтобы получить бесплатную доставку (экономия <b>${u}</b>)!`,
+    seritEnUcuz: '🏷️ ЛУЧШАЯ ЦЕНА',
+    seritTukendi: '🔴 НЕТ В НАЛИЧИИ',
+    seritFarkliRenk: (c) => `ДРУГОЙ ЦВЕТ: ${c}`,
+    kartStokYok: '🔴 Нет в наличии',
+    kartStokVar: '🟢 В наличии',
+    kartSonStokTitle: 'Низкий остаток на сайте магазина',
+    kartSonStok: (n) => `⏳ Осталось ${n}`,
+    dipRozetTitle: (s) => `Отметка низкой цены на ${s}`,
+    tukendiRozetTitle: 'Сейчас нет в наличии; показана последняя известная цена.',
+    tukendiRozet: 'Нет в наличии',
+    sahteIndirimRozet: (id, g) => `⚠️ Завышенная старая цена<small>указано ${id} · реально ${g}</small>`,
+    gercekFirsatTitle: 'Минимальная цена за последние 90 дней',
+    gercekFirsatHtml: '🔥 РЕАЛЬНАЯ СКИДКА<small>Минимум за 90 дней</small>',
+    ozelIndirimDusuldu: (u) => `Мгновенная скидка учтена: −${u} · `,
+    sonBilinenFiyat: '⚠️ последняя известная цена — сейчас нет в наличии',
+    kargoDahilToplamDetay: (ara, kar) => `<b>Итого с доставкой</b> (товар ${ara} + доставка ${kar})`,
+    kargoDahilToplamBedava: '<b>Итого с доставкой</b> (бесплатная доставка)',
+    gercekOdenecek: 'предварительный итог (доставка в корзине)',
+    fiyatHesaplanamadi: 'цена недоступна',
+    kargoSatirEtiket: '🚚 Доставка',
+    kargoBedava: 'Бесплатно',
+    kargoEsikSepette: (u) => `В корзине (бесплатно от ${u})`,
+    kargoSepetteBelli: 'В корзине',
+    kargoBilinmiyor: 'Неизвестно',
+    kosulluBaslik: 'Условные акции (не входят в итог)',
+    alarmBtnTitle: 'Получать локальное уведомление при снижении цены — без e-mail и регистрации',
+    alarmBtn: '🔔 Алерт цены',
+    sepetBtnTitle: 'Добавить в Умную корзину для оптимизации доставки',
+    sepetBtn: '🧺 В корзину',
+    embedBtnTitle: 'Встроить живую цену на ваш сайт',
+    embedBtn: '🔌 Виджет',
+    magazadaGorTukendi: 'В магазин (нет в наличии)',
+    magazadaGor: 'В магазин',
+    tabloStokYok: '<span class="stok-hucre-yok">🔴 Нет</span>',
+    tabloStokVar: '<span class="stok-hucre-var">🟢 Да</span>',
+    tabloRenkFarkli: ' (другой)',
+    trendVeriBirikiyor: '📉 Сбор данных',
+    trendHenuzYetersiz: 'Недостаточно истории цен',
+    trendHicYokMesaj: 'Истории цен для этого товара пока нет. Каждая проверка добавляет новую запись.',
+    trendAzGunMesaj: (g) => `История пока за ${g} дн.; для графика нужно минимум 2 дня.`,
+    trendDusukEtiket: (g) => `🟢 Мин. за ${g} дн.`,
+    trendOrtEtiket: (g) => `📊 Средн. за ${g} дн.`,
+    trendYuksekEtiket: (g) => `🔴 Макс. за ${g} дн.`,
+    trendAvantajli: (y) => `на ${y} дешевле`,
+    trendPahali: (y) => `на ${y} дороже`,
+    trendOrtalamada: 'По рынку',
+    trendOzetAlt: (g, k, m) => `За ${g} дн. · записей: ${k}${m ? ` · магазинов: ${m}` : ''}`,
+    grafikEnDusuk: 'Минимальная цена',
+    grafikOrt30: 'Средняя за 30 дней',
+  },
 };
 const CANLI_YEREL = CANLI_SOZLUK[BASKI_ORTAM.dil] || CANLI_SOZLUK.tr;
 
@@ -2938,7 +3196,7 @@ function cY() {
 
 function sonucLocale() {
   const d = BASKI_ORTAM.dil || 'tr';
-  return d === 'ja' ? 'ja-JP' : (d === 'fr' ? 'fr-FR' : (d === 'en' ? 'en-US' : 'tr-TR'));
+  return d === 'ja' ? 'ja-JP' : (d === 'fr' ? 'fr-FR' : (d === 'ru' ? 'ru-RU' : (d === 'en' ? 'en-US' : 'tr-TR')));
 }
 
 function yuzdeStr(deger, virgulOndalik = false) {
@@ -2963,10 +3221,10 @@ function imzaliYuzde(diff) {
 function hammaddeEtiketiYerellestir(tur, varsayilan) {
   const d = BASKI_ORTAM.dil || 'tr';
   if (tur === 'standart_recine') {
-    return d === 'fr' ? '🧴 Résine standard' : (d === 'ja' ? '🧴 標準レジン' : (d === 'en' ? '🧴 Standard Resin' : varsayilan));
+    return d === 'fr' ? '🧴 Résine standard' : (d === 'ja' ? '🧴 標準レジン' : (d === 'ru' ? '🧴 Стандартная смола' : (d === 'en' ? '🧴 Standard Resin' : varsayilan)));
   }
   if (tur === 'suda_yikanabilir') {
-    return d === 'fr' ? '🚿 Lavable à l’eau' : (d === 'ja' ? '🚿 水洗いレジン' : (d === 'en' ? '🚿 Water Washable' : varsayilan));
+    return d === 'fr' ? '🚿 Lavable à l’eau' : (d === 'ja' ? '🚿 水洗いレジン' : (d === 'ru' ? '🚿 Водосмываемая смола' : (d === 'en' ? '🚿 Water Washable' : varsayilan)));
   }
   return varsayilan;
 }
@@ -2976,19 +3234,21 @@ function baskiNedenYerellestir(raw) {
   const d = BASKI_ORTAM.dil || 'tr';
   if (!s || d === 'tr') return s;
   if (/Ürün fiyatı okunamadı/i.test(s)) {
-    return d === 'fr' ? 'Prix du produit illisible.' : (d === 'ja' ? '商品価格を取得できませんでした。' : 'Could not read product price.');
+    return d === 'fr' ? 'Prix du produit illisible.' : (d === 'ja' ? '商品価格を取得できませんでした。' : (d === 'ru' ? 'Не удалось прочитать цену товара.' : 'Could not read product price.'));
   }
   if (/Makara gramajı başlıktan okunamadı/i.test(s)) {
     return d === 'fr'
       ? 'Poids de bobine non détecté dans le titre (aucune estimation inventée).'
       : (d === 'ja'
         ? '商品名からスプール重量を読み取れませんでした（推測計算は行いません）。'
-        : 'Spool weight not found in title (no guessed calculation shown).');
+        : (d === 'ru'
+          ? 'Вес катушки не указан в названии (вымышленный расчёт не показывается).'
+          : 'Spool weight not found in title (no guessed calculation shown).'));
   }
   if (/Geçerli bir model gramajı girin/i.test(s)) {
     return d === 'fr'
       ? 'Entrez un poids de modèle valide (1–100000 g).'
-      : (d === 'ja' ? '有効なモデル重量 (1–100000 g) を入力してください。' : 'Enter a valid model weight (1–100000 g).');
+      : (d === 'ja' ? '有効なモデル重量 (1–100000 g) を入力してください。' : (d === 'ru' ? 'Введите корректный вес модели (1–100000 г).' : 'Enter a valid model weight (1–100000 g).'));
   }
   return s;
 }
@@ -3000,23 +3260,23 @@ function baskiRozetYerellestir(raw) {
   if (/2\.85 mm Kalınlık|1\.75mm yazıcılara uymaz/i.test(s)) {
     return d === 'fr'
       ? '⚠️ ATTENTION : Fil 2,85 mm (incompatible imprimantes 1,75 mm)'
-      : (d === 'ja' ? '⚠️ 注意: 2.85mm径（標準1.75mmプリンター非対応）' : '⚠️ WARNING: 2.85 mm filament (does not fit 1.75 mm printers!)');
+      : (d === 'ja' ? '⚠️ 注意: 2.85mm径（標準1.75mmプリンター非対応）' : (d === 'ru' ? '⚠️ ВНИМАНИЕ: диаметр 2,85 мм (не подходит для принтеров 1,75 мм!)' : '⚠️ WARNING: 2.85 mm filament (does not fit 1.75 mm printers!)'));
   }
   const yuksekM = s.match(/medyanına göre\s*%?([\d.,]+)\s*daha pahalı/i);
   if (yuksekM) {
     const pct = yuzdeStr(yuksekM[1], true);
     return d === 'fr'
       ? `⚠️ Coût unitaire élevé — ${pct} au-dessus de la médiane`
-      : (d === 'ja' ? `⚠️ 高単価 — 中央値より ${pct} 割高` : `⚠️ High Unit Cost — ${pct} above peer median`);
+      : (d === 'ja' ? `⚠️ 高単価 — 中央値より ${pct} 割高` : (d === 'ru' ? `⚠️ Высокая цена за кг — на ${pct} выше медианы` : `⚠️ High Unit Cost — ${pct} above peer median`));
   }
   const nitMap = {
-    '💎 Silk İpeksi': { en: '💎 Silk', fr: '💎 Soyeux Silk', ja: '💎 シルク調' },
-    '🎨 Mat Yüzey': { en: '🎨 Matte', fr: '🎨 Mat', ja: '🎨 マット仕上げ' },
-    '🌱 Biyo-Uyumlu': { en: '🌱 Bio-Compatible', fr: '🌱 Biocompatible', ja: '🌱 生体適合' },
-    '☀️ UV Dayanımlı': { en: '☀️ UV Resistant', fr: '☀️ Résistant UV', ja: '☀️ 耐UV' },
-    '🤸 Esnek': { en: '🤸 Flexible', fr: '🤸 Flexible', ja: '🤸 フレキシブル' },
-    '🚿 Suda Yıkanabilir': { en: '🚿 Water Washable', fr: '🚿 Lavable à l’eau', ja: '🚿 水洗い可' },
-    '🧴 Standart Reçine': { en: '🧴 Standard Resin', fr: '🧴 Résine standard', ja: '🧴 標準レジン' },
+    '💎 Silk İpeksi': { en: '💎 Silk', fr: '💎 Soyeux Silk', ja: '💎 シルク調', ru: '💎 Шёлк (Silk)' },
+    '🎨 Mat Yüzey': { en: '🎨 Matte', fr: '🎨 Mat', ja: '🎨 マット仕上げ', ru: '🎨 Матовый' },
+    '🌱 Biyo-Uyumlu': { en: '🌱 Bio-Compatible', fr: '🌱 Biocompatible', ja: '🌱 生体適合', ru: '🌱 Биосовместимый' },
+    '☀️ UV Dayanımlı': { en: '☀️ UV Resistant', fr: '☀️ Résistant UV', ja: '☀️ 耐UV', ru: '☀️ Стойкий к UV' },
+    '🤸 Esnek': { en: '🤸 Flexible', fr: '🤸 Flexible', ja: '🤸 フレキシブル', ru: '🤸 Гибкий' },
+    '🚿 Suda Yıkanabilir': { en: '🚿 Water Washable', fr: '🚿 Lavable à l’eau', ja: '🚿 水洗い可', ru: '🚿 Водосмываемая' },
+    '🧴 Standart Reçine': { en: '🧴 Standard Resin', fr: '🧴 Résine standard', ja: '🧴 標準レジン', ru: '🧴 Стандартная смола' },
   };
   if (nitMap[s]?.[d]) return nitMap[s][d];
   return s;
@@ -3031,21 +3291,21 @@ function magazaDurumNedeniYerellestir(raw) {
     const qPart = yokM[1] ? ` (${yokM[1]})` : '';
     return d === 'fr'
       ? `Aucun résultat trouvé${qPart}`
-      : (d === 'ja' ? `検索結果が見つかりませんでした${qPart}` : `No search results found${qPart}`);
+      : (d === 'ja' ? `検索結果が見つかりませんでした${qPart}` : (d === 'ru' ? `Ничего не найдено${qPart}` : `No search results found${qPart}`));
   }
   if (/^Aday ürünler incelendi ancak aynı ürün bulunamadı$/i.test(s)) {
     return d === 'fr'
       ? 'Annonces vérifiées, aucune correspondance exacte'
-      : (d === 'ja' ? '候補を確認しましたが一致する商品がありません' : 'Checked candidates, no exact product match');
+      : (d === 'ja' ? '候補を確認しましたが一致する商品がありません' : (d === 'ru' ? 'Кандидаты проверены, точного совпадения нет' : 'Checked candidates, no exact product match'));
   }
   const okuM = s.match(/^Arama sayfası okunamadı:\s*(.+)$/i);
   if (okuM) {
     return d === 'fr'
       ? `Impossible de charger la page de recherche : ${okuM[1]}`
-      : (d === 'ja' ? `検索ページを読み込めませんでした: ${okuM[1]}` : `Failed to load search page: ${okuM[1]}`);
+      : (d === 'ja' ? `検索ページを読み込めませんでした: ${okuM[1]}` : (d === 'ru' ? `Не удалось загрузить страницу поиска: ${okuM[1]}` : `Failed to load search page: ${okuM[1]}`));
   }
   if (/^Ürün bulunamadı$/i.test(s)) {
-    return d === 'fr' ? 'Produit introuvable' : (d === 'ja' ? '商品が見つかりません' : 'Product not found');
+    return d === 'fr' ? 'Produit introuvable' : (d === 'ja' ? '商品が見つかりません' : (d === 'ru' ? 'Товар не найден' : 'Product not found'));
   }
   return s;
 }

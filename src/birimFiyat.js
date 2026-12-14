@@ -334,10 +334,10 @@ export function birimFiyatHesapla(baslik, fiyat, paraBirimi = 'TRY') {
   const litre = m.ml != null ? m.ml / 1000 : null;
 
   const kod = String(paraBirimi || 'TRY').trim().toUpperCase();
-  const simge = kod === 'USD' ? '$' : (kod === 'EUR' ? '€' : (kod === 'JPY' ? '¥' : 'TL'));
-  const yerel = kod === 'USD' ? 'en-US' : (kod === 'EUR' ? 'fr-FR' : (kod === 'JPY' ? 'ja-JP' : 'tr-TR'));
-  const yuvarla = (n) => kod === 'JPY' ? Math.round(n) : (Math.round(n * 100) / 100);
-  const bicim = (n) => kod === 'JPY'
+  const simge = kod === 'USD' ? '$' : (kod === 'EUR' ? '€' : (kod === 'JPY' ? '¥' : (kod === 'RUB' ? '₽' : 'TL')));
+  const yerel = kod === 'USD' ? 'en-US' : (kod === 'EUR' ? 'fr-FR' : (kod === 'JPY' ? 'ja-JP' : (kod === 'RUB' ? 'ru-RU' : 'tr-TR')));
+  const yuvarla = (n) => (kod === 'JPY' || kod === 'RUB') ? Math.round(n) : (Math.round(n * 100) / 100);
+  const bicim = (n) => (kod === 'JPY' || kod === 'RUB')
     ? n.toLocaleString(yerel, { maximumFractionDigits: 0 })
     : n.toLocaleString(yerel, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 

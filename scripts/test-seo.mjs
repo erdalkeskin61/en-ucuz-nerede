@@ -261,28 +261,35 @@ console.log('\n6) 📊 Canlı Borsa (/borsa) SEO, Schema.org & /borsa-kart.html 
     && idxHtml.includes('Fotoğraftan veya paletten filament rengi')
     && globalAnaSayfaHtml('en', KOK).includes('href="/en/color-matcher"')
     && globalAnaSayfaHtml('fr', KOK).includes('href="/fr/nuancier-filament"')
-    && globalAnaSayfaHtml('ja', KOK).includes('href="/ja/color-matcher"'));
+    && globalAnaSayfaHtml('ja', KOK).includes('href="/ja/color-matcher"')
+    && globalAnaSayfaHtml('ru', KOK).includes('href="/ru/color-matcher"'));
 
   console.log('\n7) 🌍 Global Ülke İzolasyonu (BASKI_HESAP_ORTAM, Bölgesel Mağaza & Borsa Ayrımı)');
   const globalPazarRotalari = [
     ['/en', 'en', 'us', 'USD'],
     ['/fr', 'fr', 'fr', 'EUR'],
     ['/ja', 'ja', 'jp', 'JPY'],
+    ['/ru', 'ru', 'ru', 'RUB'],
     ['/en/exchange', 'en', 'us', 'USD'],
     ['/fr/bourse', 'fr', 'fr', 'EUR'],
     ['/ja/exchange', 'ja', 'jp', 'JPY'],
+    ['/ru/exchange', 'ru', 'ru', 'RUB'],
     ['/en/cost-calculator', 'en', 'us', 'USD'],
     ['/fr/calculateur-cout', 'fr', 'fr', 'EUR'],
     ['/ja/cost-calculator', 'ja', 'jp', 'JPY'],
+    ['/ru/cost-calculator', 'ru', 'ru', 'RUB'],
     ['/en/basket', 'en', 'us', 'USD'],
     ['/fr/panier', 'fr', 'fr', 'EUR'],
     ['/ja/basket', 'ja', 'jp', 'JPY'],
+    ['/ru/basket', 'ru', 'ru', 'RUB'],
     ['/en/slicer', 'en', 'us', 'USD'],
     ['/fr/slicer', 'fr', 'fr', 'EUR'],
     ['/ja/slicer', 'ja', 'jp', 'JPY'],
+    ['/ru/slicer', 'ru', 'ru', 'RUB'],
     ['/en/alerts', 'en', 'us', 'USD'],
     ['/fr/alertes', 'fr', 'fr', 'EUR'],
     ['/ja/alerts', 'ja', 'jp', 'JPY'],
+    ['/ru/alerts', 'ru', 'ru', 'RUB'],
   ];
   let tumRotalarIzole = true;
   for (const [yol, beklenenDil, beklenenMarket, beklenenPara] of globalPazarRotalari) {
@@ -302,7 +309,7 @@ console.log('\n6) 📊 Canlı Borsa (/borsa) SEO, Schema.org & /borsa-kart.html 
       console.error('İzolasyon hatası:', yol, { ortam: !!ortam, trMagazaSizintisi });
     }
   }
-  kontrol('18 yabancı ülke rotasının tamamı (/en, /fr, /ja ana sayfa, borsa ve araçlar) kendi pazar/para birimini ve BASKI_HESAP_ORTAM betiğini eksiksiz taşır, TR mağazası sızdırmaz', tumRotalarIzole);
+  kontrol('24 yabancı ülke rotasının tamamı (/en, /fr, /ja, /ru ana sayfa, borsa ve araçlar) kendi pazar/para birimini ve BASKI_HESAP_ORTAM betiğini eksiksiz taşır, TR mağazası sızdırmaz', tumRotalarIzole);
 }
 
 try { closeDatabase(); } catch { /* kapalı */ }
