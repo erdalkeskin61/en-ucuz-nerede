@@ -532,6 +532,25 @@ function nitelikAriaYerellestir(html, kod) {
   return out;
 }
 
+/**
+ * Bölgesel ortam nesnesini (`window.BASKI_HESAP_ORTAM`) ve yardımcı betikleri
+ * (`defer` / `type="module"` / `?v=...` özniteliklerinden bağımsız olarak) hedef
+ * betikten hemen önce güvenli biçimde enjekte eder.
+ */
+function ortamBetigiEnjekteEt(html, hedefDosya, ortam, ekBetikler = []) {
+  const kaynak = String(html || '');
+  const ortamSatiri = `<script>window.BASKI_HESAP_ORTAM = ${JSON.stringify(ortam)};</script>`;
+  const eksikBetikler = ekBetikler
+    .filter((src) => !new RegExp(`<script\\b[^>]*\\bsrc="${src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\?[^"]*)?"`, 'i').test(kaynak))
+    .map((src) => `  <script defer src="${src}"></script>`);
+  const re = new RegExp(`<script\\b[^>]*\\bsrc="\\/${hedefDosya.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\?[^"]*)?"[^>]*>\\s*<\\/script>`, 'i');
+  if (re.test(kaynak)) {
+    return kaynak.replace(re, (eslesen) => [ortamSatiri, ...eksikBetikler, `  ${eslesen.trim()}`].join('\n'));
+  }
+  const yedek = [ortamSatiri, ...eksikBetikler].join('\n') + '\n</body>';
+  return kaynak.includes('</body>') ? kaynak.replace('</body>', yedek) : `${kaynak}\n${ortamSatiri}`;
+}
+
 function ortakKlonSayfaHazirla(sablon, {
   kod, tabanUrl, yolHaritasi, aktifNav, title, desc, ogTitle, ogDesc, faqListe = null,
 }) {
@@ -792,11 +811,9 @@ export function globalSepetSayfasiHtml(dil = 'en', tabanUrl = '') {
     .replace(/Fiyatlar canlı tarama sonucudur;[\s\S]*?<\/p>/, `${c.dipnot}</p>`)
     .replace('<h2 id="kargoBaslik" class="sepet-baslik">Kargo Eşiği Kurtarıcı</h2>', `<h2 id="kargoBaslik" class="sepet-baslik">${c.kargoBaslik}</h2>`)
     .replace('<span class="sepet-ipucu">Eşiğe az kaldıysa kargo yerine ürün alın</span>', `<span class="sepet-ipucu">${c.kargoIpucu}</span>`)
-    .replace('<p>Çoklu ürün alımlarında mağazaların güncel kargo eşiği ve stok bilgisi gerçek taramadan okunur.</p>', `<p>${htmlKacis(c.footerNot)}</p>`)
-    .replace(
-      '<script type="module" src="/sepet.js"></script>',
-      `<script>window.BASKI_HESAP_ORTAM = ${JSON.stringify(ortam)};</script>\n  <script src="/para.js"></script>\n  <script src="/i18n-global.js"></script>\n  <script type="module" src="/sepet.js"></script>`,
-    );
+    .replace('<p>Çoklu ürün alımlarında mağazaların güncel kargo eşiği ve stok bilgisi gerçek taramadan okunur.</p>', `<p>${htmlKacis(c.footerNot)}</p>`);
+
+  cikti = ortamBetigiEnjekteEt(cikti, 'sepet.js', ortam, ['/para.js', '/i18n-global.js']);
 
   return cikti;
 }
@@ -1041,11 +1058,9 @@ export function globalMaliyetSayfasiHtml(dil = 'en', tabanUrl = '') {
     .replace('<div class="fis-fiyat-tutar" id="fisSatisFiyat">₺0,00</div>', `<div class="fis-fiyat-tutar" id="fisSatisFiyat">${sifirPara}</div>`)
     .replace('>WhatsApp ile Gönder</button>', `>${k.fisWa}</button>`)
     .replace('>Fişi Kopyala</button>', `>${k.fisKopya}</button>`)
-    .replace('>Yazdır / PDF</button>', `>${k.fisYaz}</button>`)
-    .replace(
-      '<script src="/maliyet.js"></script>',
-      `<script>window.BASKI_HESAP_ORTAM = ${JSON.stringify(ortam)};</script>\n  <script src="/para.js"></script>\n  <script src="/i18n-global.js"></script>\n  <script src="/maliyet.js"></script>`,
-    );
+    .replace('>Yazdır / PDF</button>', `>${k.fisYaz}</button>`);
+
+  cikti = ortamBetigiEnjekteEt(cikti, 'maliyet.js', ortam, ['/para.js', '/i18n-global.js']);
 
   return cikti;
 }
@@ -1278,11 +1293,9 @@ export function globalSlicerSayfasiHtml(dil = 'en', tabanUrl = '') {
     .replace('<p class="sl-api-not">Herkese açık, CORS destekli, 60 sn önbellekli.</p>', `<p class="sl-api-not">${k.apiNot} <a href="${htmlKacis(cr.storeUrl)}" target="_blank" rel="noopener sponsored nofollow" data-afiliye-site="${htmlKacis(cr.siteId)}">${k.crealityBtn}</a></p>`)
     .replace(/GET \/api\/embed\/oner\?malzeme=PLA[\s\S]*?"bildirimMetni": "[^"]*"/, k.apiOrnek)
     .replace(/<p class="sl-api-not">Parametreler:[\s\S]*?<\/p>/, `<p class="sl-api-not">${k.apiParamHtml}</p>`)
-    .replace(/Slicer eklentisi ücretsizdir ve hesap gerektirmez\.[\s\S]*?<\/p>/, `${htmlKacis(k.footerNot)}</p>`)
-    .replace(
-      '<script src="/slicer.js"></script>',
-      `<script>window.BASKI_HESAP_ORTAM = ${JSON.stringify(ortam)};</script>\n  <script src="/para.js"></script>\n  <script src="/i18n-global.js"></script>\n  <script src="/slicer.js"></script>`,
-    );
+    .replace(/Slicer eklentisi ücretsizdir ve hesap gerektirmez\.[\s\S]*?<\/p>/, `${htmlKacis(k.footerNot)}</p>`);
+
+  cikti = ortamBetigiEnjekteEt(cikti, 'slicer.js', ortam, ['/para.js', '/i18n-global.js']);
 
   return cikti;
 }
@@ -2849,10 +2862,7 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
   }
 
   // 5) Gerçek app.js ortam nesnesi + dinamik UI çevirmeni
-  cikti = cikti.replace(
-    '<script src="/app.js"></script>',
-    `<script>window.BASKI_HESAP_ORTAM = ${JSON.stringify(ortam)};</script>\n  <script src="/i18n-global.js"></script>\n  <script src="/app.js"></script>`,
-  );
+  cikti = ortamBetigiEnjekteEt(cikti, 'app.js', ortam, ['/para.js', '/i18n-global.js']);
 
   cikti = nitelikAriaYerellestir(cikti, kod);
 
@@ -2930,11 +2940,9 @@ export function globalAyarlarSayfasiHtml(dil = 'en', tabanUrl = '') {
     .replace('<button type="button" class="kaydet-btn ikincil" id="pushTestBtn">Örnek Bildirim Gönder</button>', `<button type="button" class="kaydet-btn ikincil" id="pushTestBtn">${c.testBtn}</button>`)
     .replace('<button type="button" class="ikincil-btn" id="temaTercihBtn">Temayı Değiştir</button>', `<button type="button" class="ikincil-btn" id="temaTercihBtn">${c.temaBtn}</button>`)
     .replace(/<p>\s*Fiyatlar sitelerden anlık okunur;[\s\S]*?<\/p>/, `<p>${htmlKacis(sz.baslik.footerNot)}</p>`)
-    .replace('Karşılaştırılan siteler (<span id="footerSiteSayisi">—</span>):', `${htmlKacis(c.footerSitelerBaslik)} (<span id="footerSiteSayisi">${taramaMagazalari.length}</span>):`)
-    .replace(
-      '<script src="/ayarlar.js"></script>',
-      `<script>window.BASKI_HESAP_ORTAM = ${JSON.stringify(ortam)};</script>\n  <script src="/para.js"></script>\n  <script src="/ayarlar.js"></script>`,
-    );
+    .replace('Karşılaştırılan siteler (<span id="footerSiteSayisi">—</span>):', `${htmlKacis(c.footerSitelerBaslik)} (<span id="footerSiteSayisi">${taramaMagazalari.length}</span>):`);
+
+  cikti = ortamBetigiEnjekteEt(cikti, 'ayarlar.js', ortam, ['/para.js', '/i18n-global.js']);
 
   return cikti;
 }

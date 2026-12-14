@@ -12,9 +12,11 @@
  *  - Görseller/vendor kütüphanesi: cache-first (nadiren değişir, bant genişliği önemli).
  *  - `/api/*`: hiç önbelleklenmez.
  */
-const SURUM = 'eun-v38';
+const SURUM = 'eun-v39';
 const KABUK_DOSYALARI = [
   '/style.css',
+  '/para.js',
+  '/i18n-global.js',
   '/app.js',
   '/tarayici.js',
   '/erisim.js',

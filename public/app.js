@@ -1069,9 +1069,24 @@ document.addEventListener('click', (e) => {
 });
 
 
-const BASKI_ORTAM = (typeof window !== 'undefined' && window.BASKI_HESAP_ORTAM)
-  ? window.BASKI_HESAP_ORTAM
-  : { market: 'tr', currency: 'TRY', dil: 'tr' };
+function varsayilanOrtamCoz() {
+  if (typeof window !== 'undefined' && window.BASKI_HESAP_ORTAM) return window.BASKI_HESAP_ORTAM;
+  if (typeof location !== 'undefined') {
+    const p = String(location.pathname || '');
+    if (p === '/en' || p.startsWith('/en/')) {
+      return (window.BASKI_HESAP_ORTAM = { dil: 'en', market: 'us', currency: 'USD', yerel: 'en-US', tabanYol: '/en', maliyetYolu: '/en/cost-calculator', sepetYolu: '/en/basket' });
+    }
+    if (p === '/fr' || p.startsWith('/fr/')) {
+      return (window.BASKI_HESAP_ORTAM = { dil: 'fr', market: 'fr', currency: 'EUR', yerel: 'fr-FR', tabanYol: '/fr', maliyetYolu: '/fr/calculateur-cout', sepetYolu: '/fr/panier' });
+    }
+    if (p === '/ja' || p.startsWith('/ja/')) {
+      return (window.BASKI_HESAP_ORTAM = { dil: 'ja', market: 'jp', currency: 'JPY', yerel: 'ja-JP', tabanYol: '/ja', maliyetYolu: '/ja/cost-calculator', sepetYolu: '/ja/basket' });
+    }
+  }
+  return { market: 'tr', currency: 'TRY', dil: 'tr' };
+}
+
+const BASKI_ORTAM = varsayilanOrtamCoz();
 
 const EN_BOLGE_ANAHTAR = 'baskihesap_en_market_v1';
 if (BASKI_ORTAM.dil === 'en' && typeof document !== 'undefined' && document.getElementById('bolgePazarSecici')) {

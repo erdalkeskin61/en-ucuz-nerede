@@ -10,6 +10,19 @@
  * baglanarak zorunlu restyle yapilir (yalnizca tema degisiminde, maliyeti yok).
  */
 (function temaBaslat() {
+  // Savunma katmanı: sunucu şablonunda betik özniteliği değişse bile URL önekine (/en, /fr, /ja)
+  // göre BASKI_HESAP_ORTAM her zaman kendi ülkesinin pazar ve para biriminde başlasın.
+  if (typeof window !== 'undefined' && !window.BASKI_HESAP_ORTAM && typeof location !== 'undefined') {
+    const p = String(location.pathname || '');
+    if (p === '/en' || p.startsWith('/en/')) {
+      window.BASKI_HESAP_ORTAM = { dil: 'en', market: 'us', currency: 'USD', yerel: 'en-US', tabanYol: '/en', maliyetYolu: '/en/cost-calculator', sepetYolu: '/en/basket' };
+    } else if (p === '/fr' || p.startsWith('/fr/')) {
+      window.BASKI_HESAP_ORTAM = { dil: 'fr', market: 'fr', currency: 'EUR', yerel: 'fr-FR', tabanYol: '/fr', maliyetYolu: '/fr/calculateur-cout', sepetYolu: '/fr/panier' };
+    } else if (p === '/ja' || p.startsWith('/ja/')) {
+      window.BASKI_HESAP_ORTAM = { dil: 'ja', market: 'jp', currency: 'JPY', yerel: 'ja-JP', tabanYol: '/ja', maliyetYolu: '/ja/cost-calculator', sepetYolu: '/ja/basket' };
+    }
+  }
+
   const kok = document.documentElement;
   const dugme = document.getElementById('temaDegistir');
   if (!dugme) return;
