@@ -319,6 +319,12 @@ export function magazaAffiliateMeta(siteId, ayarlar = null, adapterMap = null) {
       komisyonAralik = '%5 (tüm satışlar)';
       tahminiKomisyonOran = 0.05;
       tahminiSepet = 44;
+    } else if (k === 'iiidmax' && komisyonluMu) {
+      agId = 'site_sablon';
+      agEtiket = 'IIID Max Partner';
+      komisyonAralik = '%5 (tüm satışlar)';
+      tahminiKomisyonOran = 0.05;
+      tahminiSepet = 55;
     } else if (komisyonluMu && /sjv\.io|pxf\.io|impact/i.test(sablonStr)) {
       agId = 'impact';
       agEtiket = 'Impact.com';
@@ -333,7 +339,9 @@ export function magazaAffiliateMeta(siteId, ayarlar = null, adapterMap = null) {
       tahminiSepet = 240;
     } else if (komisyonluMu && siteKayit) {
       agId = 'site_sablon';
-      agEtiket = /sca_ref/i.test(sablonStr) ? 'SUNLU Affiliate' : 'Doğrudan Ortaklık';
+      agEtiket = /insaffiliate/i.test(sablonStr)
+        ? 'Inslogic Affiliate'
+        : (/sca_ref/i.test(sablonStr) ? 'SUNLU Affiliate' : 'Doğrudan Ortaklık');
       komisyonAralik = '%5 – %10';
       tahminiKomisyonOran = 0.06;
       tahminiSepet = 45;

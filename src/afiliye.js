@@ -161,6 +161,7 @@ const VARSAYILAN_SITE_SABLONLARI = Object.freeze({
   sunlu_fr: '?sca_ref=12826606.cWbS5xfVJW&utm_source=sunluaffiliate&utm_medium=sunluaffiliate&utm_campaign=sunluaffiliate',
   inslogic_us: '?sca_ref=12959714.wl4lXplBWVNF&utm_source=insaffiliate&utm_medium=insaffiliate&utm_campaign=insaffiliate&utm_term=insaffiliate&utm_content=insaffiliate',
   inslogic_jp: '?sca_ref=12959714.wl4lXplBWVNF&utm_source=insaffiliate&utm_medium=insaffiliate&utm_campaign=insaffiliate&utm_term=insaffiliate&utm_content=insaffiliate',
+  iiidmax: '?ref=erdalkeskin',
   protopasta: '?aff=321',
   polymaker_us: '?ref=superfiliate-ERDALKESKIN&utm_source=superfiliate&utm_medium=influencer&utm_campaign=ERDALKESKIN&utm_link_type=primary',
   flashforge_us: 'https://flashforge.sjv.io/c/8295867/3092803/38200?u={url}',
@@ -218,6 +219,39 @@ export const PARTNER_KUPONLARI = Object.freeze({
       cn: '仅限首单使用',
     }),
   }),
+  iiidmax: Object.freeze({
+    siteId: 'iiidmax',
+    magazaAd: 'IIID Max',
+    kodu: 'ERDALKESKIN',
+    yuzde: 5,
+    metin: Object.freeze({
+      tr: 'Tüm siparişlerde %5 indirim',
+      en: '5% OFF your order',
+      fr: '-5 % sur votre commande',
+      ja: '注文合計5%OFF',
+      ru: 'Скидка 5% на заказ',
+      it: '5% di sconto sul tuo ordine',
+      cn: '下单立减 5%',
+    }),
+    kisa: Object.freeze({
+      tr: '🎁 %5 İndirim · Kod: ERDALKESKIN',
+      en: '🎁 5% OFF · Code: ERDALKESKIN',
+      fr: '🎁 -5 % · Code : ERDALKESKIN',
+      ja: '🎁 5%OFF · コード: ERDALKESKIN',
+      ru: '🎁 -5% · Код: ERDALKESKIN',
+      it: '🎁 -5% · Codice: ERDALKESKIN',
+      cn: '🎁 -5% · 优惠码：ERDALKESKIN',
+    }),
+    kosul: Object.freeze({
+      tr: 'Tüm siparişlerde geçerli',
+      en: 'Valid on all orders',
+      fr: 'Valable sur toutes vos commandes',
+      ja: '全注文対象',
+      ru: 'Действует на все заказы',
+      it: 'Valido su tutti gli ordini',
+      cn: '全单可用',
+    }),
+  }),
 });
 
 /**
@@ -232,6 +266,7 @@ export function magazaIndirimKodu(siteId, dil = 'tr', url = null) {
     try {
       const host = new URL(String(url)).hostname.toLowerCase();
       if (host === 'shop.polymaker.com' || host === 'us.polymaker.com') id = 'polymaker_us';
+      else if (host === 'iiidmax.com' || host === 'www.iiidmax.com') id = 'iiidmax';
     } catch { /* yoksay */ }
   }
   const kayit = PARTNER_KUPONLARI[id];

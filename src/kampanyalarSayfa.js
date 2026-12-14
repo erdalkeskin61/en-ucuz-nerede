@@ -195,6 +195,8 @@ export function kampanyalarSayfasiHtml(dil = 'tr', tabanUrl = '') {
 
   const polyKupon = PARTNER_KUPONLARI.polymaker_us;
   const polyUrl = afiliyeLink('polymaker_us', 'https://shop.polymaker.com/') || 'https://shop.polymaker.com/ERDALKESKIN';
+  const iiidKupon = PARTNER_KUPONLARI.iiidmax;
+  const iiidUrl = afiliyeLink('iiidmax', 'https://iiidmax.com/') || 'https://iiidmax.com/?ref=erdalkeskin';
 
   const jsonLdList = [
     {
@@ -325,6 +327,18 @@ export function kampanyalarSayfasiHtml(dil = 'tr', tabanUrl = '') {
         <a class="kp-cta" href="${htmlKacis(polyUrl)}" target="_blank" rel="noopener sponsored nofollow" data-afiliye-site="polymaker_us">${htmlKacis(c.polyGit)}</a>
       </div>
     </section>
+
+    ${iiidKupon ? `<section class="kp-poly-kart" aria-label="IIID Max ERDALKESKIN">
+      <div class="kp-poly-sol">
+        <span class="kp-rozet">${htmlKacis(iiidKupon.kisa[kod] || iiidKupon.kisa.en)}</span>
+        <h3>${htmlKacis(`${iiidKupon.magazaAd} (iiidmax.com)`)}</h3>
+        <p>${htmlKacis(`${iiidKupon.metin[kod] || iiidKupon.metin.en} — ${iiidKupon.kosul[kod] || iiidKupon.kosul.en} (${iiidKupon.kodu})`)}</p>
+      </div>
+      <div class="kp-poly-eylemler">
+        <button type="button" class="kp-kod-kopyala" id="kpIiidKopyalaBtn" data-kp-kopyala data-kod="${htmlKacis(iiidKupon.kodu)}" data-etiket-ok="${htmlKacis(c.polyKopyalandi)}">${htmlKacis(c.polyKopyala)}: <b>${htmlKacis(iiidKupon.kodu)}</b></button>
+        <a class="kp-cta" href="${htmlKacis(iiidUrl)}" target="_blank" rel="noopener sponsored nofollow" data-afiliye-site="iiidmax">iiidmax.com ↗</a>
+      </div>
+    </section>` : ''}
 
     ${Date.now() <= MESHY_XMAS_BITIS_MS && c.meshyBaslik ? `<section class="kp-poly-kart" aria-label="Meshy AI XMASGIFT70">
       <div class="kp-poly-sol">
