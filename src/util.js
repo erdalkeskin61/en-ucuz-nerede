@@ -1233,7 +1233,7 @@ export function paraBirimiNormalize(birim = 'TRY') {
   if (ham === '¥' || ham === '￥') return 'JPY';
   if (ham === 'RMB' || ham === '元' || ham === 'CN¥') return 'CNY';
   if (ham === '£') return 'GBP';
-  if (ham === '₽' || ham === 'РУБ' || ham === 'РУБ.') return 'RUB';
+  if (ham === '₽' || ham === 'РУБ' || ham === 'РУБ.' || ham === 'Р.' || ham === 'Р') return 'RUB';
   return /^[A-Z]{3}$/.test(ham) ? ham : 'TRY';
 }
 
@@ -1311,7 +1311,7 @@ export function fiyatCikar(metin, paraBirimiVeyaMarket = null) {
 
   // Birden fazla sayının (ör. "500g - $29.99") yapışmasını önlemek için ilk fiyat grubunu çek.
   const paraM = ham.match(/(?:[₺$€¥￥₽]\s*)(\d[\d\s\u00a0\u202f.,]*)/)
-    || ham.match(/(\d[\d\s\u00a0\u202f.,]*)(?=\s*(?:tl|₺|usd|\$|eur|€|jpy|cny|rmb|元|¥|￥|円|rub|₽|руб\.?))/i)
+    || ham.match(/(\d[\d\s\u00a0\u202f.,]*)(?=\s*(?:tl|₺|usd|\$|eur|€|jpy|cny|rmb|元|¥|￥|円|rub|₽|руб\.?|р\.))/i)
     || ham.match(/(\d[\d\s\u00a0\u202f.,]*)/);
   let t = (paraM ? paraM[1] : ham).replace(/[\s\u00a0\u202f]+/g, '').replace(/[^\d.,]/g, '');
   if (!t) return null;
@@ -1338,7 +1338,7 @@ export function fiyatCikar(metin, paraBirimiVeyaMarket = null) {
     t = sonVirgul > sonNokta
       ? t.replace(/\./g, '').replace(',', '.')
       : t.replace(/,/g, '');
-  } else if (kod === 'USD') {
+  } else if (kod === 'USD' || kod === 'CNY') {
     // USD'de nokta ondalık, virgül ise (3 hane veya çoklu ise) binlik ayırıcıdır.
     if (sonVirgul !== -1) {
       const kalan = t.length - sonVirgul - 1;
@@ -1565,9 +1565,9 @@ export function amazonMarkaCikar(html, title) {
   const s = String(html || '');
   const temizle = (ham) => {
     const t = stripTags(ham || '')
-      .replace(/^(?:Marka|Üretici|Brand|Manufacturer|Marque|Fabricant|Marke|ブランド|メーカー)\s*[:：]\s*/i, '')
-      .replace(/^(?:Visit the|Visiter la boutique|Besuche den)\s+/i, '')
-      .replace(/\s+(?:Store|Shop|Mağazasını ziyaret et|Boutique)$/i, '')
+      .replace(/^(?:Marka|Üretici|Brand|Manufacturer|Marque|Fabricant|Marke|Marca|Produttore|ブランド|メーカー)\s*[:：]\s*/i, '')
+      .replace(/^(?:Visit the|Visiter la boutique|Visita lo Store(?:\s+di)?|Besuche den)\s+/i, '')
+      .replace(/\s+(?:Store|Shop|Mağazasını ziyaret et|Boutique|Negozio)$/i, '')
       .replace(/(?:のストアを表示|ストアを表示)$/u, '')
       .replace(/\s+/g, ' ')
       .trim();
@@ -1588,7 +1588,7 @@ export function amazonMarkaCikar(html, title) {
     if (b) return b;
   }
 
-  const tabloM = s.match(/(?:Marka|Üretici|Brand|Manufacturer|Marque|Hersteller|ブランド|メーカー)\s*(?:<\/span>|<\/th>)\s*(?:<\/td>\s*<td[^>]*>|<td[^>]*>)\s*(?:<span[^>]*>\s*)*([^<]{2,80})</i);
+  const tabloM = s.match(/(?:Marka|Üretici|Brand|Manufacturer|Marque|Hersteller|Marca|Produttore|ブランド|メーカー)\s*(?:<\/span>|<\/th>)\s*(?:<\/td>\s*<td[^>]*>|<td[^>]*>)\s*(?:<span[^>]*>\s*)*([^<]{2,80})</i);
   if (tabloM) {
     const b = temizle(tabloM[1]);
     if (b) return b;

@@ -114,6 +114,21 @@ export const GLOBAL_MAGAZA_TANIMLARI = Object.freeze([
   { id: 'elegoo_jp', name: 'ELEGOO (JP)', market: 'jp', currency: 'JPY', tur: 'shopify', base: 'https://jp.elegoo.com' },
   { id: 'qidi_jp', name: 'QIDI Tech (JP)', market: 'jp', currency: 'JPY', tur: 'shopify', base: 'https://jp.qidi3d.com' },
   { id: 'switchscience_jp', name: 'スイッチサイエンス (Switch Science)', market: 'jp', currency: 'JPY', tur: 'shopify', base: 'https://www.switch-science.com' },
+
+  // =========================================================================
+  // 🇮🇹 İtalya (EUR) — Shopify + PrestaShop mağazaları
+  // =========================================================================
+  { id: 'polymaker_it', name: 'Polymaker (EU/IT)', market: 'it', currency: 'EUR', tur: 'shopify', base: 'https://shop.polymaker.com/en-eu', pathPrefix: '/en-eu' },
+  { id: 'sunlu_it', name: 'SUNLU Store (IT)', market: 'it', currency: 'EUR', tur: 'shopify', base: 'https://it.store.sunlu.com' },
+  { id: 'snapmaker_it', name: 'Snapmaker (IT)', market: 'it', currency: 'EUR', tur: 'shopify', base: 'https://eu.snapmaker.com/it', pathPrefix: '/it' },
+  { id: 'anycubic_it', name: 'Anycubic (IT)', market: 'it', currency: 'EUR', tur: 'shopify', base: 'https://it.anycubic3d.com' },
+  { id: 'filoprint_it', name: 'Filoprint', market: 'it', currency: 'EUR', tur: 'presta', base: 'https://www.filoprint.it', aramaYolu: '/ricerca?controller=search&s=' },
+
+  // =========================================================================
+  // 🇨🇳 Çin — Shopify mağazaları (global IP için USD aktif mağazalar USD olarak kayıtlıdır)
+  // =========================================================================
+  { id: 'kexcelled_cn', name: 'Kexcelled (CN)', market: 'cn', currency: 'USD', tur: 'shopify', base: 'https://kexcelled3d.com/zh', pathPrefix: '/zh' },
+  { id: 'flashforge_cn', name: 'Flashforge Asia (CN)', market: 'cn', currency: 'USD', tur: 'shopify', base: 'https://asia.flashforge.com/zh', pathPrefix: '/zh' },
 ]);
 
 export const globalSiteler = GLOBAL_MAGAZA_TANIMLARI.map((m) => {

@@ -15,10 +15,11 @@ import { globalSiteler } from './global.js';
 import { prusaGlobalSiteler } from './prusa3d.js';
 import { amazonGlobalSiteler } from './amazon-global.js';
 import { retailGlobalSiteler } from './retail-global.js';
+import { regionalGlobalSiteler } from './regional-global.js';
 
 export const adapters = [
   trendyol, hepsiburada, amazon, vatan, mediamarkt, itopya, pazarama, incehesap,
-  ...ucdSiteler, ...yeniSiteler, ...yeniSiteler2, ...crealityGlobalSiteler, ...globalSiteler, ...prusaGlobalSiteler, ...amazonGlobalSiteler, ...retailGlobalSiteler,
+  ...ucdSiteler, ...yeniSiteler, ...yeniSiteler2, ...crealityGlobalSiteler, ...globalSiteler, ...prusaGlobalSiteler, ...amazonGlobalSiteler, ...retailGlobalSiteler, ...regionalGlobalSiteler,
 ];
 
 /** Desteklenen bölgesel pazarlar (market) ve varsayılan para birimi/yerel ayarları. */

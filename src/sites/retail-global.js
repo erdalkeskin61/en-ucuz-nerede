@@ -27,7 +27,7 @@ function mutlakUrl(href, origin) {
   try { return new URL(href, origin).href.split('#')[0]; } catch { return null; }
 }
 
-function teklifBilgisi(ld, currency) {
+export function teklifBilgisi(ld, currency) {
   const liste = Array.isArray(ld?.offers) ? ld.offers : (ld?.offers ? [ld.offers] : []);
   const stoklu = liste.find(o => /InStock/i.test(String(o?.availability || ''))) || liste[0] || {};
   const etkinPara = paraBirimiNormalize(stoklu.priceCurrency || currency);
@@ -38,7 +38,7 @@ function teklifBilgisi(ld, currency) {
   return { sellingPrice, currency: etkinPara, inStock };
 }
 
-function htmlEngelKontrol(html, name) {
+export function htmlEngelKontrol(html, name) {
   const s = String(html || '');
   if (s.length < 3000 && /Robot or human|Access Denied|validateCaptcha|Pardon Our Interruption|Sorry, something went wrong/i.test(s)) {
     throw new Error(`${name}: Erişim engeli / bot doğrulaması.`);
@@ -52,9 +52,9 @@ function htmlEngelKontrol(html, name) {
  * Standart JSON-LD `@type: Product` perakendeci fabrikası (LDLC, Boulanger,
  * Adafruit, 3DJake FR/DE, BestBuy, Walmart, Target, eBay).
  */
-function perakendeciAdaptor({
+export function perakendeciAdaptor({
   id, name, market, currency, origin, hosts,
-  searchPath, productPathRe, linkRe, skipLinkRe = null,
+  searchPath, productPathRe, linkRe, skipLinkRe = null, preserveQuery = false,
 }) {
   const para = paraBirimiNormalize(currency);
   return {
@@ -87,7 +87,7 @@ function perakendeciAdaptor({
         let uObj;
         try { uObj = new URL(full); } catch { continue; }
         if (!productPathRe.test(uObj.pathname)) continue;
-        const temizFull = full.split('?')[0];
+        const temizFull = preserveQuery ? full : full.split('?')[0];
         if (seen.has(temizFull)) continue;
 
         const cevre = html.slice(m.index, m.index + 650);
@@ -484,6 +484,95 @@ export const retailGlobalSiteler = [
     productPathRe: /^\/[a-z0-9-]+\/[a-z0-9-]+$/i,
     linkRe: /href=["']((?:https:\/\/www\.3djake\.de)?\/[a-z0-9-]+\/[a-z0-9-]+)["']/gi,
     skipLinkRe: /\/(?:kunden|info|suche|marken|hilfe|warenkorb)\b/i,
+  }),
+
+  // 🇫🇷 Fransa (EUR) — ek fiyat karşılaştırma
+  perakendeciAdaptor({
+    id: 'bigshopper_fr',
+    name: 'Bigshopper (FR)',
+    market: 'fr',
+    currency: 'EUR',
+    origin: 'https://bigshopper.fr',
+    hosts: ['bigshopper.fr', 'www.bigshopper.fr'],
+    searchPath: '/search?q={q}',
+    productPathRe: /^\/(?:product|produit|offer|item|p)\/[^/]+/i,
+    linkRe: /href=["']((?:https:\/\/bigshopper\.fr)?\/(?:product|produit|offer|item|p)\/[^"']+)["']/gi,
+    skipLinkRe: /\/(?:login|privacy|terms|about)\b/i,
+  }),
+
+  // 🇮🇹 İtalya (EUR) — Perakendeci & fiyat karşılaştırma mağazaları
+  perakendeciAdaptor({
+    id: '3djake_it',
+    name: '3DJake Italia',
+    market: 'it',
+    currency: 'EUR',
+    origin: 'https://www.3djake.it',
+    hosts: ['3djake.it', 'www.3djake.it'],
+    searchPath: '/cerca?keyword={q}',
+    productPathRe: /^\/[a-z0-9-]+\/[a-z0-9-]+$/i,
+    linkRe: /href=["']((?:https:\/\/www\.3djake\.it)?\/[a-z0-9-]+\/[a-z0-9-]+\?sai=\d+)["']/gi,
+    skipLinkRe: /\/(?:kunden|account|clienti|info|ricerca|cerca|marche|aiuto|carrello|filamenti-per-la-stampa-3d|stampanti-3d|accessori|resine)\b/i,
+    preserveQuery: true,
+  }),
+  perakendeciAdaptor({
+    id: 'idealo_it',
+    name: 'idealo.it',
+    market: 'it',
+    currency: 'EUR',
+    origin: 'https://www.idealo.it',
+    hosts: ['idealo.it', 'www.idealo.it'],
+    searchPath: '/risultati.html?q={q}',
+    productPathRe: /^\/confronta-prezzi\/\d+\/[^/]+\.html$/i,
+    linkRe: /href=["']((?:https:\/\/www\.idealo\.it)?\/confronta-prezzi\/\d+\/[^"']+\.html)["']/gi,
+    skipLinkRe: /\/(?:privacy|aiuto|info|login)\b/i,
+  }),
+  perakendeciAdaptor({
+    id: 'i3d_it',
+    name: 'I3D Italia',
+    market: 'it',
+    currency: 'EUR',
+    origin: 'https://www.i3d.it',
+    hosts: ['i3d.it', 'www.i3d.it'],
+    searchPath: '/?s={q}',
+    productPathRe: /^\/(?:stampanti-3d[^/]*|materiali-per-la-stampa-3d)\/[a-z0-9-]+\/?$/i,
+    linkRe: /href=["']((?:https:\/\/www\.i3d\.it)?\/(?:stampanti-3d[^/"']*|materiali-per-la-stampa-3d)\/[a-z0-9-]+\/?)["']/gi,
+    skipLinkRe: /\/(?:wp-|category|tag|page)\b/i,
+  }),
+  perakendeciAdaptor({
+    id: '3ditalyshop_it',
+    name: '3DItaly Shop',
+    market: 'it',
+    currency: 'EUR',
+    origin: 'https://www.3ditalyshop.it',
+    hosts: ['3ditalyshop.it', 'www.3ditalyshop.it'],
+    searchPath: '/?s={q}&post_type=product',
+    productPathRe: /^\/(?:prodotto|product|shop|negozio|filamenti)\/[^/]+/i,
+    linkRe: /href=["']((?:https:\/\/www\.3ditalyshop\.it)?\/(?:prodotto|product|shop|negozio|filamenti)\/[^"']+)["']/gi,
+    skipLinkRe: /\/(?:carrello|account|checkout|wp-|categorie)\b/i,
+  }),
+  perakendeciAdaptor({
+    id: '3dstoremonza_it',
+    name: '3D Store Monza',
+    market: 'it',
+    currency: 'EUR',
+    origin: 'https://www.3dstoremonza.it',
+    hosts: ['3dstoremonza.it', 'www.3dstoremonza.it'],
+    searchPath: '/?s={q}&post_type=product',
+    productPathRe: /^\/(?:prodotto|product|shop|negozio|filamenti)\/[^/]+/i,
+    linkRe: /href=["']((?:https:\/\/www\.3dstoremonza\.it)?\/(?:prodotto|product|shop|negozio|filamenti)\/[^"']+)["']/gi,
+    skipLinkRe: /\/(?:carrello|account|checkout|wp-|categorie)\b/i,
+  }),
+  perakendeciAdaptor({
+    id: 'bigshopper_it',
+    name: 'Bigshopper (IT)',
+    market: 'it',
+    currency: 'EUR',
+    origin: 'https://bigshopper.it',
+    hosts: ['bigshopper.it', 'www.bigshopper.it'],
+    searchPath: '/search?q={q}',
+    productPathRe: /^\/(?:product|prodotto|offer|item|p)\/[^/]+/i,
+    linkRe: /href=["']((?:https:\/\/bigshopper\.it)?\/(?:product|prodotto|offer|item|p)\/[^"']+)["']/gi,
+    skipLinkRe: /\/(?:login|privacy|terms|about)\b/i,
   }),
 
   // 🇯🇵 Japonya (JPY)

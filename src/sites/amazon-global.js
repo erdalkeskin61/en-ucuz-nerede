@@ -106,7 +106,7 @@ function amazonGlobalOlustur({ id, name, market, currency, origin, hosts }) {
 
       const brand = amazonMarkaCikar(html, title);
       const color = dominantColor(title) || null;
-      const tukendi = /currently unavailable|actuellement indisponible|在庫切れ|現在在庫切れ/i.test(html);
+      const tukendi = /currently unavailable|actuellement indisponible|attualmente non disponibile|non disponibile|在庫切れ|現在在庫切れ/i.test(html);
       const image = html.match(/id="landingImage"[^>]+src="([^"]+)"/i)?.[1]
         || html.match(/property="og:image"[^>]+content="([^"]+)"/i)?.[1]
         || null;
@@ -158,5 +158,13 @@ export const amazonGlobalSiteler = [
     currency: 'JPY',
     origin: 'https://www.amazon.co.jp',
     hosts: ['amazon.co.jp', 'www.amazon.co.jp'],
+  }),
+  amazonGlobalOlustur({
+    id: 'amazon_it',
+    name: 'Amazon.it',
+    market: 'it',
+    currency: 'EUR',
+    origin: 'https://www.amazon.it',
+    hosts: ['amazon.it', 'www.amazon.it'],
   }),
 ];

@@ -279,7 +279,9 @@ export function shopifySite(cfg) {
 
     ...(temizPrefix ? {
       matchesUrl(url) {
-        return url.pathname.toLowerCase().startsWith(temizPrefix.toLowerCase() + '/');
+        const p = url.pathname.toLowerCase();
+        const pf = temizPrefix.toLowerCase();
+        return p === pf || p.startsWith(pf + '/');
       },
     } : {}),
 

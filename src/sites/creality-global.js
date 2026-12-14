@@ -239,6 +239,8 @@ export function crealityJsonLdUrunOku(html, url, cfg = {}) {
 
 export function crealityGlobalSite(cfg) {
   const onEk = String(cfg.yolOnEk || '').replace(/\/+$/, '');
+  const taban = (cfg.base || CREALITY_BASE).replace(/\/+$/, '');
+  const hosts = cfg.hosts || CREALITY_HOSTS;
   const yolOnEkPattern = onEk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const urunRe = onEk
     ? new RegExp(`^${yolOnEkPattern}\\/products\\/[^/]+`, 'i')
@@ -249,10 +251,12 @@ export function crealityGlobalSite(cfg) {
     name: cfg.name,
     market: cfg.market,
     currency: cfg.currency,
-    hosts: CREALITY_HOSTS,
+    hosts,
     ...(onEk ? {
       matchesUrl(u) {
-        return u.pathname.toLowerCase().startsWith(`${onEk.toLowerCase()}/`);
+        const p = u.pathname.toLowerCase();
+        const pf = onEk.toLowerCase();
+        return p === pf || p.startsWith(pf + '/');
       },
     } : {}),
 
@@ -261,7 +265,7 @@ export function crealityGlobalSite(cfg) {
     },
 
     searchUrl(q) {
-      return `${CREALITY_BASE}${onEk}/search?q=${encodeURIComponent(q)}`;
+      return `${taban}${onEk}/search?q=${encodeURIComponent(q)}`;
     },
 
     async searchProducts(query, ctx) {
@@ -293,4 +297,13 @@ export const crealityGlobalSiteler = [
   crealityGlobalSite({ id: 'creality_fr', name: 'Creality Store (FR)', market: 'fr', currency: 'EUR', yolOnEk: '/fr' }),
   crealityGlobalSite({ id: 'creality_eu', name: 'Creality Store (EU)', market: 'eu', currency: 'EUR', yolOnEk: '/eu' }),
   crealityGlobalSite({ id: 'creality_jp', name: 'Creality Store (JP)', market: 'jp', currency: 'JPY', yolOnEk: '/jp' }),
+  crealityGlobalSite({
+    id: 'creality_ru',
+    name: 'Creality (RU)',
+    market: 'ru',
+    currency: 'RUB',
+    yolOnEk: '/ru',
+    base: 'https://www.creality.com',
+    hosts: ['creality.com', 'www.creality.com'],
+  }),
 ];
