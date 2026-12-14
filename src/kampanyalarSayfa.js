@@ -247,7 +247,7 @@ export function kampanyalarSayfasiHtml(dil = 'tr', tabanUrl = '') {
       </div>
     </section>` : ''}
 
-    ${(seritler.length + kompaktlar.length) ? `<section class="kp-serit-bolum" id="kpSeritBolum" aria-label="ELEGOO">
+    ${(seritler.length + kompaktlar.length) ? `<section class="kp-serit-bolum" id="kpSeritBolum" aria-label="${htmlKacis(c.sayfaAdi)}">
       <div class="kp-serit-liste">
         ${seritHtml}
         ${kompaktHtml}

@@ -1409,22 +1409,85 @@
     }
   }
 
+  async function meshyMaliyetRotasyonBaslat() {
+    const slotEl = document.getElementById('meshyMaliyetBannerSlot') || document.getElementById('meshyMaliyetBanner')?.parentElement;
+    if (!slotEl) return;
+
+    slotEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('#meshyKodKopyalaBtn');
+      if (!btn) return;
+      const kod = btn.getAttribute('data-meshy-kod') || 'XMASGIFT70';
+      const okTxt = btn.getAttribute('data-etiket-ok') || 'Copied ✓';
+      if (navigator.clipboard) navigator.clipboard.writeText(kod).catch(() => {});
+      const eski = btn.innerHTML;
+      btn.textContent = okTxt;
+      setTimeout(() => { if (btn.isConnected) btn.innerHTML = eski; }, 2200);
+    });
+
+    const bannerEl = document.getElementById('meshyMaliyetBanner');
+    if (!bannerEl) return;
+    const dil = bannerEl.getAttribute('data-dil') || 'tr';
+
+    const uygula = (mb, idx) => {
+      if (!mb?.aktif || !Array.isArray(mb.bannerlar) || !mb.bannerlar.length) return;
+      const b = mb.bannerlar[((idx % mb.bannerlar.length) + mb.bannerlar.length) % mb.bannerlar.length];
+      const box = document.getElementById('meshyMaliyetBanner');
+      if (!box || !b) return;
+      box.setAttribute('data-banner-id', b.id);
+      box.setAttribute('data-banner-index', String(idx));
+      box.setAttribute('data-boyut', `${b.width}x${b.height}`);
+      box.setAttribute('aria-label', b.alt || '');
+      const link = document.getElementById('meshyMaliyetLink');
+      if (link && b.url) link.href = b.url;
+      const srcEl = document.getElementById('meshyMaliyetKaynak');
+      if (srcEl) {
+        if (b.webpSrcset) srcEl.setAttribute('srcset', b.webpSrcset);
+        if (b.webpSizes) srcEl.setAttribute('sizes', b.webpSizes);
+        else srcEl.removeAttribute('sizes');
+      }
+      const img = document.getElementById('meshyMaliyetImg');
+      if (img) {
+        img.src = b.gorsel;
+        img.alt = b.alt || '';
+        img.width = b.width;
+        img.height = b.height;
+      }
+      const notEl = document.getElementById('meshyMaliyetNot');
+      if (notEl && b.not) notEl.textContent = b.not;
+      const btn = document.getElementById('meshyKodKopyalaBtn');
+      if (btn && b.kopyalandiMetin) btn.setAttribute('data-etiket-ok', b.kopyalandiMetin);
+    };
+
+    try {
+      const res = await fetch('/api/kampanyalar?dil=' + encodeURIComponent(dil), { credentials: 'same-origin' });
+      const d = await res.json().catch(() => null);
+      const mb = d?.maliyetBanner;
+      if (!res.ok || !mb?.aktif || !Array.isArray(mb.bannerlar) || !mb.bannerlar.length) {
+        if (mb && mb.aktif === false) bannerEl.remove();
+        return;
+      }
+      const mevcutIdx = Number(bannerEl.getAttribute('data-banner-index'));
+      const aktifIdx = Math.floor(Date.now() / (4 * 3600000)) % mb.bannerlar.length;
+      if (mevcutIdx !== aktifIdx) uygula(mb, aktifIdx);
+
+      const sonrakiPlanla = () => {
+        const pencere = 4 * 3600000;
+        const kalanMs = Math.max(15000, Math.min(pencere + 2000, (Math.floor(Date.now() / pencere) + 1) * pencere - Date.now() + 1000));
+        setTimeout(() => {
+          const yeniIdx = Math.floor(Date.now() / pencere) % mb.bannerlar.length;
+          uygula(mb, yeniIdx);
+          sonrakiPlanla();
+        }, kalanMs);
+      };
+      sonrakiPlanla();
+    } catch { /* sunucu HTML'i zaten aktif slotta kalır */ }
+  }
+
   async function baslat() {
     olaylariBagla();
     stlOlaylariBagla();
     teklifFisiniBagla();
-
-    const meshyKopyaBtn = document.getElementById('meshyKodKopyalaBtn');
-    if (meshyKopyaBtn) {
-      meshyKopyaBtn.addEventListener('click', () => {
-        const kod = meshyKopyaBtn.getAttribute('data-meshy-kod') || 'XMASGIFT70';
-        const okTxt = meshyKopyaBtn.getAttribute('data-etiket-ok') || 'Copied ✓';
-        if (navigator.clipboard) navigator.clipboard.writeText(kod).catch(() => {});
-        const eski = meshyKopyaBtn.innerHTML;
-        meshyKopyaBtn.textContent = okTxt;
-        setTimeout(() => { meshyKopyaBtn.innerHTML = eski; }, 2200);
-      });
-    }
+    meshyMaliyetRotasyonBaslat();
 
     // Slicer sayfasından/eklentiden gelen ?gramaj=...&sure=...&tlKg=... ön doldurması
     try {

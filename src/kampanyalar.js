@@ -9,9 +9,41 @@
 export const KAMPANYA_ROTASYON_MS = 4 * 60 * 60 * 1000;
 
 export const MESHY_XMAS_URL = 'https://meshy.sjv.io/c/8295867/4204436/54581';
+export const MESHY_OYUN_URL = 'https://meshy.sjv.io/c/8295867/3948820/54581?u=https%3A%2F%2Fwww.meshy.ai%2F%3Futm_source%3Dimpact%26utm_medium%3Daffiliate&ccid=13675&postid=13675-253179-340373&sowid=253179&taskid=340373';
 export const MESHY_XMAS_KODU = 'XMASGIFT70';
 export const MESHY_XMAS_BITIS_ISO = '2026-12-31T23:59:59Z';
 export const MESHY_XMAS_BITIS_MS = Date.parse(MESHY_XMAS_BITIS_ISO);
+
+export const MESHY_OYUN_BANNERLAR = Object.freeze({
+  tr: Object.freeze({
+    gorsel: '/kampanyalar/meshy-game-720-tr.png',
+    alt: 'Meshy AI Noel Oyun Partisi — Ücretsiz Oynanabilir 3D Oyunlar + Meshy Pro %70 İndirim (Kod: XMASGIFT70 · 31 Aralık 2026’ya kadar)',
+    not: 'Noel Oyun Partisi: Ücretsiz 3D oyunlar + Meshy Pro’da %70 indirim (Kod: XMASGIFT70)',
+    kopyalaEtiket: 'Kod',
+    kopyalandiMetin: 'Kopyalandı ✓',
+  }),
+  en: Object.freeze({
+    gorsel: '/kampanyalar/meshy-game-720-en.png',
+    alt: 'Meshy AI Christmas Game Party — Free Playable 3D Games + 70% OFF Meshy Pro (Code: XMASGIFT70 · Until Dec 31, 2026)',
+    not: 'Christmas Game Party: Free playable 3D games + 70% off Meshy Pro (Code: XMASGIFT70)',
+    kopyalaEtiket: 'Code',
+    kopyalandiMetin: 'Copied ✓',
+  }),
+  fr: Object.freeze({
+    gorsel: '/kampanyalar/meshy-game-720-fr.png',
+    alt: 'Meshy AI Fête du Jeu de Noël — Jeux 3D Gratuits + -70 % sur Meshy Pro (Code : XMASGIFT70 · jusqu’au 31 déc. 2026)',
+    not: 'Fête du Jeu de Noël : jeux 3D gratuits + -70 % sur Meshy Pro (Code : XMASGIFT70)',
+    kopyalaEtiket: 'Code',
+    kopyalandiMetin: 'Copié ✓',
+  }),
+  ja: Object.freeze({
+    gorsel: '/kampanyalar/meshy-game-720-ja.png',
+    alt: 'Meshy AI クリスマスゲームパーティー — 無料プレイ3Dゲーム + Meshy Pro 70% OFF（コード: XMASGIFT70・2026年12月31日まで）',
+    not: 'クリスマスゲームパーティー：無料3Dゲーム公開中＋Meshy Pro 70% OFF（コード: XMASGIFT70）',
+    kopyalaEtiket: 'コード',
+    kopyalandiMetin: 'コピー済み ✓',
+  }),
+});
 
 export const MESHY_MALIYET_BANNERLAR = Object.freeze({
   tr: Object.freeze({
@@ -205,6 +237,54 @@ export const KAMPANYALAR = Object.freeze([
     bitisTarihi: MESHY_XMAS_BITIS_ISO,
     alt: MESHY_MALIYET_BANNERLAR.ja.alt,
   },
+  {
+    id: 'meshy-oyun-720-en',
+    sira: 12,
+    marka: 'Meshy AI',
+    siteId: 'meshy',
+    bolge: 'Global / EN',
+    diller: ['en'],
+    tip: 'strip',
+    gorsel: MESHY_OYUN_BANNERLAR.en.gorsel,
+    width: 720,
+    height: 90,
+    url: MESHY_OYUN_URL,
+    kuponKodu: MESHY_XMAS_KODU,
+    bitisTarihi: MESHY_XMAS_BITIS_ISO,
+    alt: MESHY_OYUN_BANNERLAR.en.alt,
+  },
+  {
+    id: 'meshy-oyun-720-fr',
+    sira: 13,
+    marka: 'Meshy AI',
+    siteId: 'meshy',
+    bolge: 'FR',
+    diller: ['fr'],
+    tip: 'strip',
+    gorsel: MESHY_OYUN_BANNERLAR.fr.gorsel,
+    width: 720,
+    height: 90,
+    url: MESHY_OYUN_URL,
+    kuponKodu: MESHY_XMAS_KODU,
+    bitisTarihi: MESHY_XMAS_BITIS_ISO,
+    alt: MESHY_OYUN_BANNERLAR.fr.alt,
+  },
+  {
+    id: 'meshy-oyun-720-ja',
+    sira: 14,
+    marka: 'Meshy AI',
+    siteId: 'meshy',
+    bolge: 'JP / JA',
+    diller: ['ja'],
+    tip: 'strip',
+    gorsel: MESHY_OYUN_BANNERLAR.ja.gorsel,
+    width: 720,
+    height: 90,
+    url: MESHY_OYUN_URL,
+    kuponKodu: MESHY_XMAS_KODU,
+    bitisTarihi: MESHY_XMAS_BITIS_ISO,
+    alt: MESHY_OYUN_BANNERLAR.ja.alt,
+  },
 ]);
 
 function esc(s) {
@@ -325,6 +405,7 @@ export function kampanyaApiVerisi(dil = 'tr', ts = Date.now()) {
     aktifIndex: s ? s.index : -1,
     toplam: liste.length,
     sonrakiDegisimTs,
+    maliyetBanner: maliyetMeshyApiVerisi(kod, ts),
     kampanyalar: liste.map((k) => {
       const webpSrcset = kampanyaWebpSrcset(k.gorsel, k.width);
       return {
@@ -347,25 +428,91 @@ export function kampanyaApiVerisi(dil = 'tr', ts = Date.now()) {
 }
 
 /**
+ * Maliyet sayfaları (`/maliyet.html`, `/en/cost-calculator`, `/fr/calculateur-cout`, `/ja/cost-calculator`)
+ * için 4 saatlik Meshy banner rotasyon listesini döndürür (slot 0: 70% OFF genel, slot 1: Noel Oyun Partisi 720x90).
+ */
+export function maliyetMeshySlotlari(dil = 'tr', ts = Date.now()) {
+  const simdi = Number.isFinite(Number(ts)) ? Number(ts) : Date.now();
+  if (simdi > MESHY_XMAS_BITIS_MS) return [];
+  const kod = ['tr', 'en', 'fr', 'ja'].includes(dil) ? dil : 'tr';
+  const genel = MESHY_MALIYET_BANNERLAR[kod] || MESHY_MALIYET_BANNERLAR.en;
+  const oyun = MESHY_OYUN_BANNERLAR[kod] || MESHY_OYUN_BANNERLAR.en;
+  return [
+    {
+      id: `meshy-70-${kod}`,
+      url: MESHY_XMAS_URL,
+      gorsel: genel.gorsel,
+      width: 1024,
+      height: 128,
+      alt: genel.alt,
+      not: genel.not,
+      kopyalaEtiket: genel.kopyalaEtiket,
+      kopyalandiMetin: genel.kopyalandiMetin,
+    },
+    {
+      id: `meshy-oyun-720-${kod}`,
+      url: MESHY_OYUN_URL,
+      gorsel: oyun.gorsel,
+      width: 720,
+      height: 90,
+      alt: oyun.alt,
+      not: oyun.not,
+      kopyalaEtiket: oyun.kopyalaEtiket,
+      kopyalandiMetin: oyun.kopyalandiMetin,
+    },
+  ];
+}
+
+export function maliyetMeshyApiVerisi(dil = 'tr', ts = Date.now()) {
+  const simdi = Number.isFinite(Number(ts)) ? Number(ts) : Date.now();
+  const kod = ['tr', 'en', 'fr', 'ja'].includes(dil) ? dil : 'tr';
+  const slotlar = maliyetMeshySlotlari(kod, simdi);
+  const hamSlot = Math.floor(simdi / KAMPANYA_ROTASYON_MS);
+  const sonrakiDegisimTs = (hamSlot + 1) * KAMPANYA_ROTASYON_MS;
+  if (!slotlar.length) {
+    return { aktif: false, dil: kod, rotasyonSaat: 4, aktifIndex: -1, sonrakiDegisimTs, kuponKodu: MESHY_XMAS_KODU, bannerlar: [] };
+  }
+  const aktifIndex = ((hamSlot % slotlar.length) + slotlar.length) % slotlar.length;
+  return {
+    aktif: true,
+    dil: kod,
+    rotasyonSaat: 4,
+    aktifIndex,
+    sonrakiDegisimTs,
+    kuponKodu: MESHY_XMAS_KODU,
+    bannerlar: slotlar.map((b) => {
+      const webpSrcset = kampanyaWebpSrcset(b.gorsel, b.width);
+      return {
+        ...b,
+        webpSrcset,
+        webpSizes: /480w,/.test(webpSrcset) ? kampanyaWebpSizes(b.width) : '',
+      };
+    }),
+  };
+}
+
+/**
  * Maliyet hesaplayıcı sayfalarında (`/maliyet.html`, `/en/cost-calculator`, `/fr/calculateur-cout`, `/ja/cost-calculator`)
- * 31 Aralık 2026 tarihine kadar ülkeye özgü Meshy AI %70 indirim banner'ını üretir.
+ * 31 Aralık 2026 tarihine kadar 4 saatte bir genel %70 indirim ve 720x90 Noel Oyun Partisi banner'ları arasında döner.
  * Süre dolduğunda otomatik olarak boş string (`''`) döndürür.
  */
 export function maliyetMeshyBannerHtml(dil = 'tr', ts = Date.now()) {
-  const simdi = Number.isFinite(Number(ts)) ? Number(ts) : Date.now();
-  if (simdi > MESHY_XMAS_BITIS_MS) return '';
-  const kod = ['tr', 'en', 'fr', 'ja'].includes(dil) ? dil : 'tr';
-  const b = MESHY_MALIYET_BANNERLAR[kod] || MESHY_MALIYET_BANNERLAR.en;
-  return `<section class="meshy-maliyet-banner" id="meshyMaliyetBanner" data-dil="${kod}" aria-label="${esc(b.alt)}">
+  const veri = maliyetMeshyApiVerisi(dil, ts);
+  if (!veri.aktif || !veri.bannerlar.length) return '';
+  const kod = veri.dil;
+  const idx = veri.aktifIndex;
+  const b = veri.bannerlar[idx] || veri.bannerlar[0];
+  return `<section class="meshy-maliyet-banner" id="meshyMaliyetBanner" data-dil="${kod}" data-banner-id="${esc(b.id)}" data-banner-index="${idx}" data-boyut="${b.width}x${b.height}" aria-label="${esc(b.alt)}">
       <a class="meshy-maliyet-link"
-         href="${esc(MESHY_XMAS_URL)}"
+         id="meshyMaliyetLink"
+         href="${esc(b.url)}"
          target="_blank"
          rel="noopener sponsored nofollow"
          data-afiliye-site="meshy">
-        ${kampanyaPictureHtml({ gorsel: b.gorsel, alt: b.alt, width: 1024, height: 128, eager: true, fetchpriority: 'high' })}
+        ${kampanyaPictureHtml({ gorsel: b.gorsel, alt: b.alt, width: b.width, height: b.height, imgId: 'meshyMaliyetImg', kaynakId: 'meshyMaliyetKaynak', eager: true, fetchpriority: 'high' })}
       </a>
       <div class="meshy-maliyet-alt">
-        <span class="meshy-maliyet-not">${esc(b.not)}</span>
+        <span class="meshy-maliyet-not" id="meshyMaliyetNot">${esc(b.not)}</span>
         <button type="button" class="meshy-kod-kopyala" id="meshyKodKopyalaBtn" data-meshy-kod="${esc(MESHY_XMAS_KODU)}" data-etiket-ok="${esc(b.kopyalandiMetin)}">🎁 ${esc(b.kopyalaEtiket)}: <b>${esc(MESHY_XMAS_KODU)}</b></button>
       </div>
     </section>`;

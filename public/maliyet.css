@@ -17,6 +17,9 @@
   align-items: center;
   gap: 8px;
 }
+.meshy-maliyet-banner[data-boyut="720x90"] {
+  max-width: 720px;
+}
 .meshy-maliyet-link {
   display: block;
   width: 100%;
