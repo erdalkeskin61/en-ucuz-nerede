@@ -85,6 +85,7 @@ const OZEL_MAGAZA_AD = Object.freeze({
   geeetech_fr: 'Geeetech (FR)',
   geeetech_eu: 'Geeetech (EU)',
   '3dprintersonlinestore_us': '3D Printers Online Store',
+  sunstella_jp: 'サンステラ (Sunstella JP)',
   n11: 'n11',
   mediamarkt: 'MediaMarkt',
   vatan: 'Vatan Bilgisayar',
@@ -353,6 +354,12 @@ export function magazaAffiliateMeta(siteId, ayarlar = null, adapterMap = null) {
       komisyonAralik = '%1,5 – %4';
       tahminiKomisyonOran = 0.03;
       tahminiSepet = 55;
+    } else if (komisyonluMu && /shopa\.jp|affitch/i.test(sablonStr)) {
+      agId = 'affitch';
+      agEtiket = 'Affitch (shopa.jp)';
+      komisyonAralik = '%4,00 (30 gün çerez)';
+      tahminiKomisyonOran = 0.04;
+      tahminiSepet = 6500;
     } else if (komisyonluMu && siteKayit) {
       agId = 'site_sablon';
       agEtiket = /tracking=/i.test(sablonStr)

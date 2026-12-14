@@ -183,6 +183,7 @@ const VARSAYILAN_SITE_SABLONLARI = Object.freeze({
   prusa_ja: '#a_aid=baskihesap',
   ebay_it: '?mkcid=1&mkrid=724-53478-19255-0&siteid=101&campid=5339259915&toolid=20014&mkevt=1',
   '3dprintersonlinestore_us': '?tracking=6b20712d45c72',
+  sunstella_jp: 'https://shopa.jp/T9ZWFYNAJET5',
 });
 
 /**
