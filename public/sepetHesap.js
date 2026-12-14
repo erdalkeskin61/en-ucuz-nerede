@@ -262,6 +262,7 @@ export const PAKETLER = Object.freeze([
       ja: { ad: '定番カラー PLA 3本セット', icerik: 'ブラック PLA ×1 + ホワイト PLA ×1 + グレー PLA ×1', etiketler: ['ブラック PLA', 'ホワイト PLA', 'グレー PLA'] },
       ru: { ad: 'Набор 3 базовых цвета PLA', icerik: '1× Чёрный PLA + 1× Белый PLA + 1× Серый PLA', etiketler: ['Чёрный PLA', 'Белый PLA', 'Серый PLA'] },
       it: { ad: 'Set 3 Colori Base PLA', icerik: '1× PLA Nero + 1× PLA Bianco + 1× PLA Grigio', etiketler: ['PLA Nero', 'PLA Bianco', 'PLA Grigio'] },
+      cn: { ad: '基础 3 色 PLA 套装', icerik: '1× 黑色 PLA + 1× 白色 PLA + 1× 灰色 PLA', etiketler: ['黑色 PLA', '白色 PLA', '灰色 PLA'] },
     },
     parcalar: [
       { etiket: 'Siyah PLA', malzeme: 'PLA', renk: 'siyah', adet: 1 },
@@ -280,6 +281,7 @@ export const PAKETLER = Object.freeze([
       ja: { ad: '高速印刷向け PLA 3本セット', icerik: 'eSun ePLA-HS ×2 + Creality Hyper PLA ×1', etiketler: ['eSun ePLA-HS', 'Creality Hyper PLA'] },
       ru: { ad: 'Набор 3 катушки High-Speed PLA', icerik: '2× eSun ePLA-HS + 1× Creality Hyper PLA', etiketler: ['eSun ePLA-HS', 'Creality Hyper PLA'] },
       it: { ad: 'Set 3 Bobine PLA Alta Velocità', icerik: '2× eSun ePLA-HS + 1× Creality Hyper PLA', etiketler: ['eSun ePLA-HS', 'Creality Hyper PLA'] },
+      cn: { ad: '高速打印 3 卷 PLA 套装', icerik: '2× eSun ePLA-HS + 1× 创想三维 Hyper PLA', etiketler: ['eSun ePLA-HS', '创想三维 Hyper PLA'] },
     },
     parcalar: [
       { etiket: 'eSun ePLA-HS', malzeme: 'PLA', hizli: true, tercih: /esun/i, adet: 2 },
@@ -297,6 +299,7 @@ export const PAKETLER = Object.freeze([
       ja: { ad: '高耐久プロトタイプセット', icerik: 'PETG ×2 + ABS ×1', etiketler: ['PETG', 'ABS'] },
       ru: { ad: 'Прочный набор для прототипов', icerik: '2× PETG + 1× ABS', etiketler: ['PETG', 'ABS'] },
       it: { ad: 'Set Prototipi Resistenti', icerik: '2× PETG + 1× ABS', etiketler: ['PETG', 'ABS'] },
+      cn: { ad: '高强度原型耗材套装', icerik: '2× PETG + 1× ABS', etiketler: ['PETG', 'ABS'] },
     },
     parcalar: [
       { etiket: 'PETG', malzeme: 'PETG', adet: 2 },
@@ -321,17 +324,17 @@ export function paketCevir(paket, dil = 'tr') {
   };
 }
 
-/** Renk sözcüklerini TR/EN/FR/JA/RU/IT başlıklarında ararken kullanılan eşleştiriciler. */
+/** Renk sözcüklerini TR/EN/FR/JA/RU/IT/CN başlıklarında ararken kullanılan eşleştiriciler. */
 const RENK_DESENI = {
-  siyah: /siyah|black|noir|noire|nero|nera|黒|ブラック|ч[её]рн/i,
+  siyah: /siyah|black|noir|noire|nero|nera|黒|黑|ブラック|ч[её]рн/i,
   beyaz: /beyaz|white|blanc|blanche|bianco|bianca|白|ホワイト|бел(?:ый|ая|ое)/i,
-  gri: /gri|grey|gray|gris|grise|grigio|grigia|silver|argent|argento|灰|グレー|シルバー|сер(?:ый|ая|ое)|серебр/i,
-  kirmizi: /kırmızı|kirmizi|red|rouge|rosso|rossa|赤|レッド|красн/i,
-  mavi: /mavi|blue|bleu|bleue|blu|azzurro|青|ブルー|син(?:ий|яя)|голуб/i,
-  yesil: /yeşil|yesil|green|vert|verte|verde|緑|グリーン|зел[её]н/i,
+  gri: /gri|grey|gray|gris|grise|grigio|grigia|silver|argent|argento|灰|银|グレー|シルバー|сер(?:ый|ая|ое)|серебр/i,
+  kirmizi: /kırmızı|kirmizi|red|rouge|rosso|rossa|赤|红|レッド|красн/i,
+  mavi: /mavi|blue|bleu|bleue|blu|azzurro|青|蓝|ブルー|син(?:ий|яя)|голуб/i,
+  yesil: /yeşil|yesil|green|vert|verte|verde|緑|绿|グリーン|зел[её]н/i,
   sari: /sarı|sari|yellow|jaune|giallo|gialla|黄|イエロー|ж[её]лт/i,
-  turuncu: /turuncu|orange|arancione|オレンジ|оранжев/i,
-  pembe: /pembe|pink|rose|rosa|ピンク|розов/i,
+  turuncu: /turuncu|orange|arancione|橙|橘|オレンジ|оранжев/i,
+  pembe: /pembe|pink|rose|rosa|粉|ピンク|розов/i,
   mor: /mor\b|purple|violet|violette|viola|紫|パープル|фиолетов/i,
   altin: /altın|altin|gold|or\b|oro\b|金|ゴールド|золот/i,
 };
@@ -373,6 +376,7 @@ function toptanVeyaDevMakaraMi(teklif) {
   const para = String(teklif?.paraBirimi || '').toUpperCase();
   if (para === 'JPY' && fiyat < 300) return true;
   if (para === 'RUB' && fiyat < 200) return true;
+  if (para === 'CNY' && fiyat < 15) return true;
   if ((para === 'USD' || para === 'EUR') && fiyat < 4) return true;
   if (para === 'TRY' && fiyat < 50) return true;
   return false;

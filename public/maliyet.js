@@ -106,6 +106,20 @@
       ozelAd: 'Prezzo personalizzato / manuale', ozelKisa: 'Manuale',
       sunucuHata: 'Impossibile caricare i prezzi live dei filamenti.',
     },
+    cn: {
+      sureTahmini: (s) => `估算耗时（${s} 小时）· 材料 + 电费 + 折旧`,
+      maliyetBas: '纯成本（保本）', hobi: '亲友 / 爱好价', atolye: '标准工作室价', ticari: '商用 / 定制价',
+      karsiz: '无利润', karOran: (y, x) => `利润率 ${y}% · ${x}x`,
+      dolulukKel: '填充率', karDahil: (yuz, kr) => `含利润率 ${yuz} · 利润 ${kr}`,
+      ctaMetin: (fKg, site) => `当前有货最低价料盘为 <b>${site || '店铺'}</b> 的 <b>${fKg}/kg</b>。`,
+      ctaBtn: (fKg) => `购买最低价耗材（${fKg}）→`,
+      varsayim: (guc, el, amp, sureTah, gs) => `<b>计算假设：</b>功率 ${guc} W · 电价 ${el}/kWh · 设备折旧 ${amp}/小时${sureTah ? ` · 耗时按克重估算（${gs} g/小时）` : ''}。价格参考本区实时抓取数据。`,
+      sureIpucuTah: (gs) => `按克重自动估算耗时（${gs} g/小时）。如需更精准，请输入切片软件预估时间。`,
+      sureIpucuN: '切片软件预估的打印时间。',
+      canliYok: '本区域暂未缓存实时耗材数据。<a href="#" id="manuelGec">手动输入每公斤单价</a>。',
+      ozelAd: '自定义 / 手动单价', ozelKisa: '手动',
+      sunucuHata: '暂时无法加载实时耗材价格。',
+    },
   }[ORTAM_DIL] || {};
 
   const GRAM_SAAT = 12.5;
@@ -186,6 +200,12 @@
       'Standart Reçine': 'Resina standard', 'ABS-Like Reçine': 'Resina ABS-Like',
       'Tough / Dayanıklı': 'Resina Tough', Support: 'Supporto',
     },
+    cn: {
+      'TPU (Esnek)': 'TPU（柔性）', 'Karbon Fiber (CF)': '碳纤维增强 (CF)',
+      'Hyper / Yüksek Hız': '高速打印 (Hyper)', 'PVA (Destek)': 'PVA（水溶支撑）',
+      'Standart Reçine': '标准光敏树脂', 'ABS-Like Reçine': '类 ABS 树脂',
+      'Tough / Dayanıklı': '高韧性树脂', Support: '支撑材料',
+    },
   };
   const RENK_CEVIRI = {
     en: {
@@ -227,6 +247,14 @@
       ten: 'Pelle', bej: 'Beige', latte: 'Latte', antrasit: 'Antracite', gümüş: 'Argento',
       lacivert: 'Blu navy', turkuaz: 'Turchese', bordo: 'Bordeaux', mermer: 'Marmo', naturel: 'Naturale',
       kum: 'Sabbia', mokka: 'Moka', 'nane yeşili': 'Verde menta', şeffaf: 'Trasparente', ipek: 'Seta',
+    },
+    cn: {
+      siyah: '黑色', beyaz: '白色', gri: '灰色', 'açık gri': '浅灰', 'koyu gri': '深灰',
+      kırmızı: '红色', mavi: '蓝色', yeşil: '绿色', sarı: '黄色', turuncu: '橙色',
+      mor: '紫色', pembe: '粉色', altın: '金色', bakır: '古铜', bronz: '青铜',
+      ten: '肤色', bej: '米色', latte: '拿铁棕', antrasit: '炭灰', gümüş: '银色',
+      lacivert: '藏青', turkuaz: '青绿', bordo: '酒红', mermer: '大理石', naturel: '本色',
+      kum: '沙色', mokka: '摩卡棕', 'nane yeşili': '薄荷绿', şeffaf: '透明', ipek: '丝绸',
     },
   };
   const malzemeYerel = (m) => {
@@ -344,10 +372,10 @@
     vurgula('ciktiHammadde', fPara(h.hammadde));
     $('ciktiHammaddeAlt').textContent = `${h.gramaj} g × ${fPara(h.tlKg)}/kg`;
     vurgula('ciktiElektrik', fPara(h.elektrik));
-    $('ciktiElektrikAlt').textContent = `${h.kwh.toFixed(2).replace('.', ORTAM_DIL === 'en' || ORTAM_DIL === 'ja' ? '.' : ',')} kWh × ${fPara(h.kwhTl)}`;
+    $('ciktiElektrikAlt').textContent = `${h.kwh.toFixed(2).replace('.', ORTAM_DIL === 'en' || ORTAM_DIL === 'ja' || ORTAM_DIL === 'cn' ? '.' : ',')} kWh × ${fPara(h.kwhTl)}`;
     vurgula('ciktiAmortisman', fPara(h.amortisman));
-    const saBirim = ORTAM_DIL === 'ja' ? '時間' : (ORTAM_DIL === 'fr' || ORTAM_DIL === 'it' ? 'h' : (ORTAM_DIL === 'en' ? 'hr' : (ORTAM_DIL === 'ru' ? 'ч' : 'sa')));
-    const netNormal = ORTAM_DIL === 'ja' ? '材料 + 電気 + 償却' : (ORTAM_DIL === 'fr' ? 'matière + électricité + amortissement' : (ORTAM_DIL === 'en' ? 'material + electricity + depreciation' : (ORTAM_DIL === 'ru' ? 'материал + электричество + амортизация' : (ORTAM_DIL === 'it' ? 'materiale + elettricità + ammortamento' : 'hammadde + elektrik + amortisman'))));
+    const saBirim = ORTAM_DIL === 'ja' ? '時間' : (ORTAM_DIL === 'cn' ? '小时' : (ORTAM_DIL === 'fr' || ORTAM_DIL === 'it' ? 'h' : (ORTAM_DIL === 'en' ? 'hr' : (ORTAM_DIL === 'ru' ? 'ч' : 'sa'))));
+    const netNormal = ORTAM_DIL === 'ja' ? '材料 + 電気 + 償却' : (ORTAM_DIL === 'cn' ? '材料 + 电费 + 折旧' : (ORTAM_DIL === 'fr' ? 'matière + électricité + amortissement' : (ORTAM_DIL === 'en' ? 'material + electricity + depreciation' : (ORTAM_DIL === 'ru' ? 'материал + электричество + амортизация' : (ORTAM_DIL === 'it' ? 'materiale + elettricità + ammortamento' : 'hammadde + elektrik + amortisman')))));
     $('ciktiAmortismanAlt').textContent = `${h.sureSaat} ${saBirim} × ${fPara(h.yipranmaSaatTl)}`;
     vurgula('ciktiNet', fPara(h.net));
     const fireEki = h.fireYuzde > 0 ? ` + ${yuzdeMetni(h.fireYuzde)}` : '';
@@ -942,8 +970,8 @@
       return;
     }
     kutu.hidden = false;
-    const etiketDil = ORTAM_DIL === 'fr' ? 'remplissage' : (ORTAM_DIL === 'ja' ? '充填率' : (ORTAM_DIL === 'ru' ? 'заполнение' : (ORTAM_DIL === 'it' ? 'riempimento' : (ORTAM_DIL === 'en' ? 'infill' : 'doluluk'))));
-    const saBir = ORTAM_DIL === 'ja' ? '時間' : (ORTAM_DIL === 'fr' || ORTAM_DIL === 'it' ? 'h' : (ORTAM_DIL === 'ru' ? 'ч' : (ORTAM_DIL === 'en' ? 'h' : 'sa')));
+    const etiketDil = ORTAM_DIL === 'fr' ? 'remplissage' : (ORTAM_DIL === 'ja' ? '充填率' : (ORTAM_DIL === 'cn' ? '填充率' : (ORTAM_DIL === 'ru' ? 'заполнение' : (ORTAM_DIL === 'it' ? 'riempimento' : (ORTAM_DIL === 'en' ? 'infill' : 'doluluk')))));
+    const saBir = ORTAM_DIL === 'ja' ? '時間' : (ORTAM_DIL === 'cn' ? '小时' : (ORTAM_DIL === 'fr' || ORTAM_DIL === 'it' ? 'h' : (ORTAM_DIL === 'ru' ? 'ч' : (ORTAM_DIL === 'en' ? 'h' : 'sa'))));
     const yuzdeGoster = (o) => (ORTAM_DIL === 'tr' ? `%${o}` : `${o}%`);
 
     izgara.innerHTML = '';
@@ -1003,7 +1031,8 @@
       : (ORTAM_DIL === 'ja' ? 'baskihesap.tech/ja/cost-calculator'
         : (ORTAM_DIL === 'ru' ? 'baskihesap.tech/ru/cost-calculator'
           : (ORTAM_DIL === 'it' ? 'baskihesap.tech/it/cost-calculator'
-            : (ORTAM_DIL === 'en' ? 'baskihesap.tech/en/cost-calculator' : 'baskihesap.tech/maliyet.html'))));
+            : (ORTAM_DIL === 'cn' ? 'baskihesap.tech/cn/cost-calculator'
+              : (ORTAM_DIL === 'en' ? 'baskihesap.tech/en/cost-calculator' : 'baskihesap.tech/maliyet.html')))));
     if (ORTAM_DIL === 'fr') {
       return `Filament : ${stlDurum.malzeme} · ${gram}g (remplissage ${stlDurum.doluluk} %) · Coût total estimé (bobine + électricité + usure) : ${fPara(tot)} — calculé sur ${yol}`;
     }
@@ -1015,6 +1044,9 @@
     }
     if (ORTAM_DIL === 'it') {
       return `Filamento: ${stlDurum.malzeme} · ${gram} g (riempimento ${stlDurum.doluluk}%) · Costo stimato di stampa (bobina + elettricità + usura): ${fPara(tot)} — ${yol}`;
+    }
+    if (ORTAM_DIL === 'cn') {
+      return `耗材：${stlDurum.malzeme} · ${gram} g（填充率 ${stlDurum.doluluk}%）· 预估打印成本（耗材 + 电费 + 折旧）：${fPara(tot)} — ${yol}`;
     }
     if (ORTAM_DIL === 'en') {
       return `Filament: ${stlDurum.malzeme} · ${gram}g (${stlDurum.doluluk}% infill) · Est. print cost (spool + electricity + wear): ${fPara(tot)} — verified on ${yol}`;

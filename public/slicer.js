@@ -315,6 +315,53 @@
         { etiket: 'Blu', deger: 'Blue', hex: '#2563EB' },
       ],
     },
+    cn: {
+      gecersizGramaj: '请输入有效的耗材重量（克）。',
+      sorguBekle: '正在查询…',
+      altBaslik: '其他有货低价选项',
+      parcaEtiket: '单件', git: '前往 ↗', magazaFallback: '店铺',
+      enUcuzRozet: '有货最低价',
+      parcaBasi: '单件材料成本：',
+      elektrikEk: (el, top) => `电费约 ${el} · 预计打印总成本：<b>${top}</b>`,
+      makaradan: (gr, adet) => `每卷 ${gr} g 料盘可打 <b>${adet}</b> 件`,
+      stokVar: '有货', stokYok: '缺货',
+      magazayaGit: '前往店铺 →', tumMagazalar: '查看全部店铺', maliyetHesap: '成本与利润计算', akilliSepet: '智能购物车',
+      altMagazaSayi: (ms, m, u) => (m > 0
+        ? `${ms} ms · 另外 ${m} 家店铺`
+        : (u > 0 ? `${ms} ms · 另外 ${u} 个选项` : `${ms} ms`)),
+      bulunamadi: '未找到', uygunYok: '当前区域暂无符合条件的有货耗材。',
+      durustYok: '若该材料缺货，系统绝不编造虚构价格。',
+      sorguHata: (e) => `请求失败：${e}`,
+      gcodeGramajYok: (fn) => `在「${fn}」中未找到耗材重量，请在切片软件中开启 G-Code 注释导出。`,
+      gcodeOkundu: (fn, gr, clr, mat, sr) => `已在本地解析「${fn}」：${gr} g ${clr}${mat}${sr}`,
+      gcodeHata: '无法读取 G-Code 文件。',
+      jsonGoster: '{ } 显示 API JSON 返回', jsonGizle: '{ } 隐藏 API JSON',
+      kopyala: '复制', kopyalandi: '✓ 已复制',
+      cokluBaslik: '多色 / AMS 多料盘费用明细',
+      cokluToplam: '合计材料费：',
+      tumuRenk: '不限',
+      senaryolar: [
+        { id: 'pla340', ad: 'PLA · 340 g 黑色', malzeme: 'PLA', gramaj: 340, renk: 'Black', sureDk: 260 },
+        { id: 'ams4', ad: '4色 AMS · 185 g PLA', malzeme: 'PLA', gramaj: 185, renk: 'Black', sureDk: 220,
+          slotlar: [
+            { slot: 1, malzeme: 'PLA', gramaj: 80, renk: 'Black', hex: '#111827' },
+            { slot: 2, malzeme: 'PLA', gramaj: 45, renk: 'White', hex: '#F8FAFC' },
+            { slot: 3, malzeme: 'PLA', gramaj: 35, renk: 'Orange', hex: '#F97316' },
+            { slot: 4, malzeme: 'PLA', gramaj: 25, renk: 'Blue', hex: '#2563EB' },
+          ] },
+        { id: 'petg260', ad: 'PETG · 260 g', malzeme: 'PETG', gramaj: 260, renk: 'Black', sureDk: 250 },
+        { id: 'tpu110', ad: 'TPU 柔性 · 110 g', malzeme: 'TPU', gramaj: 110, renk: 'Black', sureDk: 190 },
+      ],
+      renkCipleri: [
+        { etiket: '不限', deger: '', hex: null },
+        { etiket: '黑色', deger: 'Black', hex: '#111827' },
+        { etiket: '白色', deger: 'White', hex: '#F8FAFC' },
+        { etiket: '灰色', deger: 'Grey', hex: '#94A3B8' },
+        { etiket: '橙色', deger: 'Orange', hex: '#F97316' },
+        { etiket: '红色', deger: 'Red', hex: '#DC2626' },
+        { etiket: '蓝色', deger: 'Blue', hex: '#2563EB' },
+      ],
+    },
   }[ORTAM_DIL] || {};
 
   let aktifSureDk = null;

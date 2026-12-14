@@ -1194,7 +1194,7 @@ export function globalRehberSitemapKayitlari(dil = null) {
   const bugun = new Date().toISOString().slice(0, 10);
   const alternates = { ...GLOBAL_AI_REHBER_YOLLARI, 'x-default': GLOBAL_AI_REHBER_YOLLARI.en };
   const liste = [
-    ...['en', 'fr', 'ja', 'ru', 'it'].map(d => ({
+    ...['en', 'fr', 'ja', 'ru', 'it', 'cn'].map(d => ({
       dil: d,
       yol: GLOBAL_AI_REHBER_YOLLARI[d],
       oncelik: '0.85',
@@ -2022,6 +2022,151 @@ const GLOBAL_REHBER_KOPYA = Object.freeze({
       },
     ],
   },
+  cn: {
+    title: '3D 打印机横向对比与耗材选购指南 | Baski Hesap',
+    desc: '热门 3D 打印机深度对比、每公斤高性价比 PLA 耗材（¥/kg）与人民币 3D 打印成本计算公式指南。',
+    yolAna: '首页',
+    yolAd: '选购指南与对比',
+    rozet: '3D 打印选购指南与机型横评 · 2026',
+    h1: '按<b>真实到手价（¥）</b>选对 3D 打印机与耗材',
+    alt: '对比拓竹 Bambu Lab、创想三维 Creality、ELEGOO 与 Prusa 核心参数，并按含运费 ¥/kg 单价挑选划算耗材。',
+    ist1: '篇实用指南与对比',
+    ist2: '热门机型深度 PK',
+    ist3: '人民币成本精算',
+    cta: '阅读指南 →',
+    aracBaslik: '实用比价与精算工具',
+    aracAlt: '前往 STL 成本计算器、智能购物车或完整商品目录：',
+    aracLink1: '商品目录 (¥)',
+    aracLink2: 'STL 成本计算器 (¥)',
+    aracLink3: '智能凑单购物车',
+    aracLink4: 'Cura 切片计价插件',
+    kartlar: [
+      {
+        id: 'vs-p1s-k1c',
+        ikon: '⚖️',
+        tur: '机型 PK',
+        baslik: '拓竹 Bambu Lab P1S vs 创想三维 Creality K1C',
+        ozet: '256mm 封闭 CoreXY 与 AMS 多色生态，对比 Klipper 开源 K1C 原厂硬化钢喷嘴碳纤能力。',
+        band: '256 mm vs 220 mm · 封闭 CoreXY',
+        sorgu: 'Bambu Lab P1S',
+        urunA: 'Bambu Lab P1S',
+        urunB: 'Creality K1C',
+        detay: '全面对比成型尺寸、AMS 多色扩展、碳纤维复合材料打印与综合成本。',
+      },
+      {
+        id: 'vs-a1mini-v3ke',
+        ikon: '🚀',
+        tur: '机型 PK',
+        baslik: 'Bambu Lab A1 Mini vs Creality Ender 3 V3 KE',
+        ozet: '静音 180mm 桌面机（支持 AMS Lite）对比 220mm 500 mm/s Klipper 高速龙门机。',
+        band: '180 mm 静音多色 vs 220 mm 高速 Klipper',
+        sorgu: 'Bambu Lab A1 Mini',
+        urunA: 'Bambu Lab A1 Mini',
+        urunB: 'Creality Ender 3 V3 KE',
+        detay: '新手入门如何二选一：开箱即用多色体验还是更大的 220×220mm 平台。',
+      },
+      {
+        id: 'vs-v3ke-n4pro',
+        ikon: '⚡',
+        tur: '机型 PK',
+        baslik: 'Creality Ender 3 V3 KE vs Elegoo Neptune 4 Pro',
+        ozet: '入门级 Klipper 对决：300 °C 热端对比分区加热热床与全金属导轨。',
+        band: '分区热床 vs 300 °C 高温热端',
+        sorgu: 'Elegoo Neptune 4 Pro',
+        urunA: 'Creality Ender 3 V3 KE',
+        urunB: 'Elegoo Neptune 4 Pro',
+        detay: '解析分区热床省电效果、高速散热能力与长期稳定性。',
+      },
+      {
+        id: 'guide-printers',
+        ikon: '🖨️',
+        tur: '选购指南',
+        baslik: '新手入门与工作室高性价比 3D 打印机推荐',
+        ozet: '甄选自带自动调平、开箱即打的桌面与小型农场主力机型。',
+        band: '入门与进阶 FDM 机型',
+        sorgu: 'Bambu Lab A1 Mini',
+        urunA: 'Bambu Lab A1 Mini',
+        urunB: 'Prusa MK4S',
+        detay: '按预算、静音需求与耗材/配件维护成本给出实操建议。',
+      },
+      {
+        id: 'guide-pla',
+        ikon: '🥇',
+        tur: '耗材榜',
+        baslik: '最划算 1kg PLA / PLA+ 耗材单价对比（¥/kg）',
+        ozet: '按含运费每公斤单价（¥/kg）横向对比易生 eSun、三绿 SUNLU、Polymaker、创想三维等热门线材。',
+        band: '统一折算 1kg 单价 (¥/kg)',
+        sorgu: 'eSun PLA+ 1kg',
+        urunA: 'eSun PLA+ 1kg',
+        urunB: 'SUNLU PLA+ 1kg',
+        detay: '自动将 500g / 750g / 2kg 规格换算为标准 ¥/kg，避免低克重假低价陷阱。',
+      },
+      {
+        id: 'guide-cost',
+        ikon: '🧮',
+        tur: '成本精算',
+        baslik: '如何用人民币精准计算 3D 打印真实成本',
+        ozet: '完整公式：耗材克重、电费（约 ¥0.60/kWh）、机器折旧与废品损耗率。',
+        band: '4 步精算 + 本地 STL 解析',
+        sorgu: 'PLA filament 1kg',
+        urunA: 'Creality Hyper PLA 1kg',
+        urunB: 'eSun PLA+ 1kg',
+        detay: '成本 = (克重/1000 × ¥/kg) + (千瓦 × 小时 × 电价) + (小时 × 折旧)，拖入 STL 即刻出数。',
+      },
+      {
+        id: 'guide-ai-3d',
+        ikon: '🤖',
+        tur: 'AI 3D 与成本',
+        baslik: 'Meshy vs Hi3D：AI 生成模型真实 STL 克重与多色打印成本',
+        ozet: '对比文生/图生 3D 模型、多色冲料损耗（+15%–25%）以及人民币真实生产成本。',
+        band: 'STL 实测 + 多色冲料估算',
+        sorgu: 'eSun PLA+ 1kg',
+        urunA: 'eSun PLA+ 1kg',
+        urunB: 'SUNLU PLA+ 1kg',
+        detayYolu: GLOBAL_AI_REHBER_YOLLARI.cn,
+        detay: '分析单色手办选 Meshy、免拆件多色模型选 Hi3D 的适用场景与成本差异。',
+      },
+      {
+        id: 'vs-heygears-saturn',
+        ikon: '🧪',
+        tur: '光固化 MSLA',
+        baslik: 'HeyGears Reflex RS vs ELEGOO Saturn 4 Ultra',
+        ozet: '8K 0.1N 力学检测自动加料对比 12K 倾斜离型高速光固化。',
+        band: '222×122×230 vs 219×123×220 mm · MSLA',
+        sorgu: 'HeyGears Reflex RS',
+        urunA: 'HeyGears Reflex RS',
+        urunB: 'ELEGOO Saturn 4 Ultra',
+        detayYolu: GLOBAL_DUELLO_YOLLARI['heygears-vs-saturn'].cn,
+        detay: '对比失败率控制、Z 轴机械精度与第三方光敏树脂长期耗材成本。',
+      },
+      {
+        id: 'vs-snapmaker-k1max',
+        ikon: '⚔️',
+        tur: '多打印头',
+        baslik: 'Snapmaker Artisan / U1 vs Creality K1 Max',
+        ozet: 'U1 四独立打印头与 400mm 三合一对比 600mm/s 封闭 CoreXY。',
+        band: '4 喷头 vs 400mm 三合一 vs 600 mm/s',
+        sorgu: 'Snapmaker U1',
+        urunA: 'Snapmaker U1',
+        urunB: 'Creality K1 Max',
+        detayYolu: GLOBAL_DUELLO_YOLLARI['snapmaker-vs-k1max'].cn,
+        detay: '多色换料省料表现、激光/CNC 扩展与封闭机箱 ABS 原型打印对比。',
+      },
+      {
+        id: 'vs-sv08-ad5m-n4max',
+        ikon: '🏎️',
+        tur: '三机横评',
+        baslik: 'Sovol SV08 vs Flashforge AD5M Pro vs ELEGOO Neptune 4 Max',
+        ozet: '350mm 开源 CoreXY（700 mm/s）vs 220mm HEPA 封箱 vs 420×420×480mm 巨型平台。',
+        band: '350mm CoreXY vs 220mm HEPA vs 420mm',
+        sorgu: 'Sovol SV08',
+        urunA: 'Sovol SV08',
+        urunB: 'Flashforge Adventurer 5M Pro',
+        detayYolu: GLOBAL_DUELLO_YOLLARI['sv08-vs-ad5m-vs-n4max'].cn,
+        detay: '巨型热床电费对比、开源 Klipper 调优与家用 ABS 安全过滤分析。',
+      },
+    ],
+  },
 });
 
 function rehberIcinUrunBul(g, tumUrunler = []) {
@@ -2061,16 +2206,16 @@ function rehberIcinUrunBul(g, tumUrunler = []) {
 }
 
 export function globalRehberDiziniHtml(dil = 'en', tabanUrl = '', tumUrunler = []) {
-  const kod = ['fr', 'ja', 'ru', 'it'].includes(dil) ? dil : 'en';
+  const kod = ['fr', 'ja', 'ru', 'it', 'cn'].includes(dil) ? dil : 'en';
   const k = GLOBAL_REHBER_KOPYA[kod];
   const onEk = `/${kod}`;
   const canonicalUrl = `${tabanUrl}${GLOBAL_REHBER_YOLLARI[kod]}`;
-  const varsayilanPara = (kod === 'fr' || kod === 'it') ? 'EUR' : (kod === 'ja' ? 'JPY' : (kod === 'ru' ? 'RUB' : 'USD'));
-  const katYol = kod === 'fr' ? '/fr/produits' : (kod === 'ja' ? '/ja/products' : (kod === 'ru' ? '/ru/products' : (kod === 'it' ? '/it/products' : '/en/products')));
-  const malYol = kod === 'fr' ? '/fr/calculateur-cout' : (kod === 'ja' ? '/ja/cost-calculator' : (kod === 'ru' ? '/ru/cost-calculator' : (kod === 'it' ? '/it/cost-calculator' : '/en/cost-calculator')));
-  const sepYol = kod === 'fr' ? '/fr/panier' : (kod === 'ja' ? '/ja/basket' : (kod === 'ru' ? '/ru/basket' : (kod === 'it' ? '/it/basket' : '/en/basket')));
+  const varsayilanPara = (kod === 'fr' || kod === 'it') ? 'EUR' : (kod === 'ja' ? 'JPY' : (kod === 'ru' ? 'RUB' : (kod === 'cn' ? 'CNY' : 'USD')));
+  const katYol = kod === 'fr' ? '/fr/produits' : (kod === 'ja' ? '/ja/products' : (kod === 'ru' ? '/ru/products' : (kod === 'it' ? '/it/products' : (kod === 'cn' ? '/cn/products' : '/en/products'))));
+  const malYol = kod === 'fr' ? '/fr/calculateur-cout' : (kod === 'ja' ? '/ja/cost-calculator' : (kod === 'ru' ? '/ru/cost-calculator' : (kod === 'it' ? '/it/cost-calculator' : (kod === 'cn' ? '/cn/cost-calculator' : '/en/cost-calculator'))));
+  const sepYol = kod === 'fr' ? '/fr/panier' : (kod === 'ja' ? '/ja/basket' : (kod === 'ru' ? '/ru/basket' : (kod === 'it' ? '/it/basket' : (kod === 'cn' ? '/cn/basket' : '/en/basket'))));
   const slcYol = `/${kod}/slicer`;
-  const karsilastirEtiket = kod === 'fr' ? 'Comparer →' : (kod === 'ja' ? '価格比較 →' : (kod === 'ru' ? 'Сравнить →' : (kod === 'it' ? 'Confronta →' : 'Compare →')));
+  const karsilastirEtiket = kod === 'fr' ? 'Comparer →' : (kod === 'ja' ? '価格比較 →' : (kod === 'ru' ? 'Сравнить →' : (kod === 'it' ? 'Confronta →' : (kod === 'cn' ? '实时比价 →' : 'Compare →'))));
 
   const kartlarHtml = k.kartlar.map((g) => {
     const araLinkA = `${onEk}?url=${encodeURIComponent(g.urunA)}`;
@@ -2323,10 +2468,41 @@ const GLOBAL_AI_REHBER_KOPYA = Object.freeze({
       { soru: 'Perché la stampa multicolore costa più di quella monocolore?', cevap: 'A ogni cambio colore l’ugello deve spurgare il filamento precedente, aggiungendo in media il 15–25% di materiale extra.' },
     ],
   },
+  cn: {
+    title: 'Meshy vs Hi3D：AI 3D 模型真实 STL 克重与人民币打印成本对比 | Baski Hesap',
+    desc: '对比 Meshy AI 与 Hi3D 的 3D 打印实用性：单色手办模型 vs 免拆件多色模型，以及含多色冲料损耗的人民币（¥）实测成本。',
+    home: '首页', guides: '选购指南', crumb: 'Meshy vs Hi3D',
+    rozet: 'AI 3D 生成与打印成本精算',
+    h1: 'Meshy vs Hi3D：<b>真实 STL 克重与 3D 打印报价核算</b>',
+    alt: '通过文字或图片生成 3D 模型后，实际成本取决于切片克重、支撑以及多色冲料塔损耗（+15%–25%）。',
+    ctaCalc: '前往计算器实测 STL 成本 →',
+    ctaMeshy: '访问 Meshy AI ↗',
+    ctaHi3d: '访问 Hi3D ↗',
+    vsH2: 'Meshy vs Hi3D：哪款更适合你的 3D 打印机？',
+    th1: '对比维度', th2: 'Meshy AI', th3: 'Hi3D',
+    rows: [
+      ['核心优势', '文生/图生 3D、AI 贴图与干净网格', '免手工拆件直接生成多色可打印模型、8K 纹理'],
+      ['适配机型', '单色 FDM/光固化（待上色手办、原型件）', '多色系统（拓竹 AMS、创想 CFS、纵维 ACE Pro）'],
+      ['耗材损耗', '支撑与底边约 +10%', '多色换料冲刷塔约 +15%–25%'],
+      ['典型场景', '客户发来参考图后快速打样验证结构', '下板即成品彩色摆件与文创周边，无需人工涂装'],
+    ],
+    costH2: '标准测试 STL 实测与人民币生产成本（CNY）',
+    mTh1: '模型 / 场景', mTh2: '净重 → 含损耗', mTh3: '耗时', mTh4: '耗材费', mTh5: '总生产成本',
+    s1: '桌面手办摆件（测试 STL · 56×56×98 mm）', s1n: '单色 PLA + 10% 支撑',
+    s2: '多色文创徽章（测试 STL · 92×92×26 mm）', s2n: '含 +20% 换色冲料余量',
+    s3: '中等尺寸多色胸像（120g 场景）', s3n: '含 AMS 冲料塔（+22%）',
+    note: '前两行由 Baski Hesap 本地浏览器 STL 解析器实测（20% 填充、PLA 密度 1.24 g/cm³），按 ¥0.60/kWh 电费与 ¥1.50/小时设备折旧估算。',
+    para: 'CNY', bazPla: 69, bazPlus: 79, kwh: 0.6, amp: 1.5,
+    canliEtiket: '中国区 PLA 耗材参考单价：',
+    faq: [
+      { soru: 'Meshy 与 Hi3D 导出的文件可以直接切片打印吗？', cevap: '可以。将导出的 .stl、.obj 或 .3mf 导入 Bambu Studio、OrcaSlicer 或 Cura，按需开启网格修复与支撑即可打印。' },
+      { soru: '为什么多色打印比单色贵？', cevap: '单喷嘴多色系统在每次换色时需冲洗喷嘴残留旧色，平均会增加 15%–25% 的冲料损耗。' },
+    ],
+  },
 });
 
 export function globalAi3dRehberiHtml(dil = 'en', tabanUrl = '', tumUrunler = []) {
-  const kod = ['fr', 'ja', 'ru', 'it'].includes(dil) ? dil : 'en';
+  const kod = ['fr', 'ja', 'ru', 'it', 'cn'].includes(dil) ? dil : 'en';
   const t = GLOBAL_AI_REHBER_KOPYA[kod];
   const aiLink = aiModelPartnerLinkleri();
   const meshyRel = aiLink.meshyAfiliye ? 'noopener sponsored nofollow' : 'noopener';
@@ -2373,7 +2549,7 @@ export function globalAi3dRehberiHtml(dil = 'en', tabanUrl = '', tumUrunler = []
         '@type': 'TechArticle',
         headline: t.title.replace(/ \| Baski Hesap$/, ''),
         description: t.desc,
-        inLanguage: kod,
+        inLanguage: kod === 'cn' ? 'zh-CN' : kod,
         mainEntityOfPage: canonicalUrl,
         dateModified: new Date().toISOString().slice(0, 10),
         speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '.geo-ozet'] },
@@ -2404,7 +2580,7 @@ export function globalAi3dRehberiHtml(dil = 'en', tabanUrl = '', tumUrunler = []
         ],
       })}
       <section class="seo-kart">
-        <div class="seo-fiyat-kutu geo-ozet"><div><b>${kod === 'fr' ? 'Réponse rapide' : (kod === 'ja' ? '要点まとめ' : (kod === 'ru' ? 'Краткий ответ' : (kod === 'it' ? 'Risposta rapida' : 'Quick Answer')))} (${new Date().toISOString().slice(0, 10)}):</b> ${canliMetin}</div></div>
+        <div class="seo-fiyat-kutu geo-ozet"><div><b>${kod === 'fr' ? 'Réponse rapide' : (kod === 'ja' ? '要点まとめ' : (kod === 'ru' ? 'Краткий ответ' : (kod === 'it' ? 'Risposta rapida' : (kod === 'cn' ? '核心结论' : 'Quick Answer'))))} (${new Date().toISOString().slice(0, 10)}):</b> ${canliMetin}</div></div>
         <div class="seo-butonlar">
           <a class="seo-cta" href="${htmlKacis(malYol)}">${t.ctaCalc}</a>
           <a class="seo-cta ikincil" href="${htmlKacis(aiLink.meshyUrl)}" target="_blank" rel="${meshyRel}" data-afiliye-site="meshy">${t.ctaMeshy}${aiLink.meshyPromo ? ` · ${htmlKacis(aiLink.meshyPromo)}` : ''}</a>

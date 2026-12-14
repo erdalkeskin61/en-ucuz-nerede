@@ -30,6 +30,7 @@ export const PAZARLAR = Object.freeze({
   jp: { id: 'jp', ad: 'Japan', dil: 'ja', currency: 'JPY', yerel: 'ja-JP' },
   ru: { id: 'ru', ad: 'Россия', dil: 'ru', currency: 'RUB', yerel: 'ru-RU' },
   it: { id: 'it', ad: 'Italia', dil: 'it', currency: 'EUR', yerel: 'it-IT' },
+  cn: { id: 'cn', ad: '中国', dil: 'cn', currency: 'CNY', yerel: 'zh-CN' },
 });
 
 /** Pazar/dil kodunu bilinen pazar anahtarına indirger (varsayılan 'tr'). */
@@ -37,6 +38,7 @@ export function normalizeMarket(market = 'tr') {
   const m = String(market || 'tr').trim().toLowerCase();
   if (m === 'en' || m === 'global') return 'us';
   if (m === 'ja') return 'jp';
+  if (m === 'zh') return 'cn';
   return PAZARLAR[m] ? m : 'tr';
 }
 

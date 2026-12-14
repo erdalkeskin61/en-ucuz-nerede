@@ -12,8 +12,9 @@
   var ref = parametreler.get('ref') || '';
   var mPar = (parametreler.get('market') || '').toLowerCase();
   var lPar = (parametreler.get('lang') || '').toLowerCase();
-  var dil = /^(tr|en|fr|ja|ru|it)$/.test(lPar) ? lPar : (mPar === 'fr' ? 'fr' : mPar === 'jp' || mPar === 'ja' ? 'ja' : mPar === 'ru' ? 'ru' : mPar === 'it' ? 'it' : (mPar === 'us' || mPar === 'eu' ? 'en' : 'tr'));
-  kok.lang = dil;
+  var lNorm = lPar === 'zh' || lPar === 'zh-cn' ? 'cn' : lPar;
+  var dil = /^(tr|en|fr|ja|ru|it|cn)$/.test(lNorm) ? lNorm : (mPar === 'fr' ? 'fr' : mPar === 'jp' || mPar === 'ja' ? 'ja' : mPar === 'ru' ? 'ru' : mPar === 'it' ? 'it' : (mPar === 'cn' || mPar === 'zh') ? 'cn' : (mPar === 'us' || mPar === 'eu' ? 'en' : 'tr'));
+  kok.lang = dil === 'cn' ? 'zh-CN' : dil;
   var modPar = (parametreler.get('mod') || '').toLowerCase();
   var sadeMi = modPar === 'karsilastir' || modPar === 'compare' || parametreler.get('sade') === '1';
   var siteKok = location.origin;
@@ -24,7 +25,8 @@
     fr: { ok: 'En stock', no: 'Rupture', buy: 'Meilleur prix', see: 'Voir la boutique', cmp: 'Comparer les boutiques ↗', free: 'Livraison gratuite', now: 'à l’instant', m: 'm', h: 'h', d: 'j', u: '', miss: 'Produit introuvable.', nf: ' — rechercher.', err: 'Prix indisponible.', chk: ' — vérifier.', tip: 'Plus bas sur 90 j', dip: 'BAS', st: 'Boutique', sig: ' — prix en direct' },
     ja: { ok: '在庫あり', no: '在庫切れ', buy: '最安で購入', see: 'ショップで見る', cmp: '全ショップを比較 ↗', free: '送料無料', now: 'たった今', m: '分前', h: '時間前', d: '日前', u: '', miss: '商品が見つかりません。', nf: ' で検索してください。', err: '価格を取得できませんでした。', chk: ' で確認してください。', tip: '過去90日間の最安値', dip: '最安', st: 'ショップ', sig: ' — リアルタイム価格' },
     ru: { ok: 'В наличии', no: 'Нет в наличии', buy: 'Купить дешевле', see: 'В магазин', cmp: 'Сравнить магазины ↗', free: 'Бесплатная доставка', now: 'только что', m: ' мин', h: ' ч', d: ' дн', u: '', miss: 'Товар не найден.', nf: ' — искать там.', err: 'Живая цена недоступна.', chk: ' — проверить наличие.', tip: 'Минимум за 90 дней', dip: 'МИН', st: 'Магазин', sig: ' — живые цены 3D' },
-    it: { ok: 'Disponibile', no: 'Esaurito', buy: 'Miglior prezzo', see: 'Vai al negozio', cmp: 'Confronta i negozi ↗', free: 'Spedizione gratuita', now: 'proprio ora', m: ' min', h: ' h', d: ' gg', u: '', miss: 'Prodotto non trovato.', nf: ' — cerca lì.', err: 'Prezzo in tempo reale non disponibile.', chk: ' — verifica disponibilità.', tip: 'Minimo ultimi 90 giorni', dip: 'MIN', st: 'Negozio', sig: ' — prezzi 3D in tempo reale' }
+    it: { ok: 'Disponibile', no: 'Esaurito', buy: 'Miglior prezzo', see: 'Vai al negozio', cmp: 'Confronta i negozi ↗', free: 'Spedizione gratuita', now: 'proprio ora', m: ' min', h: ' h', d: ' gg', u: '', miss: 'Prodotto non trovato.', nf: ' — cerca lì.', err: 'Prezzo in tempo reale non disponibile.', chk: ' — verifica disponibilità.', tip: 'Minimo ultimi 90 giorni', dip: 'MIN', st: 'Negozio', sig: ' — prezzi 3D in tempo reale' },
+    cn: { ok: '有货', no: '缺货', buy: '最低价购买', see: '查看店铺', cmp: '比价全部店铺 ↗', free: '包邮', now: '刚刚', m: ' 分钟前', h: ' 小时前', d: ' 天前', u: '', miss: '未找到商品。', nf: ' 上继续搜索。', err: '暂无法获取实时价格。', chk: ' 查看实时库存。', tip: '近 90 天最低价', dip: '底价', st: '店铺', sig: ' — 3D 打印实时比价' }
   };
   var L = D[dil] || D.tr;
 
@@ -44,8 +46,9 @@
   function fiyatFmt(n, cur) {
     var s = Number(n);
     if (!isFinite(s)) return '—';
-    var c = String(cur || (dil === 'en' ? 'USD' : (dil === 'fr' || dil === 'it') ? 'EUR' : dil === 'ja' ? 'JPY' : dil === 'ru' ? 'RUB' : 'TRY')).toUpperCase();
+    var c = String(cur || (dil === 'en' ? 'USD' : (dil === 'fr' || dil === 'it') ? 'EUR' : dil === 'ja' ? 'JPY' : dil === 'ru' ? 'RUB' : dil === 'cn' ? 'CNY' : 'TRY')).toUpperCase();
     if (c === 'JPY') return '¥' + Math.round(s).toLocaleString('ja-JP');
+    if (c === 'CNY') return '¥' + s.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     if (c === 'RUB') return Math.round(s).toLocaleString('ru-RU') + ' ₽';
     if (c === 'EUR') return '€' + s.toLocaleString(dil === 'it' ? 'it-IT' : 'fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     if (c === 'USD') return '$' + s.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -72,7 +75,7 @@
   function kargoKisa(k) {
     var s = String(k || '').trim();
     if (!s || /bilinmiyor/i.test(s)) return '';
-    if (/ücretsiz|bedava|free|gratuit|無料/i.test(s)) return L.free;
+    if (/ücretsiz|bedava|free|gratuit|無料|包邮|免运费|бесплатн|gratuita/i.test(s)) return L.free;
     return s.length > 26 ? s.slice(0, 25) + '…' : s;
   }
 
@@ -93,7 +96,7 @@
   }
 
   function kartHtml(v) {
-    if (v.lang && D[v.lang] && v.lang !== dil) { dil = v.lang; L = D[dil]; kok.lang = dil; }
+    if (v.lang && D[v.lang] && v.lang !== dil) { dil = v.lang; L = D[dil]; kok.lang = dil === 'cn' ? 'zh-CN' : dil; }
     var u = v.urun || {};
     var kargo = kargoKisa(u.kargo);
     var stokta = u.stokta === true;

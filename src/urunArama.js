@@ -178,6 +178,23 @@ export function butceCikar(sorgu) {
       return { temizSorgu, maxFiyat: Math.round(n), paraBirimi: 'JPY', hamEslesme: jaSembol[0].trim() };
     }
   }
+  // 1b) Çince: "100元以内", "100元以下", "低于100元", "不超过200元", "¥100以内"
+  const cnYuan = ham.match(/(?:[¥￥]\s*)?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d{1,2})?)\s*(?:元|块|rmb|cny)\s*(?:以下|以内|之内|封顶)/i);
+  if (cnYuan) {
+    const n = sayiCoz(cnYuan[1]);
+    if (n && n > 0) {
+      const temizSorgu = ham.replace(cnYuan[0], ' ').replace(/\s+/g, ' ').trim();
+      return { temizSorgu, maxFiyat: n, paraBirimi: 'CNY', hamEslesme: cnYuan[0].trim() };
+    }
+  }
+  const cnAlt = ham.match(/(?:低于|不超过|最多|预算)\s*(?:[¥￥]\s*)?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d{1,2})?)\s*(?:元|块|rmb|cny)?/i);
+  if (cnAlt) {
+    const n = sayiCoz(cnAlt[1]);
+    if (n && n > 0) {
+      const temizSorgu = ham.replace(cnAlt[0], ' ').replace(/\s+/g, ' ').trim();
+      return { temizSorgu, maxFiyat: n, paraBirimi: 'CNY', hamEslesme: cnAlt[0].trim() };
+    }
+  }
 
   // 2) EN / FR / RU / IT karşılaştırıcı + tutar: "under $20", "moins de 20€", "до 2000₽", "sotto 20€", "meno di 20€", "fino a 20€"
   const enFrRe = /(?:^|\s)((?:under|below|less\s+than|up\s+to|max(?:imum)?|budget|<=?|≤|sous|(?:[àa]\s+)?moins\s+de|jusqu['’]?[àa]|sotto|meno\s+di|fino\s+a|до|дешевле|не\s+дороже|макс(?:имум)?)\s*([$€¥￥₺₽])?\s*(\d{1,3}(?:[\s.,]\d{3})+|\d+(?:[.,]\d{1,2})?)\s*([$€¥￥₺₽]|usd|eur|euros?|dollars?|yen|jpy|rub|руб\.?|рублей|рубля|tl|try)?)(?=$|\s|[,;!?])/i;
@@ -231,7 +248,7 @@ export function dogalDilTavsiyeMi(metin) {
 
   // 2) Net ürün/model işareti varsa (marka/model/3D terimi + sayısal ölçü)
   //    uzunluk ne olursa olsun DANIŞMAN DEĞİL.
-  const urunIsareti = /\b(filament|pla|petg|abs|asa|tpu|reçine|recine|resin|r[ée]sine|imprimante|nozzle|hotend|extruder|kurutucu|dryer|ender|bambu|creality|elegoo|anycubic|prusa|prusament|esun|sunlu|porima|microzey|polymaker|overture|kingroon|qidi|flashforge|arianeplast|francofil|hatchbox|protopasta|kobra|neptune|saturn|mars|centauri|k1|p1s|a1|3d|yazıcı|yazici|printer)\b|(フィラメント|レジン|プリンター|プリンタ)/i;
+  const urunIsareti = /\b(filament|pla|petg|abs|asa|tpu|reçine|recine|resin|r[ée]sine|imprimante|nozzle|hotend|extruder|kurutucu|dryer|ender|bambu|creality|elegoo|anycubic|prusa|prusament|esun|sunlu|porima|microzey|polymaker|overture|kingroon|qidi|flashforge|arianeplast|francofil|hatchbox|protopasta|kobra|neptune|saturn|mars|centauri|k1|p1s|a1|3d|yazıcı|yazici|printer)\b|(フィラメント|レジン|プリンター|プリンタ|耗材|线材|光敏树脂|树脂|打印机|喷嘴|拓竹|创想三维|纵维立方|爱乐酷|易生|三绿)/i;
   const olcu = /\b\d+(?:[.,]\d+)?\s*(?:kg|g|mm|cm|ml|l|w|°c)\b/i;
   if (urunIsareti.test(kontrolMetin) || olcu.test(kontrolMetin)) {
     return false;

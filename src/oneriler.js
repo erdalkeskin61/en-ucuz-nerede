@@ -199,6 +199,20 @@ const BOLGE_POPULER_URUNLER = Object.freeze({
     'Resina UV 1kg',
     'Ugello 0.4 mm',
   ],
+  cn: [
+    '拓竹 Bambu Lab P1S 3D打印机',
+    '拓竹 Bambu Lab A1 Mini 3D打印机',
+    'ELEGOO Saturn 4 Ultra 16K 光固化',
+    '创想三维 Creality K1C 3D打印机',
+    'Polymaker PolyLite PLA 1kg',
+    'eSun 易生 PLA+ 黑色 1kg',
+    'PETG 耗材 1kg',
+    'PLA 耗材 1kg',
+    'ABS 耗材 1kg',
+    'TPU 柔性耗材 1kg',
+    '光敏树脂 1kg',
+    '0.4mm 喷嘴',
+  ],
 });
 
 /** Pazara göre yerelleştirilmiş typeahead etiketleri (non-TR'de sıfır Türkçe sızıntısı). */
@@ -258,6 +272,14 @@ const ONERI_ETIKET = Object.freeze({
     takip: 'Seguito',
     tarama: 'Verificato',
     magaza: (n) => `${n} negozi`,
+  },
+  cn: {
+    populer: '热门',
+    katalog: '商品目录',
+    gecmis: '最近搜索',
+    takip: '已关注',
+    tarama: '已扫描',
+    magaza: (n) => `${n}家店铺`,
   },
 });
 
@@ -910,7 +932,7 @@ export function onerileriGetir(sorgu, opts = {}) {
     (b._puan - a._puan)
     || (maxFiyat != null ? ((a.fiyat || Infinity) - (b.fiyat || Infinity)) : 0)
     || (a._sira - b._sira)
-    || a.metin.localeCompare(b.metin, hedefMarket === 'jp' ? 'ja' : (hedefMarket === 'fr' ? 'fr' : (hedefMarket === 'ru' ? 'ru' : (hedefMarket === 'it' ? 'it' : 'tr'))))
+    || a.metin.localeCompare(b.metin, hedefMarket === 'jp' ? 'ja' : (hedefMarket === 'fr' ? 'fr' : (hedefMarket === 'ru' ? 'ru' : (hedefMarket === 'it' ? 'it' : (hedefMarket === 'cn' ? 'zh-CN' : 'tr')))))
   );
   return puanli.slice(0, limit).map(({ _puan, _sira, ...k }) => k);
 }

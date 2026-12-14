@@ -176,253 +176,253 @@ export const FILAMENT_TONLARI = Object.freeze([
   {
     kod: 'haki',
     hex: '#556246',
-    ad: { tr: 'Haki Yeşil', en: 'Matte Olive / Khaki', fr: 'Vert Kaki / Olive', ja: 'オリーブカーキ' },
+    ad: { tr: 'Haki Yeşil', en: 'Matte Olive / Khaki', fr: 'Vert Kaki / Olive', ja: 'オリーブカーキ', cn: '哑光军绿 / 卡其色' },
     kaliplar: ['mat haki', 'haki yesil', 'haki', 'olive green', 'olive drab', 'army green', 'military green', 'khaki', 'olivgrun', 'olivgruen', 'oliv', 'vert olive', 'vert militaire', 'kaki', 'nefti', 'カーキ', 'オリーブ', 'オリーブグリーン', 'モスグリーン'],
   },
   {
     kod: 'adacayi',
     hex: '#8FA68E',
-    ad: { tr: 'Adaçayı Yeşili', en: 'Sage / Pastel Green', fr: 'Vert Sauge', ja: 'セージグリーン' },
+    ad: { tr: 'Adaçayı Yeşili', en: 'Sage / Pastel Green', fr: 'Vert Sauge', ja: 'セージグリーン', cn: '鼠尾草绿 / 浅绿' },
     kaliplar: ['adacayi', 'sage green', 'sage', 'pastel yesil', 'pastel green', 'celadon', 'pistachio', 'sauge', 'vert sauge', 'ミントグリーン', 'セージ', 'ピスタチオ'],
   },
   {
     kod: 'ipek-altin',
     hex: '#D4AF37',
-    ad: { tr: 'İpek Altın', en: 'Silk Gold', fr: 'Or Soie', ja: 'シルクゴールド' },
+    ad: { tr: 'İpek Altın', en: 'Silk Gold', fr: 'Or Soie', ja: 'シルクゴールド', cn: '丝绸金' },
     kaliplar: ['ipek altin', 'silk gold', 'harvest gold', 'shiny gold', 'metallic gold', 'champagne gold', 'altin', 'gold', 'golden', 'couleur or', 'dore', 'doree', 'oro', 'シルクゴールド', 'シャンパンゴールド', 'ゴールド', '金色'],
   },
   {
     kod: 'rose-gold',
     hex: '#D69A8E',
-    ad: { tr: 'Rose Gold', en: 'Rose Gold', fr: 'Or Rose', ja: 'ローズゴールド' },
+    ad: { tr: 'Rose Gold', en: 'Rose Gold', fr: 'Or Rose', ja: 'ローズゴールド', cn: '玫瑰金' },
     kaliplar: ['rose gold', 'rosegold', 'pembe altin', 'or rose', 'kupferrosa', 'ローズゴールド', 'ローズピンク'],
   },
   {
     kod: 'bakir',
     hex: '#B86B43',
-    ad: { tr: 'Bakır', en: 'Copper', fr: 'Cuivre', ja: 'カッパー（銅）' },
+    ad: { tr: 'Bakır', en: 'Copper', fr: 'Cuivre', ja: 'カッパー（銅）', cn: '古铜色' },
     kaliplar: ['ipek bakir', 'silk copper', 'bakir', 'copper', 'cuivre', 'kupfer', 'rame', 'カッパー', '銅色'],
   },
   {
     kod: 'bronz',
     hex: '#8C6A3E',
-    ad: { tr: 'Antik Bronz', en: 'Bronze', fr: 'Bronze', ja: 'ブロンズ' },
+    ad: { tr: 'Antik Bronz', en: 'Bronze', fr: 'Bronze', ja: 'ブロンズ', cn: '青铜色' },
     kaliplar: ['bronz', 'bronze', 'brass', 'pirinc', 'bronzo', 'ブロンズ'],
   },
   {
     kod: 'ten',
     hex: '#E4B393',
-    ad: { tr: 'Ten Rengi', en: 'Skin / Peach', fr: 'Chair / Pêche', ja: 'スキン（肌色）' },
+    ad: { tr: 'Ten Rengi', en: 'Skin / Peach', fr: 'Chair / Pêche', ja: 'スキン（肌色）', cn: '肤色 / 蜜桃粉' },
     kaliplar: ['ten rengi', 'ten', 'skin tone', 'skin', 'flesh', 'hautfarbe', 'chair', 'peche', 'peach', 'yavruagzi', 'apricot', 'スキン', '肌色', 'ピーチ', 'アプリコット', 'ベージュピンク'],
   },
   {
     kod: 'antrasit',
     hex: '#2E3238',
-    ad: { tr: 'Bambu Antrasit', en: 'Charcoal / Anthracite', fr: 'Anthracite', ja: 'チャコールグレー' },
+    ad: { tr: 'Bambu Antrasit', en: 'Charcoal / Anthracite', fr: 'Anthracite', ja: 'チャコールグレー', cn: '哑光炭灰' },
     kaliplar: ['bambu antrasit', 'antrasit', 'anthracite', 'anthrazit', 'antracite', 'charcoal', 'komur', 'grafit', 'graphite', 'iron grey', 'iron gray', 'space grey', 'space gray', 'uzay grisi', 'マットチャコール', 'チャコール', 'アンスラサイト'],
   },
   {
     kod: 'koyu-gri',
     hex: '#555B64',
-    ad: { tr: 'Koyu Gri', en: 'Dark Grey', fr: 'Gris Foncé', ja: 'ダークグレー' },
+    ad: { tr: 'Koyu Gri', en: 'Dark Grey', fr: 'Gris Foncé', ja: 'ダークグレー', cn: '深灰色' },
     kaliplar: ['koyu gri', 'dark grey', 'dark gray', 'dunkelgrau', 'gris fonce', 'fume', 'kursun grisi', 'gunmetal', 'titanyum', 'titanium', 'celik', 'steel', 'ダークグレー', 'ガンメタル'],
   },
   {
     kod: 'acik-gri',
     hex: '#C4C9D0',
-    ad: { tr: 'Açık Gri / Gümüş', en: 'Light Grey / Silver', fr: 'Gris Clair / Argent', ja: 'シルバー / ライトグレー' },
+    ad: { tr: 'Açık Gri / Gümüş', en: 'Light Grey / Silver', fr: 'Gris Clair / Argent', ja: 'シルバー / ライトグレー', cn: '浅灰 / 银色' },
     kaliplar: ['acik gri', 'light grey', 'light gray', 'hellgrau', 'gris clair', 'ash grey', 'ash gray', 'gumus', 'silver', 'silber', 'argent', 'argente', 'argento', 'platinum', 'platin', 'シルバー', '銀色', 'ライトグレー', 'アッシュグレー'],
   },
   {
     kod: 'kirik-beyaz',
     hex: '#EFECE4',
-    ad: { tr: 'Kırık Beyaz / Kemik', en: 'Bone / Ivory White', fr: 'Ivoire / Blanc Cassé', ja: 'アイボリー / ボーンホワイト' },
+    ad: { tr: 'Kırık Beyaz / Kemik', en: 'Bone / Ivory White', fr: 'Ivoire / Blanc Cassé', ja: 'アイボリー / ボーンホワイト', cn: '象牙白 / 骨白' },
     kaliplar: ['kirik beyaz', 'kemik', 'bone white', 'bone', 'ivory', 'ivoire', 'elfenbein', 'blanc casse', 'off white', 'off-white', 'ekru', 'ecru', 'krem', 'cream', 'creme', 'warm white', 'jade white', 'オフホワイト', 'アイボリー', 'クリーム', 'ジェイドホワイト'],
   },
   {
     kod: 'ahsap-koyu',
     hex: '#6E4B32',
-    ad: { tr: 'Ceviz / Koyu Ahşap', en: 'Walnut / Dark Wood', fr: 'Noyer / Bois Foncé', ja: 'ダークウッド' },
+    ad: { tr: 'Ceviz / Koyu Ahşap', en: 'Walnut / Dark Wood', fr: 'Noyer / Bois Foncé', ja: 'ダークウッド', cn: '胡桃木 / 深木色' },
     kaliplar: ['walnut', 'ceviz', 'dark wood', 'ebony', 'mahogany', 'noyer'],
   },
   {
     kod: 'kiremit',
     hex: '#B85A3A',
-    ad: { tr: 'Kiremit / Terracotta', en: 'Terracotta', fr: 'Terre Cuite', ja: 'テラコッタ' },
+    ad: { tr: 'Kiremit / Terracotta', en: 'Terracotta', fr: 'Terre Cuite', ja: 'テラコッタ', cn: '陶土砖红' },
     kaliplar: ['kiremit', 'terracotta', 'terra cotta', 'terre cuite', 'brick red', 'rust', 'テラコッタ'],
   },
   {
     kod: 'latte',
     hex: '#A38268',
-    ad: { tr: 'Latte / Mokka', en: 'Latte / Mocha', fr: 'Latte / Moka', ja: 'ラテ / モカ' },
+    ad: { tr: 'Latte / Mokka', en: 'Latte / Mocha', fr: 'Latte / Moka', ja: 'ラテ / モカ', cn: '拿铁棕 / 摩卡' },
     kaliplar: ['latte', 'mokka', 'mocha', 'moka', 'taupe', 'vizon', 'cappuccino', 'caramel', 'karamel', 'モカ', 'ラテ'],
   },
   {
     kod: 'bej',
     hex: '#D6C3A5',
-    ad: { tr: 'Bej / Kum Rengi', en: 'Beige / Sand', fr: 'Beige / Sable', ja: 'ベージュ / サンド' },
+    ad: { tr: 'Bej / Kum Rengi', en: 'Beige / Sand', fr: 'Beige / Sable', ja: 'ベージュ / サンド', cn: '米色 / 沙漠黄' },
     kaliplar: ['kum rengi', 'kum', 'desert tan', 'sand', 'sable', 'tan', 'bej', 'beige', 'ベージュ', 'サンド'],
   },
   {
     kod: 'kahverengi',
     hex: '#593C28',
-    ad: { tr: 'Kahverengi', en: 'Brown / Chocolate', fr: 'Marron / Chocolat', ja: 'ブラウン（茶）' },
+    ad: { tr: 'Kahverengi', en: 'Brown / Chocolate', fr: 'Marron / Chocolat', ja: 'ブラウン（茶）', cn: '深棕色 / 巧克力' },
     kaliplar: ['kahverengi', 'kahve', 'brown', 'braun', 'marron', 'brun', 'chocolate', 'cikolata', 'cocoa', 'coffee', 'espresso', 'ブラウン', '茶色'],
   },
   {
     kod: 'orman-yesili',
     hex: '#22543A',
-    ad: { tr: 'Orman Yeşili', en: 'Forest / Pine Green', fr: 'Vert Forêt', ja: 'フォレストグリーン' },
+    ad: { tr: 'Orman Yeşili', en: 'Forest / Pine Green', fr: 'Vert Forêt', ja: 'フォレストグリーン', cn: '森林绿' },
     kaliplar: ['orman yesili', 'forest green', 'pine green', 'dark green', 'dunkelgrun', 'dunkelgruen', 'vert foret', 'vert sapin', 'british racing', 'hunter green', 'ダークグリーン'],
   },
   {
     kod: 'zumrut',
     hex: '#1B7F5C',
-    ad: { tr: 'Zümrüt / Yeşim', en: 'Emerald / Jade Green', fr: 'Émeraude / Jade', ja: 'エメラルド / ジェイド' },
+    ad: { tr: 'Zümrüt / Yeşim', en: 'Emerald / Jade Green', fr: 'Émeraude / Jade', ja: 'エメラルド / ジェイド', cn: '祖母绿 / 翡翠绿' },
     kaliplar: ['zumrut', 'emerald', 'yesim', 'jade green', 'jade', 'cloverleaf', 'mistletoe', 'bambu green', 'エメラルド'],
   },
   {
     kod: 'nane',
     hex: '#84D6BE',
-    ad: { tr: 'Nane Yeşili', en: 'Mint / Aqua', fr: 'Menthe', ja: 'ミント' },
+    ad: { tr: 'Nane Yeşili', en: 'Mint / Aqua', fr: 'Menthe', ja: 'ミント', cn: '薄荷绿' },
     kaliplar: ['nane yesili', 'nane', 'mint green', 'mint', 'menthe', 'seafoam', 'aqua green', 'ミント'],
   },
   {
     kod: 'fistik-yesili',
     hex: '#7AC93B',
-    ad: { tr: 'Fıstık / Neon Yeşil', en: 'Lime / Chartreuse', fr: 'Citron Vert', ja: 'ライムグリーン' },
+    ad: { tr: 'Fıstık / Neon Yeşil', en: 'Lime / Chartreuse', fr: 'Citron Vert', ja: 'ライムグリーン', cn: '青柠绿 / 荧光绿' },
     kaliplar: ['fistik yesili', 'fistik', 'lime green', 'neon green', 'neon yesil', 'chartreuse', 'gamer green', 'peak green', 'apple green', 'lime', 'grasgrun', 'grasgruen', 'grass green', 'ライム', '蛍光グリーン'],
   },
   {
     kod: 'turkuaz',
     hex: '#1E98A3',
-    ad: { tr: 'Turkuaz / Teal', en: 'Turquoise / Teal', fr: 'Turquoise', ja: 'ターコイズ / ティール' },
+    ad: { tr: 'Turkuaz / Teal', en: 'Turquoise / Teal', fr: 'Turquoise', ja: 'ターコイズ / ティール', cn: '青绿 / 松石蓝' },
     kaliplar: ['turkuaz', 'turquoise', 'teal', 'petrol', 'cyan', 'camgobegi', 'ターコイズ', 'シアン', 'ティール'],
   },
   {
     kod: 'buz-mavisi',
     hex: '#7EBCE8',
-    ad: { tr: 'Buz / Gök Mavisi', en: 'Ice / Sky Blue', fr: 'Bleu Ciel / Glace', ja: 'スカイブルー / アイスブルー' },
+    ad: { tr: 'Buz / Gök Mavisi', en: 'Ice / Sky Blue', fr: 'Bleu Ciel / Glace', ja: 'スカイブルー / アイスブルー', cn: '冰蓝 / 天蓝色' },
     kaliplar: ['buz mavisi', 'gok mavisi', 'bebe mavisi', 'acik mavi', 'pastel mavi', 'ice blue', 'sky blue', 'baby blue', 'light blue', 'pastel blue', 'hellblau', 'bleu ciel', 'blueschist', 'schiste bleu', 'スカイブルー', 'ライトブルー', '水色'],
   },
   {
     kod: 'lacivert',
     hex: '#1F3158',
-    ad: { tr: 'Gece Laciverti', en: 'Navy / Midnight Blue', fr: 'Bleu Marine', ja: 'ネイビー（紺）' },
+    ad: { tr: 'Gece Laciverti', en: 'Navy / Midnight Blue', fr: 'Bleu Marine', ja: 'ネイビー（紺）', cn: '藏青 / 午夜蓝' },
     kaliplar: ['gece mavisi', 'lacivert', 'navy blue', 'navy', 'midnight blue', 'dark blue', 'dunkelblau', 'bleu marine', 'bleu nuit', 'sapphire blue', 'sapphire', 'indigo', 'ネイビー', '紺色'],
   },
   {
     kod: 'mavi',
     hex: '#2259BD',
-    ad: { tr: 'Kobalt / Saks Mavisi', en: 'Cobalt / Royal Blue', fr: 'Bleu Roi / Cobalt', ja: 'ブルー（青）' },
+    ad: { tr: 'Kobalt / Saks Mavisi', en: 'Cobalt / Royal Blue', fr: 'Bleu Roi / Cobalt', ja: 'ブルー（青）', cn: '钴蓝 / 宝蓝色' },
     kaliplar: ['saks mavisi', 'kobalt', 'cobalt', 'royal blue', 'highfive blue', 'mavi', 'blue', 'blau', 'bleu', 'bleue', 'ブルー', '青色'],
   },
   {
     kod: 'lavanta',
     hex: '#A98FD8',
-    ad: { tr: 'Lavanta / Lila', en: 'Lavender / Lilac', fr: 'Lavande / Lilas', ja: 'ラベンダー / ライラック' },
+    ad: { tr: 'Lavanta / Lila', en: 'Lavender / Lilac', fr: 'Lavande / Lilas', ja: 'ラベンダー / ライラック', cn: '薰衣草紫 / 丁香紫' },
     kaliplar: ['lavanta', 'lavender', 'lavande', 'lila', 'lilac', 'lilas', 'pastel mor', 'eflatun', 'taro', 'ラベンダー', 'ライラック'],
   },
   {
     kod: 'mor',
     hex: '#5E3591',
-    ad: { tr: 'Mor / Viyole', en: 'Purple / Violet', fr: 'Violet / Pourpre', ja: 'パープル（紫）' },
+    ad: { tr: 'Mor / Viyole', en: 'Purple / Violet', fr: 'Violet / Pourpre', ja: 'パープル（紫）', cn: '紫色' },
     kaliplar: ['mor', 'purple', 'violet', 'violette', 'violett', 'plum', 'amethyst', 'eggplant', 'パープル', '紫色'],
   },
   {
     kod: 'pastel-pembe',
     hex: '#F2B6C6',
-    ad: { tr: 'Pastel / Sakura Pembe', en: 'Sakura / Pastel Pink', fr: 'Rose Pastel', ja: 'サクラピンク' },
+    ad: { tr: 'Pastel / Sakura Pembe', en: 'Sakura / Pastel Pink', fr: 'Rose Pastel', ja: 'サクラピンク', cn: '樱花粉' },
     kaliplar: ['sakura', 'pastel pembe', 'pastel pink', 'baby pink', 'light pink', 'blush', 'rose clair', 'hellrosa', 'サクラピンク', 'パステルピンク'],
   },
   {
     kod: 'fusya',
     hex: '#C92B7B',
-    ad: { tr: 'Fuşya / Magenta', en: 'Magenta / Fuchsia', fr: 'Fuchsia / Magenta', ja: 'マゼンタ' },
+    ad: { tr: 'Fuşya / Magenta', en: 'Magenta / Fuchsia', fr: 'Fuchsia / Magenta', ja: 'マゼンタ', cn: '洋红 / 玫红' },
     kaliplar: ['fusya', 'fuchsia', 'magenta', 'hot pink', 'neon pink', 'マゼンタ'],
   },
   {
     kod: 'pembe',
     hex: '#E66397',
-    ad: { tr: 'Pembe', en: 'Pink', fr: 'Rose', ja: 'ピンク' },
+    ad: { tr: 'Pembe', en: 'Pink', fr: 'Rose', ja: 'ピンク', cn: '粉色' },
     kaliplar: ['pembe', 'pink', 'rosa', 'rose', 'ピンク'],
   },
   {
     kod: 'bordo',
     hex: '#6E1E2A',
-    ad: { tr: 'Bordo / Vişne', en: 'Burgundy / Wine Red', fr: 'Bordeaux', ja: 'ワインレッド' },
+    ad: { tr: 'Bordo / Vişne', en: 'Burgundy / Wine Red', fr: 'Bordeaux', ja: 'ワインレッド', cn: '酒红色' },
     kaliplar: ['bordo', 'visne', 'burgundy', 'bordeaux', 'wine red', 'maroon', 'crimson', 'dark red', 'dunkelrot', 'cherry red', 'ワインレッド', 'ボルドー'],
   },
   {
     kod: 'mercan',
     hex: '#E8735F',
-    ad: { tr: 'Mercan / Somon', en: 'Coral / Salmon', fr: 'Corail / Saumon', ja: 'コーラル / サーモン' },
+    ad: { tr: 'Mercan / Somon', en: 'Coral / Salmon', fr: 'Corail / Saumon', ja: 'コーラル / サーモン', cn: '珊瑚橙 / 鲑鱼粉' },
     kaliplar: ['mercan', 'somon', 'coral', 'salmon', 'corail', 'saumon', 'watermelon', 'コーラル', 'サーモン'],
   },
   {
     kod: 'kirmizi',
     hex: '#C8232C',
-    ad: { tr: 'Kırmızı', en: 'Fire Red', fr: 'Rouge', ja: 'レッド（赤）' },
+    ad: { tr: 'Kırmızı', en: 'Fire Red', fr: 'Rouge', ja: 'レッド（赤）', cn: '正红色' },
     kaliplar: ['kirmizi', 'fire engine red', 'scarlet', 'red', 'rot', 'rouge', 'レッド', '赤色'],
   },
   {
     kod: 'turuncu',
     hex: '#EA6A1F',
-    ad: { tr: 'Turuncu', en: 'Mandarin / Orange', fr: 'Orange', ja: 'オレンジ' },
+    ad: { tr: 'Turuncu', en: 'Mandarin / Orange', fr: 'Orange', ja: 'オレンジ', cn: '橙色' },
     kaliplar: ['turuncu', 'mandarin', 'pumpkin', 'tangerine', 'orange', 'オレンジ', '橙色'],
   },
   {
     kod: 'hardal',
     hex: '#D19B26',
-    ad: { tr: 'Hardal / Kehribar', en: 'Mustard / Amber', fr: 'Moutarde / Ambre', ja: 'マスタード / アンバー' },
+    ad: { tr: 'Hardal / Kehribar', en: 'Mustard / Amber', fr: 'Moutarde / Ambre', ja: 'マスタード / アンバー', cn: '芥末黄 / 琥珀色' },
     kaliplar: ['hardal', 'mustard', 'moutarde', 'amber', 'ochre', 'sunflower', 'マスタード'],
   },
   {
     kod: 'sari',
     hex: '#F0C829',
-    ad: { tr: 'Sarı', en: 'Lemon Yellow', fr: 'Jaune', ja: 'イエロー（黄）' },
+    ad: { tr: 'Sarı', en: 'Lemon Yellow', fr: 'Jaune', ja: 'イエロー（黄）', cn: '柠檬黄' },
     kaliplar: ['sari', 'lemon yellow', 'yellow', 'gelb', 'jaune', 'イエロー', '黄色'],
   },
   {
     kod: 'yesil',
     hex: '#2E8B49',
-    ad: { tr: 'Yeşil', en: 'Green', fr: 'Vert', ja: 'グリーン（緑）' },
+    ad: { tr: 'Yeşil', en: 'Green', fr: 'Vert', ja: 'グリーン（緑）', cn: '绿色' },
     kaliplar: ['yesil', 'green', 'grun', 'gruen', 'vert', 'verte', 'グリーン', '緑色'],
   },
   {
     kod: 'mermer',
     hex: '#D8D7D2',
-    ad: { tr: 'Mermer / Taş', en: 'Marble / Stone', fr: 'Marbre / Pierre', ja: 'マーブル（大理石）' },
+    ad: { tr: 'Mermer / Taş', en: 'Marble / Stone', fr: 'Marbre / Pierre', ja: 'マーブル（大理石）', cn: '大理石 / 岩石纹' },
     kaliplar: ['mermer', 'marble', 'marbre', 'marmor', 'tas rengi', 'stone', 'granit', 'granite', 'rock', 'cement', 'マーブル', '大理石'],
   },
   {
     kod: 'ahsap-acik',
     hex: '#CFAF82',
-    ad: { tr: 'Açık Ahşap / Huş', en: 'Birch / Light Wood', fr: 'Bois Clair / Bouleau', ja: 'ライトウッド（木目）' },
+    ad: { tr: 'Açık Ahşap / Huş', en: 'Birch / Light Wood', fr: 'Bois Clair / Bouleau', ja: 'ライトウッド（木目）', cn: '浅木色 / 白桦木' },
     kaliplar: ['birch', 'birke', 'bamboo wood', 'pine', 'light wood', 'bouleau', 'ahsap', 'wood', 'bois', 'holz', 'ウッド', '木目'],
   },
   {
     kod: 'gri',
     hex: '#8C929B',
-    ad: { tr: 'Kül Gri', en: 'Neutral Grey', fr: 'Gris', ja: 'グレー（灰）' },
+    ad: { tr: 'Kül Gri', en: 'Neutral Grey', fr: 'Gris', ja: 'グレー（灰）', cn: '中性灰' },
     kaliplar: ['gri', 'grey', 'gray', 'grau', 'gris', 'grise', 'グレー', 'グレイ', '灰色'],
   },
   {
     kod: 'siyah',
     hex: '#17181A',
-    ad: { tr: 'Jet Siyah', en: 'Jet Black', fr: 'Noir', ja: 'ブラック（黒）' },
+    ad: { tr: 'Jet Siyah', en: 'Jet Black', fr: 'Noir', ja: 'ブラック（黒）', cn: '纯黑色' },
     kaliplar: ['jet black', 'siyah', 'black', 'schwarz', 'noir', 'noire', 'ブラック', '黒色'],
   },
   {
     kod: 'beyaz',
     hex: '#F5F6F8',
-    ad: { tr: 'Soğuk Beyaz', en: 'Pure / Cold White', fr: 'Blanc Pur', ja: 'ホワイト（白）' },
+    ad: { tr: 'Soğuk Beyaz', en: 'Pure / Cold White', fr: 'Blanc Pur', ja: 'ホワイト（白）', cn: '冷白 / 纯白色' },
     kaliplar: ['cold white', 'cool white', 'pure white', 'polar white', 'beyaz', 'white', 'weiss', 'blanc', 'blanche', 'ホワイト', '白色'],
   },
   {
     kod: 'seffaf',
     hex: '#DCE8EE',
-    ad: { tr: 'Şeffaf / Naturel', en: 'Translucent / Natural', fr: 'Transparent / Naturel', ja: 'クリア / ナチュラル' },
+    ad: { tr: 'Şeffaf / Naturel', en: 'Translucent / Natural', fr: 'Transparent / Naturel', ja: 'クリア / ナチュラル', cn: '透明 / 本色' },
     kaliplar: ['seffaf', 'transparan', 'transparent', 'transparente', 'translucent', 'translucide', 'clear', 'naturel', 'natural', 'natur', 'クリア', '透明', 'ナチュラル'],
   },
 ].map((ton) => Object.freeze({
@@ -434,26 +434,26 @@ const TON_HARITASI = new Map(FILAMENT_TONLARI.map((t) => [t.kod, t]));
 
 /** Arayüzde tek tıkla seçilebilen 16 küratörlü atölye ve figür rengi. */
 export const HAZIR_ATOLYE_PALETI = Object.freeze([
-  { kod: 'haki', hex: '#556246', onerilenDoku: 'matte', etiket: { tr: 'Mat Haki Yeşil', en: 'Matte Olive', fr: 'Kaki Mat', ja: 'マットカーキ', ru: 'Матовый хаки', it: 'Verde Oliva Opaco' } },
-  { kod: 'ipek-altin', hex: '#D4AF37', onerilenDoku: 'silk', etiket: { tr: 'İpek Altın', en: 'Silk Gold', fr: 'Or Soie', ja: 'シルクゴールド', ru: 'Шёлковое золото', it: 'Oro Seta' } },
-  { kod: 'ten', hex: '#E4B393', onerilenDoku: 'matte', etiket: { tr: 'Ten Rengi', en: 'Skin Tone', fr: 'Teinte Chair', ja: 'スキン（肌色）', ru: 'Телесный', it: 'Colore Pelle' } },
-  { kod: 'antrasit', hex: '#2E3238', onerilenDoku: 'matte', etiket: { tr: 'Bambu Antrasit', en: 'Charcoal', fr: 'Anthracite', ja: 'チャコール', ru: 'Антрацит', it: 'Antracite' } },
-  { kod: 'kirik-beyaz', hex: '#EFECE4', onerilenDoku: 'tumu', etiket: { tr: 'Kemik / Lithophane', en: 'Bone White', fr: 'Blanc Ivoire', ja: 'ボーンホワイト', ru: 'Слоновая кость', it: 'Bianco Avorio' } },
-  { kod: 'siyah', hex: '#17181A', onerilenDoku: 'tumu', etiket: { tr: 'Jet Siyah', en: 'Jet Black', fr: 'Noir Pur', ja: 'ジェットブラック', ru: 'Глубокий чёрный', it: 'Nero Intenso' } },
-  { kod: 'beyaz', hex: '#F5F6F8', onerilenDoku: 'tumu', etiket: { tr: 'Soğuk Beyaz', en: 'Pure White', fr: 'Blanc Pur', ja: 'ピュアホワイト', ru: 'Чистый белый', it: 'Bianco Puro' } },
-  { kod: 'acik-gri', hex: '#C4C9D0', onerilenDoku: 'tumu', etiket: { tr: 'Gümüş / Açık Gri', en: 'Silver Grey', fr: 'Gris Argent', ja: 'シルバーグレー', ru: 'Серебристо-серый', it: 'Grigio Argento' } },
-  { kod: 'bakir', hex: '#B86B43', onerilenDoku: 'silk', etiket: { tr: 'İpek Bakır', en: 'Silk Copper', fr: 'Cuivre Soie', ja: 'シルクカッパー', ru: 'Шёлковая медь', it: 'Rame Seta' } },
-  { kod: 'kiremit', hex: '#B85A3A', onerilenDoku: 'matte', etiket: { tr: 'Kiremit / Terracotta', en: 'Terracotta', fr: 'Terre Cuite', ja: 'テラコッタ', ru: 'Терракотовый', it: 'Terracotta' } },
-  { kod: 'kirmizi', hex: '#C8232C', onerilenDoku: 'tumu', etiket: { tr: 'İtfaiye Kırmızısı', en: 'Fire Red', fr: 'Rouge Vif', ja: 'ファイアレッド', ru: 'Ярко-красный', it: 'Rosso Fuoco' } },
-  { kod: 'turuncu', hex: '#EA6A1F', onerilenDoku: 'tumu', etiket: { tr: 'Atölye Turuncusu', en: 'Workshop Orange', fr: 'Orange Atelier', ja: 'オレンジ', ru: 'Оранжевый', it: 'Arancione' } },
-  { kod: 'sari', hex: '#F0C829', onerilenDoku: 'tumu', etiket: { tr: 'Limon Sarısı', en: 'Lemon Yellow', fr: 'Jaune Citron', ja: 'レモンイエロー', ru: 'Лимонно-жёлтый', it: 'Giallo Limone' } },
-  { kod: 'adacayi', hex: '#8FA68E', onerilenDoku: 'matte', etiket: { tr: 'Adaçayı Yeşili', en: 'Sage Green', fr: 'Vert Sauge', ja: 'セージグリーン', ru: 'Шалфейно-зелёный', it: 'Verde Salvia' } },
-  { kod: 'lacivert', hex: '#1F3158', onerilenDoku: 'tumu', etiket: { tr: 'Gece Laciverti', en: 'Midnight Navy', fr: 'Bleu Marine', ja: 'ネイビー', ru: 'Тёмно-синий', it: 'Blu Notte' } },
-  { kod: 'buz-mavisi', hex: '#7EBCE8', onerilenDoku: 'tumu', etiket: { tr: 'Buz Mavisi', en: 'Ice Blue', fr: 'Bleu Glace', ja: 'アイスブルー', ru: 'Ледяной голубой', it: 'Azzurro Ghiaccio' } },
-  { kod: 'lavanta', hex: '#A98FD8', onerilenDoku: 'matte', etiket: { tr: 'Lavanta', en: 'Lavender', fr: 'Lavande', ja: 'ラベンダー', ru: 'Лавандовый', it: 'Lavanda' } },
-  { kod: 'pastel-pembe', hex: '#F2B6C6', onerilenDoku: 'matte', etiket: { tr: 'Sakura Pembe', en: 'Sakura Pink', fr: 'Rose Sakura', ja: 'サクラピンク', ru: 'Розовая сакура', it: 'Rosa Sakura' } },
-  { kod: 'mermer', hex: '#D8D7D2', onerilenDoku: 'marble_wood', etiket: { tr: 'Mermer Dokulu', en: 'Marble', fr: 'Marbre', ja: 'マーブル', ru: 'Мраморный', it: 'Effetto Marmo' } },
-  { kod: 'ahsap-acik', hex: '#CFAF82', onerilenDoku: 'marble_wood', etiket: { tr: 'Huş Ahşap', en: 'Birch Wood', fr: 'Bois Bouleau', ja: 'ウッド（木目）', ru: 'Дерево (берёза)', it: 'Legno Betulla' } },
+  { kod: 'haki', hex: '#556246', onerilenDoku: 'matte', etiket: { tr: 'Mat Haki Yeşil', en: 'Matte Olive', fr: 'Kaki Mat', ja: 'マットカーキ', ru: 'Матовый хаки', it: 'Verde Oliva Opaco', cn: '哑光军绿' } },
+  { kod: 'ipek-altin', hex: '#D4AF37', onerilenDoku: 'silk', etiket: { tr: 'İpek Altın', en: 'Silk Gold', fr: 'Or Soie', ja: 'シルクゴールド', ru: 'Шёлковое золото', it: 'Oro Seta', cn: '丝绸金' } },
+  { kod: 'ten', hex: '#E4B393', onerilenDoku: 'matte', etiket: { tr: 'Ten Rengi', en: 'Skin Tone', fr: 'Teinte Chair', ja: 'スキン（肌色）', ru: 'Телесный', it: 'Colore Pelle', cn: '肤色' } },
+  { kod: 'antrasit', hex: '#2E3238', onerilenDoku: 'matte', etiket: { tr: 'Bambu Antrasit', en: 'Charcoal', fr: 'Anthracite', ja: 'チャコール', ru: 'Антрацит', it: 'Antracite', cn: '炭灰' } },
+  { kod: 'kirik-beyaz', hex: '#EFECE4', onerilenDoku: 'tumu', etiket: { tr: 'Kemik / Lithophane', en: 'Bone White', fr: 'Blanc Ivoire', ja: 'ボーンホワイト', ru: 'Слоновая кость', it: 'Bianco Avorio', cn: '象牙白' } },
+  { kod: 'siyah', hex: '#17181A', onerilenDoku: 'tumu', etiket: { tr: 'Jet Siyah', en: 'Jet Black', fr: 'Noir Pur', ja: 'ジェットブラック', ru: 'Глубокий чёрный', it: 'Nero Intenso', cn: '纯黑' } },
+  { kod: 'beyaz', hex: '#F5F6F8', onerilenDoku: 'tumu', etiket: { tr: 'Soğuk Beyaz', en: 'Pure White', fr: 'Blanc Pur', ja: 'ピュアホワイト', ru: 'Чистый белый', it: 'Bianco Puro', cn: '纯白' } },
+  { kod: 'acik-gri', hex: '#C4C9D0', onerilenDoku: 'tumu', etiket: { tr: 'Gümüş / Açık Gri', en: 'Silver Grey', fr: 'Gris Argent', ja: 'シルバーグレー', ru: 'Серебристо-серый', it: 'Grigio Argento', cn: '银灰' } },
+  { kod: 'bakir', hex: '#B86B43', onerilenDoku: 'silk', etiket: { tr: 'İpek Bakır', en: 'Silk Copper', fr: 'Cuivre Soie', ja: 'シルクカッパー', ru: 'Шёлковая медь', it: 'Rame Seta', cn: '丝绸古铜' } },
+  { kod: 'kiremit', hex: '#B85A3A', onerilenDoku: 'matte', etiket: { tr: 'Kiremit / Terracotta', en: 'Terracotta', fr: 'Terre Cuite', ja: 'テラコッタ', ru: 'Терракотовый', it: 'Terracotta', cn: '陶土红' } },
+  { kod: 'kirmizi', hex: '#C8232C', onerilenDoku: 'tumu', etiket: { tr: 'İtfaiye Kırmızısı', en: 'Fire Red', fr: 'Rouge Vif', ja: 'ファイアレッド', ru: 'Ярко-красный', it: 'Rosso Fuoco', cn: '正红' } },
+  { kod: 'turuncu', hex: '#EA6A1F', onerilenDoku: 'tumu', etiket: { tr: 'Atölye Turuncusu', en: 'Workshop Orange', fr: 'Orange Atelier', ja: 'オレンジ', ru: 'Оранжевый', it: 'Arancione', cn: '活力橙' } },
+  { kod: 'sari', hex: '#F0C829', onerilenDoku: 'tumu', etiket: { tr: 'Limon Sarısı', en: 'Lemon Yellow', fr: 'Jaune Citron', ja: 'レモンイエロー', ru: 'Лимонно-жёлтый', it: 'Giallo Limone', cn: '柠檬黄' } },
+  { kod: 'adacayi', hex: '#8FA68E', onerilenDoku: 'matte', etiket: { tr: 'Adaçayı Yeşili', en: 'Sage Green', fr: 'Vert Sauge', ja: 'セージグリーン', ru: 'Шалфейно-зелёный', it: 'Verde Salvia', cn: '鼠尾草绿' } },
+  { kod: 'lacivert', hex: '#1F3158', onerilenDoku: 'tumu', etiket: { tr: 'Gece Laciverti', en: 'Midnight Navy', fr: 'Bleu Marine', ja: 'ネイビー', ru: 'Тёмно-синий', it: 'Blu Notte', cn: '深海蓝' } },
+  { kod: 'buz-mavisi', hex: '#7EBCE8', onerilenDoku: 'tumu', etiket: { tr: 'Buz Mavisi', en: 'Ice Blue', fr: 'Bleu Glace', ja: 'アイスブルー', ru: 'Ледяной голубой', it: 'Azzurro Ghiaccio', cn: '冰川蓝' } },
+  { kod: 'lavanta', hex: '#A98FD8', onerilenDoku: 'matte', etiket: { tr: 'Lavanta', en: 'Lavender', fr: 'Lavande', ja: 'ラベンダー', ru: 'Лавандовый', it: 'Lavanda', cn: '薰衣草紫' } },
+  { kod: 'pastel-pembe', hex: '#F2B6C6', onerilenDoku: 'matte', etiket: { tr: 'Sakura Pembe', en: 'Sakura Pink', fr: 'Rose Sakura', ja: 'サクラピンク', ru: 'Розовая сакура', it: 'Rosa Sakura', cn: '樱花粉' } },
+  { kod: 'mermer', hex: '#D8D7D2', onerilenDoku: 'marble_wood', etiket: { tr: 'Mermer Dokulu', en: 'Marble', fr: 'Marbre', ja: 'マーブル', ru: 'Мраморный', it: 'Effetto Marmo', cn: '大理石纹' } },
+  { kod: 'ahsap-acik', hex: '#CFAF82', onerilenDoku: 'marble_wood', etiket: { tr: 'Huş Ahşap', en: 'Birch Wood', fr: 'Bois Bouleau', ja: 'ウッド（木目）', ru: 'Дерево (берёза)', it: 'Legno Betulla', cn: '木纹色' } },
 ]);
 
 /** Verilen herhangi bir #HEX rengine en yakın kalibre filament ton adını döndürür. */
@@ -521,6 +521,7 @@ export function gercekFilamentMi(baslik, urunUrl = '', fiyat = 0, paraBirimi = '
   if (paraBirimi === 'EUR' && (n < 3.5 || n > 240)) return false;
   if (paraBirimi === 'JPY' && (n < 600 || n > 38000)) return false;
   if (paraBirimi === 'RUB' && (n < 300 || n > 25000)) return false;
+  if (paraBirimi === 'CNY' && (n < 20 || n > 1800)) return false;
   return true;
 }
 
@@ -639,7 +640,7 @@ function marketFilamentHavuzu(market = 'tr', { taze = false } = {}) {
 
   const izinliSiteler = taramaMarketSiteIds(etkinMarket);
   const afiliyeAyar = afiliyeAyarlari();
-  const dil = etkinMarket === 'tr' ? 'tr' : (etkinMarket === 'jp' ? 'ja' : (etkinMarket === 'ru' ? 'ru' : (etkinMarket === 'it' ? 'it' : 'en')));
+  const dil = etkinMarket === 'tr' ? 'tr' : (etkinMarket === 'jp' ? 'ja' : (etkinMarket === 'ru' ? 'ru' : (etkinMarket === 'it' ? 'it' : (etkinMarket === 'cn' ? 'cn' : 'en'))));
   const tekilAnahtar = new Set();
   const havuz = [];
 
@@ -708,7 +709,7 @@ function marketFilamentHavuzu(market = 'tr', { taze = false } = {}) {
   // 1) Katalog beslemeleri (Shopify, WooCommerce, XML — binlerce stoklu varyant)
   try {
     const db = dbBaglantisi();
-    const minFiyat = etkinMarket === 'tr' ? 110 : (etkinMarket === 'jp' ? 600 : (etkinMarket === 'ru' ? 300 : 3.5));
+    const minFiyat = etkinMarket === 'tr' ? 110 : (etkinMarket === 'jp' ? 600 : (etkinMarket === 'ru' ? 300 : (etkinMarket === 'cn' ? 20 : 3.5)));
     const siteDizisi = [...izinliSiteler];
     let rows = [];
     if (etkinMarket === 'tr') {
@@ -830,7 +831,7 @@ export function filamentRenkEslestir({
   const temizHex = hexNormalize(hex) || '#556246';
   const hedefLab = hexToLab(temizHex);
   const etkinMarket = normalizeMarket(market);
-  const etkinDil = ['tr', 'en', 'fr', 'ja', 'ru', 'it'].includes(dil) ? dil : 'tr';
+  const etkinDil = ['tr', 'en', 'fr', 'ja', 'ru', 'it', 'cn'].includes(dil) ? dil : 'tr';
   const ustLimit = Math.max(1, Math.min(80, Number(limit) || 36));
   const esik = Math.max(8, Math.min(45, Number(maxDeltaE) || 26));
 

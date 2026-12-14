@@ -247,6 +247,7 @@ function pazarCoz(siteId, adapter) {
   if (k.endsWith('_eu')) return 'EU';
   if (k.endsWith('_jp') || k.endsWith('_ja')) return 'JP';
   if (k.endsWith('_ru')) return 'RU';
+  if (k.endsWith('_cn')) return 'CN';
   const cur = String(adapter?.currency || '').toUpperCase();
   const mkt = String(adapter?.market || '').toUpperCase();
   if (mkt === 'US' || cur === 'USD') return 'US';
@@ -255,6 +256,7 @@ function pazarCoz(siteId, adapter) {
   if (mkt === 'JP' || cur === 'JPY') return 'JP';
   if (mkt === 'RU' || cur === 'RUB') return 'RU';
   if (mkt === 'IT') return 'IT';
+  if (mkt === 'CN' || cur === 'CNY') return 'CN';
   return 'TR';
 }
 
@@ -263,6 +265,7 @@ function pazarParaBirimi(pazar) {
   if (pazar === 'FR' || pazar === 'EU' || pazar === 'IT') return 'EUR';
   if (pazar === 'JP') return 'JPY';
   if (pazar === 'RU') return 'RUB';
+  if (pazar === 'CN') return 'CNY';
   return 'TRY';
 }
 

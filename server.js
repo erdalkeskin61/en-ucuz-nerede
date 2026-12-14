@@ -765,7 +765,7 @@ app.get('/robots.txt', (req, res, next) => {
   });
 });
 
-const SITEMAP_DILLER = new Set(['tr', 'en', 'fr', 'ja', 'ru', 'it']);
+const SITEMAP_DILLER = new Set(['tr', 'en', 'fr', 'ja', 'ru', 'it', 'cn']);
 
 function sitemapUrlSetXml(taban, sayfalar) {
   const altHarita = globalAracAlternatifHaritasi();
@@ -773,7 +773,7 @@ function sitemapUrlSetXml(taban, sayfalar) {
     const alt = s.alternates || altHarita[s.yol];
     const altSatirlar = alt
       ? Object.entries(alt).map(([hreflang, yol]) => (
-        `    <xhtml:link rel="alternate" hreflang="${xmlKacis(hreflang)}" href="${xmlKacis(taban + yol)}" />`
+        `    <xhtml:link rel="alternate" hreflang="${xmlKacis(hreflang === 'cn' ? 'zh-CN' : hreflang)}" href="${xmlKacis(taban + yol)}" />`
       ))
       : [];
     return [
@@ -870,17 +870,18 @@ app.post('/api/admin/indexnow', adminGerekli, async (req, res) => {
   }
 });
 
-/* Bölgesel (EN / FR / JA / RU / IT) katalog, kategori, ürün ve rehber sayfaları */
+/* Bölgesel (EN / FR / JA / RU / IT / CN) katalog, kategori, ürün ve rehber sayfaları */
 function bolgeselDilVePazar(yol) {
   const p = String(yol || '').toLowerCase();
   if (p.startsWith('/fr')) return { dil: 'fr', market: 'fr' };
   if (p.startsWith('/ja')) return { dil: 'ja', market: 'jp' };
   if (p.startsWith('/ru')) return { dil: 'ru', market: 'ru' };
   if (p.startsWith('/it')) return { dil: 'it', market: 'it' };
+  if (p.startsWith('/cn')) return { dil: 'cn', market: 'cn' };
   return { dil: 'en', market: 'us' };
 }
 
-app.get(['/en/products', '/fr/produits', '/ja/products', '/ru/products', '/it/products'], (req, res) => {
+app.get(['/en/products', '/fr/produits', '/ja/products', '/ru/products', '/it/products', '/cn/products'], (req, res) => {
   try {
     const { dil, market } = bolgeselDilVePazar(req.path);
     const urunler = seoUrunListesi({ market });
@@ -892,7 +893,7 @@ app.get(['/en/products', '/fr/produits', '/ja/products', '/ru/products', '/it/pr
   }
 });
 
-app.get(['/en/category/:slug', '/fr/categorie/:slug', '/ja/category/:slug', '/ru/category/:slug', '/it/category/:slug'], (req, res) => {
+app.get(['/en/category/:slug', '/fr/categorie/:slug', '/ja/category/:slug', '/ru/category/:slug', '/it/category/:slug', '/cn/category/:slug'], (req, res) => {
   const { dil, market } = bolgeselDilVePazar(req.path);
   const cozum = globalKategoriSlugCoz(req.params.slug, dil);
   if (!cozum) return res.status(404).type('text/plain').send('Category not found');
@@ -910,7 +911,7 @@ app.get(['/en/category/:slug', '/fr/categorie/:slug', '/ja/category/:slug', '/ru
   }
 });
 
-app.get(['/en/urun/:slug', '/fr/urun/:slug', '/ja/urun/:slug', '/ru/urun/:slug', '/it/urun/:slug'], (req, res) => {
+app.get(['/en/urun/:slug', '/fr/urun/:slug', '/ja/urun/:slug', '/ru/urun/:slug', '/it/urun/:slug', '/cn/urun/:slug'], (req, res) => {
   try {
     const { dil, market } = bolgeselDilVePazar(req.path);
     const tumUrunler = seoUrunListesi({ market });
@@ -930,7 +931,7 @@ app.get(['/en/urun/:slug', '/fr/urun/:slug', '/ja/urun/:slug', '/ru/urun/:slug',
   }
 });
 
-app.get(['/en/guides', '/fr/guides', '/ja/guides', '/ru/guides', '/it/guides'], (req, res) => {
+app.get(['/en/guides', '/fr/guides', '/ja/guides', '/ru/guides', '/it/guides', '/cn/guides'], (req, res) => {
   try {
     const { dil, market } = bolgeselDilVePazar(req.path);
     const tumUrunler = seoUrunListesi({ market });
@@ -942,7 +943,7 @@ app.get(['/en/guides', '/fr/guides', '/ja/guides', '/ru/guides', '/it/guides'], 
   }
 });
 
-app.get(['/en/guides/blog', '/fr/guides/blog', '/ja/guides/blog', '/ru/guides/blog', '/it/guides/blog'], (req, res) => {
+app.get(['/en/guides/blog', '/fr/guides/blog', '/ja/guides/blog', '/ru/guides/blog', '/it/guides/blog', '/cn/guides/blog'], (req, res) => {
   try {
     const { dil, market } = bolgeselDilVePazar(req.path);
     const tumUrunler = seoUrunListesi({ market });
@@ -954,7 +955,7 @@ app.get(['/en/guides/blog', '/fr/guides/blog', '/ja/guides/blog', '/ru/guides/bl
   }
 });
 
-app.get(['/en/guides/blog/:slug', '/fr/guides/blog/:slug', '/ja/guides/blog/:slug', '/ru/guides/blog/:slug', '/it/guides/blog/:slug'], (req, res) => {
+app.get(['/en/guides/blog/:slug', '/fr/guides/blog/:slug', '/ja/guides/blog/:slug', '/ru/guides/blog/:slug', '/it/guides/blog/:slug', '/cn/guides/blog/:slug'], (req, res) => {
   try {
     const { dil, market } = bolgeselDilVePazar(req.path);
     const html = blogYazisiHtml(dil, req.params.slug, yayinKoku(req), seoUrunListesi({ market }));
@@ -973,6 +974,7 @@ app.get([
   '/ja/guides/meshy-vs-hi3d-3d-printing-cost',
   '/ru/guides/meshy-vs-hi3d-3d-printing-cost',
   '/it/guides/meshy-vs-hi3d-3d-printing-cost',
+  '/cn/guides/meshy-vs-hi3d-3d-printing-cost',
 ], (req, res) => {
   try {
     const { dil, market } = bolgeselDilVePazar(req.path);
@@ -989,7 +991,7 @@ app.get(GLOBAL_DUELLO_TUM_YOLLAR, (req, res, next) => {
   const cozum = globalDuelloBul(req.path);
   if (!cozum) return next();
   try {
-    const market = cozum.dil === 'fr' ? 'fr' : (cozum.dil === 'ja' ? 'jp' : (cozum.dil === 'ru' ? 'ru' : (cozum.dil === 'it' ? 'it' : 'us')));
+    const market = cozum.dil === 'fr' ? 'fr' : (cozum.dil === 'ja' ? 'jp' : (cozum.dil === 'ru' ? 'ru' : (cozum.dil === 'it' ? 'it' : (cozum.dil === 'cn' ? 'cn' : 'us'))));
     const tumUrunler = seoUrunListesi({ market });
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=120');
@@ -1603,6 +1605,9 @@ function statikHtmlSun(req, res, next, dosyaAdi, { anaSayfa = false, borsaOdak =
           `<link rel="alternate" hreflang="en" href="${tamKok}${GLOBAL_ANA_YOLLARI.en}" />`,
           `<link rel="alternate" hreflang="fr" href="${tamKok}${GLOBAL_ANA_YOLLARI.fr}" />`,
           `<link rel="alternate" hreflang="ja" href="${tamKok}${GLOBAL_ANA_YOLLARI.ja}" />`,
+          `<link rel="alternate" hreflang="ru" href="${tamKok}${GLOBAL_ANA_YOLLARI.ru}" />`,
+          `<link rel="alternate" hreflang="it" href="${tamKok}${GLOBAL_ANA_YOLLARI.it}" />`,
+          `<link rel="alternate" hreflang="zh-CN" href="${tamKok}${GLOBAL_ANA_YOLLARI.cn}" />`,
           `<link rel="alternate" hreflang="x-default" href="${tamKok}/" />`,
         ].join('\n  ');
         cikti = cikti.replace(
@@ -1623,6 +1628,9 @@ function statikHtmlSun(req, res, next, dosyaAdi, { anaSayfa = false, borsaOdak =
             `<link rel="alternate" hreflang="en" href="${tamKok}${harita.en}" />`,
             `<link rel="alternate" hreflang="fr" href="${tamKok}${harita.fr}" />`,
             `<link rel="alternate" hreflang="ja" href="${tamKok}${harita.ja}" />`,
+            `<link rel="alternate" hreflang="ru" href="${tamKok}${harita.ru}" />`,
+            `<link rel="alternate" hreflang="it" href="${tamKok}${harita.it}" />`,
+            `<link rel="alternate" hreflang="zh-CN" href="${tamKok}${harita.cn}" />`,
             `<link rel="alternate" hreflang="x-default" href="${tamKok}${harita.en}" />`,
           ].join('\n  ');
         } else if (req.path === '/sepet.html') {
@@ -1631,6 +1639,9 @@ function statikHtmlSun(req, res, next, dosyaAdi, { anaSayfa = false, borsaOdak =
             `<link rel="alternate" hreflang="en" href="${tamKok}${GLOBAL_SEPET_YOLLARI.en}" />`,
             `<link rel="alternate" hreflang="fr" href="${tamKok}${GLOBAL_SEPET_YOLLARI.fr}" />`,
             `<link rel="alternate" hreflang="ja" href="${tamKok}${GLOBAL_SEPET_YOLLARI.ja}" />`,
+            `<link rel="alternate" hreflang="ru" href="${tamKok}${GLOBAL_SEPET_YOLLARI.ru}" />`,
+            `<link rel="alternate" hreflang="it" href="${tamKok}${GLOBAL_SEPET_YOLLARI.it}" />`,
+            `<link rel="alternate" hreflang="zh-CN" href="${tamKok}${GLOBAL_SEPET_YOLLARI.cn}" />`,
             `<link rel="alternate" hreflang="x-default" href="${tamKok}${GLOBAL_SEPET_YOLLARI.en}" />`,
           ].join('\n  ');
         } else if (req.path === '/ayarlar.html') {
@@ -1639,6 +1650,9 @@ function statikHtmlSun(req, res, next, dosyaAdi, { anaSayfa = false, borsaOdak =
             `<link rel="alternate" hreflang="en" href="${tamKok}${GLOBAL_AYARLAR_YOLLARI.en}" />`,
             `<link rel="alternate" hreflang="fr" href="${tamKok}${GLOBAL_AYARLAR_YOLLARI.fr}" />`,
             `<link rel="alternate" hreflang="ja" href="${tamKok}${GLOBAL_AYARLAR_YOLLARI.ja}" />`,
+            `<link rel="alternate" hreflang="ru" href="${tamKok}${GLOBAL_AYARLAR_YOLLARI.ru}" />`,
+            `<link rel="alternate" hreflang="it" href="${tamKok}${GLOBAL_AYARLAR_YOLLARI.it}" />`,
+            `<link rel="alternate" hreflang="zh-CN" href="${tamKok}${GLOBAL_AYARLAR_YOLLARI.cn}" />`,
             `<link rel="alternate" hreflang="x-default" href="${tamKok}${GLOBAL_AYARLAR_YOLLARI.en}" />`,
           ].join('\n  ');
         } else if (borsaOdak) {
@@ -1647,6 +1661,9 @@ function statikHtmlSun(req, res, next, dosyaAdi, { anaSayfa = false, borsaOdak =
             `<link rel="alternate" hreflang="en" href="${tamKok}${GLOBAL_BORSA_YOLLARI.en}" />`,
             `<link rel="alternate" hreflang="fr" href="${tamKok}${GLOBAL_BORSA_YOLLARI.fr}" />`,
             `<link rel="alternate" hreflang="ja" href="${tamKok}${GLOBAL_BORSA_YOLLARI.ja}" />`,
+            `<link rel="alternate" hreflang="ru" href="${tamKok}${GLOBAL_BORSA_YOLLARI.ru}" />`,
+            `<link rel="alternate" hreflang="it" href="${tamKok}${GLOBAL_BORSA_YOLLARI.it}" />`,
+            `<link rel="alternate" hreflang="zh-CN" href="${tamKok}${GLOBAL_BORSA_YOLLARI.cn}" />`,
             `<link rel="alternate" hreflang="x-default" href="${tamKok}${GLOBAL_BORSA_YOLLARI.en}" />`,
           ].join('\n  ');
         }
@@ -1729,36 +1746,44 @@ app.get([
   '/ru/',
   '/it',
   '/it/',
+  '/cn',
+  '/cn/',
   '/en/exchange',
   '/fr/bourse',
   '/ja/exchange',
   '/ru/exchange',
   '/it/exchange',
+  '/cn/exchange',
   '/en/cost-calculator',
   '/fr/calculateur-cout',
   '/ja/cost-calculator',
   '/ru/cost-calculator',
   '/it/cost-calculator',
+  '/cn/cost-calculator',
   '/en/basket',
   '/fr/panier',
   '/ja/basket',
   '/ru/basket',
   '/it/basket',
+  '/cn/basket',
   '/en/slicer',
   '/fr/slicer',
   '/ja/slicer',
   '/ru/slicer',
   '/it/slicer',
+  '/cn/slicer',
   '/en/alerts',
   '/fr/alertes',
   '/ja/alerts',
   '/ru/alerts',
   '/it/alerts',
+  '/cn/alerts',
   '/en/embed',
   '/fr/embed',
   '/ja/embed',
   '/ru/embed',
   '/it/embed',
+  '/cn/embed',
 ], (req, res) => {
   const kayit = globalAracSayfasiBul(req.path);
   if (!kayit) return res.redirect('/maliyet.html');
@@ -1767,10 +1792,10 @@ app.get([
   res.send(kayit.olustur(yayinKoku(req)));
 });
 
-app.get(['/kampanyalar', '/en/campaigns', '/fr/campagnes', '/ja/campaigns', '/ru/campaigns', '/it/campaigns'], (req, res) => {
+app.get(['/kampanyalar', '/en/campaigns', '/fr/campagnes', '/ja/campaigns', '/ru/campaigns', '/it/campaigns', '/cn/campaigns'], (req, res) => {
   try {
     const p = String(req.path || '').toLowerCase();
-    const dil = p.startsWith('/en') ? 'en' : (p.startsWith('/fr') ? 'fr' : (p.startsWith('/ja') ? 'ja' : (p.startsWith('/ru') ? 'ru' : (p.startsWith('/it') ? 'it' : 'tr'))));
+    const dil = p.startsWith('/en') ? 'en' : (p.startsWith('/fr') ? 'fr' : (p.startsWith('/ja') ? 'ja' : (p.startsWith('/ru') ? 'ru' : (p.startsWith('/it') ? 'it' : (p.startsWith('/cn') ? 'cn' : 'tr')))));
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=60');
     res.send(kampanyalarSayfasiHtml(dil, yayinKoku(req)));
@@ -1784,10 +1809,10 @@ app.get('/api/kampanyalar', (req, res) => {
   res.json(kampanyaApiVerisi(String(req.query.dil || 'tr').toLowerCase()));
 });
 
-app.get(['/renk-eslestirici', '/en/color-matcher', '/fr/nuancier-filament', '/ja/color-matcher', '/ru/color-matcher', '/it/color-matcher'], (req, res) => {
+app.get(['/renk-eslestirici', '/en/color-matcher', '/fr/nuancier-filament', '/ja/color-matcher', '/ru/color-matcher', '/it/color-matcher', '/cn/color-matcher'], (req, res) => {
   try {
     const p = String(req.path || '').toLowerCase();
-    const dil = p.startsWith('/en') ? 'en' : (p.startsWith('/fr') ? 'fr' : (p.startsWith('/ja') ? 'ja' : (p.startsWith('/ru') ? 'ru' : (p.startsWith('/it') ? 'it' : 'tr'))));
+    const dil = p.startsWith('/en') ? 'en' : (p.startsWith('/fr') ? 'fr' : (p.startsWith('/ja') ? 'ja' : (p.startsWith('/ru') ? 'ru' : (p.startsWith('/it') ? 'it' : (p.startsWith('/cn') ? 'cn' : 'tr')))));
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=60');
     res.send(renkEslestiriciSayfasiHtml(dil, yayinKoku(req), req.query || {}));
@@ -1798,10 +1823,10 @@ app.get(['/renk-eslestirici', '/en/color-matcher', '/fr/nuancier-filament', '/ja
 
 app.get('/api/renk-eslestir', (req, res) => {
   try {
-    const dil = ['tr', 'en', 'fr', 'ja', 'ru', 'it'].includes(String(req.query.dil || '').toLowerCase())
+    const dil = ['tr', 'en', 'fr', 'ja', 'ru', 'it', 'cn'].includes(String(req.query.dil || '').toLowerCase())
       ? String(req.query.dil).toLowerCase()
       : 'tr';
-    const varsayilanMarket = dil === 'en' ? 'us' : (dil === 'fr' ? 'eu' : (dil === 'ja' ? 'jp' : (dil === 'ru' ? 'ru' : (dil === 'it' ? 'it' : 'tr'))));
+    const varsayilanMarket = dil === 'en' ? 'us' : (dil === 'fr' ? 'eu' : (dil === 'ja' ? 'jp' : (dil === 'ru' ? 'ru' : (dil === 'it' ? 'it' : (dil === 'cn' ? 'cn' : 'tr')))));
     const market = String(req.query.market || varsayilanMarket).toLowerCase();
     const veri = filamentRenkEslestir({
       hex: String(req.query.hex || '#556246'),
@@ -1847,11 +1872,11 @@ app.get(['/piyasa-endeksi', '/en/market-index'], (req, res) => {
   }
 });
 
-/* Güven, gizlilik & kurumsal iletişim sayfaları (TR / EN / FR / JA / RU / IT) */
+/* Güven, gizlilik & kurumsal iletişim sayfaları (TR / EN / FR / JA / RU / IT / CN) */
 app.get([
-  '/hakkimizda', '/en/about', '/fr/a-propos', '/ja/about', '/ru/about', '/it/about',
-  '/gizlilik', '/en/privacy', '/fr/confidentialite', '/ja/privacy', '/ru/privacy', '/it/privacy',
-  '/iletisim', '/en/contact', '/fr/contact', '/ja/contact', '/ru/contact', '/it/contact',
+  '/hakkimizda', '/en/about', '/fr/a-propos', '/ja/about', '/ru/about', '/it/about', '/cn/about',
+  '/gizlilik', '/en/privacy', '/fr/confidentialite', '/ja/privacy', '/ru/privacy', '/it/privacy', '/cn/privacy',
+  '/iletisim', '/en/contact', '/fr/contact', '/ja/contact', '/ru/contact', '/it/contact', '/cn/contact',
 ], (req, res) => {
   const sayfa = guvenSayfasiBul(req.path);
   if (!sayfa) return res.status(404).type('text/plain').send('Sayfa bulunamadı');
@@ -3324,10 +3349,26 @@ app.post('/api/settings', adminGerekli, (req, res) => {
 // Güvenlik (2026-11-06): push aboneliğinin endpoint/anahtarları DIŞARI VERİLMEZ;
 // yalnızca "bu alarm bir cihaza bağlı mı" bilgisi döner.
 app.get('/api/tracked', (req, res) => {
-  const liste = store.getTracked().map(t => {
-    const { pushSubscription, ...kalan } = t;
-    return { ...kalan, pushAlarm: !!pushSubscription };
-  });
+  const hamMarket = String(req.query.market || '').trim().toLowerCase();
+  const hedefMarket = hamMarket ? normalizeMarket(hamMarket) : null;
+  const hedefSiteIds = hedefMarket ? new Set(adaptersByMarket(hedefMarket).map(a => a.id)) : null;
+  const trSiteIds = hedefMarket === 'tr' ? hedefSiteIds : null;
+  const liste = store.getTracked()
+    .filter((t) => {
+      if (!hedefMarket) return true;
+      const siteler = [
+        ...((t.urunler || []).map(u => u?.site).filter(Boolean)),
+        ...((t.sonFiyatlar || []).map(f => f?.site).filter(Boolean)),
+      ];
+      if (hedefMarket === 'tr') {
+        return !siteler.length || siteler.some(s => trSiteIds.has(s));
+      }
+      return hedefSiteIds.size > 0 && siteler.some(s => hedefSiteIds.has(s));
+    })
+    .map(t => {
+      const { pushSubscription, ...kalan } = t;
+      return { ...kalan, pushAlarm: !!pushSubscription };
+    });
   res.json(liste);
 });
 
@@ -3829,6 +3870,14 @@ function dogrulanmisRozetYerellestir(metin, dil = 'tr') {
       ['Resmi Satıcı', 'Rivenditore ufficiale'],
       ['Aynı Gün Kargo', 'Spedizione in giornata'],
       ['Hızlı Kargo', 'Spedizione rapida'],
+    ],
+    cn: [
+      ['Resmi Üretici', '官方品牌直营'],
+      ['Resmi Distribütör', '官方授权经销'],
+      ['Resmi Partner', '官方合作伙伴'],
+      ['Resmi Satıcı', '官方店铺'],
+      ['Aynı Gün Kargo', '当日发货'],
+      ['Hızlı Kargo', '极速发货'],
     ],
   }[dil];
   if (!parcalar) return s;

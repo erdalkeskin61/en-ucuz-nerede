@@ -21,9 +21,10 @@ export const GLOBAL_BLOG_DIZIN_YOLLARI = Object.freeze({
   ja: '/ja/guides/blog',
   ru: '/ru/guides/blog',
   it: '/it/guides/blog',
+  cn: '/cn/guides/blog',
 });
 
-const DIL_PAZAR = Object.freeze({ tr: 'tr', en: 'us', fr: 'fr', ja: 'jp', ru: 'ru', it: 'it' });
+const DIL_PAZAR = Object.freeze({ tr: 'tr', en: 'us', fr: 'fr', ja: 'jp', ru: 'ru', it: 'it', cn: 'cn' });
 
 const UI = Object.freeze({
   tr: {
@@ -260,6 +261,45 @@ const UI = Object.freeze({
     blogaDon: '← Tutti gli articoli del blog',
     konuBasliklari: 'Temi principali',
   },
+  cn: {
+    anaSayfa: '首页',
+    rehberler: '选购指南',
+    blog: '技术博客',
+    ulkeEtiket: '🇨🇳 中国 (CNY)',
+    dizinTitle: '中国 3D 打印技术博客：成本精算、耗材烘干与避坑指南 | Baski Hesap',
+    dizinDesc: '面向中国 3D 打印玩家与工作室的深度技术专栏：人民币（¥）打印报价公式、PLA/PETG/TPU 防潮烘干参数及每公斤耗材经济性解析。',
+    dizinRozet: '中国区 3D 打印技术专栏 · 2026',
+    dizinH1: '3D 打印技术博客 <b>中国区 (CNY)</b>',
+    dizinAlt: '深度拆解人民币（¥）3D 打印成本核算、包邮门槛凑单、电费与折旧（~¥0.60/kWh）以及回南天/梅雨季耗材防潮技巧。',
+    bolumBaslik: '🇨🇳 中国区 3D 打印技术博客与解析',
+    bolumAlt: '人民币真实单价算法、耗材防潮烘干温度与工作室批量打印报价策略。',
+    tumBlogBtn: '全部专栏文章 →',
+    okuCta: '阅读全文 →',
+    sureEtiket: '分钟阅读',
+    bolumEtiket: '个章节',
+    icindekiler: '文章目录',
+    hizliCevap: '核心速览',
+    piyasaBaslik: '中国区 3D 打印市场快照（现货）',
+    piyasaNot: '所有数据均基于数据库内核验在售报价自动汇总，绝无虚构价格。',
+    magazaSayi: '已接入中国区店铺',
+    izlenenUrun: '追踪商品数',
+    plaTaban: 'PLA 最低价 / 中位数',
+    petgTaban: 'PETG 最低价 / 中位数',
+    yaziciTaban: '3D 打印机最低 / 中位数',
+    stokYokNot: '店铺接入筹备中',
+    ornekUrunler: '最新在售参考报价',
+    araclarBaslik: '立即使用对应工具实测',
+    maliyetBtn: 'STL 成本计算器 (¥)',
+    sepetBtn: '智能凑单购物车',
+    slicerBtn: 'Cura 切片插件',
+    endeksBtn: '全球价格指数',
+    sssBaslik: '常见问题',
+    digerYazilar: '更多中国区技术文章',
+    digerUlkeler: '切换其他地区专栏',
+    rehbereDon: '← 返回全部指南',
+    blogaDon: '← 返回博客列表',
+    konuBasliklari: '核心要点',
+  },
 });
 
 const ULKE_BAGLARI = [
@@ -269,6 +309,7 @@ const ULKE_BAGLARI = [
   { dil: 'ja', etiket: '🇯🇵 日本', yol: GLOBAL_BLOG_DIZIN_YOLLARI.ja },
   { dil: 'ru', etiket: '🇷🇺 Россия', yol: GLOBAL_BLOG_DIZIN_YOLLARI.ru },
   { dil: 'it', etiket: '🇮🇹 Italia', yol: GLOBAL_BLOG_DIZIN_YOLLARI.it },
+  { dil: 'cn', etiket: '🇨🇳 中国', yol: GLOBAL_BLOG_DIZIN_YOLLARI.cn },
 ];
 
 /**
@@ -1084,6 +1125,95 @@ const BLOG_YAZILARI = [
       { soru: 'I miei file STL/3MF vengono caricati sui vostri server?', cevap: 'No, il calcolo di volume, dimensioni e peso avviene interamente in locale nel tuo browser.' },
     ],
   },
+  // ===================== ÇİN (CN) =====================
+  {
+    dil: 'cn',
+    konuAnahtari: 'piyasa-ekonomisi',
+    slug: 'china-filament-economics-price-per-kg-and-shipping',
+    kategori: '耗材经济学',
+    okumaDk: 7,
+    tarih: '2026-12-14',
+    baslik: '中国 3D 打印耗材避坑指南：为何必须看含运费每公斤单价（¥/kg）？',
+    ozet: '为什么 500g 小卷或不包邮低标价并不一定划算？教你用含运费 ¥/kg 单价与智能凑单购物车省下真实开支。',
+    hizliCevap: '只看商品标价容易踩坑：小克重卷材或单卷运费会悄悄抬高单价。按 1kg 净重折算含运费 ¥/kg 并合理凑单包邮，每卷常可省 10%–25%。',
+    anahtarKonular: ['每公斤单价 (¥/kg) 计算方法', '包邮门槛与整单拆分策略', '远离小样与缺货虚低价'],
+    bolumler: [
+      {
+        baslik: '1. 标价低不等于每公斤便宜',
+        icerik: [
+          '市面常见 250g、500g、750g、1kg 及多卷装规格，加上不同店铺满减与偏远地区运费差异，直接比标价很容易误判。',
+          'Baski Hesap 自动识别净重与运费规则，将其统一折算为 ¥/kg 含运费到手价，一眼锁定真低价。',
+        ],
+      },
+      {
+        baslik: '2. 3–4 卷多色耗材一次性凑单更划算',
+        icerik: [
+          '针对拓竹 AMS、创想 CFS 等多色用户，一次性凑齐黑/白/灰或主色调 3–4 卷，往往能跨过店铺满减与包邮门槛，摊薄每卷综合成本。',
+        ],
+      },
+    ],
+    sss: [
+      { soru: '如何一键对比多卷耗材在不同店铺的包邮方案？', cevap: '打开智能购物车（/cn/basket），添加 2–10 件所需耗材，即可同时对比单店凑单、智能拆单与全网最低价三种方案。' },
+    ],
+  },
+  {
+    dil: 'cn',
+    konuAnahtari: 'nem-malzeme',
+    slug: 'filament-drying-guide-pla-petg-tpu-temperatures',
+    kategori: '材料与防潮',
+    okumaDk: 6,
+    tarih: '2026-12-14',
+    baslik: 'PLA、PETG 与 TPU 耗材受潮烘干全指南：温度、时长与回南天密封保存',
+    ozet: '打印拉丝、起泡、层间发脆？一文掌握主流耗材安全烘干温度表与低成本防潮箱保存技巧。',
+    hizliCevap: '耗材受潮是拉丝与喷嘴噼啪异响的头号元凶：PLA 建议 45–50 °C 烘 4–6 小时，PETG 60–65 °C 烘 5–6 小时，TPU 50–55 °C 烘 6 小时。',
+    anahtarKonular: ['PLA / PETG / TPU 烘干温度对照表', '南方潮湿季节密封保存', '防潮如何减少打印废件'],
+    bolumler: [
+      {
+        baslik: '1. 常见 3D 耗材安全烘干参数',
+        icerik: [
+          'PLA / PLA+：45–50 °C 烘干 4–6 小时（超过 55 °C 易软化粘卷）。PETG：60–65 °C 烘干 5–6 小时。TPU：50–55 °C 烘干 6 小时，且建议打印全程放在烘干盒内直接出丝。',
+        ],
+      },
+      {
+        baslik: '2. 烘干后的日常密封储存',
+        icerik: [
+          '烘干结束后立即装入配带硅胶干燥剂与湿度计的密封箱或真空袋中，将相对湿度保持在 20% 以下，避免反复受潮脆断。',
+        ],
+      },
+    ],
+    sss: [
+      { soru: '刚拆封的全新真空包装耗材需要烘干吗？', cevap: '部分 PETG 和 TPU 工厂水冷拉丝后可能残留微量水分，若开打出现轻微拉丝或气泡，先烘干 4 小时往往立竿见影。' },
+    ],
+  },
+  {
+    dil: 'cn',
+    konuAnahtari: 'fiyatlandirma',
+    slug: '3d-printing-cost-formula-cny-stl-electricity-depreciation',
+    kategori: '成本与报价',
+    okumaDk: 8,
+    tarih: '2026-12-14',
+    baslik: '3D 打印人民币报价公式：STL 克重、电费、机器折旧与利润率精算',
+    ozet: '为什么按“每克几毛钱”接单在慢速精细件上会亏本？完整拆解中国 3D 打印工作室报价模型。',
+    hizliCevap: '稳健报价应拆分材料成本（计入 10%–25% 支撑与换色损耗）与机时成本（电费约 ¥0.60/kWh + 喷嘴皮带折旧约 ¥1.5–¥3.0/小时）。',
+    anahtarKonular: ['为什么不能只按克重定价', '电费与机时折旧算法', '浏览器本地 STL/3MF 无上传估算'],
+    bolumler: [
+      {
+        baslik: '1. 标准生产净成本公式',
+        icerik: [
+          '净成本 = [克重 × (1 + 损耗率) × (¥/kg ÷ 1000)] + [时长 × (功率 kW × ¥0.60 + 折旧 ¥/h)] + 后处理工时。将 STL 或 3MF 直接拖入 Baski Hesap 成本计算器（/cn/cost-calculator），文件全程不上传即可秒算。',
+        ],
+      },
+      {
+        baslik: '2. 满盘批量排布大幅摊薄多色废料',
+        icerik: [
+          '多色打印的换色次数只取决于模型 Z 轴高度，与同盘摆放数量无关。同盘一次打印 6–8 个同款挂件，单件冲料损耗可直降 6–8 倍。',
+        ],
+      },
+    ],
+    sss: [
+      { soru: '使用 STL/3MF 成本计算器会上传我的图纸文件吗？', cevap: '不会。模型尺寸、体积与耗材克重均在您的本地浏览器内完成计算，绝不上传至服务器。' },
+    ],
+  },
 ];
 
 function yaziUrl(y) {
@@ -1255,7 +1385,7 @@ export function blogDiziniHtml(dil = 'tr', tabanUrl = 'https://baskihesap.tech',
         '@type': 'Blog',
         name: t.dizinTitle.replace(/ \| .+$/, ''),
         description: t.dizinDesc,
-        inLanguage: kod,
+        inLanguage: kod === 'cn' ? 'zh-CN' : kod,
         url: canonicalUrl,
         blogPost: yazilar.map(y => ({
           '@type': 'BlogPosting',
@@ -1392,7 +1522,7 @@ export function blogYazisiHtml(dil = 'tr', slug = '', tabanUrl = 'https://baskih
         headline: y.baslik,
         description: y.ozet,
         articleSection: y.kategori,
-        inLanguage: kod,
+        inLanguage: kod === 'cn' ? 'zh-CN' : kod,
         datePublished: y.tarih,
         dateModified: y.tarih,
         wordCount: duzMetinUzunluk,
@@ -1451,7 +1581,7 @@ export function blogYazisiHtml(dil = 'tr', slug = '', tabanUrl = 'https://baskih
 
 export function blogSitemapKayitlari(dil = null) {
   const bugun = new Date().toISOString().slice(0, 10);
-  const diller = dil ? [dil] : ['tr', 'en', 'fr', 'ja', 'ru', 'it'];
+  const diller = dil ? [dil] : ['tr', 'en', 'fr', 'ja', 'ru', 'it', 'cn'];
   const dizinAlternates = { ...GLOBAL_BLOG_DIZIN_YOLLARI, 'x-default': GLOBAL_BLOG_DIZIN_YOLLARI.en };
   const liste = [];
   for (const d of diller) {

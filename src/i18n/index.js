@@ -12,10 +12,11 @@ import fr from './fr.js';
 import ja from './ja.js';
 import ru from './ru.js';
 import it from './it.js';
+import cn from './cn.js';
 import { formatPara, formatTL, paraBirimiNormalize } from '../util.js';
 
-export const SOZLUKLER = Object.freeze({ tr, en, fr, ja, ru, it });
-export const DESTEKLENEN_DILLER = Object.freeze(['tr', 'en', 'fr', 'ja', 'ru', 'it']);
+export const SOZLUKLER = Object.freeze({ tr, en, fr, ja, ru, it, cn });
+export const DESTEKLENEN_DILLER = Object.freeze(['tr', 'en', 'fr', 'ja', 'ru', 'it', 'cn']);
 
 export const DIL_META = Object.freeze({
   tr: Object.freeze({ dil: 'tr', market: 'tr', ad: 'Türkçe', bayrak: '🇹🇷', currency: 'TRY', yerel: 'tr-TR', yolOnEk: '' }),
@@ -24,19 +25,22 @@ export const DIL_META = Object.freeze({
   ja: Object.freeze({ dil: 'ja', market: 'jp', ad: '日本語', bayrak: '🇯🇵', currency: 'JPY', yerel: 'ja-JP', yolOnEk: '/ja' }),
   ru: Object.freeze({ dil: 'ru', market: 'ru', ad: 'Русский', bayrak: '🇷🇺', currency: 'RUB', yerel: 'ru-RU', yolOnEk: '/ru' }),
   it: Object.freeze({ dil: 'it', market: 'it', ad: 'Italiano', bayrak: '🇮🇹', currency: 'EUR', yerel: 'it-IT', yolOnEk: '/it' }),
+  cn: Object.freeze({ dil: 'cn', market: 'cn', ad: '简体中文', bayrak: '🇨🇳', currency: 'CNY', yerel: 'zh-CN', yolOnEk: '/cn' }),
 });
 
-/** Dil veya yerel/pazar kodunu `'tr' | 'en' | 'fr' | 'ja' | 'ru' | 'it'` koduna indirger. */
+/** Dil veya yerel/pazar kodunu `'tr' | 'en' | 'fr' | 'ja' | 'ru' | 'it' | 'cn'` koduna indirger. */
 export function normalizeDil(dil = 'tr') {
   const s = String(dil || 'tr').trim().toLowerCase().split(/[-_]/)[0];
   if (s === 'jp') return 'ja';
+  if (s === 'zh') return 'cn';
   if (s === 'us' || s === 'eu' || s === 'uk' || s === 'gb') return 'en';
   return SOZLUKLER[s] ? s : 'tr';
 }
 
-/** Pazar (`tr`, `us`, `fr`, `eu`, `jp`, `ru`, `it`) kodundan varsayılan dili döndürür. */
+/** Pazar (`tr`, `us`, `fr`, `eu`, `jp`, `ru`, `it`, `cn`) kodundan varsayılan dili döndürür. */
 export function dilByMarket(market = 'tr') {
   const m = String(market || 'tr').trim().toLowerCase();
+  if (m === 'cn' || m === 'zh') return 'cn';
   if (m === 'it') return 'it';
   if (m === 'ru') return 'ru';
   if (m === 'jp' || m === 'ja') return 'ja';
@@ -154,6 +158,7 @@ const ULKE_DIL_HARITASI = Object.freeze({
   IT: 'it',
   SM: 'it',
   VA: 'it',
+  CN: 'cn',
   US: 'en',
   GB: 'en',
   UK: 'en',
@@ -190,6 +195,7 @@ export function ulkeVeyaIstekDiliCoz(req = {}) {
 
   const gecerliDil = (d) => {
     const s = String(d || '').trim().toLowerCase().split(/[-_]/)[0];
+    if (s === 'zh') return 'cn';
     return DESTEKLENEN_DILLER.includes(s) ? s : null;
   };
 
@@ -236,7 +242,7 @@ export function ulkeVeyaIstekDiliCoz(req = {}) {
     const ilkTercih = acceptLang.split(',')[0]?.split(';')[0]?.trim().toLowerCase();
     const bas = ilkTercih ? ilkTercih.split(/[-_]/)[0] : '';
     if (bas) {
-      const dil = DESTEKLENEN_DILLER.includes(bas) ? bas : 'en';
+      const dil = bas === 'zh' ? 'cn' : (DESTEKLENEN_DILLER.includes(bas) ? bas : 'en');
       return {
         dil,
         yonlendirUrl: dil === 'tr' ? null : DIL_META[dil].yolOnEk,

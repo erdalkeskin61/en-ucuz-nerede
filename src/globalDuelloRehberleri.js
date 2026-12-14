@@ -23,6 +23,7 @@ export const GLOBAL_DUELLO_YOLLARI = Object.freeze({
     ja: '/ja/guides/heygears-reflex-rs-vs-elegoo-saturn-4-ultra',
     ru: '/ru/guides/heygears-reflex-rs-vs-elegoo-saturn-4-ultra',
     it: '/it/guides/heygears-reflex-rs-vs-elegoo-saturn-4-ultra',
+    cn: '/cn/guides/heygears-reflex-rs-vs-elegoo-saturn-4-ultra',
   },
   'snapmaker-vs-k1max': {
     en: '/en/guides/snapmaker-artisan-u1-vs-creality-k1-max',
@@ -30,6 +31,7 @@ export const GLOBAL_DUELLO_YOLLARI = Object.freeze({
     ja: '/ja/guides/snapmaker-artisan-u1-vs-creality-k1-max',
     ru: '/ru/guides/snapmaker-artisan-u1-vs-creality-k1-max',
     it: '/it/guides/snapmaker-artisan-u1-vs-creality-k1-max',
+    cn: '/cn/guides/snapmaker-artisan-u1-vs-creality-k1-max',
   },
   'sv08-vs-ad5m-vs-n4max': {
     en: '/en/guides/sovol-sv08-vs-flashforge-ad5m-pro-vs-elegoo-neptune-4-max',
@@ -37,6 +39,7 @@ export const GLOBAL_DUELLO_YOLLARI = Object.freeze({
     ja: '/ja/guides/sovol-sv08-vs-flashforge-ad5m-pro-vs-elegoo-neptune-4-max',
     ru: '/ru/guides/sovol-sv08-vs-flashforge-ad5m-pro-vs-elegoo-neptune-4-max',
     it: '/it/guides/sovol-sv08-vs-flashforge-ad5m-pro-vs-elegoo-neptune-4-max',
+    cn: '/cn/guides/sovol-sv08-vs-flashforge-ad5m-pro-vs-elegoo-neptune-4-max',
   },
 });
 
@@ -46,6 +49,7 @@ const MALIYET_YOLLARI = Object.freeze({
   ja: '/ja/cost-calculator',
   ru: '/ru/cost-calculator',
   it: '/it/cost-calculator',
+  cn: '/cn/cost-calculator',
 });
 
 const UI_KOPYA = Object.freeze({
@@ -103,6 +107,17 @@ const UI_KOPYA = Object.freeze({
     allGuides: '← Tutte le guide all’acquisto',
     faqTitle: 'Domande frequenti',
     verdictTitle: 'Quale modello scegliere?',
+  },
+  cn: {
+    home: '首页',
+    guides: '选购指南',
+    liveSearch: '实时查价 →',
+    liveBadge: '核验实时价：',
+    officialStore: '官方商城',
+    calcBtn: '计算 STL/3MF 打印成本 →',
+    allGuides: '← 返回全部指南',
+    faqTitle: '常见问题',
+    verdictTitle: '如何按需选购？',
   },
 });
 
@@ -277,6 +292,34 @@ const DUELLOLAR = [
         ],
         faq: [
           { soru: 'Quale stampante ha pixel XY più fini?', cevap: 'ELEGOO Saturn 4 Ultra offre un display 12K (19×24 µm), mentre HeyGears Reflex RS è 8K (29.7 µm) ma punta su una meccanica asse Z di classe C5.' },
+        ],
+      },
+      cn: {
+        title: '黑格 HeyGears Reflex RS vs 爱乐酷 ELEGOO Saturn 4 Ultra：光固化 3D 打印机深度对比 | Baski Hesap',
+        desc: '对比黑格 Reflex RS（8K、0.1N 力学残渣检测）与 ELEGOO Saturn 4 Ultra（12K 倾斜离型料槽）：精度、自动化程度与树脂长期耗材成本。',
+        crumb: 'HeyGears Reflex RS vs Saturn 4 Ultra',
+        rozet: '光固化 MSLA 深度横评 · 2026',
+        h1: 'HeyGears Reflex RS vs ELEGOO Saturn 4 Ultra：<b>工业自动化还是 12K 性价比？</b>',
+        alt: '0.1N 力学检测与 C5 级丝杆稳定输出，对比 12K 19×24 µm 高分屏与高速倾斜离型料槽。',
+        stats: ['222×122×230 vs 219×123×220 mm', '8K 29.7 µm vs 12K 19×24 µm', '官方商城参考'],
+        specTitle: '核心参数对比',
+        headers: ['参数项目', 'HeyGears Reflex RS', 'ELEGOO Saturn 4 Ultra (12K)'],
+        rows: [
+          ['成型尺寸', '222 × 122 × 230 mm', '218.88 × 122.88 × 220 mm'],
+          ['屏幕与 XY 精度', '10.3 英寸 8K 黑白屏 · 29.7 µm', '10 英寸 12K 黑白屏 · 19 × 24 µm'],
+          ['Z 轴精度', 'C5 级滚珠丝杆（±15 µm）', '0.02 mm'],
+          ['打印速度', '约 4.5 秒/层', '倾斜离型最高 150 mm/h'],
+          ['自动化配置', '0.1N 残渣力学检测、自动加料与加热', 'AI 监控摄像头、一键自动调平'],
+          ['树脂兼容性', '深度适配 UltraCraft 体系', '开放兼容第三方 405nm 光敏树脂'],
+        ],
+        costTitle: '树脂单价与失败率隐性成本',
+        costBody: '光固化打印的真实成本不仅看每升树脂标价，更取决于失败率与离型膜损耗。Reflex RS 通过残渣检测显著降低爆屏与废件风险；Saturn 4 Ultra 则胜在可自由选用高性价比第三方树脂。',
+        verdicts: [
+          ['适合选择 HeyGears Reflex RS：', '需要商业工作室级一致性、低维护成本与高成品率。'],
+          ['适合选择 ELEGOO Saturn 4 Ultra：', '看重 12K 细腻模型细节、倾斜离型速度与开放树脂生态。'],
+        ],
+        faq: [
+          { soru: '两款机型哪台 XY 像素更细腻？', cevap: 'ELEGOO Saturn 4 Ultra 配备 12K 屏幕（19×24 µm），HeyGears Reflex RS 为 8K（29.7 µm）但采用更高刚性的 C5 级 Z 轴机械结构。' },
         ],
       },
     },
@@ -464,6 +507,34 @@ const DUELLOLAR = [
         ],
         faq: [
           { soru: 'Perché Snapmaker U1 risparmia filamento nel multicolore?', cevap: 'Ogni colore usa la propria testina dedicata, evitando di tagliare e spurgare l’ugello a ogni cambio layer.' },
+        ],
+      },
+      cn: {
+        title: 'Snapmaker Artisan / U1 vs 创想三维 Creality K1 Max：多打印头、三合一与高速 CoreXY 对比 | Baski Hesap',
+        desc: '全面对比 Snapmaker U1 四独立打印头、Snapmaker Artisan 400mm 三合一与 Creality K1 Max 600mm/s 封闭 CoreXY。',
+        crumb: 'Snapmaker Artisan / U1 vs K1 Max',
+        rozet: '多打印头 vs 高速 CoreXY · 2026',
+        h1: 'Snapmaker Artisan / U1 vs Creality K1 Max：<b>四喷头省料、激光 CNC 还是 600 mm/s？</b>',
+        alt: '几乎零冲料损耗的四喷头多色打印（U1）、400mm 三合一平台（Artisan）或 600mm/s 封闭式 CoreXY（K1 Max）。',
+        stats: ['270 / 400 / 300 mm', '4 独立打印头 vs 单挤出', '500 / 180 / 600 mm/s'],
+        specTitle: '三款机型参数横评',
+        headers: ['参数项目', 'Snapmaker U1', 'Snapmaker Artisan 3-in-1', 'Creality K1 Max'],
+        rows: [
+          ['机械架构', 'CoreXY 四独立打印头', '三合一（FDM / 10W 激光 / 200W CNC）', '封闭式 CoreXY（单挤出）'],
+          ['成型尺寸', '270 × 270 × 270 mm', '400 × 400 × 400 mm', '300 × 300 × 300 mm'],
+          ['最高速度', '500 mm/s · 20,000 mm/s²', '180 mm/s · 2,000 mm/s²', '600 mm/s · 20,000 mm/s²'],
+          ['喷嘴 / 热床', '300 °C / 100 °C', '300 °C 双喷头 / 110 °C', '300 °C / 120 °C'],
+          ['核心优势', '多色换料几乎零冲刷损耗', '64L 大行程 + 激光雕刻与 CNC', 'AI 激光雷达 + 高速封闭 ABS/PLA'],
+        ],
+        costTitle: '多色耗材损耗与打印效率',
+        costBody: '单喷嘴多色系统每次换色都会产生 15%–25% 的冲料废丝；Snapmaker U1 通过四独立打印头大幅省料。若以单色快速原型和 ABS/ASA 封闭打印为主，Creality K1 Max 性价比突出；Artisan 则是综合创客工坊的全能选择。',
+        verdicts: [
+          ['Snapmaker U1：', '高频多色打印及可溶性支撑用户的省料利器。'],
+          ['Snapmaker Artisan：', '一机整合 400mm 打印、激光雕刻与 CNC 加工。'],
+          ['Creality K1 Max：', '主打 300mm 大尺寸高速封闭式 PLA/PETG/ABS 打印。'],
+        ],
+        faq: [
+          { soru: '为什么 Snapmaker U1 多色打印更省耗材？', cevap: '每种颜色使用独立打印头，换层时无需反复切断并冲洗喷嘴，大幅减少冲料塔废料。' },
         ],
       },
     },
@@ -656,6 +727,35 @@ const DUELLOLAR = [
           { soru: 'Quale delle tre è più sicura per stampare ABS in casa?', cevap: 'Flashforge Adventurer 5M Pro, dotata di camera chiusa di serie e doppio filtro HEPA + carboni attivi.' },
         ],
       },
+      cn: {
+        title: 'Sovol SV08 vs 闪铸 Flashforge AD5M Pro vs 爱乐酷 ELEGOO Neptune 4 Max | Baski Hesap',
+        desc: '对比 350mm 开源 Voron 架构 Sovol SV08（700 mm/s）、闪铸 AD5M Pro 封闭 HEPA 过滤机型与 ELEGOO Neptune 4 Max 420mm 巨型平台。',
+        crumb: 'SV08 vs AD5M Pro vs Neptune 4 Max',
+        rozet: '大尺寸、封闭式与 Klipper 横评 · 2026',
+        h1: 'Sovol SV08 vs Flashforge AD5M Pro vs ELEGOO Neptune 4 Max',
+        alt: '开源 Voron 风格 CoreXY（350 mm）、家用静音 HEPA 封箱（220 mm）或 420×420×480 mm 巨型热床 — 速度与电费全对比。',
+        stats: ['350 / 220 / 420 mm', '700 / 600 / 500 mm/s', '开源 Klipper vs HEPA 过滤'],
+        specTitle: '参数对比表',
+        headers: ['参数项目', 'Sovol SV08', 'Flashforge AD5M Pro', 'ELEGOO Neptune 4 Max'],
+        rows: [
+          ['成型尺寸', '350 × 350 × 345 mm', '220 × 220 × 220 mm', '420 × 420 × 480 mm'],
+          ['运动结构', '开放式 CoreXY（Voron 2.4 架构）', '封闭式 CoreXY', '龙门式（热床前后移动）'],
+          ['速度 / 加速度', '700 mm/s · 40,000 mm/s²', '600 mm/s · 20,000 mm/s²', '500 mm/s · 8,000 mm/s²'],
+          ['固件系统', '开源 Klipper', '官方固件（支持 Orca-Flashforge）', 'Klipper'],
+          ['最高喷嘴温度', '300 °C', '280 °C', '300 °C'],
+          ['机箱结构', '开放式（可选封箱套件）', '全封闭 + HEPA/活性炭双过滤', '开放式'],
+        ],
+        costTitle: '功耗电费与整件成型效率',
+        costBody: 'Neptune 4 Max 的 420×420 mm 大热床持续加热功耗明显高于 220 mm 的 AD5M Pro。Sovol SV08 则凭借 350 mm CoreXY 与 40,000 mm/s² 加速度在大件快速打印中兼顾效率。',
+        verdicts: [
+          ['Sovol SV08：', '适合折腾党与追求 350mm 开源 Klipper 高速 CoreXY 的创客。'],
+          ['Flashforge AD5M Pro：', '自带封箱与 HEPA 过滤，适合卧室、书房及 ABS/ASA 打印。'],
+          ['ELEGOO Neptune 4 Max：', '头盔、Cosplay 道具及 420×420×480 mm 一体大件首选。'],
+        ],
+        faq: [
+          { soru: '三款机型中哪款最适合在室内打印 ABS？', cevap: '闪铸 Adventurer 5M Pro 原厂自带封闭机箱以及 HEPA + 活性炭双层过滤系统，室内安全性最好。' },
+        ],
+      },
     },
   },
 ];
@@ -690,7 +790,7 @@ function modelKartHtml(m, kod, tumUrunler, tabanUrl) {
 }
 
 function duelloHtmlOlustur(duello, dil = 'en', tabanUrl = '', tumUrunler = []) {
-  const kod = ['fr', 'ja', 'ru', 'it'].includes(dil) ? dil : 'en';
+  const kod = ['fr', 'ja', 'ru', 'it', 'cn'].includes(dil) ? dil : 'en';
   const t = duello.diller[kod];
   const ui = UI_KOPYA[kod];
   const canonicalUrl = `${tabanUrl}${duello.yollar[kod]}`;
@@ -731,7 +831,7 @@ function duelloHtmlOlustur(duello, dil = 'en', tabanUrl = '', tumUrunler = []) {
         '@type': 'TechArticle',
         headline: t.title.replace(/ \| Baski Hesap$/, ''),
         description: t.desc,
-        inLanguage: kod,
+        inLanguage: kod === 'cn' ? 'zh-CN' : kod,
         mainEntityOfPage: canonicalUrl,
         dateModified: new Date().toISOString().slice(0, 10),
         speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '.geo-ozet'] },
@@ -761,7 +861,7 @@ function duelloHtmlOlustur(duello, dil = 'en', tabanUrl = '', tumUrunler = []) {
       </section>
       <section class="seo-kart">
         <div class="seo-fiyat-kutu geo-ozet" style="margin-bottom:14px">
-          <div><b>${kod === 'fr' ? 'Réponse rapide' : (kod === 'ja' ? '要点まとめ' : (kod === 'ru' ? 'Краткий вывод' : (kod === 'it' ? 'Risposta rapida' : 'Quick Answer')))} (${new Date().toISOString().slice(0, 10)}):</b> ${htmlKacis(t.alt)}</div>
+          <div><b>${kod === 'fr' ? 'Réponse rapide' : (kod === 'ja' ? '要点まとめ' : (kod === 'ru' ? 'Краткий вывод' : (kod === 'it' ? 'Risposta rapida' : (kod === 'cn' ? '核心结论' : 'Quick Answer'))))} (${new Date().toISOString().slice(0, 10)}):</b> ${htmlKacis(t.alt)}</div>
         </div>
         <div class="seo-izgara" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px">
           ${duello.modeller.map(m => modelKartHtml(m, kod, tumUrunler, tabanUrl)).join('')}

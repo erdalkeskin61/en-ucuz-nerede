@@ -174,6 +174,33 @@ const AY_SZ = {
     aboneOk: '✅ Dispositivo iscritto agli avvisi di prezzo!', testGonderiliyor: 'Invio notifica di test…',
     testOk: '✅ Notifica di test inviata!', gonderilemedi: 'Invio non riuscito',
   },
+  cn: {
+    grafikAz: '至少需要 2 次价格记录才能绘制趋势图',
+    tekKayit: (f) => `（目前仅有 1 条记录：${f}）`,
+    grafikAria: '历史价格趋势图',
+    hedefBelirle: '🎯 请在上方设置目标价格，以开启跌破目标价提醒。',
+    dogrulanmisYok: '⏳ 暂无已验证价格 — 首次巡检后将显示进度。',
+    ulasildi: (m, h) => `🎉 <b>已达到目标价！</b> 当前 ${m}（目标：${h}）`,
+    alimFirsati: '✓ 入手好时机',
+    mevcut: '当前：', hedef: '目标：',
+    kalan: (k, o) => `距目标还差 <b>${k}</b> · <b>已达成 ${o}%</b>`,
+    cokYakin: ' · <b class="hedef-yakin-etiket">🔥 非常接近！</b>',
+    bosTakip: (url) => `暂未追踪任何商品。请在<a href="${esc(url)}">比价</a>页面搜索商品并点击 <b>🔔 追踪该商品</b>。`,
+    kuponla: ' → 用券后 ', kontrolEdilemedi: '检测失败 → 上次记录 ',
+    henuzKontrolYok: '尚未检测',
+    sonKontrol: (t, s, f) => `最近检测：${t} · 最低价：<b>${esc(s)}</b> ${f}`,
+    takiptenCikar: '取消追踪', hedefFiyatLbl: '目标价格：', paraPlaceholder: 'CNY', kaydet: '保存',
+    gecerliFiyat: '请输入有效价格', kaydedilemedi: '保存失败', kaydedildi: '已保存',
+    listeYuklenemedi: '暂时无法加载提醒列表。',
+    pushDestekYok: 'ℹ️ 当前浏览器不支持 Web Push 推送通知。',
+    pushAcik: '🟢 <b>浏览器通知已开启</b> — 降价提醒将即时推送至此设备。',
+    pushEngelli: '🔴 <b>通知权限已被阻止</b> — 请点击地址栏锁形图标允许通知权限。',
+    pushKapali: '⚪ <b>尚未开启通知</b> — 点击下方按钮即可启用。',
+    izinIsteniyor: '正在请求通知权限…', izinVerilmedi: '未授予通知权限。',
+    vapidAlinamadi: '无法获取 VAPID 密钥', abonelikKayitHata: '无法保存订阅信息',
+    aboneOk: '✅ 设备已成功订阅降价提醒！', testGonderiliyor: '正在发送测试通知…',
+    testOk: '✅ 测试通知已发送！', gonderilemedi: '发送失败',
+  },
 }[ORTAM_DIL] || {};
 
 function tl(n) {
@@ -226,7 +253,7 @@ function SITE_ADI(id) {
     } else if (ORTAM_MARKET !== 'tr') {
       const bosNot = ORTAM_DIL === 'ru'
         ? 'Магазины региона Россия скоро будут добавлены'
-        : (ORTAM_DIL === 'it' ? 'I negozi della regione Italia saranno aggiunti a breve' : 'Regional stores coming soon');
+        : (ORTAM_DIL === 'it' ? 'I negozi della regione Italia saranno aggiunti a breve' : (ORTAM_DIL === 'cn' ? '中国区店铺即将陆续接入' : 'Regional stores coming soon'));
       liste.innerHTML = `<li>${esc(bosNot)}</li>`;
     }
     if (sayiEl) sayiEl.textContent = SITE_SIRASI_AYARLAR.length;
@@ -322,7 +349,7 @@ async function takipleriYukle() {
   if (!alan) return;
   try {
     const [res, modül] = await Promise.all([
-      fetch('/api/tracked'),
+      fetch('/api/tracked?market=' + encodeURIComponent(ORTAM_MARKET)),
       hedefMesafeModulunuYukle(),
     ]);
     const list = await res.json();
@@ -446,7 +473,7 @@ $('#pushAboneBtn')?.addEventListener('click', async () => {
     const izin = await Notification.requestPermission();
     pushDurumunuGuncelle();
     if (izin !== 'granted') throw new Error(AY_SZ.izinVerilmedi);
-    const reg = await navigator.serviceWorker.register('/sw.js?v=25');
+    const reg = await navigator.serviceWorker.register('/sw.js?v=26');
     await navigator.serviceWorker.ready;
     const keyRes = await fetch('/api/push/vapid-key');
     const keyData = await keyRes.json();

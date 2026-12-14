@@ -19,6 +19,7 @@ export const GUVEN_YOLLARI = Object.freeze({
     ja: '/ja/about',
     ru: '/ru/about',
     it: '/it/about',
+    cn: '/cn/about',
   }),
   gizlilik: Object.freeze({
     tr: '/gizlilik',
@@ -27,6 +28,7 @@ export const GUVEN_YOLLARI = Object.freeze({
     ja: '/ja/privacy',
     ru: '/ru/privacy',
     it: '/it/privacy',
+    cn: '/cn/privacy',
   }),
   iletisim: Object.freeze({
     tr: '/iletisim',
@@ -35,6 +37,7 @@ export const GUVEN_YOLLARI = Object.freeze({
     ja: '/ja/contact',
     ru: '/ru/contact',
     it: '/it/contact',
+    cn: '/cn/contact',
   }),
 });
 
@@ -240,6 +243,39 @@ const KOPYA = Object.freeze({
         },
       ],
     },
+    cn: {
+      title: '关于我们与比价方法 — Baski Hesap (baskihesap.tech)',
+      desc: '了解 Baski Hesap 如何以人民币（¥/kg）对比 3D 打印机与耗材含运费真实到手价，并在本地浏览器无上传估算 STL/3MF 成本。',
+      schemaType: 'AboutPage',
+      crumb: '关于我们',
+      rozet: '独立 3D 打印比价与创客工具平台',
+      h1: '关于我们 — Baski Hesap',
+      giris: 'Baski Hesap（<b>baskihesap.tech</b>）是一个独立的 3D 打印比价与工具平台，专注于对比中国、欧洲、美国、日本、俄罗斯、意大利与土耳其地区 3D 打印机、PLA/PETG 耗材、光敏树脂与配件的<b>真实现货与含运费到手价</b>。',
+      bolumler: [
+        {
+          baslik: '透明客观的比价原则',
+          maddeler: [
+            '<b>真实含运费到手价：</b>综合展示公开满减、店铺运费与包邮门槛，拒绝仅看虚高标价。',
+            '<b>仅排现货全新商品：</b>缺货商品、二手设备或 400g 以下小样不参与 1kg 常规卷材最低价排名。',
+            '<b>统一折算每公斤单价（¥/kg）：</b>不同克重规格自动换算为每公斤/每升单价，一眼辨别性价比。',
+            '<b>自然语言预算搜索：</b>支持中文预算筛选，例如 <code>PETG 80元以内</code> 或 <code>3D打印机 2000元以下</code>。',
+          ],
+        },
+        {
+          baslik: 'STL / 3MF 本地成本计算与切片插件',
+          maddeler: [
+            '<b>100% 本地浏览器解析：</b>您的 STL、3MF 与 G-Code 模型文件完全在本地设备计算体积与重量，绝不上传至服务器。',
+          ],
+        },
+        {
+          baslik: '编辑独立性与联系方式',
+          paragraflar: [
+            '本平台由 <b>Erdal Keskin</b> 开发维护。任何官方联盟返佣链接均不改变商品价格或最低价客观排序。',
+            `商务合作或推荐接入中国区 3D 打印店铺，请发邮件至 <a href="mailto:${KURUMSAL_EPOSTA}">${KURUMSAL_EPOSTA}</a>。`,
+          ],
+        },
+      ],
+    },
   },
   gizlilik: {
     tr: {
@@ -438,6 +474,38 @@ const KOPYA = Object.freeze({
         },
       ],
     },
+    cn: {
+      title: '隐私政策与联盟透明声明 — Baski Hesap',
+      desc: 'baskihesap.tech 隐私保护说明：免注册使用、STL/3MF 本地浏览器解析、Cookie 用途与联盟链接透明声明。',
+      schemaType: 'WebPage',
+      crumb: '隐私与声明',
+      rozet: '隐私保护与商业透明原则',
+      h1: '隐私政策与联盟透明声明',
+      giris: '以下为 <b>baskihesap.tech</b> 的数据隐私保护与商业透明准则。（更新日期：2026年12月14日）',
+      bolumler: [
+        {
+          baslik: '联盟返佣链接透明说明',
+          paragraflar: [
+            '前往外部官方商城或电商平台的部分链接可能包含官方推广参数。',
+            '这<b>不会向您收取任何额外费用</b>，也<b>绝不会影响真实价格或最低价客观排序</b>。',
+          ],
+        },
+        {
+          baslik: '个人数据与 3D 模型文件安全',
+          maddeler: [
+            '<b>无需注册账号：</b>全部比价、选色、成本计算与购物车功能均免登录免费使用。',
+            '<b>STL / 3MF / G-Code 本地解析：</b>模型文件仅在本地浏览器内存中读取，绝不上传至任何服务器。',
+            '<b>Cookie 与本地存储：</b>仅用于保存您选择的语言（<code>bh_lang</code>）、深浅色主题与本地购物车清单。',
+          ],
+        },
+        {
+          baslik: '联系我们',
+          paragraflar: [
+            `如有隐私或数据相关疑问，请联系 <a href="mailto:${KURUMSAL_EPOSTA}">${KURUMSAL_EPOSTA}</a>。`,
+          ],
+        },
+      ],
+    },
   },
   iletisim: {
     tr: {
@@ -592,6 +660,31 @@ const KOPYA = Object.freeze({
         },
       ],
     },
+    cn: {
+      title: '联系我们与店铺合作 — Baski Hesap',
+      desc: 'Baski Hesap (baskihesap.tech) 官方联系方式：中国区 3D 打印店铺接入、联盟合作与价格纠错 — info@baskihesap.tech。',
+      schemaType: 'ContactPage',
+      crumb: '联系我们',
+      rozet: '官方联系与店铺合作',
+      h1: '联系我们',
+      giris: '欢迎联系我们申请接入中国区 3D 打印店铺、洽谈品牌联盟合作或反馈价格与运费数据纠错。',
+      bolumler: [
+        {
+          baslik: '官方邮箱',
+          paragraflar: [
+            `联系邮箱：<b><a href="mailto:${KURUMSAL_EPOSTA}">${KURUMSAL_EPOSTA}</a></b>`,
+            '平台开发者：<b>Erdal Keskin</b> · 官网：<b>https://baskihesap.tech</b>',
+          ],
+        },
+        {
+          baslik: '合作与支持范围',
+          maddeler: [
+            '<b>店铺与品牌接入：</b>接入中国区 3D 打印机、PLA/PETG 耗材与光敏树脂官方及零售目录。',
+            '<b>数据纠错：</b>反馈商品价格偏差、包邮门槛或型号匹配建议。',
+          ],
+        },
+      ],
+    },
   },
 });
 
@@ -641,7 +734,7 @@ export function guvenSayfasiHtml(tur, dil = 'tr', tabanUrl = '') {
       name: icerik.title,
       description: icerik.desc,
       url: canonicalUrl,
-      inLanguage: kod,
+      inLanguage: kod === 'cn' ? 'zh-CN' : kod,
       publisher: {
         '@type': 'Organization',
         name: 'Baski Hesap',
@@ -649,7 +742,7 @@ export function guvenSayfasiHtml(tur, dil = 'tr', tabanUrl = '') {
         email: KURUMSAL_EPOSTA,
         founder: { '@type': 'Person', name: 'Erdal Keskin' },
         publishingPrinciples: `${tabanUrl || 'https://baskihesap.tech'}/hakkimizda`,
-        areaServed: ['TR', 'US', 'FR', 'EU', 'JP', 'RU', 'IT'],
+        areaServed: ['TR', 'US', 'FR', 'EU', 'JP', 'RU', 'IT', 'CN'],
         knowsAbout: ['3D Printing', 'FDM', 'Resin Printing', 'Filament Pricing', '3D Print Cost Calculation', 'Filament Color Matching'],
       },
     },
@@ -694,7 +787,7 @@ export function guvenSayfasiBul(yol) {
 
 export function guvenSayfaSitemapKayitlari(dil = null) {
   const bugun = new Date().toISOString().slice(0, 10);
-  const hedefler = dil ? [normalizeDil(dil)] : ['tr', 'en', 'fr', 'ja', 'ru', 'it'];
+  const hedefler = dil ? [normalizeDil(dil)] : ['tr', 'en', 'fr', 'ja', 'ru', 'it', 'cn'];
   const liste = [];
   for (const [tur, harita] of Object.entries(GUVEN_YOLLARI)) {
     const alternates = { ...harita, 'x-default': harita.en };

@@ -21,6 +21,7 @@ export const RENK_ESLESTIRICI_YOLLARI = Object.freeze({
   ja: '/ja/color-matcher',
   ru: '/ru/color-matcher',
   it: '/it/color-matcher',
+  cn: '/cn/color-matcher',
   'x-default': '/en/color-matcher',
 });
 
@@ -31,6 +32,7 @@ const PAZAR_DIL_HARITASI = Object.freeze({
   ja: 'jp',
   ru: 'ru',
   it: 'it',
+  cn: 'cn',
 });
 
 const METIN = Object.freeze({
@@ -514,17 +516,97 @@ const METIN = Object.freeze({
       },
     ],
   },
+  cn: {
+    navAd: '找色',
+    title: '3D 耗材选色与质感匹配器（图片取色与色板）— Baski Hesap',
+    desc: '从参考图片吸管取色或色板挑选颜色与表面质感（PLA、PETG、哑光、丝绸），按含运费最低价查找现货最接近色号耗材。',
+    ekmek: '耗材选色与质感匹配器',
+    ustEtiket: 'CIE Lab 感知色差引擎 · 4 卷 AMS 多色色板',
+    h1: '3D 耗材颜色与质感匹配器',
+    altBaslik: '从工作室色板选色，或上传手办/模型参考图用吸管取色。系统按色差接近度与含运费到手价为您排序现货线材。',
+    geoOzet: (havuzSayi, magazaSayi) => `Baski Hesap 耗材选色匹配器通过 CIEDE2000 (ΔE) 感知色差算法，在 ${magazaSayi} 家店铺的 ${havuzSayi} 卷现货线材中筛选最接近目标色与质感（哑光、丝绸、标准、大理石/木纹）的耗材，并按含运费到手总价从低到高排序。`,
+    seciliRenkBaslik: '目标颜色与耗材预览',
+    hexEtiket: 'HEX 色值',
+    renkSeciciAria: '选择自定义颜色',
+    yakinTonEtiket: '最接近标准色',
+    fotoBaslik: '图片吸管取色',
+    fotoIpucu: '拖拽图片、选择文件或直接粘贴（Ctrl+V）',
+    fotoButon: '上传参考图',
+    fotoTemizle: '清除',
+    fotoNot: '图片仅在本地浏览器处理，绝不上传至服务器。',
+    fotoBaskinEtiket: '图片提取主色调',
+    paletBaslik: '工作室与手办常用色板',
+    malzemeBaslik: '材质',
+    dokuBaslik: '表面质感',
+    siralamaBaslik: '排序方式',
+    siralamaFiyat: '含运费最低价',
+    siralamaTon: '色差最接近 (ΔE)',
+    malzemeler: [
+      { kod: 'tumu', ad: '全部' },
+      { kod: 'pla', ad: 'PLA / PLA+' },
+      { kod: 'petg', ad: 'PETG' },
+      { kod: 'abs_asa', ad: 'ABS / ASA' },
+      { kod: 'tpu', ad: 'TPU 柔性' },
+    ],
+    dokular: [
+      { kod: 'tumu', ad: '全部质感' },
+      { kod: 'matte', ad: '哑光 (Matte)' },
+      { kod: 'silk', ad: '丝绸 / 金属 (Silk)' },
+      { kod: 'standart', ad: '标准光面' },
+      { kod: 'marble_wood', ad: '大理石 / 木纹' },
+      { kod: 'translucent', ad: '透明 / 半透明' },
+      { kod: 'cf_glow', ad: '碳纤 / 闪粉 / 夜光' },
+    ],
+    amsBaslik: '4 卷 AMS / 多色打印色板',
+    amsAciklama: '最多固定 4 种颜色（适配拓竹 AMS、创想 CFS、纵维 ACE），一键导入智能购物车凑包邮。',
+    amsSlotBos: '固定当前色',
+    amsSepeteAktar: '发送到智能购物车',
+    amsTemizle: '清空',
+    amsToplamEtiket: '预估总计',
+    sonucBaslik: '现货最接近色号耗材',
+    sonucSayac: (adet, magaza) => `${adet} 卷现货 · ${magaza} 家店铺`,
+    dokuGevsetildiNot: '该质感暂无现货，已为您展示全部质感中最接近的色号。',
+    bosDurum: '当前地区目录暂未匹配到符合该色号与材质条件的现货耗材。',
+    canliAraBtn: '全网实时搜价',
+    paylasBtn: '复制配色链接',
+    paylasildi: '链接已复制',
+    amsSabitleBtn: '固定到 AMS',
+    sepeteEkleBtn: '加入购物车',
+    sepeteEklendi: '已加入购物车',
+    magazayaGit: '前往店铺',
+    kargoDahilEtiket: '含运费',
+    ucretsizKargo: '包邮',
+    tamTonRozet: '高度一致',
+    yakinTonRozet: '近似色号',
+    komsuTonRozet: '同色系',
+    kuponEtiket: '优惠码',
+    sssBaslik: '常见问题',
+    sss: [
+      {
+        s: '图片吸管是如何匹配 3D 耗材颜色的？',
+        c: '参考图片仅在您的浏览器本地 Canvas 渲染，点击任意位置自动取 5×5 像素均值并换算为 CIE Lab 空间，使用 CIEDE2000 (ΔE) 算法与现货色号精准比对。',
+      },
+      {
+        s: '排序是否包含运费？',
+        c: '是的，各店铺运费与包邮门槛均已计入到手总价排序。',
+      },
+      {
+        s: '4 卷 AMS 多色板有什么用？',
+        c: '适合拓竹 AMS、创想 CFS 或纵维 ACE 多色打印用户，可从参考图一次提取 4 色并直接导入智能购物车优化凑单运费。',
+      },
+    ],
+  },
 });
 
 export function renkSayfaNavAdi(dil = 'tr') {
-  const kod = ['tr', 'en', 'fr', 'ja', 'ru', 'it'].includes(dil) ? dil : 'tr';
+  const kod = ['tr', 'en', 'fr', 'ja', 'ru', 'it', 'cn'].includes(dil) ? dil : 'tr';
   return METIN[kod].navAd;
 }
 
 export function renkEslestiriciSitemapKayitlari() {
   const bugun = new Date().toISOString().slice(0, 10);
   return Object.entries(RENK_ESLESTIRICI_YOLLARI)
-    .filter(([k]) => ['tr', 'en', 'fr', 'ja', 'ru', 'it'].includes(k))
+    .filter(([k]) => ['tr', 'en', 'fr', 'ja', 'ru', 'it', 'cn'].includes(k))
     .map(([dil, yol]) => ({
       yol,
       dil,
@@ -591,7 +673,7 @@ function ssrSonucKartiHtml(u, m, dil) {
 }
 
 export function renkEslestiriciSayfasiHtml(dil = 'tr', tabanUrl = '', query = {}) {
-  const kod = ['tr', 'en', 'fr', 'ja', 'ru', 'it'].includes(dil) ? dil : 'tr';
+  const kod = ['tr', 'en', 'fr', 'ja', 'ru', 'it', 'cn'].includes(dil) ? dil : 'tr';
   const hamMarket = String(query?.market || '').toLowerCase();
   const market = (kod === 'en' && (hamMarket === 'eu' || hamMarket === 'us'))
     ? hamMarket
@@ -659,7 +741,7 @@ export function renkEslestiriciSayfasiHtml(dil = 'tr', tabanUrl = '', query = {}
       name: m.h1,
       description: m.desc,
       url: canonicalUrl,
-      inLanguage: kod,
+      inLanguage: kod === 'cn' ? 'zh-CN' : kod,
       isAccessibleForFree: true,
       applicationCategory: 'DesignApplication',
       operatingSystem: 'All',
@@ -680,7 +762,7 @@ export function renkEslestiriciSayfasiHtml(dil = 'tr', tabanUrl = '', query = {}
       name: m.title,
       description: m.desc,
       url: canonicalUrl,
-      inLanguage: kod,
+      inLanguage: kod === 'cn' ? 'zh-CN' : kod,
       isPartOf: { '@type': 'WebSite', name: 'Baskı Hesap', url: tamKok },
       speakable: {
         '@type': 'SpeakableSpecification',
@@ -738,7 +820,7 @@ export function renkEslestiriciSayfasiHtml(dil = 'tr', tabanUrl = '', query = {}
         <button type="button" class="bolge-pazar-btn${market === 'eu' ? ' aktif' : ''}" data-bolge-market="eu" data-bolge-currency="EUR" aria-pressed="${market === 'eu' ? 'true' : 'false'}">EU · EUR (€)</button>
       </div>`
     : '';
-  const ekmekAna = kod === 'tr' ? 'Ana Sayfa' : (kod === 'fr' ? 'Accueil' : (kod === 'ja' ? 'ホーム' : (kod === 'ru' ? 'Главная' : 'Home')));
+  const ekmekAna = kod === 'tr' ? 'Ana Sayfa' : (kod === 'fr' ? 'Accueil' : (kod === 'ja' ? 'ホーム' : (kod === 'ru' ? 'Главная' : (kod === 'cn' ? '首页' : 'Home'))));
 
   const govdeHtml = `
     <nav class="seo-ekmek rk-ekmek" aria-label="Breadcrumb">

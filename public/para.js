@@ -11,6 +11,7 @@
     GBP: { yerel: 'en-GB', ondalik: 2 },
     JPY: { yerel: 'ja-JP', ondalik: 0 },
     RUB: { yerel: 'ru-RU', ondalik: 0 },
+    CNY: { yerel: 'zh-CN', ondalik: 2 },
   };
 
   function paraBirimiNormalize(birim) {
@@ -18,6 +19,7 @@
     if (!ham || ham === 'TL' || ham === '₺') return 'TRY';
     if (ham === '$') return 'USD';
     if (ham === '€') return 'EUR';
+    if (ham === 'RMB' || ham === '元' || ham === 'CN¥') return 'CNY';
     if (ham === '¥' || ham === '￥') return 'JPY';
     if (ham === '£') return 'GBP';
     if (ham === '₽' || ham === 'РУБ' || ham === 'РУБ.') return 'RUB';

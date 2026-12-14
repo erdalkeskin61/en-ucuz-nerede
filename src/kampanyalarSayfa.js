@@ -13,6 +13,7 @@ export const KAMPANYA_YOLLARI = Object.freeze({
   ja: '/ja/campaigns',
   ru: '/ru/campaigns',
   it: '/it/campaigns',
+  cn: '/cn/campaigns',
   'x-default': '/en/campaigns',
 });
 
@@ -143,12 +144,31 @@ const KOPYA = Object.freeze({
     bosBaslik: 'Nessuna promozione attiva per l’Italia al momento',
     bosAciklama: 'Le offerte ufficiali dedicate ai negozi italiani appariranno qui non appena saranno collegate.',
   },
+  cn: {
+    title: '官方促销与优惠码 — 3D 打印机与耗材 | Baski Hesap',
+    desc: '中国地区 3D 打印机、PLA/PETG 耗材与光敏树脂官方促销活动及优惠码汇总。',
+    anaSayfa: '首页',
+    sayfaAdi: '促销活动',
+    h1: '官方促销活动',
+    alt: '3D 打印机、耗材与光敏树脂官方品牌活动与优惠码。',
+    filtreHepsi: '全部',
+    polyRozet: '🎁 首单立减 15% · 优惠码：ERDALKESKIN',
+    polyBaslik: 'Polymaker (shop.polymaker.com)',
+    polyAciklama: '首次下单结账时输入优惠码 ERDALKESKIN 即可享 15% 折扣。',
+    polyKopyala: '复制优惠码',
+    polyKopyalandi: '已复制 ✓',
+    polyGit: 'shop.polymaker.com ↗',
+    seffafNot: '部分链接可能包含官方合作返佣参数，不会增加您的购机成本，也不会影响客观比价排序。',
+    anaSayfaBtn: '← 返回首页',
+    bosBaslik: '中国区当前暂无进行中的官方活动',
+    bosAciklama: '中国区接入店铺的官方促销与优惠码上线后将第一时间在此展示。',
+  },
 });
 
 export function kampanyalarSitemapKayitlari() {
   const bugun = new Date().toISOString().slice(0, 10);
   return Object.entries(KAMPANYA_YOLLARI)
-    .filter(([k]) => ['tr', 'en', 'fr', 'ja', 'ru', 'it'].includes(k))
+    .filter(([k]) => ['tr', 'en', 'fr', 'ja', 'ru', 'it', 'cn'].includes(k))
     .map(([dil, yol]) => ({
       yol,
       dil,
@@ -160,7 +180,7 @@ export function kampanyalarSitemapKayitlari() {
 }
 
 export function kampanyalarSayfasiHtml(dil = 'tr', tabanUrl = '') {
-  const kod = ['tr', 'en', 'fr', 'ja', 'ru', 'it'].includes(dil) ? dil : 'tr';
+  const kod = ['tr', 'en', 'fr', 'ja', 'ru', 'it', 'cn'].includes(dil) ? dil : 'tr';
   const c = KOPYA[kod];
   const anaYol = kod === 'tr' ? '/' : `/${kod}`;
   const tamKok = String(tabanUrl || 'https://baskihesap.tech').replace(/\/+$/, '');
@@ -183,7 +203,7 @@ export function kampanyalarSayfasiHtml(dil = 'tr', tabanUrl = '') {
       name: c.h1,
       description: c.desc,
       url: canonicalUrl,
-      inLanguage: kod,
+      inLanguage: kod === 'cn' ? 'zh-CN' : kod,
       numberOfItems: liste.length,
     },
     {

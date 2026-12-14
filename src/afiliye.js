@@ -195,6 +195,7 @@ export const PARTNER_KUPONLARI = Object.freeze({
       ja: '初回注文15%OFF',
       ru: 'Скидка 15% на первый заказ',
       it: '15% di sconto sul primo ordine',
+      cn: '首单立减 15%',
     }),
     kisa: Object.freeze({
       tr: '🎁 İlk alışverişte %15 · Kod: ERDALKESKIN',
@@ -203,6 +204,7 @@ export const PARTNER_KUPONLARI = Object.freeze({
       ja: '🎁 初回15%OFF · コード: ERDALKESKIN',
       ru: '🎁 -15% на 1-й заказ · Код: ERDALKESKIN',
       it: '🎁 -15% 1° ordine · Codice: ERDALKESKIN',
+      cn: '🎁 首单 -15% · 优惠码：ERDALKESKIN',
     }),
     kosul: Object.freeze({
       tr: 'İlk alışverişte geçerli',
@@ -211,6 +213,7 @@ export const PARTNER_KUPONLARI = Object.freeze({
       ja: '初回注文限定',
       ru: 'Только на первый заказ',
       it: 'Valido solo sul primo ordine',
+      cn: '仅限首单使用',
     }),
   }),
 });
@@ -218,7 +221,7 @@ export const PARTNER_KUPONLARI = Object.freeze({
 /**
  * Verilen siteId veya ürün URL'si için aktif iş ortağı indirim kodunu döndürür.
  * @param {string|null} siteId
- * @param {'tr'|'en'|'fr'|'ja'} [dil='tr']
+ * @param {'tr'|'en'|'fr'|'ja'|'ru'|'it'|'cn'} [dil='tr']
  * @param {string|null} [url=null]
  */
 export function magazaIndirimKodu(siteId, dil = 'tr', url = null) {
@@ -231,7 +234,7 @@ export function magazaIndirimKodu(siteId, dil = 'tr', url = null) {
   }
   const kayit = PARTNER_KUPONLARI[id];
   if (!kayit) return null;
-  const d = ['tr', 'en', 'fr', 'ja', 'ru', 'it'].includes(String(dil || '').toLowerCase()) ? String(dil).toLowerCase() : 'tr';
+  const d = ['tr', 'en', 'fr', 'ja', 'ru', 'it', 'cn'].includes(String(dil || '').toLowerCase()) ? String(dil).toLowerCase() : 'tr';
   return {
     siteId: kayit.siteId,
     magazaAd: kayit.magazaAd,

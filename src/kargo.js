@@ -35,15 +35,19 @@ const ESIK_RE = [
   // IT (€)
   { para: 'EUR', re: /spedizion[ei]\s+(?:gratuita|gratis)[^{}]{0,40}?(?:da|oltre|sopra\s*i?|per\s+ordini\s+(?:da|superiori\s+a))\s*(?:€\s*([\d][\d\s\u00a0.,]*)|([\d][\d\s\u00a0.,]*)\s*(?:€|eur))/ },
   { para: 'EUR', re: /(?:da|oltre|sopra\s*i?)\s*(?:€\s*([\d][\d\s\u00a0.,]*)|([\d][\d\s\u00a0.,]*)\s*(?:€|eur))[^{}]{0,40}?spedizion[ei]\s+(?:gratuita|gratis)/ },
+  // CN (¥ / 元)
+  { para: 'CNY', re: /满\s*(?:¥|￥)?\s*([\d][\d,.]*)\s*元?[^{}]{0,20}?(?:包邮|免运费|免邮)/ },
+  { para: 'CNY', re: /(?:包邮|免运费|免邮)[^{}]{0,20}?满\s*(?:¥|￥)?\s*([\d][\d,.]*)\s*元?/ },
 ];
 
-// "Kargo 149 TL" / "Shipping: $9.99" / "Livraison: 7,90 €" / "送料 ¥800" / "Доставка 350 ₽" / "Spedizione: 6,90 €".
+// "Kargo 149 TL" / "Shipping: $9.99" / "Livraison: 7,90 €" / "送料 ¥800" / "Доставка 350 ₽" / "Spedizione: 6,90 €" / "运费 ¥12".
 const UCRET_RE = [
   { para: 'TRY', re: /(?:kargo|gönderim|teslimat)\s*(?:ücreti|bedeli|fiyatı)?\s*[:\-–]?\s*([\d][\d.,]*)\s*(?:tl|₺)/g },
   { para: 'USD', re: /(?:shipping|delivery)\s*(?:fee|cost)?\s*[:\-–]?\s*\$\s*([\d][\d.,]*)/g },
   { para: 'EUR', re: /(?:frais\s*de\s*port|livraison|spedizion[ei]|spese\s*di\s*spedizione)\s*[:\-–]?\s*(?:€\s*([\d][\d\s\u00a0.,]*)|([\d][\d\s\u00a0.,]*)\s*(?:€|eur))/g },
   { para: 'JPY', re: /送料\s*[:\-–]?\s*(?:¥\s*([\d][\d,]*)|([\d][\d,]*)\s*円)/g },
   { para: 'RUB', re: /доставк\w*\s*[:\-–]?\s*(?:от\s*)?([\d][\d\s\u00a0.,]*)\s*(?:₽|руб\.?|rub)/g },
+  { para: 'CNY', re: /(?:运费|快递费)\s*[:：\-–]?\s*(?:[¥￥]\s*([\d][\d,.]*)|([\d][\d,.]*)\s*元)/g },
 ];
 
 // "Kargo 109 TL'den başlar" — alt sınır ücreti (Hepsijet/DHL başlangıç tarifesi).
@@ -65,6 +69,7 @@ const KARGO_SINIRLARI = {
   EUR: { ucretMin: 1, ucretMax: 150, esikMin: 15, esikMax: 2000 },
   JPY: { ucretMin: 100, ucretMax: 15000, esikMin: 1500, esikMax: 200000 },
   RUB: { ucretMin: 50, ucretMax: 10000, esikMin: 500, esikMax: 100000 },
+  CNY: { ucretMin: 3, ucretMax: 300, esikMin: 39, esikMax: 5000 },
 };
 
 function tutarBicimle(tutar, paraBirimi = 'TRY') {
