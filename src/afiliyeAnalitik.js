@@ -90,6 +90,9 @@ const OZEL_MAGAZA_AD = Object.freeze({
   landu_us: 'LANDU 3D (US)',
   landu_fr: 'LANDU 3D (FR)',
   qidi_us: 'QIDI Tech (US)',
+  qidi_fr: 'QIDI Tech (FR)',
+  qidi_eu: 'QIDI Tech (EU)',
+  qidi_jp: 'QIDI Tech (JP)',
   n11: 'n11',
   mediamarkt: 'MediaMarkt',
   vatan: 'Vatan Bilgisayar',
@@ -372,12 +375,16 @@ export function magazaAffiliateMeta(siteId, ayarlar = null, adapterMap = null) {
           ? 'Inslogic Affiliate'
           : (/12960071|landu/i.test(k + sablonStr)
             ? 'LANDU 3D Affiliate'
-            : (/12960040|qidi/i.test(k + sablonStr)
+            : (/1296004[0-9]|qidi/i.test(k + sablonStr)
               ? 'QIDI Tech Affiliate'
               : (/sca_ref/i.test(sablonStr) ? 'SUNLU Affiliate' : 'Doğrudan Ortaklık'))));
       komisyonAralik = '%5 – %10';
       tahminiKomisyonOran = 0.06;
-      tahminiSepet = /3dprintersonlinestore/.test(k) ? 120 : 45;
+      if (paraBirimi !== 'JPY') {
+        tahminiSepet = /3dprintersonlinestore/.test(k) ? 120 : (/qidi/.test(k) ? 240 : 45);
+      } else if (/qidi/.test(k)) {
+        tahminiSepet = 32000;
+      }
     } else if (komisyonluMu && eslesenAg) {
       agId = eslesenAg;
       const bilgi = AG_BILGILERI[eslesenAg];

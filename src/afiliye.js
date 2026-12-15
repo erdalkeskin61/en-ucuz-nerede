@@ -164,7 +164,10 @@ const VARSAYILAN_SITE_SABLONLARI = Object.freeze({
   inslogic_jp: '?sca_ref=12959714.wl4lXplBWVNF&utm_source=insaffiliate&utm_medium=insaffiliate&utm_campaign=insaffiliate&utm_term=insaffiliate&utm_content=insaffiliate',
   landu_us: '?sca_ref=12960071.RTdgPHR4h3X',
   landu_fr: '?sca_ref=12960071.RTdgPHR4h3X',
-  qidi_us: '?sca_ref=12960040.7bsWklpMvZ',
+  qidi_us: '?sca_ref=12960047.7ZJIEI1ZVNGBQ',
+  qidi_fr: '?sca_ref=12960041.lqzCixXqRy3nH',
+  qidi_eu: '?sca_ref=12960041.lqzCixXqRy3nH',
+  qidi_jp: '?sca_ref=12960046.hP5cR5RdMp81g',
   iiidmax: '?ref=erdalkeskin',
   eryone_us: '?ref=spvyprps',
   eryone_fr: '?ref=spvyprps',
@@ -529,7 +532,14 @@ export function afiliyeLink(siteId, url, ayarlar = null) {
   //    ikisi de kabul edilir (elle oluşturulan ayar nesneleri/testler için).
   const siteKayit = a.siteSablon[site];
   if (siteKayit) {
-    const sablon = typeof siteKayit === 'string' ? siteKayit : siteKayit.sablon;
+    let sablon = typeof siteKayit === 'string' ? siteKayit : siteKayit.sablon;
+    if (site === 'qidi_us') {
+      if (/^https?:\/\/(?:www\.)?qidi3d\.com\b/i.test(hedefUrl)) {
+        sablon = '?sca_ref=12960040.7bsWklpMvZ';
+      } else if (/^https?:\/\/(?:us\.qidi3d\.com|qidi3d-us\.myshopify\.com)\b/i.test(hedefUrl) && sablon === '?sca_ref=12960040.7bsWklpMvZ') {
+        sablon = '?sca_ref=12960047.7ZJIEI1ZVNGBQ';
+      }
+    }
     const hedef = typeof siteKayit === 'string' ? '' : siteKayit.hedefParametre;
     const siteToken = typeof siteKayit === 'string' ? '' : siteKayit.token;
     const s = sablonUygula(sablon, hedefUrl, siteToken || ag?.token, hedef);
