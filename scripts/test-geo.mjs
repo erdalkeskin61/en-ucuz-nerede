@@ -41,9 +41,11 @@ kontrol('llms.txt ana araç URL’lerini içerir',
   && llms.includes('https://baskihesap.tech/en/slicer')
   && llms.includes('https://baskihesap.tech/en/embed')
   && llms.includes('https://baskihesap.tech/en/market-index'));
-kontrol('llms-full.txt 4 bölgesel pazarı içerir',
+kontrol('llms-full.txt 8 bölgesel pazarı içerir',
   llmsFull.includes('(TR · TRY)') && llmsFull.includes('(US · USD)')
-  && llmsFull.includes('(FR · EUR)') && llmsFull.includes('(JP · JPY)'));
+  && llmsFull.includes('(FR · EUR)') && llmsFull.includes('(EU · EUR)')
+  && llmsFull.includes('(JP · JPY)') && llmsFull.includes('(RU · RUB)')
+  && llmsFull.includes('(IT · EUR)') && llmsFull.includes('(CN · CNY)'));
 kontrol('llms-full.txt gizli alan sızdırmaz',
   !/token|chatId|chat_id|botToken|kaynakUrl|adminAnahtari|erisimAnahtari|"?pid"?\s*:/i.test(llms + llmsFull));
 
@@ -126,16 +128,25 @@ kontrol('server.js /borsa için Answer-First (.geo-ozet), SpeakableSpecification
   && srv.includes("'@type': 'FAQPage'"));
 
 bolum('7) 🌍 Global Borsa (/en/exchange, /fr/bourse, /ja/exchange), EU Endeks & Güncel GEO');
-kontrol('llms.txt 86+ TR mağazası, Auto genel malzeme araması ve #2 mağaza fark metodolojisini içerir',
+kontrol('llms.txt 86+ TR mağazası, 44+ US, yeni bölge sayıları, Auto genel malzeme araması ve #2 mağaza fark metodolojisini içerir',
   llms.includes('86+ Turkish')
-  && llms.includes('42+ US')
+  && llms.includes('44+ US')
+  && llms.includes('37+ French')
+  && llms.includes('11+ Russian')
+  && llms.includes('13+ Italian')
+  && llms.includes('9+ Chinese')
   && llms.includes('#2 cheapest competing store')
   && llms.includes('Auto mode'));
-kontrol('llms-full.txt EU pazarını, global borsa öne çıkanlarını ve resmî kampanyaları içerir',
+kontrol('llms-full.txt EU, RU, IT, CN pazarlarını, global borsa öne çıkanlarını ve güncel resmî kampanyaları içerir',
   llmsFull.includes('(EU · EUR)')
   && llmsFull.includes('Live Exchange Highlights — US (https://baskihesap.tech/en/exchange)')
   && llmsFull.includes('Live Exchange Highlights — EU (https://baskihesap.tech/fr/bourse)')
   && llmsFull.includes('Live Exchange Highlights — JP (https://baskihesap.tech/ja/exchange)')
+  && llmsFull.includes('https://baskihesap.tech/ru/exchange')
+  && llmsFull.includes('https://baskihesap.tech/it/exchange')
+  && llmsFull.includes('https://baskihesap.tech/cn/exchange')
+  && llmsFull.includes('IIID Max')
+  && llmsFull.includes('eBay Italia Programma Ricondizionato')
   && llmsFull.includes('Verified Official Manufacturer Campaigns'));
 kontrol('llms.txt çoklu faktörlü global sıralama, satır içi bütçe, US↔EU geçişi ve kademeli kargo metodolojisini içerir',
   llms.includes('PETG under $20')
@@ -160,8 +171,15 @@ kontrol('llms.txt ve llms-full.txt Renk & Doku Eşleştirici metodoloji ve canl�
 kontrol('/piyasa-endeksi ve /en/market-index Renk Eşleştirici CTA bağlantısını içerir',
   piyasaEndeksiSayfasiHtml('tr', 'https://baskihesap.tech').includes('href="/renk-eslestirici"')
   && piyasaEndeksiSayfasiHtml('en', 'https://baskihesap.tech').includes('href="/en/color-matcher"'));
-kontrol('index.html /llms.txt bağlantısını ve 86+ mağaza bilgisini taşır',
-  idxHtml.includes('href="/llms.txt"') && idxHtml.includes('86+ mağaza'));
+kontrol('index.html /llms.txt bağlantısını, 86+ mağaza bilgisini ve 8 bölge areaServed şemasını taşır',
+  idxHtml.includes('href="/llms.txt"')
+  && idxHtml.includes('86+ mağaza')
+  && idxHtml.includes('"RU", "IT", "CN"'));
+kontrol('piyasa-endeksi TR/EN ve guvenSayfalar 8 bölgesel pazar ile güncel affiliate programlarını içerir',
+  piyasaEndeksiSayfasiHtml('en', 'https://baskihesap.tech').includes('8 regional markets')
+  && piyasaEndeksiSayfasiHtml('tr', 'https://baskihesap.tech').includes('8 bölgesel')
+  && guvenSrc.includes('8 regional markets')
+  && guvenSrc.includes('QIDI Tech'));
 
 for (const [dil, bekH1] of [
   ['en', 'Live Filament &amp; 3D Printer Exchange'],

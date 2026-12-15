@@ -145,31 +145,34 @@ export function llmsTxtOlustur(tabanUrl = 'https://baskihesap.tech') {
     try { return taramaAdaptersByMarket(m).length || def; } catch { return def; }
   };
   const trSayi = sayi('tr', 86);
-  const usSayi = sayi('us', 42);
-  const frSayi = sayi('fr', 35);
-  const euSayi = sayi('eu', 35);
+  const usSayi = sayi('us', 44);
+  const frSayi = sayi('fr', 37);
+  const euSayi = sayi('eu', 37);
   const jpSayi = sayi('jp', 12);
+  const ruSayi = sayi('ru', 11);
+  const itSayi = sayi('it', 13);
+  const cnSayi = sayi('cn', 9);
 
   return [
     '# Baskı Hesap (baskihesap.tech)',
     '',
-    '> Independent multi-region 3D printing price comparison engine, live filament & 3D printer exchange, client-side STL/3MF print cost calculator, UltiMaker Cura slicer pricing plugin, and embeddable live price widget covering Turkey (TRY), United States (USD), France/EU (EUR), Japan (JPY), Russia (RUB), Italy (EUR), and China (CNY).',
+    '> Independent 8-region 3D printing price comparison engine, live filament & 3D printer exchange, perceptual CIEDE2000 filament color matcher, client-side STL/3MF print cost calculator, UltiMaker Cura slicer pricing plugin, and embeddable live price widget covering Turkey (TRY), United States (USD), France/EU (EUR), Japan (JPY), Russia (RUB), Italy (EUR), and China (CNY).',
     '',
     `Last updated: ${bugun}`,
     '',
     '## Regional Search, Live Exchanges & Catalog Hubs',
     `- [Turkey (TRY) — Live 3D Printer & Filament Search](${kok}/): Compares ${trSayi}+ Turkish 3D printing stores and marketplaces with checkout-verified flat and tiered bracket shipping rates (e.g. Porima 3D ₺150 / free ≥₺1,500; Hepsivar ₺150–₺450 tiered / free ≥₺2,500; Maker Pazar & Arty Teknoloji ₺100 / free ≥₺2,000), instant <5 ms live-priced catalog typeahead, and brand+material fan-out.`,
     `- [Canlı Filament & 3D Yazıcı Borsası (TR)](${kok}/borsa): Türkiye mağazalarında kargo dahil stoklu en ucuz 1 kg filamentler, tekil yazıcı dip fiyatları ve 2. en ucuz rakibe göre gerçek mağaza farkı.`,
-    `- [United States / Global (USD & EU EUR Switcher)](${kok}/en): Live store comparison across ${usSayi}+ US stores (USD) with an instant one-click US ↔ EU (${euSayi}+ EUR stores) region switcher right in the search box; Auto mode supports generic material fan-out (\`PETG\`, \`PLA\`), brand+material queries (\`Polymaker PETG\`), and natural-language inline budgets (e.g. \`PETG under $20\`, \`3D Printer under $400\`).`,
+    `- [United States / Global (USD & EU EUR Switcher)](${kok}/en): Live store comparison across ${usSayi}+ US stores (USD, including Creality, Bambu Lab, ELEGOO, QIDI Tech, IIID Max, Inslogic, LANDU 3D, ERYONE, Geeetech, and 3D Printers Online Store) with an instant one-click US ↔ EU (${euSayi}+ EUR stores) region switcher right in the search box; Auto mode supports generic material fan-out (\`PETG\`, \`PLA\`), brand+material queries (\`Polymaker PETG\`), and natural-language inline budgets (e.g. \`PETG under $20\`, \`3D Printer under $400\`).`,
     `- [US Live Filament & 3D Printer Exchange](${kok}/en/exchange): Real-time in-stock USD deal ticker ($/kg) across ${usSayi}+ US manufacturers and retailers.`,
-    `- [France / Europe (EUR)](${kok}/fr): Combined European store comparison across ${frSayi}+ French and EU stores in EUR with French diacritic folding (\`résine\`, \`écran\`), European decimal normalization (\`1,75 mm\`), and inline budget filtering (e.g. \`PETG sous 20€\`).`,
+    `- [France / Europe (EUR)](${kok}/fr): Combined European store comparison across ${frSayi}+ French and EU stores in EUR (including Creality FR, Arianeplast, Francofil, Atome3D, QIDI EU, LANDU, Geeetech, and BigShopper FR) with French diacritic folding (\`résine\`, \`écran\`), European decimal normalization (\`1,75 mm\`), and inline budget filtering (e.g. \`PETG sous 20€\`).`,
     `- [Bourse Filaments & Imprimantes 3D (FR/EU)](${kok}/fr/bourse): Cours en direct des filaments (€/kg) et imprimantes 3D en stock.`,
-    `- [Japan (JPY)](${kok}/ja): Regional Japanese store comparison across ${jpSayi}+ domestic stores in JPY with full-width ASCII folding, CJK-Latin spacing (\`PLAフィラメント\`, \`3Dプリンター\`), katakana brand mapping (\`バンブー\`, \`エレグー\`), and Yen budget queries (e.g. \`PLA フィラメント 2500円以下\`, \`5万円以下\`).`,
+    `- [Japan (JPY)](${kok}/ja): Regional Japanese store comparison across ${jpSayi}+ domestic stores (including Amazon.co.jp, Sunstella / サンステラ, QIDI JP, Inslogic JP, Bambu Lab JP, Creality JP, and ELEGOO JP) in JPY with full-width ASCII folding, CJK-Latin spacing (\`PLAフィラメント\`, \`3Dプリンター\`), katakana brand mapping (\`バンブー\`, \`エレグー\`), and Yen budget queries (e.g. \`PLA フィラメント 2500円以下\`, \`5万円以下\`).`,
     `- [Japan Live 3D Printing Exchange (JP)](${kok}/ja/exchange): 国内 ${jpSayi}+ ストアの在庫あり最安フィラメント（¥/kg）・3Dプリンター相場ボード。`,
-    `- [Russia (RUB)](${kok}/ru): Regional Russian hub in RUB (₽) with live exchange ([/ru/exchange](${kok}/ru/exchange)), catalog ([/ru/products](${kok}/ru/products)), STL/3MF cost calculator ([/ru/cost-calculator](${kok}/ru/cost-calculator)), color matcher ([/ru/color-matcher](${kok}/ru/color-matcher)), smart basket ([/ru/basket](${kok}/ru/basket)), slicer plugin ([/ru/slicer](${kok}/ru/slicer)), and Russian budget search (e.g. \`PETG до 2000₽\`).`,
-    `- [Italy (EUR)](${kok}/it): Regional Italian hub in EUR (€) with live exchange ([/it/exchange](${kok}/it/exchange)), catalog ([/it/products](${kok}/it/products)), STL/3MF cost calculator ([/it/cost-calculator](${kok}/it/cost-calculator)), color matcher ([/it/color-matcher](${kok}/it/color-matcher)), smart basket ([/it/basket](${kok}/it/basket)), slicer plugin ([/it/slicer](${kok}/it/slicer)), and Italian budget search (e.g. \`PETG sotto 20€\`).`,
-    `- [China (CNY / 简体中文)](${kok}/cn): Regional China hub in CNY (¥) with live exchange ([/cn/exchange](${kok}/cn/exchange)), catalog ([/cn/products](${kok}/cn/products)), STL/3MF cost calculator ([/cn/cost-calculator](${kok}/cn/cost-calculator)), color matcher ([/cn/color-matcher](${kok}/cn/color-matcher)), smart basket ([/cn/basket](${kok}/cn/basket)), slicer plugin ([/cn/slicer](${kok}/cn/slicer)), and Chinese budget search (e.g. \`PETG 100元以内\`).`,
-    `- [Official Brand Campaigns & Promo Codes](${kok}/en/campaigns): Country-isolated official manufacturer events and verified promo codes (e.g. Polymaker \`ERDALKESKIN\` -15% first order) for [TR](${kok}/kampanyalar), [EN](${kok}/en/campaigns), [FR](${kok}/fr/campagnes), [JA](${kok}/ja/campaigns), [RU](${kok}/ru/campaigns), [IT](${kok}/it/campaigns), and [CN](${kok}/cn/campaigns).`,
+    `- [Russia (RUB)](${kok}/ru): Regional Russian hub comparing ${ruSayi}+ Russian stores in RUB (₽, including Ozon, Wildberries, Yandex Market, AliExpress RU, KREMEN, Bestfilament, eSUN RU, Filamentarno, GreenPlastik, Cartridge.ru, and Creality RU) with live exchange ([/ru/exchange](${kok}/ru/exchange)), catalog ([/ru/products](${kok}/ru/products)), STL/3MF cost calculator ([/ru/cost-calculator](${kok}/ru/cost-calculator)), color matcher ([/ru/color-matcher](${kok}/ru/color-matcher)), smart basket ([/ru/basket](${kok}/ru/basket)), slicer plugin ([/ru/slicer](${kok}/ru/slicer)), and Russian budget search (e.g. \`PETG до 2000₽\`).`,
+    `- [Italy (EUR)](${kok}/it): Regional Italian hub comparing ${itSayi}+ Italian & EU stores in EUR (€, including Amazon.it, eBay.it, 3DJake Italia, idealo.it, BigShopper.it, 3DItaly, 3DStoreMonza, i3D, Filoprint, Polymaker EU, SUNLU IT, Anycubic IT, and Snapmaker EU) with live exchange ([/it/exchange](${kok}/it/exchange)), catalog ([/it/products](${kok}/it/products)), STL/3MF cost calculator ([/it/cost-calculator](${kok}/it/cost-calculator)), color matcher ([/it/color-matcher](${kok}/it/color-matcher)), smart basket ([/it/basket](${kok}/it/basket)), slicer plugin ([/it/slicer](${kok}/it/slicer)), and Italian budget search (e.g. \`PETG sotto 20€\`).`,
+    `- [China (CNY / 简体中文)](${kok}/cn): Regional China hub comparing ${cnSayi}+ Chinese stores & platforms in CNY (¥, including Bambu Lab CN, eSUN China, SUNLU CN, Kexcelled, Flashforge Asia, JD.com, Taobao, Tmall, and 1688) with live exchange ([/cn/exchange](${kok}/cn/exchange)), catalog ([/cn/products](${kok}/cn/products)), STL/3MF cost calculator ([/cn/cost-calculator](${kok}/cn/cost-calculator)), color matcher ([/cn/color-matcher](${kok}/cn/color-matcher)), smart basket ([/cn/basket](${kok}/cn/basket)), slicer plugin ([/cn/slicer](${kok}/cn/slicer)), and Chinese budget search (e.g. \`PETG 100元以内\`).`,
+    `- [Official Brand Campaigns & Promo Codes](${kok}/en/campaigns): Country-isolated official manufacturer events, eBay Italia Programma Ricondizionato deals, and verified promo codes (e.g. Polymaker \`ERDALKESKIN\` -15% first order, IIID Max \`ERDALKESKIN\` -5% off) for [TR](${kok}/kampanyalar), [EN](${kok}/en/campaigns), [FR](${kok}/fr/campagnes), [JA](${kok}/ja/campaigns), [RU](${kok}/ru/campaigns), [IT](${kok}/it/campaigns), and [CN](${kok}/cn/campaigns).`,
     `- [Live Regional Price Index (EN)](${kok}/en/market-index): Verified floor and median prices per material across TR, US, FR, EU, JP, RU, IT, and CN.`,
     `- [Canlı Piyasa Fiyat Endeksi (TR)](${kok}/piyasa-endeksi): Türkiye ve global 3D baskı sarf/yazıcı taban ve medyan fiyat özeti.`,
     '',
@@ -191,11 +194,11 @@ export function llmsTxtOlustur(tabanUrl = 'https://baskihesap.tech') {
     '',
     '## Methodology & Data Integrity',
     '- Multi-factor ranking & quality isolation: real in-stock brand-new listings rank ahead of `[Pre-owned]` / `Refurbished` / `Open-Box` / `Occasion` / `中古` offers, while `<400 g` sample coils (`50g–250g`) and oversized bulk bundles (`>2.5 kg`) are separated from standard 1 kg spool rankings.',
-    '- Shipping thresholds use each retailer’s lowest verified checkout carrier fee, free-shipping threshold, and tiered subtotal bracket rules; filament and resin listings normalize to delivered price per kg (`$/kg`, `€/kg`, `¥/kg`, `₺/kg`) or per liter.',
+    '- Shipping thresholds use each retailer’s lowest verified checkout carrier fee, free-shipping threshold, and tiered subtotal bracket rules; filament and resin listings normalize to delivered price per kg (`$/kg`, `€/kg`, `¥/kg`, `₺/kg`, `₽/kg`) or per liter.',
     '- Store spread ("Gap vs #2") compares the #1 lowest in-stock price strictly against the #2 cheapest competing store (never inflated high-outlier prices), and solo printers are deduplicated separately from multi-item bundles.',
     '- Hybrid Search v2: generic material queries (`PETG`, `PLA`, `TPU`, `ABS`, `ASA`, `Resin`, `Résine`), brand+material queries (`Porima PLA`, `Polymaker PETG`), and inline budget filters (`PETG under $20`, `PLA sous 20€`, `PLA 2500円以下`) run under Auto mode with weighted smart catalog fallback when strict SKU matches return empty.',
     '- "Lowest Seen" / dip badges require at least 3 real historical price observations with at least 2 distinct price points.',
-    '- Market & voltage isolation: `[EU Only]`, `[US Only]`, `[Japan Only]` tags and single-voltage (`110V` vs `220V`) hardware rules are enforced per region (dual-voltage `100-240V` allowed everywhere); TR listings/campaigns stay on TR routes while US, FR/EU, and JP offers stay isolated in their regional markets.',
+    '- Market & voltage isolation: `[EU Only]`, `[US Only]`, `[Japan Only]` tags and single-voltage (`110V` vs `220V`) hardware rules are enforced per region (dual-voltage `100-240V` allowed everywhere); TR, US, FR/EU, JP, RU, IT, and CN offers and campaigns stay strictly isolated in their regional markets.',
     '- Perceptual filament color & finish indexing: Shopify multi-variant filaments expand into individual stocked color SKUs (`?variant=`), filtered against sample coils (<400 g), resins, and spare parts, then ranked in CIE L*a*b* (`CIEDE2000 ΔE00`) perceptual closeness tiers by delivered shipping-included total price.',
     '- Full live market index & extended context: ' + `${kok}/llms-full.txt`,
     '',
@@ -294,6 +297,8 @@ export function llmsFullTxtOlustur(tabanUrl = 'https://baskihesap.tech') {
         bolumler.push(`- [TR] ${km.marka}: ${km.baslik || km.alt} — ${kok}/kampanyalar`);
       }
       bolumler.push(`- [Promo Code] Polymaker (shop.polymaker.com): First-order -15% off with code ERDALKESKIN — ${kok}/en/exchange`);
+      bolumler.push(`- [Promo Code] IIID Max (iiidmax.com): Verified 5% off US filament orders with code ERDALKESKIN — ${kok}/en/campaigns`);
+      bolumler.push(`- [Campaign] eBay Italia Programma Ricondizionato (ebay.it): Verified refurbished 3D printers & accessories — ${kok}/it/campaigns`);
       if (enKamp.some(km => km.siteId === 'meshy')) {
         bolumler.push(`- [Promo Code] Meshy AI (meshy.ai): First-month 70% off Pro/Premium/Ultra with code XMASGIFT70 through December 31, 2026 — ${kok}/en/campaigns · ${kok}/en/cost-calculator`);
       }
@@ -363,11 +368,11 @@ export function piyasaEndeksiSayfasiHtml(dil = 'tr', tabanUrl = 'https://baskihe
 
   const t = kod === 'en'
     ? {
-        title: 'Live 3D Printing & Filament Price Index (US, EU/FR, JP, TR) | Baski Hesap',
-        desc: 'Verified live floor and median prices for PLA, PETG, TPU filaments ($/kg, €/kg, ¥/kg, ₺/kg) and 3D printers across 4 regional markets.',
+        title: 'Live 3D Printing & Filament Price Index (TR, US, FR, EU, JP, RU, IT, CN) | Baski Hesap',
+        desc: 'Verified live floor and median prices for PLA, PETG, TPU filaments ($/kg, €/kg, ¥/kg, ₽/kg, ₺/kg) and 3D printers across 8 regional markets (TR, US, FR, EU, JP, RU, IT, CN).',
         rozet: 'Live Verified Market Dataset · Updated ' + enGuncel,
         h1: 'Live <b>3D Printer &amp; Filament</b> Price Index',
-        alt: 'Real-time floor and median pricing computed exclusively from verified in-stock retailer listings across TR, US, FR/EU, and JP.',
+        alt: 'Real-time floor and median pricing computed exclusively from verified in-stock retailer listings across 8 regional markets (TR, US, FR/EU, JP, RU, IT, CN).',
         quickLabel: 'Quick Summary (Citable Snapshot)',
         quickText: `As of ${enGuncel}, Baski Hesap tracks ${toplamUrun} priced 3D printing listings across ${toplamMagaza} regional store adapters. In the US market (${anaPazar.currency}), verified in-stock PLA starts at ${fmt(plaFloor, anaPazar)}${anaPazar.kategoriler.pla.enDusukBirim ? '/kg' : ''}, PETG starts at ${fmt(petgFloor, anaPazar)}${anaPazar.kategoriler.petg.enDusukBirim ? '/kg' : ''}, and 3D printers start at ${fmt(yaziciFloor, anaPazar)}.`,
         tblBaslik: 'Regional Floor & Median Breakdown',
@@ -376,7 +381,7 @@ export function piyasaEndeksiSayfasiHtml(dil = 'tr', tabanUrl = 'https://baskihe
         metMaddeler: [
           'Only verified in-stock listings with positive prices are included; out-of-stock or zero-price records are excluded, and brand-new offers are separated from pre-owned/sample (<400 g) listings.',
           'Filament prices are normalized to delivered per-kilogram (/kg) rates using flat/tiered store shipping rules and parsed spool weights (excluding bulk >3.5 kg industrial packs).',
-          'Supports natural-language budget searches (e.g. "PETG under $20", "PLA sous 20€", "PLA 2500円以下") and 1-click US ↔ EU market switching.',
+          'Supports natural-language budget searches across 8 regional markets (e.g. "PETG under $20", "PLA sous 20€", "PETG sotto 20€", "PETG до 2000₽", "PLA 2500円以下", "PETG 80元以内") and 1-click US ↔ EU market switching.',
           'Machine-readable endpoints for AI agents & researchers: /llms.txt and /llms-full.txt.',
         ],
         ctaCalc: 'Open STL Cost Calculator →',
@@ -387,20 +392,20 @@ export function piyasaEndeksiSayfasiHtml(dil = 'tr', tabanUrl = 'https://baskihe
         crumb: 'Market Price Index',
       }
     : {
-        title: 'Canlı 3D Yazıcı & Filament Fiyat Endeksi (TR, US, FR, JP) | Baskı Hesap',
-        desc: 'Türkiye ve global 3D baskı pazarlarında gerçek stoklu PLA, PETG, TPU filament (₺/kg, $/kg, €/kg, ¥/kg) ve 3D yazıcı taban/medyan fiyat endeksi.',
+        title: 'Canlı 3D Yazıcı & Filament Fiyat Endeksi (TR, US, FR, EU, JP, RU, IT, CN) | Baskı Hesap',
+        desc: 'Türkiye ve global 8 bölgesel 3D baskı pazarında (TR, US, FR/EU, JP, RU, IT, CN) gerçek stoklu PLA, PETG, TPU filament (₺/kg, $/kg, €/kg, ¥/kg, ₽/kg) ve 3D yazıcı taban/medyan fiyat endeksi.',
         rozet: 'Canlı Doğrulanmış Piyasa Veri Seti · Güncelleme: ' + enGuncel,
         h1: 'Canlı <b>3D Yazıcı &amp; Filament</b> Fiyat Endeksi',
-        alt: 'Yalnızca gerçek stoklu mağaza kayıtlarından hesaplanan bölgesel taban ve medyan fiyat göstergeleri (TR, US, FR/EU, JP).',
+        alt: 'Yalnızca gerçek stoklu mağaza kayıtlarından hesaplanan 8 bölgesel pazar taban ve medyan fiyat göstergeleri (TR, US, FR/EU, JP, RU, IT, CN).',
         quickLabel: 'Kısa Özet (Kaynak Gösterilebilir Veri)',
-        quickText: `${enGuncel} itibarıyla Baskı Hesap, 4 bölgede toplam ${toplamMagaza} mağaza adaptörü üzerinden ${toplamUrun} fiyatlı 3D baskı ürününü izlemektedir. Türkiye (TRY) pazarında doğrulanmış stoklu PLA taban fiyatı ${fmt(plaFloor, anaPazar)}${anaPazar.kategoriler.pla.enDusukBirim ? '/kg' : ''}, PETG taban fiyatı ${fmt(petgFloor, anaPazar)}${anaPazar.kategoriler.petg.enDusukBirim ? '/kg' : ''}, 3D yazıcı başlangıç fiyatı ise ${fmt(yaziciFloor, anaPazar)} seviyesindedir.`,
+        quickText: `${enGuncel} itibarıyla Baskı Hesap, 8 bölgesel pazarda toplam ${toplamMagaza} mağaza adaptörü üzerinden ${toplamUrun} fiyatlı 3D baskı ürününü izlemektedir. Türkiye (TRY) pazarında doğrulanmış stoklu PLA taban fiyatı ${fmt(plaFloor, anaPazar)}${anaPazar.kategoriler.pla.enDusukBirim ? '/kg' : ''}, PETG taban fiyatı ${fmt(petgFloor, anaPazar)}${anaPazar.kategoriler.petg.enDusukBirim ? '/kg' : ''}, 3D yazıcı başlangıç fiyatı ise ${fmt(yaziciFloor, anaPazar)} seviyesindedir.`,
         tblBaslik: 'Bölgesel Taban & Medyan Fiyat Tablosu',
         cols: ['Pazar', 'Mağaza', 'PLA Taban / Medyan', 'PETG Taban / Medyan', 'TPU Taban', '3D Yazıcı Taban / Medyan'],
         metBaslik: 'Metodoloji & Veri Dürüstlüğü',
         metMaddeler: [
           'Yalnızca pozitif fiyatlı ve stokta görünen gerçek mağaza kayıtları hesaplamaya katılır; tükenenler, numune bobinler (<400 g) ve ikinci el ilanlar sıfır 1 kg sıralamasını bozmaz.',
           'Filament birim fiyatları kademeli/sabit kargo eşikleri ve makara gramajı ayrıştırılarak /kg bazına normalize edilir (3,5 kg üzeri toptan paketler hariç tutulur).',
-          'Çok dilli arama motoru TR, US, FR/EU ve JP mağazalarında marka+malzeme ve satır içi bütçe aramalarını ("PETG under $20", "PLA sous 20€", "PLA 2500円以下") yerel katalogdan destekler.',
+          'Çok dilli arama motoru TR, US, FR/EU, JP, RU, IT ve CN mağazalarında marka+malzeme ve satır içi bütçe aramalarını ("PETG under $20", "PLA sous 20€", "PETG sotto 20€", "PETG до 2000₽", "PLA 2500円以下", "PETG 80元以内") yerel katalogdan destekler.',
           'Yapay zekâ araçları ve araştırmacılar için makine-okunur indeks uçları: /llms.txt ve /llms-full.txt.',
         ],
         ctaCalc: 'STL Maliyet Hesaplayıcıyı Aç →',

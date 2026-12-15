@@ -50,7 +50,7 @@ const KOPYA = Object.freeze({
       crumb: 'Hakkımızda',
       rozet: 'Bağımsız 3D Baskı Karşılaştırma & Maliyet Platformu',
       h1: 'Baskı Hesap Hakkında',
-      giris: 'Baskı Hesap (<b>baskihesap.tech</b>), Türkiye, ABD, Avrupa (FR/EU) ve Japonya pazarlarındaki resmi 3D yazıcı üreticileri ile uzman mağazaların fiyatlarını <b>gerçek ödeme tutarı</b> üzerinden şeffaf biçimde karşılaştıran bağımsız bir yazılım projesidir.',
+      giris: 'Baskı Hesap (<b>baskihesap.tech</b>), Türkiye, ABD, Fransa/Avrupa (FR/EU), İtalya, Rusya, Çin ve Japonya dahil 8 bölgesel pazardaki 215+ resmi 3D yazıcı üreticisi ile uzman mağazanın fiyatlarını <b>gerçek ödeme tutarı</b> üzerinden şeffaf biçimde karşılaştıran bağımsız bir yazılım projesidir.',
       bolumler: [
         {
           baslik: 'Fiyatları Nasıl Karşılaştırıyoruz?',
@@ -84,7 +84,7 @@ const KOPYA = Object.freeze({
       crumb: 'About Us',
       rozet: 'Independent 3D Printing Comparison & Cost Platform',
       h1: 'About Baski Hesap',
-      giris: 'Baski Hesap (<b>baskihesap.tech</b>) is an independent 3D printing price comparison platform and maker toolkit built to surface <b>true checkout prices</b> across verified official manufacturers and specialty stores in the US, Europe, Japan, and Turkey.',
+      giris: 'Baski Hesap (<b>baskihesap.tech</b>) is an independent 3D printing price comparison platform and maker toolkit built to surface <b>true checkout prices</b> across verified official manufacturers and specialty stores in the US, France/EU, Italy, Russia, China, Japan, and Turkey (8 regional markets, 215+ stores).',
       bolumler: [
         {
           baslik: 'How Our Price Engine Works',
@@ -118,12 +118,12 @@ const KOPYA = Object.freeze({
       crumb: 'À propos',
       rozet: 'Comparateur Indépendant Impression 3D & Coûts',
       h1: 'À propos de Baski Hesap',
-      giris: 'Baski Hesap (<b>baskihesap.tech</b>) est une plateforme indépendante de comparaison de prix et de calcul de coûts dédiée à l’impression 3D en France, en Europe, aux États-Unis, au Japon et en Turquie.',
+      giris: 'Baski Hesap (<b>baskihesap.tech</b>) est une plateforme indépendante de comparaison de prix et de calcul de coûts dédiée à l’impression 3D dans 8 marchés régionaux : France, Europe (UE), Italie, États-Unis, Russie, Chine, Japon et Turquie.',
       bolumler: [
         {
           baslik: 'Notre méthode de comparaison',
           maddeler: [
-            '<b>Prix réel port inclus :</b> Nous intégrons les frais de livraison connus, les seuils de franco de port et les remises publiques accessibles à tous sur plus de 35 boutiques françaises et européennes.',
+            '<b>Prix réel port inclus :</b> Nous intégrons les frais de livraison connus, les seuils de franco de port et les remises publiques accessibles à tous sur plus de 37 boutiques françaises et européennes.',
             '<b>Neuf, ruptures &amp; échantillons séparés :</b> Les articles en rupture sont exclus et les bobines neuves 1 kg priment sur le reconditionné ou les échantillons (&lt;400 g).',
             '<b>Coût normalisé au €/kg :</b> Les bobines de 250 g, 500 g, 1 kg ou lots multiples sont ramenées au prix par kilogramme.',
             '<b>Recherche hybride &amp; budget intégré :</b> Recherche par matériau (<code>PETG</code>), marque+matériau (<code>Arianeplast PLA</code>) ou budget (<code>PETG sous 20€</code>) avec gestion des accents et décimales européennes (1,75 mm).',
@@ -151,7 +151,7 @@ const KOPYA = Object.freeze({
       crumb: 'サイトについて',
       rozet: '独立系 3Dプリント価格比較＆原価計算プラットフォーム',
       h1: 'Baski Hesap について',
-      giris: 'Baski Hesap（<b>baskihesap.tech</b>）は、日本・米国・欧州・トルコの公式3Dプリンターメーカーおよび専門ストアの在庫状況・送料を含めた<b>実質支払額</b>を比較できる独立系プラットフォームです。',
+      giris: 'Baski Hesap（<b>baskihesap.tech</b>）は、日本・米国・欧州（FR/EU）・イタリア・ロシア・中国・トルコの8地域における公式3Dプリンターメーカーおよび専門ストアの在庫状況・送料を含めた<b>実質支払額</b>を比較できる独立系プラットフォームです。',
       bolumler: [
         {
           baslik: '価格比較と公平性の基準',
@@ -184,7 +184,7 @@ const KOPYA = Object.freeze({
       crumb: 'О проекте',
       rozet: 'Независимая платформа сравнения цен и инструментов для 3D-печати',
       h1: 'О проекте Baski Hesap',
-      giris: 'Baski Hesap (<b>baskihesap.tech</b>) — независимый сервис для сравнения <b>реальных цен с учётом доставки и наличия</b> на 3D-принтеры, филамент, фотополимерную смолу и запчасти в России, США, Европе, Японии и Турции.',
+      giris: 'Baski Hesap (<b>baskihesap.tech</b>) — независимый сервис для сравнения <b>реальных цен с учётом доставки и наличия</b> на 3D-принтеры, филамент, фотополимерную смолу и запчасти в России, США, Европе (FR/EU), Италии, Китае, Японии и Турции.',
       bolumler: [
         {
           baslik: 'Принципы честного сравнения цен',
@@ -285,12 +285,12 @@ const KOPYA = Object.freeze({
       crumb: 'Gizlilik & Şeffaflık',
       rozet: 'KVKK / GDPR & Satış Ortaklığı Şeffaflığı',
       h1: 'Gizlilik Politikası &amp; Satış Ortaklığı Açıklaması',
-      giris: 'Kullanıcı gizliliği ve ticari şeffaflık Baskı Hesap’ın (<b>baskihesap.tech</b>) temel çalışma ilkesidir. Son güncelleme: 2026-11-27.',
+      giris: 'Kullanıcı gizliliği ve ticari şeffaflık Baskı Hesap’ın (<b>baskihesap.tech</b>) temel çalışma ilkesidir. Son güncelleme: 2026-12-15.',
       bolumler: [
         {
           baslik: 'Satış Ortaklığı (Affiliate) Açıklaması',
           paragraflar: [
-            '<b>baskihesap.tech</b> üzerindeki mağaza bağlantılarının bir kısmı; <b>Impact.com</b> (Creality, ELEGOO, Snapmaker, Flashforge, Sovol, HeyGears vb.), <b>Amazon Associates</b>, <b>eBay Partner Network</b>, <b>Awin</b> veya yerel/doğrudan mağaza iş ortaklığı programları kapsamında referans parametreleri içerebilir.',
+            '<b>baskihesap.tech</b> üzerindeki mağaza bağlantılarının bir kısmı; <b>Impact.com</b> (Creality, ELEGOO, Snapmaker, Flashforge, Sovol, HeyGears, Meshy AI vb.), <b>Amazon Associates</b>, <b>eBay Partner Network</b>, <b>Awin</b>, <b>UpPromote / GoAffPro</b> (QIDI Tech, LANDU 3D, Inslogic, ERYONE vb.) veya bölgesel/doğrudan mağaza iş ortaklığı programları (Sunstella / Affitch, 3D Printers Online Store vb.) kapsamında referans parametreleri içerebilir.',
             'Bu bağlantılar üzerinden alışveriş yaptığınızda size <b>hiçbir ek maliyet yüklenmez</b>; platform bu sayede ücretsiz sunulur. Hiçbir iş ortaklığı ücreti veya komisyon oranı mağaza sıralamasını, fiyatı ya da en ucuz öneriyi etkilemez.',
           ],
         },
@@ -319,12 +319,12 @@ const KOPYA = Object.freeze({
       crumb: 'Privacy & Disclosure',
       rozet: 'Privacy, Cookies & Affiliate Compliance',
       h1: 'Privacy Policy &amp; Affiliate Disclosure',
-      giris: 'We respect your privacy and operate with full commercial transparency across <b>baskihesap.tech</b>. Last updated: November 27, 2026.',
+      giris: 'We respect your privacy and operate with full commercial transparency across <b>baskihesap.tech</b>. Last updated: December 15, 2026.',
       bolumler: [
         {
           baslik: 'Affiliate & Partner Disclosure',
           paragraflar: [
-            'Some outbound merchant links on <b>baskihesap.tech</b> contain affiliate tracking parameters through networks and direct brand programs including <b>Impact.com</b> (such as Creality, ELEGOO, Snapmaker, Flashforge, Sovol, and HeyGears), <b>Amazon Associates</b>, <b>eBay Partner Network</b>, <b>Awin</b>, and direct store referral programs.',
+            'Some outbound merchant links on <b>baskihesap.tech</b> contain affiliate tracking parameters through networks and direct brand programs including <b>Impact.com</b> (such as Creality, ELEGOO, Snapmaker, Flashforge, Sovol, HeyGears, and Meshy AI), <b>Amazon Associates</b>, <b>eBay Partner Network</b> (including eBay US &amp; eBay Italia), <b>Awin</b>, and official brand/regional referral programs (such as QIDI Tech, LANDU 3D, Inslogic, ERYONE, IIID Max, Sunstella / Affitch, and 3D Printers Online Store).',
             'When you click an outbound store link and complete a purchase, Baski Hesap may earn a small commission at <b>zero additional cost to you</b>. Affiliate partnerships never alter listed prices, ranking logic, or lowest-price selection.',
           ],
         },
@@ -353,12 +353,12 @@ const KOPYA = Object.freeze({
       crumb: 'Confidentialité & Affiliation',
       rozet: 'Conformité RGPD & Transparence Affiliation',
       h1: 'Politique de confidentialité &amp; Affiliation',
-      giris: 'Baski Hesap (<b>baskihesap.tech</b>) applique les principes de minimisation des données et de transparence commerciale. Dernière mise à jour : 27 novembre 2026.',
+      giris: 'Baski Hesap (<b>baskihesap.tech</b>) applique les principes de minimisation des données et de transparence commerciale. Dernière mise à jour : 15 décembre 2026.',
       bolumler: [
         {
           baslik: 'Transparence sur les liens d’affiliation',
           paragraflar: [
-            'Certains liens marchands sortants sur <b>baskihesap.tech</b> contiennent des paramètres de suivi affilié (<b>Impact.com</b> dont Creality, ELEGOO, Snapmaker, Flashforge, Sovol, HeyGears, ainsi que <b>Amazon Partenaires</b>, <b>eBay Partner Network</b>, <b>Awin</b> ou programmes directs).',
+            'Certains liens marchands sortants sur <b>baskihesap.tech</b> contiennent des paramètres de suivi affilié (<b>Impact.com</b> dont Creality, ELEGOO, Snapmaker, Flashforge, Sovol, HeyGears et Meshy AI, ainsi que <b>Amazon Partenaires</b>, <b>eBay Partner Network</b>, <b>Awin</b> ou programmes directs comme QIDI Tech, LANDU 3D, Inslogic et ERYONE).',
             'Ces commissions n’entraînent <b>aucun surcoût pour l’acheteur</b> et ne modifient jamais le prix affiché ni l’ordre de classement des boutiques.',
           ],
         },
@@ -385,12 +385,12 @@ const KOPYA = Object.freeze({
       crumb: 'プライバシー・開示表記',
       rozet: 'プライバシー保護・アフィリエイト透明性ポリシー',
       h1: 'プライバシーポリシー・アフィリエイト表記',
-      giris: 'Baski Hesap（<b>baskihesap.tech</b>）における個人データの取り扱いおよび広告・アフィリエイト提携に関する方針です。（最終更新: 2026年11月27日）',
+      giris: 'Baski Hesap（<b>baskihesap.tech</b>）における個人データの取り扱いおよび広告・アフィリエイト提携に関する方針です。（最終更新: 2026年12月15日）',
       bolumler: [
         {
           baslik: 'アフィリエイトプログラムに関する表記',
           paragraflar: [
-            '<b>baskihesap.tech</b> 内の一部ストアリンクには、<b>Impact.com</b>（Creality、ELEGOO、Snapmaker、Flashforge、Sovol、HeyGears等）、<b>Amazonアソシエイト</b>、<b>eBay Partner Network</b>、<b>Awin</b>、または各メーカー公式紹介プログラムのトラッキングパラメータが含まれる場合があります。',
+            '<b>baskihesap.tech</b> 内の一部ストアリンクには、<b>Impact.com</b>（Creality、ELEGOO、Snapmaker、Flashforge、Sovol、HeyGears、Meshy AI等）、<b>Amazonアソシエイト</b>、<b>eBay Partner Network</b>、<b>Awin</b>、または各メーカー公式・地域別紹介プログラム（QIDI Tech、Inslogic、サンステラ / Affitch等）のトラッキングパラメータが含まれる場合があります。',
             '紹介リンク経由で購入されても<b>購入者の支払額が増えることはなく</b>、提携の有無によって価格順や最安値判定が変更されることも一切ありません。',
           ],
         },
@@ -417,12 +417,12 @@ const KOPYA = Object.freeze({
       crumb: 'Конфиденциальность',
       rozet: 'Защита данных и прозрачность партнёрских ссылок',
       h1: 'Конфиденциальность и партнёрские программы',
-      giris: 'Принципы обработки данных и использования партнёрских ссылок на <b>baskihesap.tech</b>. (Обновлено: 14 декабря 2026)',
+      giris: 'Принципы обработки данных и использования партнёрских ссылок на <b>baskihesap.tech</b>. (Обновлено: 15 декабря 2026)',
       bolumler: [
         {
           baslik: 'Прозрачность партнёрских ссылок',
           paragraflar: [
-            'Некоторые внешние ссылки на магазины могут содержать партнёрские параметры официальных программ производителей и торговых площадок.',
+            'Некоторые внешние ссылки на магазины могут содержать партнёрские параметры официальных программ производителей и торговых площадок (<b>Impact.com</b> — Creality RU, ELEGOO, Snapmaker, Flashforge, Meshy AI; а также QIDI Tech, LANDU 3D, Inslogic и др.).',
             'Это <b>не увеличивает цену для покупателя</b> и <b>не влияет на рейтинг</b> самых дешёвых предложений.',
           ],
         },
@@ -449,12 +449,12 @@ const KOPYA = Object.freeze({
       crumb: 'Privacy & Affiliazione',
       rozet: 'Conformità GDPR e Trasparenza Commerciale',
       h1: 'Privacy Policy e Trasparenza Affiliazione',
-      giris: 'Principi di protezione dei dati e trasparenza commerciale su <b>baskihesap.tech</b>. (Aggiornato: 14 dicembre 2026)',
+      giris: 'Principi di protezione dei dati e trasparenza commerciale su <b>baskihesap.tech</b>. (Aggiornato: 15 dicembre 2026)',
       bolumler: [
         {
           baslik: 'Trasparenza sui link di affiliazione',
           paragraflar: [
-            'Alcuni link verso negozi esterni possono contenere parametri di affiliazione di programmi ufficiali dei produttori o marketplace.',
+            'Alcuni link verso negozi esterni possono contenere parametri di affiliazione di programmi ufficiali dei produttori o marketplace (<b>Amazon</b>, <b>eBay Partner Network / eBay.it</b>, <b>Impact.com</b> — Creality, ELEGOO, Snapmaker, Flashforge, Meshy AI — oltre a QIDI Tech, LANDU 3D, Inslogic, ecc.).',
             'Ciò <b>non comporta alcun costo aggiuntivo per l’utente</b> e <b>non modifica mai il prezzo né l’ordinamento</b> del più conveniente.',
           ],
         },
@@ -481,12 +481,12 @@ const KOPYA = Object.freeze({
       crumb: '隐私与声明',
       rozet: '隐私保护与商业透明原则',
       h1: '隐私政策与联盟透明声明',
-      giris: '以下为 <b>baskihesap.tech</b> 的数据隐私保护与商业透明准则。（更新日期：2026年12月14日）',
+      giris: '以下为 <b>baskihesap.tech</b> 的数据隐私保护与商业透明准则。（更新日期：2026年12月15日）',
       bolumler: [
         {
           baslik: '联盟返佣链接透明说明',
           paragraflar: [
-            '前往外部官方商城或电商平台的部分链接可能包含官方推广参数。',
+            '前往外部官方商城或电商平台的部分链接可能包含官方推广参数（如 Impact.com 联盟下的 Creality、ELEGOO、Snapmaker、Flashforge、Meshy AI，以及 Amazon、eBay Partner Network、QIDI Tech、LANDU 3D、Inslogic 等官方项目）。',
             '这<b>不会向您收取任何额外费用</b>，也<b>绝不会影响真实价格或最低价客观排序</b>。',
           ],
         },
