@@ -66,6 +66,7 @@ const OZEL_MAGAZA_AD = Object.freeze({
   creality_fr: 'Creality (FR)',
   creality_eu: 'Creality (EU)',
   creality_jp: 'Creality (JP)',
+  creality_ru: 'Creality (RU)',
   prusa_us: 'Prusa3D (US/Global)',
   prusa_fr: 'Prusa3D (FR)',
   prusa_ja: 'Prusa3D (JP)',

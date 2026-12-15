@@ -38,6 +38,7 @@ export const SITE_AGLARI = {
   creality_fr: 'impact',
   creality_eu: 'impact',
   creality_jp: 'impact',
+  creality_ru: 'impact',
   elegoo_us: 'impact',
   elegoo_eu: 'impact',
   elegoo_jp: 'impact',
