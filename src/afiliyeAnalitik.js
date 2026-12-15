@@ -87,6 +87,9 @@ const OZEL_MAGAZA_AD = Object.freeze({
   geeetech_eu: 'Geeetech (EU)',
   '3dprintersonlinestore_us': '3D Printers Online Store',
   sunstella_jp: 'サンステラ (Sunstella JP)',
+  landu_us: 'LANDU 3D (US)',
+  landu_fr: 'LANDU 3D (FR)',
+  qidi_us: 'QIDI Tech (US)',
   n11: 'n11',
   mediamarkt: 'MediaMarkt',
   vatan: 'Vatan Bilgisayar',
@@ -367,7 +370,11 @@ export function magazaAffiliateMeta(siteId, ayarlar = null, adapterMap = null) {
         ? '3DPrintersOnlineStore Affiliate'
         : (/insaffiliate/i.test(sablonStr)
           ? 'Inslogic Affiliate'
-          : (/sca_ref/i.test(sablonStr) ? 'SUNLU Affiliate' : 'Doğrudan Ortaklık'));
+          : (/12960071|landu/i.test(k + sablonStr)
+            ? 'LANDU 3D Affiliate'
+            : (/12960040|qidi/i.test(k + sablonStr)
+              ? 'QIDI Tech Affiliate'
+              : (/sca_ref/i.test(sablonStr) ? 'SUNLU Affiliate' : 'Doğrudan Ortaklık'))));
       komisyonAralik = '%5 – %10';
       tahminiKomisyonOran = 0.06;
       tahminiSepet = /3dprintersonlinestore/.test(k) ? 120 : 45;

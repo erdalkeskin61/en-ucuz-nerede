@@ -162,6 +162,9 @@ const VARSAYILAN_SITE_SABLONLARI = Object.freeze({
   sunlu_fr: '?sca_ref=12826606.cWbS5xfVJW&utm_source=sunluaffiliate&utm_medium=sunluaffiliate&utm_campaign=sunluaffiliate',
   inslogic_us: '?sca_ref=12959714.wl4lXplBWVNF&utm_source=insaffiliate&utm_medium=insaffiliate&utm_campaign=insaffiliate&utm_term=insaffiliate&utm_content=insaffiliate',
   inslogic_jp: '?sca_ref=12959714.wl4lXplBWVNF&utm_source=insaffiliate&utm_medium=insaffiliate&utm_campaign=insaffiliate&utm_term=insaffiliate&utm_content=insaffiliate',
+  landu_us: '?sca_ref=12960071.RTdgPHR4h3X',
+  landu_fr: '?sca_ref=12960071.RTdgPHR4h3X',
+  qidi_us: '?sca_ref=12960040.7bsWklpMvZ',
   iiidmax: '?ref=erdalkeskin',
   eryone_us: '?ref=spvyprps',
   eryone_fr: '?ref=spvyprps',
@@ -514,6 +517,9 @@ export function afiliyeLink(siteId, url, ayarlar = null) {
   }
   if (site === 'inslogic_us') {
     hedefUrl = hedefUrl.replace(/^https?:\/\/(?:www\.)?inslogic3d\.com\b/i, 'https://store.inslogic3d.com');
+  }
+  if (site === 'landu_us') {
+    hedefUrl = hedefUrl.replace(/^https?:\/\/(?:www\.)?landustore\.com\b/i, 'https://store.landu3d.com');
   }
   const agId = a.siteAg[site] || SITE_AGLARI[site];
   const ag = agId ? a.aglar[agId] : null;
