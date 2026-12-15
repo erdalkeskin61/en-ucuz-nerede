@@ -277,22 +277,26 @@ export function shopifySite(cfg) {
       return /^(?:\/[a-z]{2}(?:-[a-z]{2})?)?\/products\/[^/]+/i.test(url.pathname);
     },
 
-    ...(temizPrefix ? {
-      matchesUrl(url) {
-        const p = url.pathname.toLowerCase();
-        const pf = temizPrefix.toLowerCase();
-        return p === pf || p.startsWith(pf + '/');
-      },
-    } : {}),
+    ...(typeof cfg.matchesUrl === 'function'
+      ? { matchesUrl: cfg.matchesUrl }
+      : temizPrefix
+        ? {
+            matchesUrl(url) {
+              const p = url.pathname.toLowerCase();
+              const pf = temizPrefix.toLowerCase();
+              return p === pf || p.startsWith(pf + '/');
+            },
+          }
+        : {}),
 
     searchUrl(q) {
       return base + '/search?q=' + encodeURIComponent(q);
     },
 
     async searchProducts(query, ctx) {
-      // Shopify JP mağazaları `/search/suggest.json` ucunda HTTP 417
-      // ("Unsupported buyer locale") döndürebilir; JP/JPY için doğrudan /products.json'a geç.
-      if (market !== 'jp' && currency !== 'JPY') {
+      // Shopify JP/TW mağazaları `/search/suggest.json` ucunda HTTP 417
+      // ("Unsupported buyer locale") döndürebilir; JP/JPY ve TWD için doğrudan /products.json'a geç.
+      if (market !== 'jp' && currency !== 'JPY' && currency !== 'TWD') {
         const url = base + '/search/suggest.json?q=' + encodeURIComponent(query)
           + '&resources[type]=product&resources[limit]=10&resources[options][fields]=title,product_type,variants.title,tag';
         try {

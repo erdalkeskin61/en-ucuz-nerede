@@ -22,6 +22,7 @@ import { decodeEntities, dominantColor, fiyatCikar, paraBirimiNormalize, stripTa
 import { kargoCikar } from '../kargo.js';
 import { jsonLdUrunBul, parseGlobalFiyat } from './creality-global.js';
 import { ebayApiEtkinMi, ebayBrowseAra, ebayBrowseUrunGetir } from './ebay-api.js';
+import { guvenliJsonAyristir } from './plt-shopify.js';
 
 function mutlakUrl(href, origin) {
   try { return new URL(href, origin).href.split('#')[0]; } catch { return null; }
@@ -500,6 +501,92 @@ export const retailGlobalSiteler = [
     linkRe: /href=["']((?:https:\/\/www\.3djake\.de)?\/[a-z0-9-]+\/[a-z0-9-]+)["']/gi,
     skipLinkRe: /\/(?:kunden|info|suche|marken|hilfe|warenkorb)\b/i,
   }),
+  // 🇬🇧 Birleşik Krallık (GBP) — 3D Prima UK (Magento 2 /graphql + HTML meta)
+  (() => {
+    const PRIMA_SKIP_RE = /^\/(?:3d-printers-more|filament-resin|accessories|spare-parts|post-processing|brand|search|checkout|customer|amasty_quote|newsletter|stores|blog|delivery-info|warranty-and-returns|klarna-faqs|about-us|contact|graphql)(?:\/|$)/i;
+    return {
+      id: '3dprima_uk',
+      name: '3D Prima (UK)',
+      market: 'eu',
+      currency: 'GBP',
+      hosts: ['3dprima.co.uk', 'www.3dprima.co.uk'],
+
+      isProductUrl(url) {
+        return url.pathname.length > 2 && !PRIMA_SKIP_RE.test(url.pathname);
+      },
+
+      searchUrl(q) {
+        return 'https://www.3dprima.co.uk/search/' + encodeURIComponent(q);
+      },
+
+      async searchProducts(query, ctx) {
+        const gqQuery = `{ products(search: ${JSON.stringify(String(query || ''))}, pageSize: 12) { items { name url_key url_suffix stock_status price_range { minimum_price { final_price { value currency } } } } } }`;
+        const gqUrl = 'https://www.3dprima.co.uk/graphql?query=' + encodeURIComponent(gqQuery);
+        const r = await fetchPage(gqUrl, { site: '3dprima_uk', purpose: 'arama' });
+        ctx.spend += r.requestsSpent;
+        const veri = guvenliJsonAyristir(r.body, '3D Prima UK GraphQL yanıtı JSON değil.');
+        const items = veri?.data?.products?.items || [];
+        return items
+          .map((item) => {
+            const val = Number(item?.price_range?.minimum_price?.final_price?.value);
+            if (!item?.name || !item?.url_key || !Number.isFinite(val) || val <= 0 || val >= 100000) return null;
+            return {
+              title: decodeEntities(String(item.name).trim()),
+              url: `https://www.3dprima.co.uk/${String(item.url_key).replace(/^\/+/, '')}${item.url_suffix || ''}`,
+              price: val,
+              brand: null,
+            };
+          })
+          .filter(Boolean);
+      },
+
+      async getProduct(url, ctx, opts = {}) {
+        const r = await fetchPage(url, { site: '3dprima_uk', purpose: 'urun', fresh: !!opts.fresh });
+        ctx.spend += r.requestsSpent;
+        const html = r.body;
+        htmlEngelKontrol(html, '3D Prima (UK)');
+
+        const metaPara = html.match(/<meta[^>]+property=["']product:price:currency["'][^>]+content=["']([^"']+)["']/i)?.[1] || 'GBP';
+        const para = paraBirimiNormalize(metaPara);
+        const rawFiyat = html.match(/<meta[^>]+property=["']product:price:amount["'][^>]+content=["']([^"']+)["']/i)?.[1]
+          || html.match(/itemprop=["']price["'][^>]*content=["']([^"']+)["']/i)?.[1]
+          || html.match(/content=["']([^"']+)["'][^>]*itemprop=["']price["']/i)?.[1];
+        const sellingPrice = parseGlobalFiyat(rawFiyat, para);
+
+        const title = decodeEntities(
+          html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']{3,220})["']/i)?.[1]
+          || html.match(/<h1[^>]*>([\s\S]{3,200}?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+          || '',
+        );
+        if (!title) throw new Error('3D Prima (UK): Ürün başlığı okunamadı.');
+
+        const avail = html.match(/<link[^>]+itemprop=["']availability["'][^>]+href=["']([^"']+)["']/i)?.[1] || '';
+        const inStock = avail ? /InStock/i.test(avail) : true;
+        const sku = html.match(/itemprop=["']sku["'][^>]*>([^<]{2,64})</i)?.[1]?.trim() || null;
+        const image = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1] || null;
+
+        return {
+          site: '3dprima_uk',
+          siteName: '3D Prima (UK)',
+          market: 'eu',
+          url,
+          title,
+          brand: null,
+          modelCode: sku,
+          barcode: null,
+          color: dominantColor(title),
+          listPrice: null,
+          sellingPrice,
+          currency: para,
+          inStock,
+          seller: null,
+          image,
+          campaigns: [],
+          shipping: kargoCikar(html, '3dprima_uk', { currency: para }),
+        };
+      },
+    };
+  })(),
 
   // 🇫🇷 Fransa (EUR) — ek fiyat karşılaştırma
   perakendeciAdaptor({

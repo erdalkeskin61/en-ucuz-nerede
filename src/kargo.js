@@ -23,6 +23,9 @@ const ESIK_RE = [
   // EN / US ($)
   { para: 'USD', re: /free\s+(?:standard\s+)?shipping\s+(?:on\s+)?(?:all\s+)?orders?\s+(?:over|above)\s*\$\s*([\d][\d.,]*)/ },
   { para: 'USD', re: /orders?\s+(?:over|above)\s*\$\s*([\d][\d.,]*)\s+(?:ship\s+free|qualify\s+for\s+free\s+shipping)/ },
+  // UK (£)
+  { para: 'GBP', re: /free\s+(?:next\s+(?:working\s+)?day\s+|standard\s+)?(?:uk\s+)?(?:delivery|shipping)\s+(?:on\s+)?(?:all\s+)?(?:orders?\s+)?(?:over|above)\s*£\s*([\d][\d.,]*)/ },
+  { para: 'GBP', re: /orders?\s+(?:over|above)\s*£\s*([\d][\d.,]*)\s+(?:ship\s+free|qualify\s+for\s+free)/ },
   // FR / EU (€)
   { para: 'EUR', re: /livraison\s*(?:gratuite|offerte)\s*(?:d[èe]s|[àa]\s*partir\s*de)\s*([\d][\d\s\u00a0.,]*)\s*(?:€|eur)/ },
   { para: 'EUR', re: /d[èe]s\s*([\d][\d\s\u00a0.,]*)\s*(?:€|eur)[^{}]{0,40}?livraison\s*(?:gratuite|offerte)/ },
@@ -67,9 +70,11 @@ const KARGO_SINIRLARI = {
   TRY: { ucretMin: 5, ucretMax: 500, esikMin: 50, esikMax: 20000 },
   USD: { ucretMin: 1, ucretMax: 150, esikMin: 15, esikMax: 2000 },
   EUR: { ucretMin: 1, ucretMax: 150, esikMin: 15, esikMax: 2000 },
+  GBP: { ucretMin: 1, ucretMax: 150, esikMin: 15, esikMax: 1500 },
   JPY: { ucretMin: 100, ucretMax: 15000, esikMin: 1500, esikMax: 200000 },
   RUB: { ucretMin: 50, ucretMax: 10000, esikMin: 500, esikMax: 100000 },
   CNY: { ucretMin: 3, ucretMax: 300, esikMin: 39, esikMax: 5000 },
+  TWD: { ucretMin: 20, ucretMax: 2000, esikMin: 200, esikMax: 30000 },
 };
 
 function tutarBicimle(tutar, paraBirimi = 'TRY') {
@@ -500,6 +505,13 @@ export const SITE_KARGO_VARSAYILANLARI = {
     freeOver: 2000,
     applies: true,
     note: 'Kargo 100 TL · 2.000 TL ve üzeri ücretsiz',
+  },
+  // 2026-12-16: www.3dprima.co.uk/delivery-info ("Free Next Day Delivery over £60")
+  '3dprima_uk': {
+    fee: null,
+    freeOver: 60,
+    applies: true,
+    note: 'Free next-day UK delivery on orders over £60 (shipping calculated at checkout below £60)',
   },
 };
 

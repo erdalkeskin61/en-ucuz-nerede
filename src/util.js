@@ -1222,6 +1222,7 @@ export const PARA_BIRIMLERI = Object.freeze({
   JPY: { yerel: 'ja-JP', ondalik: 0 },
   RUB: { yerel: 'ru-RU', ondalik: 0 },
   CNY: { yerel: 'zh-CN', ondalik: 2 },
+  TWD: { yerel: 'zh-TW', ondalik: 0 },
 });
 
 /** Para birimi kodunu ISO 4217'ye normalleştirir (TL/₺ -> TRY, ₽/РУБ -> RUB, RMB/元 -> CNY). */
@@ -1232,6 +1233,7 @@ export function paraBirimiNormalize(birim = 'TRY') {
   if (ham === '€') return 'EUR';
   if (ham === '¥' || ham === '￥') return 'JPY';
   if (ham === 'RMB' || ham === '元' || ham === 'CN¥') return 'CNY';
+  if (ham === 'NT$' || ham === 'NTD') return 'TWD';
   if (ham === '£') return 'GBP';
   if (ham === '₽' || ham === 'РУБ' || ham === 'РУБ.' || ham === 'Р.' || ham === 'Р') return 'RUB';
   return /^[A-Z]{3}$/.test(ham) ? ham : 'TRY';
@@ -1278,9 +1280,11 @@ function paraBirimiBolgeden(paraBirimiVeyaMarket, metin = '') {
   if (ham) return paraBirimiNormalize(ham);
 
   const s = String(metin || '');
+  if (/NT\$|\bTWD\b/i.test(s)) return 'TWD';
   if (/元|\b(?:CNY|RMB)\b|CN¥/i.test(s)) return 'CNY';
   if (/[¥￥円]|\bJPY\b/i.test(s)) return 'JPY';
   if (/₽|\bRUB\b|руб\.?/i.test(s)) return 'RUB';
+  if (/£|\bGBP\b/i.test(s)) return 'GBP';
   if (/€|\bEUR\b/i.test(s)) return 'EUR';
   if (/\$|\bUSD\b/i.test(s)) return 'USD';
   if (/₺|\b(?:TRY|TL)\b/i.test(s)) return 'TRY';
@@ -1298,7 +1302,7 @@ export function fiyatCikar(metin, paraBirimiVeyaMarket = null) {
   const kod = paraBirimiBolgeden(paraBirimiVeyaMarket, metin);
   if (typeof metin === 'number') {
     if (!Number.isFinite(metin)) return null;
-    return (kod === 'JPY' || kod === 'RUB') ? Math.round(metin) : metin;
+    return (kod === 'JPY' || kod === 'RUB' || kod === 'TWD') ? Math.round(metin) : metin;
   }
 
   const ham = String(metin)
@@ -1310,8 +1314,8 @@ export function fiyatCikar(metin, paraBirimiVeyaMarket = null) {
   if (!ham) return null;
 
   // Birden fazla sayının (ör. "500g - $29.99") yapışmasını önlemek için ilk fiyat grubunu çek.
-  const paraM = ham.match(/(?:[₺$€¥￥₽]\s*)(\d[\d\s\u00a0\u202f.,]*)/)
-    || ham.match(/(\d[\d\s\u00a0\u202f.,]*)(?=\s*(?:tl|₺|usd|\$|eur|€|jpy|cny|rmb|元|¥|￥|円|rub|₽|руб\.?|р\.))/i)
+  const paraM = ham.match(/(?:(?:NT\$|[₺$€¥￥₽£])\s*)(\d[\d\s\u00a0\u202f.,]*)/)
+    || ham.match(/(\d[\d\s\u00a0\u202f.,]*)(?=\s*(?:tl|₺|usd|\$|eur|€|gbp|£|twd|nt\$|jpy|cny|rmb|元|¥|￥|円|rub|₽|руб\.?|р\.))/i)
     || ham.match(/(\d[\d\s\u00a0\u202f.,]*)/);
   let t = (paraM ? paraM[1] : ham).replace(/[\s\u00a0\u202f]+/g, '').replace(/[^\d.,]/g, '');
   if (!t) return null;
@@ -1338,7 +1342,7 @@ export function fiyatCikar(metin, paraBirimiVeyaMarket = null) {
     t = sonVirgul > sonNokta
       ? t.replace(/\./g, '').replace(',', '.')
       : t.replace(/,/g, '');
-  } else if (kod === 'USD' || kod === 'CNY') {
+  } else if (kod === 'USD' || kod === 'CNY' || kod === 'GBP' || kod === 'TWD') {
     // USD'de nokta ondalık, virgül ise (3 hane veya çoklu ise) binlik ayırıcıdır.
     if (sonVirgul !== -1) {
       const kalan = t.length - sonVirgul - 1;

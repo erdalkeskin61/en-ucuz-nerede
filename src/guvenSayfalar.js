@@ -50,7 +50,7 @@ const KOPYA = Object.freeze({
       crumb: 'Hakkımızda',
       rozet: 'Bağımsız 3D Baskı Karşılaştırma & Maliyet Platformu',
       h1: 'Baskı Hesap Hakkında',
-      giris: 'Baskı Hesap (<b>baskihesap.tech</b>), Türkiye, ABD, Fransa/Avrupa (FR/EU), İtalya, Rusya, Çin ve Japonya dahil 8 bölgesel pazardaki 215+ resmi 3D yazıcı üreticisi ile uzman mağazanın fiyatlarını <b>gerçek ödeme tutarı</b> üzerinden şeffaf biçimde karşılaştıran bağımsız bir yazılım projesidir.',
+      giris: 'Baskı Hesap (<b>baskihesap.tech</b>), Türkiye, ABD, Fransa/Avrupa (FR/EU), İtalya, Rusya, Çin ve Japonya dahil 8 bölgesel pazardaki 220+ resmi 3D yazıcı üreticisi ile uzman mağazanın fiyatlarını <b>gerçek ödeme tutarı</b> üzerinden şeffaf biçimde karşılaştıran bağımsız bir yazılım projesidir.',
       bolumler: [
         {
           baslik: 'Fiyatları Nasıl Karşılaştırıyoruz?',
@@ -84,7 +84,7 @@ const KOPYA = Object.freeze({
       crumb: 'About Us',
       rozet: 'Independent 3D Printing Comparison & Cost Platform',
       h1: 'About Baski Hesap',
-      giris: 'Baski Hesap (<b>baskihesap.tech</b>) is an independent 3D printing price comparison platform and maker toolkit built to surface <b>true checkout prices</b> across verified official manufacturers and specialty stores in the US, France/EU, Italy, Russia, China, Japan, and Turkey (8 regional markets, 215+ stores).',
+      giris: 'Baski Hesap (<b>baskihesap.tech</b>) is an independent 3D printing price comparison platform and maker toolkit built to surface <b>true checkout prices</b> across verified official manufacturers and specialty stores in the US, France/EU, UK, Italy, Russia, China, Japan, and Turkey (8 regional markets, 220+ stores).',
       bolumler: [
         {
           baslik: 'How Our Price Engine Works',
@@ -123,7 +123,7 @@ const KOPYA = Object.freeze({
         {
           baslik: 'Notre méthode de comparaison',
           maddeler: [
-            '<b>Prix réel port inclus :</b> Nous intégrons les frais de livraison connus, les seuils de franco de port et les remises publiques accessibles à tous sur plus de 37 boutiques françaises et européennes.',
+            '<b>Prix réel port inclus :</b> Nous intégrons les frais de livraison connus, les seuils de franco de port et les remises publiques accessibles à tous sur plus de 39 boutiques françaises et européennes.',
             '<b>Neuf, ruptures &amp; échantillons séparés :</b> Les articles en rupture sont exclus et les bobines neuves 1 kg priment sur le reconditionné ou les échantillons (&lt;400 g).',
             '<b>Coût normalisé au €/kg :</b> Les bobines de 250 g, 500 g, 1 kg ou lots multiples sont ramenées au prix par kilogramme.',
             '<b>Recherche hybride &amp; budget intégré :</b> Recherche par matériau (<code>PETG</code>), marque+matériau (<code>Arianeplast PLA</code>) ou budget (<code>PETG sous 20€</code>) avec gestion des accents et décimales européennes (1,75 mm).',

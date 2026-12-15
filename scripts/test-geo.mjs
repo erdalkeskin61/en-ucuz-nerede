@@ -128,13 +128,15 @@ kontrol('server.js /borsa için Answer-First (.geo-ozet), SpeakableSpecification
   && srv.includes("'@type': 'FAQPage'"));
 
 bolum('7) 🌍 Global Borsa (/en/exchange, /fr/bourse, /ja/exchange), EU Endeks & Güncel GEO');
-kontrol('llms.txt 86+ TR mağazası, 44+ US, yeni bölge sayıları, Auto genel malzeme araması ve #2 mağaza fark metodolojisini içerir',
+kontrol('llms.txt 86+ TR mağazası, 45+ US, yeni bölge sayıları, Auto genel malzeme araması ve #2 mağaza fark metodolojisini içerir',
   llms.includes('86+ Turkish')
-  && llms.includes('44+ US')
-  && llms.includes('37+ French')
+  && llms.includes('45+ US')
+  && llms.includes('39+ French')
   && llms.includes('11+ Russian')
-  && llms.includes('13+ Italian')
-  && llms.includes('9+ Chinese')
+  && llms.includes('14+ Italian')
+  && llms.includes('10+ Chinese')
+  && llms.includes('Phrozen 3D')
+  && llms.includes('3D Prima UK')
   && llms.includes('#2 cheapest competing store')
   && llms.includes('Auto mode'));
 kontrol('llms-full.txt EU, RU, IT, CN pazarlarını, global borsa öne çıkanlarını ve güncel resmî kampanyaları içerir',
