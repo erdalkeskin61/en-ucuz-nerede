@@ -114,6 +114,7 @@ export const KATALOG_HEDEFLERI = [
   { siteId: 'efilament', tur: 'sitemap', base: 'https://efilament.com', cocukDeseni: /product/i },
   { siteId: 'matersan', tur: 'sitemap', base: 'https://matersan.com.tr', cocukDeseni: /product/i },
   { siteId: 'robotizmo', tur: 'sitemap', base: 'https://www.robotizmo.net', cocukDeseni: /product/i },
+  { siteId: 'egiteklab', tur: 'sitemap', base: 'https://www.egiteklab.com', cocukDeseni: /products/i },
 
   // ---- Global US / FR / EU / JP mağazaları (Shopify + WooCommerce Store API) ----
   ...globalKatalogHedefleri,

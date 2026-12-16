@@ -128,8 +128,8 @@ kontrol('server.js /borsa için Answer-First (.geo-ozet), SpeakableSpecification
   && srv.includes("'@type': 'FAQPage'"));
 
 bolum('7) 🌍 Global Borsa (/en/exchange, /fr/bourse, /ja/exchange), EU Endeks & Güncel GEO');
-kontrol('llms.txt 86+ TR mağazası, 45+ US, yeni bölge sayıları, Auto genel malzeme araması ve #2 mağaza fark metodolojisini içerir',
-  llms.includes('86+ Turkish')
+kontrol('llms.txt 87+ TR mağazası, 45+ US, yeni bölge sayıları, Auto genel malzeme araması ve #2 mağaza fark metodolojisini içerir',
+  /\b(?:8[7-9]|9\d|1\d\d)\+ Turkish/.test(llms)
   && llms.includes('45+ US')
   && llms.includes('39+ French')
   && llms.includes('11+ Russian')

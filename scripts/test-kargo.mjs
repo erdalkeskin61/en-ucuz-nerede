@@ -83,6 +83,7 @@ const BEKLENEN = {
   antalya3dmarket: { fee: 200, freeOver: 2000 },
   hepsivar: { fee: 150, freeOver: 2500 },
   artyteknoloji: { fee: 100, freeOver: 2000 },
+  egiteklab: { fee: 130, freeOver: null, sabitUcret: true },
 };
 for (const [site, b] of Object.entries(BEKLENEN)) {
   const k = SITE_KARGO_VARSAYILANLARI[site];

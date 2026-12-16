@@ -8,7 +8,7 @@
  */
 import { fetchPage } from '../scraper.js';
 import { kargoCikar } from '../kargo.js';
-import { findJsonLdProduct, dominantColor, decodeEntities, parseNum, absUrl } from '../util.js';
+import { findJsonLdProduct, dominantColor, decodeEntities, parseNum, absUrl, gercekMarkaBul } from '../util.js';
 
 export function ideasoftQukaSite(cfg) {
   const { id, name, hosts, base } = cfg;
@@ -70,12 +70,20 @@ export function ideasoftQukaSite(cfg) {
       if (price == null || price <= 0) throw new Error('Ürün fiyatı alınamadı (ürün stokta olmayabilir).');
       const listPrice = parseNum(p.offers?.priceSpecification?.price) || null;
 
+      const hamMarka = p.brand?.name ? String(p.brand.name).trim() : null;
+      const temizMarkaAnahtar = (s) => String(s || '')
+        .replace(/[İIı]/g, 'i').replace(/[ğĞ]/g, 'g').replace(/[üÜ]/g, 'u')
+        .replace(/[şŞ]/g, 's').replace(/[öÖ]/g, 'o').replace(/[çÇ]/g, 'c')
+        .toLowerCase().replace(/[^a-z0-9]/g, '');
+      const magazaAdiMi = hamMarka && temizMarkaAnahtar(hamMarka) === temizMarkaAnahtar(this.name);
+      const brand = (hamMarka && !magazaAdiMi) ? hamMarka : (gercekMarkaBul(null, p.name) || null);
+
       return {
         site: this.id,
         siteName: this.name,
         url,
         title: p.name,
-        brand: p.brand?.name || null,
+        brand,
         modelCode: p.sku || p.mpn || null,
         barcode: p.gtin13 || p.gtin || null,
         color: dominantColor(p.name),

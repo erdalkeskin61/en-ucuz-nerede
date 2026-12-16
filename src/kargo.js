@@ -513,6 +513,13 @@ export const SITE_KARGO_VARSAYILANLARI = {
     applies: true,
     note: 'Free next-day UK delivery on orders over £60 (shipping calculated at checkout below £60)',
   },
+  // 2026-12-16 (kullanıcı bildirimi)
+  'egiteklab': {
+    fee: 130,
+    freeOver: null,
+    applies: true,
+    note: 'Kargo 130 TL (sabit)',
+  },
 };
 
 /**

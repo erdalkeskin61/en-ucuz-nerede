@@ -667,4 +667,8 @@ export const yeniSiteler2 = [
     hosts: ['proff3d.com', 'www.proff3d.com'], base: 'https://proff3d.com',
     aramaYolu: '/Arama?kelime=',
   }),
+  ideasoftQukaSite({
+    id: 'egiteklab', name: 'EgitekLab',
+    hosts: ['egiteklab.com', 'www.egiteklab.com'], base: 'https://www.egiteklab.com',
+  }),
 ];
