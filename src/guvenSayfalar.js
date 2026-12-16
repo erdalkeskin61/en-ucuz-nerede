@@ -290,7 +290,7 @@ const KOPYA = Object.freeze({
         {
           baslik: 'Satış Ortaklığı (Affiliate) Açıklaması',
           paragraflar: [
-            '<b>baskihesap.tech</b> üzerindeki mağaza bağlantılarının bir kısmı; <b>Impact.com</b> (Creality, ELEGOO, Snapmaker, Flashforge, Sovol, HeyGears, Meshy AI vb.), <b>Amazon Associates</b>, <b>eBay Partner Network</b>, <b>Awin</b>, <b>UpPromote / GoAffPro</b> (QIDI Tech, LANDU 3D, Inslogic, ERYONE vb.) veya bölgesel/doğrudan mağaza iş ortaklığı programları (Sunstella / Affitch, 3D Printers Online Store vb.) kapsamında referans parametreleri içerebilir.',
+            '<b>baskihesap.tech</b> üzerindeki mağaza bağlantılarının bir kısmı; <b>Impact.com</b> (Creality, ELEGOO, Snapmaker, Flashforge, Sovol, HeyGears, Meshy AI vb.), <b>Amazon Associates</b>, <b>eBay Partner Network</b>, <b>Awin</b>, <b>UpPromote / GoAffPro</b> (QIDI Tech, Siraya Tech, LANDU 3D, Inslogic, ERYONE vb.) veya bölgesel/doğrudan mağaza iş ortaklığı programları (Sunstella / Affitch, 3D Printers Online Store vb.) kapsamında referans parametreleri içerebilir.',
             'Bu bağlantılar üzerinden alışveriş yaptığınızda size <b>hiçbir ek maliyet yüklenmez</b>; platform bu sayede ücretsiz sunulur. Hiçbir iş ortaklığı ücreti veya komisyon oranı mağaza sıralamasını, fiyatı ya da en ucuz öneriyi etkilemez.',
           ],
         },
@@ -324,7 +324,7 @@ const KOPYA = Object.freeze({
         {
           baslik: 'Affiliate & Partner Disclosure',
           paragraflar: [
-            'Some outbound merchant links on <b>baskihesap.tech</b> contain affiliate tracking parameters through networks and direct brand programs including <b>Impact.com</b> (such as Creality, ELEGOO, Snapmaker, Flashforge, Sovol, HeyGears, and Meshy AI), <b>Amazon Associates</b>, <b>eBay Partner Network</b> (including eBay US &amp; eBay Italia), <b>Awin</b>, and official brand/regional referral programs (such as QIDI Tech, LANDU 3D, Inslogic, ERYONE, IIID Max, Sunstella / Affitch, and 3D Printers Online Store).',
+            'Some outbound merchant links on <b>baskihesap.tech</b> contain affiliate tracking parameters through networks and direct brand programs including <b>Impact.com</b> (such as Creality, ELEGOO, Snapmaker, Flashforge, Sovol, HeyGears, and Meshy AI), <b>Amazon Associates</b>, <b>eBay Partner Network</b> (including eBay US &amp; eBay Italia), <b>Awin</b>, and official brand/regional referral programs (such as QIDI Tech, Siraya Tech, LANDU 3D, Inslogic, ERYONE, IIID Max, Sunstella / Affitch, and 3D Printers Online Store).',
             'When you click an outbound store link and complete a purchase, Baski Hesap may earn a small commission at <b>zero additional cost to you</b>. Affiliate partnerships never alter listed prices, ranking logic, or lowest-price selection.',
           ],
         },

@@ -415,5 +415,16 @@ kontrol('Polymaker kuponu taban fiyatı bozmadan %15 kuponlu önizleme (17.00) h
   polyFiyat.toplam === 20 && polyFiyat.kupon?.kodu === 'ERDALKESKIN' && Math.abs(polyFiyat.kupon.fiyat - 17) < 0.02,
   JSON.stringify({ toplam: polyFiyat.toplam, kupon: polyFiyat.kupon }));
 
+/* ---------- 24) Siraya Tech UpPromote Kalıcı Yönlendirmesi ---------- */
+const sirayaUrl = afiliyeLink('siraya_us', 'https://siraya.tech/products/build-sonic-4k-resin?variant=424242');
+kontrol('siraya_us varyant parametresini koruyarak UpPromote sca_ref ekler',
+  sirayaUrl === 'https://siraya.tech/products/build-sonic-4k-resin?variant=424242&sca_ref=12959807.M7ea9lnwj6',
+  sirayaUrl);
+
+const sirayaSade = afiliyeLink('siraya_us', 'https://siraya.tech/products/fast-grey-1kg');
+kontrol('siraya_us sade ürün adresine sca_ref ekler',
+  sirayaSade === 'https://siraya.tech/products/fast-grey-1kg?sca_ref=12959807.M7ea9lnwj6',
+  sirayaSade);
+
 console.log(`AFILIYE ${gecen}/${toplam}${gecen === toplam ? ' ✓' : ''}`);
 process.exit(gecen === toplam ? 0 : 1);

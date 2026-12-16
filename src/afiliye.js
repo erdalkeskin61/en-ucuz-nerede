@@ -168,6 +168,7 @@ const VARSAYILAN_SITE_SABLONLARI = Object.freeze({
   qidi_fr: '?sca_ref=12960041.lqzCixXqRy3nH',
   qidi_eu: '?sca_ref=12960041.lqzCixXqRy3nH',
   qidi_jp: '?sca_ref=12960046.hP5cR5RdMp81g',
+  siraya_us: '?sca_ref=12959807.M7ea9lnwj6',
   iiidmax: '?ref=erdalkeskin',
   eryone_us: '?ref=spvyprps',
   eryone_fr: '?ref=spvyprps',
