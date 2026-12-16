@@ -39,6 +39,7 @@ import { dbBaglantisi } from './store.js';
 import { adapterById, marketSiteIds, taramaMarketSiteIds, normalizeMarket, PAZARLAR } from './sites/index.js';
 import { globalKatalogHedefleri } from './sites/global.js';
 import { httpIste } from './impitIstemci.js';
+import { ikasTumVaryantlariCoz } from './sites/plt-ikas.js';
 import { titleSimilarity, toLowerTr, gercekMarkaBul, extractColors } from './util.js';
 import { kdvDahilFiyat, kdvOraniBul } from './kdv.js';
 
@@ -92,6 +93,17 @@ export const KATALOG_HEDEFLERI = [
   { siteId: 'filamenteria', tur: 'shopify', base: 'https://www.filamenteria.com' },
   { siteId: 'bilgitoptan', tur: 'woo', base: 'https://bilgitoptan.com' },
 
+  // ---- İkas TR (products.xml + __NEXT_DATA__ tüm renk/barkod/fiyat varyantları) ----
+  { siteId: 'fixx3d', tur: 'ikas', base: 'https://www.fixx3d.com' },
+  { siteId: 'robocombo', tur: 'ikas', base: 'https://www.robocombo.com' },
+  { siteId: 'samm', tur: 'ikas', base: 'https://market.samm.com' },
+  { siteId: 'tou3d', tur: 'ikas', base: 'https://tou3d.com' },
+  { siteId: 'robomer', tur: 'ikas', base: 'https://robomer.com' },
+  { siteId: 'makerpazar', tur: 'ikas', base: 'https://makerpazar.com' },
+  { siteId: 'zzrobot3d', tur: 'ikas', base: 'https://zzrobot3d.com' },
+  { siteId: 'filetto3d', tur: 'ikas', base: 'https://filetto3d.com' },
+  { siteId: 'polimer3d', tur: 'ikas', base: 'https://polimer3d.com' },
+
   // ---- Sitemap (fiyatsız indeks: anında URL keşfi) ----
   { siteId: 'robotistan', tur: 'sitemap', base: 'https://www.robotistan.com', cocukDeseni: /product/i },
   { siteId: 'robitshop', tur: 'sitemap', base: 'https://www.robitshop.com', cocukDeseni: /product/i },
@@ -114,7 +126,7 @@ export const KATALOG_HEDEFLERI = [
 function ekHedefler() {
   const ham = String(process.env.KATALOG_EK_FEEDLERI || '').trim();
   if (!ham) return [];
-  const gecerliTur = new Set(['shopify', 'woo', 'sitemap', 'xml']);
+  const gecerliTur = new Set(['shopify', 'woo', 'sitemap', 'xml', 'ikas']);
   return ham.split(';').map((parca) => {
     const [siteId, tur, url] = parca.split('|').map(s => String(s || '').trim());
     if (!siteId || !gecerliTur.has(tur) || !url) return null;
@@ -677,8 +689,9 @@ export function katalogUrunleriAra(sorgu, opts = {}) {
     const kosullar = [];
     const parametreler = [];
     // Başlıkta marka geçmese bile (örn. shop.polymaker.com → baslik:"PolyLite PETG", marka:"Polymaker")
-    // marka sütunu aramaya dahil edilir.
-    const tamAramaAlani = "(temizBaslik || ' ' || lower(COALESCE(marka, '')))";
+    // marka sütunu aramaya dahil edilir. Ayrıca başlıkta renk yazmayan filamentler için çözülen
+    // görsel renk önbelleği (`gorsel_renk_onbellek`) de aranır.
+    const tamAramaAlani = "(k.temizBaslik || ' ' || lower(COALESCE(k.marka, '')) || CASE WHEN COALESCE(gr.guven, 0) >= 0.50 THEN (' ' || lower(COALESCE(gr.renkAilesi, '') || ' ' || REPLACE(COALESCE(gr.tonKod, ''), '_', ' '))) ELSE '' END)";
     for (const { varyantlar } of kelimeGruplari) {
       if (opts.kelimeSiniri === true) {
         // Tam kelime / varyant sınırı: "pla" araması "build plate", "replacement", "labs" ile dolmasın.
@@ -708,31 +721,34 @@ export function katalogUrunleriAra(sorgu, opts = {}) {
         for (const v of varyantlar) parametreler.push('%' + v + '%');
       }
     }
-    let sql = `SELECT siteId, urunUrl, baslik, temizBaslik, marka, fiyat, stokta,
-                      gorselUrl, paraBirimi, kaynakTur, guncellemeTs
-               FROM katalog_urunleri WHERE guncellemeTs >= ?`;
+    let sql = `SELECT k.siteId, k.urunUrl, k.baslik, k.temizBaslik, k.marka, k.fiyat, k.stokta,
+                      k.gorselUrl, k.paraBirimi, k.kaynakTur, k.guncellemeTs,
+                      gr.renkAilesi AS gorselRenkAilesi, gr.tonKod AS gorselTonKod, gr.guven AS gorselGuven
+               FROM katalog_urunleri k
+               LEFT JOIN gorsel_renk_onbellek gr ON gr.gorselUrl = k.gorselUrl
+               WHERE k.guncellemeTs >= ?`;
     const args = [esik];
     if (opts.siteId) {
-      sql += ' AND siteId = ?';
+      sql += ' AND k.siteId = ?';
       args.push(String(opts.siteId));
     } else if (pazarFiltresi && pazarFiltresi.size > 0) {
       const siteListesi = [...pazarFiltresi];
       const ph = siteListesi.map(() => '?').join(',');
       if (etkinMarket === 'tr') {
-        sql += ` AND (siteId IN (${ph}) OR paraBirimi = 'TRY')`;
+        sql += ` AND (k.siteId IN (${ph}) OR k.paraBirimi = 'TRY')`;
       } else {
-        sql += ` AND siteId IN (${ph})`;
+        sql += ` AND k.siteId IN (${ph})`;
       }
       args.push(...siteListesi);
     } else if (pazarFiltresi && pazarFiltresi.size === 0 && etkinMarket !== 'tr') {
       return [];
     }
     if (beklenenPara) {
-      sql += ' AND (paraBirimi IS NULL OR paraBirimi = ?)';
+      sql += ' AND (k.paraBirimi IS NULL OR k.paraBirimi = ?)';
       args.push(beklenenPara);
     }
     if (opts.stokta === true) {
-      sql += ' AND (stokta IS NULL OR stokta != 0)';
+      sql += ' AND (k.stokta IS NULL OR k.stokta != 0)';
     }
     sql += ' AND ' + kosullar.join(' AND ');
     args.push(...parametreler);
@@ -741,10 +757,12 @@ export function katalogUrunleriAra(sorgu, opts = {}) {
     let satirlar;
     if (perSiteLimit > 0) {
       const wrappedSql = `SELECT siteId, urunUrl, baslik, temizBaslik, marka, fiyat, stokta,
-                                 gorselUrl, paraBirimi, kaynakTur, guncellemeTs
+                                 gorselUrl, paraBirimi, kaynakTur, guncellemeTs,
+                                 gorselRenkAilesi, gorselTonKod, gorselGuven
                           FROM (
                             SELECT siteId, urunUrl, baslik, temizBaslik, marka, fiyat, stokta,
                                    gorselUrl, paraBirimi, kaynakTur, guncellemeTs,
+                                   gorselRenkAilesi, gorselTonKod, gorselGuven,
                                    ROW_NUMBER() OVER (
                                      PARTITION BY siteId
                                      ORDER BY CASE WHEN stokta = 1 THEN 0 WHEN stokta IS NULL THEN 1 ELSE 2 END,
@@ -758,9 +776,9 @@ export function katalogUrunleriAra(sorgu, opts = {}) {
                           LIMIT ?`;
       satirlar = db.prepare(wrappedSql).all(...args, perSiteLimit, sqlLimit);
     } else {
-      sql += ` ORDER BY CASE WHEN stokta = 1 THEN 0 WHEN stokta IS NULL THEN 1 ELSE 2 END,
-                        (fiyat IS NOT NULL AND fiyat > 0) DESC,
-                        guncellemeTs DESC
+      sql += ` ORDER BY CASE WHEN k.stokta = 1 THEN 0 WHEN k.stokta IS NULL THEN 1 ELSE 2 END,
+                        (k.fiyat IS NOT NULL AND k.fiyat > 0) DESC,
+                        k.guncellemeTs DESC
                LIMIT ?`;
       args.push(sqlLimit);
       satirlar = db.prepare(sql).all(...args);
@@ -772,7 +790,11 @@ export function katalogUrunleriAra(sorgu, opts = {}) {
     const simdi = Date.now();
     const puanli = pazarSatirlari.map((s) => {
       // Ham başlığı canlı temizBaslik()'ten de geçir: eski DB satırlarındaki aksan/CJK yapışmaları anında çözülsün.
-      const ad = `${temizBaslik(s.baslik || '')} ${temizBaslik(s.marka || '')} ${String(s.temizBaslik || '')}`.trim();
+      const gorselRenk = (Number(s.gorselGuven) >= 0.50 && s.gorselRenkAilesi) ? s.gorselRenkAilesi : null;
+      const gorselMetin = gorselRenk
+        ? ` ${temizBaslik(gorselRenk)} ${temizBaslik(String(s.gorselTonKod || '').replace(/_/g, ' '))}`
+        : '';
+      const ad = `${temizBaslik(s.baslik || '')} ${temizBaslik(s.marka || '')} ${String(s.temizBaslik || '')}${gorselMetin}`.trim();
       let eslesen = 0;
       let tamEslesen = 0;
       for (const { asil, varyantlar } of kelimeGruplari) {
@@ -789,6 +811,7 @@ export function katalogUrunleriAra(sorgu, opts = {}) {
       const fiyatPuani = s.fiyat != null ? 0.25 : 0;
       return {
         ...s,
+        gorselRenk,
         skor: kapsam + tamBonus + fiyatPuani,
         kapsam,
         yasMs: simdi - Number(s.guncellemeTs || 0),
@@ -847,8 +870,8 @@ export function katalogAkilliArama(sorgu, opts = {}) {
     const toplamAgirlik = gruplar.reduce((t, g) => t + g.agirlik, 0) || 1;
     const cekirdekGruplar = [...gruplar].sort((a, b) => b.agirlik - a.agirlik).slice(0, 4);
 
-    // SQL ön-elemesi: en ayırt edici 4 token (ve eş anlamlıları) üzerinden OR taraması
-    const tamAramaAlani = "(temizBaslik || ' ' || lower(COALESCE(marka, '')))";
+    // SQL ön-elemesi: en ayırt edici 4 token (ve eş anlamlıları) + görsel renk önbelleği
+    const tamAramaAlani = "(k.temizBaslik || ' ' || lower(COALESCE(k.marka, '')) || CASE WHEN COALESCE(gr.guven, 0) >= 0.50 THEN (' ' || lower(COALESCE(gr.renkAilesi, '') || ' ' || REPLACE(COALESCE(gr.tonKod, ''), '_', ' '))) ELSE '' END)";
     const orKosullar = [];
     const orParams = [];
     for (const g of cekirdekGruplar) {
@@ -862,22 +885,24 @@ export function katalogAkilliArama(sorgu, opts = {}) {
     const siteListesi = [...pazarFiltresi];
     const ph = siteListesi.map(() => '?').join(',');
     let sql = `
-      SELECT siteId, urunUrl, baslik, temizBaslik, marka, fiyat, stokta,
-             gorselUrl, paraBirimi, kaynakTur, guncellemeTs
-      FROM katalog_urunleri
-      WHERE guncellemeTs >= ?
-        AND siteId IN (${ph})
-        AND fiyat IS NOT NULL AND fiyat > 0
+      SELECT k.siteId, k.urunUrl, k.baslik, k.temizBaslik, k.marka, k.fiyat, k.stokta,
+             k.gorselUrl, k.paraBirimi, k.kaynakTur, k.guncellemeTs,
+             gr.renkAilesi AS gorselRenkAilesi, gr.tonKod AS gorselTonKod, gr.guven AS gorselGuven
+      FROM katalog_urunleri k
+      LEFT JOIN gorsel_renk_onbellek gr ON gr.gorselUrl = k.gorselUrl
+      WHERE k.guncellemeTs >= ?
+        AND k.siteId IN (${ph})
+        AND k.fiyat IS NOT NULL AND k.fiyat > 0
     `;
     const args = [esik, ...siteListesi];
     if (beklenenPara) {
-      sql += ' AND (paraBirimi IS NULL OR paraBirimi = ?)';
+      sql += ' AND (k.paraBirimi IS NULL OR k.paraBirimi = ?)';
       args.push(beklenenPara);
     }
     if (opts.stokta !== false) {
-      sql += ' AND (stokta IS NULL OR stokta != 0)';
+      sql += ' AND (k.stokta IS NULL OR k.stokta != 0)';
     }
-    sql += ` AND (${orKosullar.join(' OR ')}) ORDER BY CASE WHEN stokta = 1 THEN 0 ELSE 1 END, fiyat ASC LIMIT 1800`;
+    sql += ` AND (${orKosullar.join(' OR ')}) ORDER BY CASE WHEN k.stokta = 1 THEN 0 ELSE 1 END, k.fiyat ASC LIMIT 1800`;
     args.push(...orParams);
 
     const satirlar = db.prepare(sql).all(...args);
@@ -889,7 +914,11 @@ export function katalogAkilliArama(sorgu, opts = {}) {
     const puanli = [];
 
     for (const s of satirlar) {
-      const normAd = `${temizBaslik(s.baslik || '')} ${temizBaslik(s.marka || '')}`.trim();
+      const gorselRenk = (Number(s.gorselGuven) >= 0.50 && s.gorselRenkAilesi) ? s.gorselRenkAilesi : null;
+      const gorselMetin = gorselRenk
+        ? ` ${temizBaslik(gorselRenk)} ${temizBaslik(String(s.gorselTonKod || '').replace(/_/g, ' '))}`
+        : '';
+      const normAd = `${temizBaslik(s.baslik || '')} ${temizBaslik(s.marka || '')}${gorselMetin}`.trim();
       const tokenSet = new Set(normAd.split(' ').filter(Boolean));
       let kazanilanAgirlik = 0;
       let tamTokenSayisi = 0;
@@ -1154,6 +1183,76 @@ async function hedefSenkronize(hedef, { onProgress = null } = {}) {
         rapor.cekilen += parti.length;
         if (satirlar.length >= AZAMI_KAYIT) break;
         await uyu(HOST_ARASI_MS);
+      }
+    } else if (hedef.tur === 'ikas') {
+      let urunUrlleri = [];
+      let ilkR = await beslemeCek(`${hedef.base}/products.xml`);
+      if (ilkR.durum === 200) {
+        rapor.sayfa++;
+        rapor.istekMs.push(ilkR.ms);
+        rapor.katman = ilkR.katman;
+        urunUrlleri = sitemapUrlCoz(ilkR.govde).kayitlar.map(k => k.loc);
+      } else {
+        const kok = await beslemeCek(`${hedef.base}/sitemap.xml`);
+        if (kok.durum !== 200) throw new Error(`İkas sitemap HTTP ${kok.durum}`);
+        rapor.sayfa++;
+        rapor.istekMs.push(kok.ms);
+        rapor.katman = kok.katman;
+        const cozum = sitemapUrlCoz(kok.govde);
+        const altlar = cozum.indexMi
+          ? cozum.kayitlar.map(k => k.loc).filter(u => /product/i.test(u)).slice(0, 3)
+          : [`${hedef.base}/sitemap.xml`];
+        for (const u of altlar) {
+          const rAlt = await beslemeCek(u);
+          if (rAlt.durum === 200) urunUrlleri.push(...sitemapUrlCoz(rAlt.govde).kayitlar.map(k => k.loc));
+        }
+      }
+      // Filament / reçine / ana 3D yazıcıları EN ÖNE sırala (hotend/nozzle/kablo gibi yedek parçalar geride kalsın)
+      const filamentYaziciRe = /filament|(?<![a-z])(?:pla|petg|abs|tpu|asa)(?![a-z])|recine|resin|3d-yazici|yazici|printer/i;
+      const yedekParcaRe = /hotend|nozzle|nozle|termistor|kablo|anakart|fan-|kayis|belt|kabin|cover|tabla|plate|sensor|ekstruder|extruder|motor|vida|yay/i;
+      const markaRe = /bambu|creality|elegoo|anycubic|esun|porima|sunlu|polymaker|ender|prusa|qidi|flashforge|phrozen/i;
+      const oncelikPuani = (u) => {
+        let s = 0;
+        if (filamentYaziciRe.test(u) && !yedekParcaRe.test(u)) s += 100;
+        else if (filamentYaziciRe.test(u)) s += 40;
+        if (markaRe.test(u)) s += 20;
+        if (yedekParcaRe.test(u)) s -= 50;
+        return s;
+      };
+      const benzersiz = [...new Set(urunUrlleri.filter(Boolean))];
+      benzersiz.sort((a, b) => oncelikPuani(b) - oncelikPuani(a));
+      const azamiUrun = Math.min(Number(hedef.azamiUrun) || 280, benzersiz.length);
+      const seciliUrller = benzersiz.slice(0, azamiUrun);
+      const ESZAMAN = 4;
+      for (let i = 0; i < seciliUrller.length; i += ESZAMAN) {
+        const grup = seciliUrller.slice(i, i + ESZAMAN);
+        const sonuclar = await Promise.all(grup.map(async (uUrl) => {
+          try {
+            const rUrun = await beslemeCek(uUrl, { timeoutMs: 12000 });
+            if (rUrun.durum !== 200) return [];
+            const cozum = ikasTumVaryantlariCoz(rUrun.govde, uUrl);
+            if (!cozum?.variants?.length) return [];
+            rapor.cekilen++;
+            return cozum.variants.map((v) => ({
+              siteId: hedef.siteId,
+              urunUrl: v.url,
+              baslik: v.baslik,
+              temizBaslik: temizBaslik(v.baslik),
+              marka: v.marka || null,
+              fiyat: v.fiyat,
+              stokta: v.stokta,
+              gorselUrl: v.gorselUrl || null,
+              paraBirimi: v.fiyat != null ? (hedef.paraBirimi || 'TRY') : null,
+              kaynakTur: 'ikas',
+              guncellemeTs: simdi,
+            }));
+          } catch {
+            return [];
+          }
+        }));
+        for (const p of sonuclar) satirlar.push(...p);
+        if (satirlar.length >= AZAMI_KAYIT) break;
+        await uyu(90);
       }
     } else if (hedef.tur === 'xml') {
       const r = await beslemeCek(hedef.besleme || hedef.base);

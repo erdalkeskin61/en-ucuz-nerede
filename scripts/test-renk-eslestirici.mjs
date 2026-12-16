@@ -23,7 +23,10 @@ import {
   renkEslestiriciSayfasiHtml,
   renkEslestiriciSitemapKayitlari,
 } from '../src/renkSayfa.js';
-import { shopifyUrunleriCoz } from '../src/katalogSync.js';
+import { shopifyUrunleriCoz, katalogUrunleriAra, katalogSatirlariYaz } from '../src/katalogSync.js';
+import { ikasTumVaryantlariCoz } from '../src/sites/plt-ikas.js';
+import { genelAdayUygunMu } from '../src/urunArama.js';
+import { dbBaglantisi, gorselRenkKaydet } from '../src/store.js';
 import { cssKucult, jsKucultGuvenli } from '../src/statikOpt.js';
 import {
   gorselDosyaAdindanTonBul,
@@ -200,6 +203,98 @@ await test('Görsel dosya adı, HEX swatch ve CIE Lab makara piksel analizi renk
 
   // 5) Çok renkli / rainbow ilanlara tek renk uydurulmaz
   assert.equal(await gorselTampondanMakaraRengi(bufTuruncu, { baslik: 'Sunlu Rainbow PLA Filament' }), null);
+});
+
+await test('İkas çoklu renk varyantı (?vid=) ve renksiz başlık görsel renk araması çalışır', async () => {
+  // 1) İkas __NEXT_DATA__ tüm renk varyantlarını ?vid= olarak açar
+  const sahteIkasHtml = `
+    <script type="application/ld+json">${JSON.stringify({
+      '@type': 'Product',
+      name: 'Creality Ender PLA+ Filament 1.75 mm 1 kg',
+      productId: 'vid-beyaz',
+      image: ['https://cdn.myikas.com/images/fa378fd0-5531-49f0-aef2-8520a4cd81d2/aaa/1080/ender-beyaz.webp'],
+      offers: { '@type': 'Offer', price: 563.91, priceCurrency: 'TRY' },
+    })}</script>
+    <script id="__NEXT_DATA__" type="application/json">${JSON.stringify({
+      props: {
+        pageProps: {
+          product: {
+            name: 'Creality Ender PLA+ Filament 1.75 mm 1 kg',
+            brand: { name: 'CREALITY' },
+            productVariantTypes: [{
+              variantType: {
+                values: [
+                  { id: 'dv-b', name: 'Beyaz', colorCode: '#FFFFFF' },
+                  { id: 'dv-g', name: 'Gri', colorCode: '#8E9298' },
+                ],
+              },
+            }],
+            variants: [
+              {
+                id: 'vid-beyaz', deleted: false, isActive: true,
+                variantValues: [{ variantValueId: 'dv-b' }],
+                prices: [{ sellPrice: 563.91, currencyCode: 'TRY' }],
+                stocks: [{ stockCount: 5 }],
+                images: [{ imageId: 'img-b', isMain: true, fileName: 'ender-beyaz' }],
+              },
+              {
+                id: 'vid-gri', deleted: false, isActive: true,
+                variantValues: [{ variantValueId: 'dv-g' }],
+                prices: [{ sellPrice: 563.91, currencyCode: 'TRY' }],
+                stocks: [{ stockCount: 3 }],
+                images: [{ imageId: 'img-g', isMain: true, fileName: 'ender-gri' }],
+              },
+            ],
+          },
+        },
+      },
+    })}</script>
+  `;
+  const cozum = ikasTumVaryantlariCoz(sahteIkasHtml, 'https://www.fixx3d.com/creality-ender-pla');
+  assert.equal(cozum?.variants?.length, 2);
+  assert.equal(cozum.variants[0].url, 'https://www.fixx3d.com/creality-ender-pla?vid=vid-beyaz');
+  assert.equal(cozum.variants[0].renk, 'beyaz');
+  assert.equal(cozum.variants[1].renk, 'gri');
+  assert.ok(cozum.variants[1].gorselUrl.includes('ender-gri.webp'));
+
+  // 2) genelAdayUygunMu renk yazmayan başlığı geçirir, zıt rengi eler
+  assert.equal(genelAdayUygunMu('beyaz pla', 'Creality Ender PLA+ Filament 1.75 mm 1 kg'), true);
+  assert.equal(genelAdayUygunMu('beyaz pla', 'Creality Ender PLA+ Filament Siyah 1 kg'), false);
+
+  // 3) katalogUrunleriAra renksiz başlıklı kaydı gorsel_renk_onbellek üzerinden bulur
+  const testSite = '__test_renksiz_renk__';
+  const testImg = 'https://example.com/test-spool-renksiz-9999.jpg';
+  const testUrl = 'https://example.com/urun/test-pla-9999';
+  const db = dbBaglantisi();
+  try {
+    katalogSatirlariYaz([{
+      siteId: testSite,
+      urunUrl: testUrl,
+      baslik: 'Porima Eco Smart PLA Filament 1 kg',
+      temizBaslik: 'porima eco smart pla filament 1 kg',
+      marka: 'Porima',
+      fiyat: 599,
+      stokta: 1,
+      gorselUrl: testImg,
+      paraBirimi: 'TRY',
+      kaynakTur: 'shopify',
+      guncellemeTs: Date.now(),
+    }]);
+    gorselRenkKaydet({
+      gorselUrl: testImg,
+      tonKod: 'beyaz',
+      renkAilesi: 'beyaz',
+      tonHex: '#F4F4F0',
+      guven: 0.92,
+      kaynak: 'piksel',
+    });
+    const bulunanlar = katalogUrunleriAra('beyaz pla', { siteId: testSite, ttlMs: 86400000, kelimeSiniri: true });
+    assert.equal(bulunanlar.length, 1, 'Görsel renk önbellekli renksiz başlık beyaz pla aramasında bulunmalı');
+    assert.equal(bulunanlar[0].gorselRenk, 'beyaz');
+  } finally {
+    db.prepare('DELETE FROM katalog_urunleri WHERE siteId = ?').run(testSite);
+    db.prepare('DELETE FROM gorsel_renk_onbellek WHERE gorselUrl = ?').run(testImg);
+  }
 });
 
 console.log(`\nRenk & Doku Eşleştirici testi: ${gecen}/${gecen} kontrol geçti ✅\n`);

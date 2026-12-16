@@ -881,16 +881,20 @@ export function katalogdanKaynakAdayi(sorgu, opts = {}) {
     }
     if (!Array.isArray(adaylar) || !adaylar.length) continue;
 
+    const istenenRenk = extractColors(adaySorgu)[0] || null;
     const puanli = adaylar
       .filter(a => (!a.siteId || izinliSiteler.has(a.siteId) || (market === 'tr' && !adapterById(a.siteId)))
         && (!a.paraBirimi || a.paraBirimi === beklenenPara)
         && (a.fiyat == null || Number(a.fiyat) > 0))
-      .map(a => ({ ...a, url: a.urunUrl, puan: sorguPuanla(a.baslik, adaySorgu) + (a.fiyat != null ? 0.03 : 0) }))
+      .map(a => {
+        const renkBonus = (istenenRenk && a.gorselRenk && a.gorselRenk === istenenRenk) ? 0.08 : 0;
+        return { ...a, url: a.urunUrl, puan: sorguPuanla(a.baslik, adaySorgu) + (a.fiyat != null ? 0.03 : 0) + renkBonus };
+      })
       .filter(a => a.puan >= 0.35);
 
     const eslesenler = kaynakOncelikSirala(
       puanli.filter(a => kaynakEslesirMi(adaySorgu, {
-        title: a.baslik, brand: a.marka, url: a.urunUrl,
+        title: a.baslik, brand: a.marka, url: a.urunUrl, color: a.gorselRenk || undefined,
       }))
     );
     const grup = benzersizSiteAdaylari(eslesenler, 5);

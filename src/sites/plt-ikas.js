@@ -10,16 +10,17 @@ import { kargoCikar } from '../kargo.js';
 import { findJsonLdProduct, dominantColor, sameColor, normalizeBarcode, decodeEntities, parseNum, absUrl } from '../util.js';
 import { gorselDosyaAdindanTonBul, hexEnYakinFilamentTonu } from '../gorselRenkAnaliz.js';
 
-/** İkas __NEXT_DATA__ içinden ürünün gerçek varyant/renk/barkod bilgisini çözer. */
-function ikasVaryantCoz(html, jsonLdProduct, kaynak = null) {
+/** İkas __NEXT_DATA__ içinden ana ürün nesnesini ve tüm aktif varyantlarını çözer. */
+function ikasUrunVaryantlariniCoz(html, jsonLdProduct = null) {
   const m = String(html || '').match(/<script[^>]+id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i);
   if (!m) return null;
   let nd;
   try { nd = JSON.parse(m[1]); } catch { return null; }
 
-  const hedefPid = jsonLdProduct?.productId || null;
-  const hedefSku = jsonLdProduct?.sku || null;
-  const hedefAd = String(jsonLdProduct?.name || '').trim().toLowerCase();
+  const jp = jsonLdProduct || findJsonLdProduct(html);
+  const hedefPid = jp?.productId || null;
+  const hedefSku = jp?.sku || null;
+  const hedefAd = String(jp?.name || '').trim().toLowerCase();
 
   const goruldu = new Set();
   const urunBul = (dugum) => {
@@ -59,6 +60,13 @@ function ikasVaryantCoz(html, jsonLdProduct, kaynak = null) {
     }
   }
 
+  const ldImgRaw = Array.isArray(jp?.image)
+    ? (typeof jp.image[0] === 'string' ? jp.image[0] : jp.image[0]?.url || null)
+    : (jp?.image || null);
+  const cdnPrefix = (ldImgRaw && String(ldImgRaw).match(/https:\/\/cdn\.myikas\.com\/images\/[0-9a-f-]{36}/i)?.[0])
+    || String(html || '').match(/https:\/\/cdn\.myikas\.com\/images\/[0-9a-f-]{36}/i)?.[0]
+    || null;
+
   const varyantBilgi = (v) => {
     const adlar = [];
     let colorCode = null;
@@ -69,6 +77,11 @@ function ikasVaryantCoz(html, jsonLdProduct, kaynak = null) {
     }
     const imgObj = (v.images || []).find((i) => i?.isMain) || v.images?.[0] || null;
     const imgFile = imgObj?.fileName || null;
+    const imgId = imgObj?.imageId || imgObj?.image?.id || null;
+    const imgExt = /\.[a-z0-9]{2,5}$/i.test(String(imgFile || '')) ? '' : '.webp';
+    const image = (cdnPrefix && imgId && imgFile)
+      ? `${cdnPrefix}/${imgId}/1080/${imgFile}${imgExt}`
+      : null;
     const stokToplam = Array.isArray(v.stocks)
       ? v.stocks.reduce((t, s) => t + (Number(s?.stockCount) || 0), 0)
       : (typeof v.stock === 'number' ? v.stock : null);
@@ -78,12 +91,31 @@ function ikasVaryantCoz(html, jsonLdProduct, kaynak = null) {
     const adMetni = adlar.join(' ').trim();
     const renk = dominantColor(adMetni)
       || (colorCode ? hexEnYakinFilamentTonu(colorCode)?.renkAilesi : null)
-      || (imgFile ? dominantColor(String(imgFile).replace(/[-_]+/g, ' ')) : null);
-    return { v, adMetni, colorCode, imgFile, stokta, fiyat, barcode, renk };
+      || (imgFile ? gorselDosyaAdindanTonBul(imgFile)?.renkAilesi || dominantColor(String(imgFile).replace(/[-_]+/g, ' ')) : null);
+    return { v, id: v.id, adMetni, colorCode, imgFile, image, stokta, fiyat, barcode, renk };
   };
 
   const adaylar = prod.variants.filter((v) => v && v.deleted !== true).map(varyantBilgi);
   if (!adaylar.length) return null;
+  return { prod, jp, hedefPid, adaylar, ldImgRaw };
+}
+
+/** İkas __NEXT_DATA__ içinden ürünün gerçek varyant/renk/barkod bilgisini çözer. */
+function ikasVaryantCoz(html, jsonLdProduct, kaynak = null, productUrl = null) {
+  const cozum = ikasUrunVaryantlariniCoz(html, jsonLdProduct);
+  if (!cozum) return null;
+  const { hedefPid, adaylar } = cozum;
+
+  // 0) Doğrudan URL ?vid=<variantId> seçilmişse (FIXX3D / Robocombo / İkas renk linkleri)
+  if (productUrl) {
+    try {
+      const vid = new URL(productUrl).searchParams.get('vid');
+      if (vid) {
+        const vidEslesen = adaylar.find((a) => a.id === vid);
+        if (vidEslesen) return vidEslesen;
+      }
+    } catch {}
+  }
 
   const kaynakBarkod = normalizeBarcode(kaynak?.barcode);
   const kaynakSku = String(kaynak?.modelCode || '').trim().toUpperCase();
@@ -111,6 +143,43 @@ function ikasVaryantCoz(html, jsonLdProduct, kaynak = null) {
   const ldEslesen = hedefPid ? adaylar.find((a) => a.v.id === hedefPid) : null;
   if (ldEslesen && ldEslesen.stokta) return ldEslesen;
   return adaylar.find((a) => a.stokta) || ldEslesen || adaylar[0];
+}
+
+/**
+ * İkas ürün HTML'inden katalog senkronizasyonu için tüm aktif varyantları (?vid=<id>) çıkarır.
+ */
+export function ikasTumVaryantlariCoz(html, pageUrl) {
+  const cozum = ikasUrunVaryantlariniCoz(html);
+  if (!cozum) return null;
+  const { prod, jp, adaylar, ldImgRaw } = cozum;
+  const baseUrl = String(pageUrl || '').split('?')[0].split('#')[0];
+  const anaBaslik = String(prod.name || jp?.name || '').trim();
+  if (!anaBaslik) return null;
+  const marka = prod.brand?.name || jp?.brand?.name || null;
+
+  const coklu = adaylar.length > 1;
+  return {
+    title: anaBaslik,
+    brand: marka,
+    variants: adaylar.map((a) => {
+      const ek = a.adMetni && !anaBaslik.toLocaleLowerCase('tr-TR').includes(a.adMetni.toLocaleLowerCase('tr-TR'))
+        ? ` — ${a.adMetni}`
+        : '';
+      const varyantUrl = (coklu && a.id && baseUrl) ? `${baseUrl}?vid=${a.id}` : baseUrl;
+      return {
+        id: a.id,
+        url: varyantUrl,
+        baslik: `${anaBaslik}${ek}`,
+        marka,
+        fiyat: a.fiyat,
+        stokta: a.stokta,
+        gorselUrl: a.image || ldImgRaw || null,
+        renk: a.renk,
+        colorCode: a.colorCode,
+        barcode: a.barcode,
+      };
+    }),
+  };
 }
 
 const IKAS_HARIC_YOLLAR = /^\/(search|arama|sepet|cart|checkout|kategori|category|marka|brand|sayfa|page|hesabim|account|iletisim|contact|blog|kampanya|odeme|kargo|iade|siparis|gizlilik|kvkk|hakkimizda|magaza|destek|sss|login|signup)/i;
@@ -316,7 +385,7 @@ export function ikasSite(cfg) {
       const p = findJsonLdProduct(r.body);
       if (!p?.name) throw new Error('İkas ürün verisi (JSON-LD) sayfada bulunamadı.');
 
-      const varyant = ikasVaryantCoz(r.body, p, opts.kaynak || null);
+      const varyant = ikasVaryantCoz(r.body, p, opts.kaynak || null, url);
       const hamPrice = varyant?.fiyat ?? parseNum(p.offers?.price);
       if (hamPrice == null) throw new Error('İkas ürün fiyatı JSON-LD içinde bulunamadı.');
       const price = Math.round(hamPrice * 100) / 100;
@@ -326,7 +395,8 @@ export function ikasSite(cfg) {
       const kdvsizM = r.body.match(/([\d.,]+)\s*₺\s*(?:<!-- -->\s*)?\+\s*KDV/);
       if (kdvsizM) kampanyalar.push('Fiyat KDV dahildir; KDV hariç ' + kdvsizM[1] + ' ₺');
 
-      const image = Array.isArray(p.image) ? (typeof p.image[0] === 'string' ? p.image[0] : p.image[0]?.url || null) : (p.image || null);
+      const ldImage = Array.isArray(p.image) ? (typeof p.image[0] === 'string' ? p.image[0] : p.image[0]?.url || null) : (p.image || null);
+      const image = varyant?.image || ldImage;
       const hamBaslik = String(p.name || '').trim();
       const varyantEki = varyant?.adMetni && !hamBaslik.toLocaleLowerCase('tr-TR').includes(varyant.adMetni.toLocaleLowerCase('tr-TR'))
         ? ` - ${varyant.adMetni}`
