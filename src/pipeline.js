@@ -24,6 +24,38 @@ import {
 import { getFiyatAnalizi } from './store.js';
 import { urunIcinKampanyalar } from './kuponlar.js';
 import { matchProducts, sameColor, titleSimilarity, titleTokens, countTokenOverlap, kritikVaryantCakismasi, hatCakismasi, toLowerTr, normalizeModelCode, normalizeBarcode, brandAyni, brandWords, extractColors, dominantColor, magazaAdiMarkaMi, gercekMarkaBul } from './util.js';
+import { gorselUrlRenkCoz, gorselDosyaAdindanTonBul } from './gorselRenkAnaliz.js';
+import { gorselRenkOku } from './store.js';
+
+const FILAMENT_GORSEL_RE = /\b(filament|filaman|pla\+?|petg|abs|asa|tpu|tpe|hips|silk|matte|epla|xpla|polyterra|panchroma)\b/i;
+
+/**
+ * Başlığında renk yazmayan tekil filament ürünlerinde görsel dosya adı ve
+ * CIE L*a*b* makara piksel analiziyle eksik rengi tamamlar (önbellekli, zaman sınırlı).
+ */
+async function filamentGorselRengiZenginlestir(urun, { zamanAsimiMs = 3000 } = {}) {
+  if (!urun || urun.color) return urun;
+  const baslik = String(urun.title || '');
+  if (!FILAMENT_GORSEL_RE.test(baslik)) return urun;
+  const gorsel = urun.image || urun.gorselUrl || null;
+  if (!gorsel || !/^https?:\/\//i.test(gorsel)) return urun;
+  try {
+    const dosyadan = gorselDosyaAdindanTonBul(gorsel);
+    if (dosyadan?.renkAilesi) {
+      urun.color = dosyadan.renkAilesi;
+      urun.colorHex = urun.colorHex || dosyadan.tonHex;
+      urun.renkKaynagi = 'dosya';
+      return urun;
+    }
+    const res = await gorselUrlRenkCoz(gorsel, { baslik, zamanAsimiMs });
+    if (res?.renkAilesi) {
+      urun.color = res.renkAilesi;
+      urun.colorHex = urun.colorHex || res.rgbHex || res.tonHex;
+      urun.renkKaynagi = res.kaynak || 'gorsel';
+    }
+  } catch { /* görsel renk kurtarma opsiyoneldir, akışı durdurmaz */ }
+  return urun;
+}
 import { afiliyeLink, afiliyeAyarlari } from './afiliye.js';
 import { birimFiyat, birimSirala, birimFiyatHesapla } from './birimFiyat.js';
 import {
@@ -237,6 +269,9 @@ function rankCandidates(candidates, src) {
  * beslemede kargo yoksa "Sepette belli" görünür).
  */
 function katalogUrunuOlustur(kayit, adapter) {
+  const metinRenk = dominantColor(kayit.baslik || '');
+  const dosyaRenk = !metinRenk && kayit.gorselUrl ? gorselDosyaAdindanTonBul(kayit.gorselUrl)?.renkAilesi : null;
+  const onbellekRenk = !metinRenk && !dosyaRenk && kayit.gorselUrl ? gorselRenkOku(kayit.gorselUrl)?.renkAilesi : null;
   const product = {
     site: adapter.id,
     siteName: adapter.name,
@@ -245,7 +280,7 @@ function katalogUrunuOlustur(kayit, adapter) {
     brand: kayit.marka || null,
     modelCode: null,
     barcode: null,
-    color: dominantColor(kayit.baslik || ''),
+    color: metinRenk || dosyaRenk || onbellekRenk || null,
     listPrice: null,
     sellingPrice: Number(kayit.fiyat),
     currency: kayit.paraBirimi || 'TRY',
@@ -319,7 +354,14 @@ async function findOnSite(adapter, src, queries, onProgress, maxCandidates = con
           const product = katalogUrunuOlustur(kayit, adapter);
           const match = matchProducts(src, product);
           if (match) {
-            const colorSame = sameColor(src.color, product.color);
+            if (!product.color && src.color && product.image) {
+        await filamentGorselRengiZenginlestir(product, { zamanAsimiMs: 2500 });
+      }
+      if (!product.color && src.color && match.eslesme === 'barkod') {
+        product.color = src.color;
+        product.renkKaynagi = 'barkod';
+      }
+      const colorSame = sameColor(src.color, product.color);
             const etkinRenkAyni = (renkEsnek && colorSame === false) ? null : colorSame;
             product.renkAyni = etkinRenkAyni;
             product.matchBasis = match.eslesme;
@@ -345,7 +387,14 @@ async function findOnSite(adapter, src, queries, onProgress, maxCandidates = con
           const product = await adapter.getProduct(kayit.urunUrl, ctx, { ...tazeOpts, kaynak: src });
           const match = matchProducts(src, product);
           if (match) {
-            const colorSame = sameColor(src.color, product.color);
+            if (!product.color && src.color && product.image) {
+        await filamentGorselRengiZenginlestir(product, { zamanAsimiMs: 2500 });
+      }
+      if (!product.color && src.color && match.eslesme === 'barkod') {
+        product.color = src.color;
+        product.renkKaynagi = 'barkod';
+      }
+      const colorSame = sameColor(src.color, product.color);
             const etkinRenkAyni = (renkEsnek && colorSame === false) ? null : colorSame;
             product.renkAyni = etkinRenkAyni;
             product.matchBasis = match.eslesme;
@@ -502,6 +551,13 @@ async function findOnSite(adapter, src, queries, onProgress, maxCandidates = con
         continue;
       }
 
+      if (!product.color && src.color && product.image) {
+        await filamentGorselRengiZenginlestir(product, { zamanAsimiMs: 2500 });
+      }
+      if (!product.color && src.color && match.eslesme === 'barkod') {
+        product.color = src.color;
+        product.renkKaynagi = 'barkod';
+      }
       const colorSame = sameColor(src.color, product.color);
       result.examined.push({
         url: cand.url,
@@ -1207,6 +1263,7 @@ export async function runComparison(sourceUrl, opts = {}) {
   // Kaynak marka mağazanın kendi adıysa ("Filamenthane eSUN PLA+"), sorgu ve eşleşmede
   // sahte marka bozulmasın diye başlıktan gerçek üretici markasını çıkar.
   magazaMarkasiniTemizle(srcProduct, adapter);
+  await filamentGorselRengiZenginlestir(srcProduct, { zamanAsimiMs: 3500 });
   const sourceResult = {
     site: adapter.id,
     siteName: adapter.name,

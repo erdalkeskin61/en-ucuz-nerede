@@ -31,6 +31,7 @@ import {
 } from './store.js';
 import { telegramGonder } from './alarms.js';
 import { dbBakimCalistir, onbellekBudamayiTetikle } from './dbBakim.js';
+import { renksizFilamentleriZenginlestir } from './gorselRenkAnaliz.js';
 
 /** Kontrol saati (yerel). */
 export const KONTROL_SAATI = 4;
@@ -604,6 +605,17 @@ export async function geceBakiminiCalistir(opts = {}) {
       + `(${r.kazanilanDiskMb} MB), ${r.silinenSnapshotSayisi} snapshot, `
       + `${r.sureMs} ms${r.hatalar.length ? ` · ${r.hatalar.length} uyarı` : ''}`);
     if (r.hatalar.length) console.warn('[bakim] uyarılar:', r.hatalar.join(' | ').slice(0, 300));
+    // Başlığında renk yazmayan stoklu filament makaralarının görsel renk önbelleğini zenginleştir
+    try {
+      let toplamCozulen = 0;
+      for (const m of ['tr', 'us', 'eu', 'jp', 'it']) {
+        const zr = await renksizFilamentleriZenginlestir({ market: m, limit: 45, eszamanli: 4 });
+        toplamCozulen += zr.cozulen || 0;
+      }
+      if (toplamCozulen > 0) console.log(`[bakim] görsel makara renk analizi: ${toplamCozulen} renksiz filament çözüldü`);
+    } catch (ze) {
+      console.warn('[bakim] görsel renk zenginleştirme uyarısı:', String(ze?.message || ze).slice(0, 140));
+    }
     return r;
   } catch (e) {
     console.warn('[bakim] gece bakımı başarısız:', String(e.message || e).slice(0, 180));

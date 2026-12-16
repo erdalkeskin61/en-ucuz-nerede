@@ -7,7 +7,111 @@
  */
 import { fetchPage } from '../scraper.js';
 import { kargoCikar } from '../kargo.js';
-import { findJsonLdProduct, dominantColor, decodeEntities, parseNum, absUrl } from '../util.js';
+import { findJsonLdProduct, dominantColor, sameColor, normalizeBarcode, decodeEntities, parseNum, absUrl } from '../util.js';
+import { gorselDosyaAdindanTonBul, hexEnYakinFilamentTonu } from '../gorselRenkAnaliz.js';
+
+/** İkas __NEXT_DATA__ içinden ürünün gerçek varyant/renk/barkod bilgisini çözer. */
+function ikasVaryantCoz(html, jsonLdProduct, kaynak = null) {
+  const m = String(html || '').match(/<script[^>]+id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i);
+  if (!m) return null;
+  let nd;
+  try { nd = JSON.parse(m[1]); } catch { return null; }
+
+  const hedefPid = jsonLdProduct?.productId || null;
+  const hedefSku = jsonLdProduct?.sku || null;
+  const hedefAd = String(jsonLdProduct?.name || '').trim().toLowerCase();
+
+  const goruldu = new Set();
+  const urunBul = (dugum) => {
+    if (!dugum || typeof dugum !== 'object' || goruldu.has(dugum)) return null;
+    goruldu.add(dugum);
+    if (Array.isArray(dugum.variants) && dugum.variants.length > 0 && typeof dugum.name === 'string') {
+      const idTuttu = hedefPid && dugum.variants.some((v) => v?.id === hedefPid);
+      const skuTuttu = hedefSku && dugum.variants.some((v) => v?.sku === hedefSku);
+      const adTuttu = hedefAd && dugum.name.trim().toLowerCase() === hedefAd;
+      if (idTuttu || skuTuttu || adTuttu) return dugum;
+    }
+    for (const v of Object.values(dugum)) {
+      const r = urunBul(v);
+      if (r) return r;
+    }
+    return null;
+  };
+
+  const prod = urunBul(nd);
+  if (!prod || !Array.isArray(prod.variants) || !prod.variants.length) return null;
+
+  // Varyant değer kimliklerini (renk adı + colorCode HEX) haritala
+  const degerHaritasi = new Map();
+  const tipListeleri = [prod.productVariantTypes, prod.variantTypes, prod.displayedVariantTypes].filter(Array.isArray);
+  for (const tipler of tipListeleri) {
+    for (const t of tipler) {
+      const vt = t?.variantType || t;
+      const degerler = vt?.values || t?.variantValues || [];
+      for (const dv of degerler) {
+        if (dv?.id) {
+          degerHaritasi.set(dv.id, {
+            name: String(dv.name || '').trim(),
+            colorCode: dv.colorCode || null,
+          });
+        }
+      }
+    }
+  }
+
+  const varyantBilgi = (v) => {
+    const adlar = [];
+    let colorCode = null;
+    for (const vv of (v.variantValues || [])) {
+      const d = degerHaritasi.get(vv?.variantValueId || vv?.id);
+      if (d?.name) adlar.push(d.name);
+      if (!colorCode && d?.colorCode) colorCode = d.colorCode;
+    }
+    const imgObj = (v.images || []).find((i) => i?.isMain) || v.images?.[0] || null;
+    const imgFile = imgObj?.fileName || null;
+    const stokToplam = Array.isArray(v.stocks)
+      ? v.stocks.reduce((t, s) => t + (Number(s?.stockCount) || 0), 0)
+      : (typeof v.stock === 'number' ? v.stock : null);
+    const stokta = stokToplam == null ? v.isActive !== false : (stokToplam > 0 || v.sellIfOutOfStock === true);
+    const { fiyat } = tryFiyati(v.prices, ['discountPrice', 'sellPrice']);
+    const barcode = (v.barcodeList || []).find((b) => String(b || '').trim().length >= 8) || null;
+    const adMetni = adlar.join(' ').trim();
+    const renk = dominantColor(adMetni)
+      || (colorCode ? hexEnYakinFilamentTonu(colorCode)?.renkAilesi : null)
+      || (imgFile ? dominantColor(String(imgFile).replace(/[-_]+/g, ' ')) : null);
+    return { v, adMetni, colorCode, imgFile, stokta, fiyat, barcode, renk };
+  };
+
+  const adaylar = prod.variants.filter((v) => v && v.deleted !== true).map(varyantBilgi);
+  if (!adaylar.length) return null;
+
+  const kaynakBarkod = normalizeBarcode(kaynak?.barcode);
+  const kaynakSku = String(kaynak?.modelCode || '').trim().toUpperCase();
+  const kaynakRenk = kaynak?.color || dominantColor(kaynak?.title || '');
+
+  // 1) Kaynak ürünle barkod / SKU / renk eşleşmesi
+  if (kaynakBarkod || kaynakSku || kaynakRenk) {
+    let enIyi = null;
+    let enIyiPuan = -Infinity;
+    for (const a of adaylar) {
+      let puan = 0;
+      if (kaynakBarkod && a.barcode && normalizeBarcode(a.barcode) === kaynakBarkod) puan += 100;
+      if (kaynakSku && a.v.sku && String(a.v.sku).trim().toUpperCase() === kaynakSku) puan += 90;
+      if (kaynakRenk && a.renk) {
+        if (sameColor(kaynakRenk, a.renk)) puan += 20;
+        else puan -= 20;
+      }
+      if (a.stokta) puan += 2;
+      if (puan > enIyiPuan) { enIyiPuan = puan; enIyi = a; }
+    }
+    if (enIyi && enIyiPuan > 2) return enIyi;
+  }
+
+  // 2) JSON-LD productId ile eşleşen stoklu varyant, yoksa stoklu ilk varyant, yoksa ilk varyant
+  const ldEslesen = hedefPid ? adaylar.find((a) => a.v.id === hedefPid) : null;
+  if (ldEslesen && ldEslesen.stokta) return ldEslesen;
+  return adaylar.find((a) => a.stokta) || ldEslesen || adaylar[0];
+}
 
 const IKAS_HARIC_YOLLAR = /^\/(search|arama|sepet|cart|checkout|kategori|category|marka|brand|sayfa|page|hesabim|account|iletisim|contact|blog|kampanya|odeme|kargo|iade|siparis|gizlilik|kvkk|hakkimizda|magaza|destek|sss|login|signup)/i;
 
@@ -212,29 +316,45 @@ export function ikasSite(cfg) {
       const p = findJsonLdProduct(r.body);
       if (!p?.name) throw new Error('İkas ürün verisi (JSON-LD) sayfada bulunamadı.');
 
-      const price = parseNum(p.offers?.price);
-      if (price == null) throw new Error('İkas ürün fiyatı JSON-LD içinde bulunamadı.');
+      const varyant = ikasVaryantCoz(r.body, p, opts.kaynak || null);
+      const hamPrice = varyant?.fiyat ?? parseNum(p.offers?.price);
+      if (hamPrice == null) throw new Error('İkas ürün fiyatı JSON-LD içinde bulunamadı.');
+      const price = Math.round(hamPrice * 100) / 100;
 
       // "520,83 ₺ + KDV" gibi KDV hariç gösterim varsa JSON-LD fiyatı (KDV dahil) esas alınır.
       const kampanyalar = [];
       const kdvsizM = r.body.match(/([\d.,]+)\s*₺\s*(?:<!-- -->\s*)?\+\s*KDV/);
       if (kdvsizM) kampanyalar.push('Fiyat KDV dahildir; KDV hariç ' + kdvsizM[1] + ' ₺');
 
+      const image = Array.isArray(p.image) ? (typeof p.image[0] === 'string' ? p.image[0] : p.image[0]?.url || null) : (p.image || null);
+      const hamBaslik = String(p.name || '').trim();
+      const varyantEki = varyant?.adMetni && !hamBaslik.toLocaleLowerCase('tr-TR').includes(varyant.adMetni.toLocaleLowerCase('tr-TR'))
+        ? ` - ${varyant.adMetni}`
+        : '';
+      const title = `${hamBaslik}${varyantEki}`;
+      const renk = varyant?.renk
+        || dominantColor(title)
+        || (image ? gorselDosyaAdindanTonBul(image)?.renkAilesi : null)
+        || null;
+      const mpnBarkod = p.mpn && /^\d{8,14}$/.test(String(p.mpn).trim()) ? String(p.mpn).trim() : null;
+      const barcode = varyant?.barcode || p.gtin13 || p.gtin || mpnBarkod || null;
+
       return {
         site: this.id,
         siteName: this.name,
         url,
-        title: p.name,
+        title,
         brand: p.brand?.name || null,
-        modelCode: p.sku || p.mpn || null,
-        barcode: p.gtin13 || p.gtin || null,
-        color: dominantColor(p.name),
+        modelCode: varyant?.v?.sku || p.sku || p.mpn || null,
+        barcode,
+        color: renk,
+        colorHex: varyant?.colorCode || null,
         listPrice: null,
         sellingPrice: price,
         currency: p.offers?.priceCurrency || 'TRY',
-        inStock: /InStock/i.test(p.offers?.availability || '') || p.offers?.availability == null,
+        inStock: varyant != null ? varyant.stokta : (/InStock/i.test(p.offers?.availability || '') || p.offers?.availability == null),
         seller: null,
-        image: Array.isArray(p.image) ? (typeof p.image[0] === 'string' ? p.image[0] : p.image[0]?.url || null) : (p.image || null),
+        image,
         campaigns: kampanyalar,
         shipping: kargoCikar(r.body, this.id),
       };

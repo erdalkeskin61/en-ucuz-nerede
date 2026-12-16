@@ -19,6 +19,7 @@ import { fetchPage } from '../scraper.js';
 import { kargoCikar } from '../kargo.js';
 import { findJsonLdProduct, extractJsonLd, dominantColor, decodeEntities, parseNum, absUrl } from '../util.js';
 import { kdvDahilFiyat, kdvOraniBul, VARSAYILAN_KDV_ORANI } from '../kdv.js';
+import { gorselDosyaAdindanTonBul } from '../gorselRenkAnaliz.js';
 import {
   extractSelfHealingPrice, extractSelfHealingTitle,
   extractSelfHealingImage, extractSelfHealingBrand,
@@ -140,6 +141,7 @@ export function tsoftSite(cfg) {
           ? Math.round(hamListe * (1 + kdv.oran / 100) * 100) / 100
           : hamListe;
         const listPrice = listeAyarli != null && price && listeAyarli > price ? listeAyarli : null;
+        const gorsel = Array.isArray(p.image) ? (typeof p.image[0] === 'string' ? p.image[0] : p.image[0]?.url || null) : (p.image || null);
         return {
           site: this.id,
           siteName: this.name,
@@ -148,7 +150,7 @@ export function tsoftSite(cfg) {
           brand: p.brand?.name || null,
           modelCode: p.sku || p.mpn || null,
           barcode: p.gtin13 || p.gtin || null,
-          color: dominantColor(p.name),
+          color: dominantColor(p.name) || (gorsel ? gorselDosyaAdindanTonBul(gorsel)?.renkAilesi : null) || null,
           listPrice,
           sellingPrice: price,
           // KDV şeffaflığı (2026-10-31): fiyat KDV dahil; hariç tutar varsa taşınır.
@@ -158,7 +160,7 @@ export function tsoftSite(cfg) {
           currency: p.offers?.priceCurrency || 'TRY',
           inStock: /InStock/i.test(p.offers?.availability || '') || p.offers?.availability == null,
           seller: p.seller?.name || null,
-          image: Array.isArray(p.image) ? (typeof p.image[0] === 'string' ? p.image[0] : p.image[0]?.url || null) : (p.image || null),
+          image: gorsel,
           campaigns: [],
           shipping: kargoCikar(r.body, this.id),
         };

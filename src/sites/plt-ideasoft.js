@@ -17,6 +17,7 @@ import {
   extractSelfHealingPrice, extractSelfHealingTitle,
   extractSelfHealingImage, extractSelfHealingBrand,
 } from '../selfHealingParser.js';
+import { gorselDosyaAdindanTonBul } from '../gorselRenkAnaliz.js';
 
 /** Token, istemci başlıklarına (özellikle User-Agent) bağlıdır; iki istek de
  *  aynı sabit UA ile gönderilir (ScraperAPI varsayılanı istekten isteğe değişir). */
@@ -110,6 +111,7 @@ export function ideasoftSite(cfg) {
 
       const listPrice = parseNum(p?.offers?.priceSpecification?.price) || null;
 
+      const image = extractSelfHealingImage(html);
       return {
         site: this.id,
         siteName: this.name,
@@ -118,13 +120,13 @@ export function ideasoftSite(cfg) {
         brand: p?.brand?.name || extractSelfHealingBrand(html),
         modelCode: p?.sku || p?.mpn || null,
         barcode: p?.gtin13 || p?.gtin || null,
-        color: dominantColor(title),
+        color: dominantColor(title) || (image ? gorselDosyaAdindanTonBul(image)?.renkAilesi : null) || null,
         listPrice: listPrice && price && listPrice > price ? listPrice : null,
         sellingPrice: price,
         currency: p?.offers?.priceCurrency || 'TRY',
         inStock: /InStock/i.test(p?.offers?.availability || '') || p?.offers?.availability == null,
         seller: p?.seller?.name || null,
-        image: extractSelfHealingImage(html),
+        image,
         campaigns: [],
         shipping: kargoCikar(html, this.id),
       };

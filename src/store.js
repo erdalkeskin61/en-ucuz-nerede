@@ -259,6 +259,22 @@ db.exec(`
   );
   CREATE INDEX IF NOT EXISTS idx_katalog_hasat_durum
     ON katalog_hasat(durum, sonDenemeTs DESC);
+
+  -- 🎨 Görsel & varyant tabanlı filament renk önbelleği (2026-12-16)
+  -- Başlığında renk yazmayan makara görsellerinin CIE L*a*b* piksel analiz
+  -- sonuçlarını kalıcı saklar; aynı görsel tekrar indirilmez.
+  CREATE TABLE IF NOT EXISTS gorsel_renk_onbellek (
+    gorselUrl TEXT PRIMARY KEY,
+    tonKod TEXT,
+    tonHex TEXT,
+    rgbHex TEXT,
+    renkAilesi TEXT,
+    guven REAL,
+    kaynak TEXT NOT NULL,
+    guncellemeTs INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_gorsel_renk_ts
+    ON gorsel_renk_onbellek(guncellemeTs DESC);
 `);
 
 /* ------------------------------------------------------------------ */
@@ -2161,5 +2177,75 @@ export function jobIstatistik() {
   } catch {
     return { toplam: 0, durumlar: {} };
   }
+}
+
+/** Görsel renk önbelleğinden tek kayıt okur (maxAgeMs varsayılan 30 gün). */
+export function gorselRenkOku(gorselUrl, maxAgeMs = 30 * 24 * 3600 * 1000) {
+  const u = String(gorselUrl || '').trim();
+  if (!u) return null;
+  try {
+    const r = db.prepare(
+      'SELECT gorselUrl, tonKod, tonHex, rgbHex, renkAilesi, guven, kaynak, guncellemeTs FROM gorsel_renk_onbellek WHERE gorselUrl = ?',
+    ).get(u);
+    if (!r) return null;
+    if (maxAgeMs > 0 && (Date.now() - Number(r.guncellemeTs || 0)) > maxAgeMs) return null;
+    return {
+      gorselUrl: r.gorselUrl,
+      tonKod: r.tonKod || null,
+      tonHex: r.tonHex || null,
+      rgbHex: r.rgbHex || null,
+      renkAilesi: r.renkAilesi || null,
+      guven: r.guven != null ? Number(r.guven) : null,
+      kaynak: r.kaynak || 'gorsel',
+      guncellemeTs: Number(r.guncellemeTs || 0),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Görsel renk analiz sonucunu SQLite önbelleğine yazar (negatif sonuçlar dahil). */
+export function gorselRenkKaydet({ gorselUrl, tonKod = null, tonHex = null, rgbHex = null, renkAilesi = null, guven = null, kaynak = 'gorsel' }) {
+  const u = String(gorselUrl || '').trim();
+  if (!u) return false;
+  try {
+    db.prepare(`
+      INSERT INTO gorsel_renk_onbellek (gorselUrl, tonKod, tonHex, rgbHex, renkAilesi, guven, kaynak, guncellemeTs)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(gorselUrl) DO UPDATE SET
+        tonKod = excluded.tonKod,
+        tonHex = excluded.tonHex,
+        rgbHex = excluded.rgbHex,
+        renkAilesi = excluded.renkAilesi,
+        guven = excluded.guven,
+        kaynak = excluded.kaynak,
+        guncellemeTs = excluded.guncellemeTs
+    `).run(u, tonKod, tonHex, rgbHex, renkAilesi, guven != null ? Number(guven) : null, String(kaynak || 'gorsel'), Date.now());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Tüm pozitif görsel renk önbelleğini Map(gorselUrl -> kayıt) olarak hızlıca okur. */
+export function gorselRenkTopluOku(maxAgeMs = 45 * 24 * 3600 * 1000) {
+  const harita = new Map();
+  try {
+    const esik = maxAgeMs > 0 ? Date.now() - maxAgeMs : 0;
+    const satirlar = db.prepare(
+      'SELECT gorselUrl, tonKod, tonHex, rgbHex, renkAilesi, guven, kaynak FROM gorsel_renk_onbellek WHERE tonKod IS NOT NULL AND guncellemeTs >= ?',
+    ).all(esik);
+    for (const r of satirlar) {
+      harita.set(r.gorselUrl, {
+        tonKod: r.tonKod,
+        tonHex: r.tonHex || null,
+        rgbHex: r.rgbHex || null,
+        renkAilesi: r.renkAilesi || null,
+        guven: r.guven != null ? Number(r.guven) : null,
+        kaynak: r.kaynak || 'gorsel',
+      });
+    }
+  } catch { /* boş harita */ }
+  return harita;
 }
 

@@ -9,7 +9,7 @@
  *    ilanlara rastgele renk UYDURULMAZ (elenir). Yalnızca stokta olan gerçek fiyatlı
  *    filamentler kargo dahil toplam tutara göre sıralanır.
  */
-import { dbBaglantisi } from './store.js';
+import { dbBaglantisi, gorselRenkTopluOku } from './store.js';
 import { adapterById, adapterMarket, taramaMarketSiteIds, normalizeMarket, PAZARLAR } from './sites/index.js';
 import { kargoDahilTeklifHesapla } from './kargo.js';
 import { afiliyeAyarlari, afiliyeLink, magazaIndirimKodu } from './afiliye.js';
@@ -177,7 +177,7 @@ export const FILAMENT_TONLARI = Object.freeze([
     kod: 'haki',
     hex: '#556246',
     ad: { tr: 'Haki Yeşil', en: 'Matte Olive / Khaki', fr: 'Vert Kaki / Olive', ja: 'オリーブカーキ', cn: '哑光军绿 / 卡其色' },
-    kaliplar: ['mat haki', 'haki yesil', 'haki', 'olive green', 'olive drab', 'army green', 'military green', 'khaki', 'olivgrun', 'olivgruen', 'oliv', 'vert olive', 'vert militaire', 'kaki', 'nefti', 'カーキ', 'オリーブ', 'オリーブグリーン', 'モスグリーン'],
+    kaliplar: ['mat haki', 'haki yesil', 'haki', 'olive green', 'olive drab', 'army green', 'army', 'ordu yesili', 'military green', 'khaki', 'olivgrun', 'olivgruen', 'oliv', 'vert olive', 'vert militaire', 'kaki', 'nefti', 'カーキ', 'オリーブ', 'オリーブグリーン', 'モスグリーン'],
   },
   {
     kod: 'adacayi',
@@ -502,7 +502,7 @@ function metinDuzlestir(ham) {
 }
 
 const FILAMENT_KABUL_RE = /\b(filament|bobine|spool|pla\+?|htpla|epla|xpla|polyterra|polylite|panchroma|prusament|petg|tpu|tpe|abs\+?|asa)\b|フィラメント|филамент|пластик\s+для\s+3d|катушк/i;
-const FILAMENT_RED_RE = /\b(yazici|yazıcı|printer|imprimante|tarayici|tarayıcı|scanner|lazer|laser|gravur|gravür|recine|reçine|resin|resine|plaka|cover\s*plate|build\s*plate|pei|peo|pey|tabla|board|anakart|motherboard|toolhead|hotend|nozzle|nozul|extruder|buffer|cutter|sensor|sensör|dryer|kurutucu|ptfe|teflon|rulman|bearing|belt|kayis|kayış|step\s*motor|fan|blower|gift\s*card|hediye\s*ceki|hediye\s*çeki|shipping\s*insurance|safeguard|tungsten|carbide|lathe|voron|kabelbaum|platine|run[\s-]*out|components\s*kit|puck\s*light|piano\s*box|wireless\s*mouse|outlet|teshir|teşhir|refurbished|kusurlu|sample\s*coil|sample\s*pack|numune|echantillon|échantillon)\b|プリンタ|レジン|ノズル|ホットエンド|バッファー|カッター|センサー|ドライヤー|プレート|принтер|фотополимер|смола|сопло|хотэнд|экструдер|сушилка/i;
+const FILAMENT_RED_RE = /\b(yazici|yazıcı|printer|imprimante|tarayici|tarayıcı|scanner|lazer|laser|gravur|gravür|recine|reçine|resin|resine|plaka|cover\s*plate|build\s*plate|pei|peo|pey|tabla|board|anakart|motherboard|toolhead|hotend|nozzle|nozul|extruder|buffer|cutter|sensor|sensör|dryer|kurutucu|ptfe|teflon|rulman|bearing|belt|kayis|kayış|step\s*motor|fan|blower|gift\s*card|hediye\s*ceki|hediye\s*çeki|shipping\s*insurance|safeguard|tungsten|carbide|lathe|voron|kabelbaum|platine|run[\s-]*out|components\s*kit|puck\s*light|piano\s*box|wireless\s*mouse|spool\s*holder|makara\s*tutucu|filament\s*tube|filament\s*hub|outlet|teshir|teşhir|refurbished|kusurlu|sample\s*coil|sample\s*pack|numune|echantillon|échantillon)\b|プリンタ|レジン|ノズル|ホットエンド|バッファー|カッター|センサー|ドライヤー|プレート|принтер|фотополимер|смола|сопло|хотэнд|экструдер|сушилка/i;
 const COKLU_TOPTAN_RE = /\b(?:moq\s*:\s*\d+|10\s*rolls|10\s*pack|20\s*kg|10\s*kg|5\s*パック|10\s*set|(?:25|50|100)\s*g(?:r|ram)?)\b/i;
 const MINI_MAKARA_RE = /\b(?:200|250|300|330|350)\s*g(?:r|ram)?\b|\b0[.,]25\s*kg\b/i;
 
@@ -598,8 +598,8 @@ function metindenTonBul(hamMetin) {
   return null;
 }
 
-/** Ürün başlığından (yoksa URL slug sonundan) kalibre filament rengini bulur; belirsizse null döner. */
-export function filamentRengiAlgila(baslik, urunUrl = '') {
+/** Ürün başlığından, URL slug sonundan veya görsel dosya adından kalibre filament rengini bulur; belirsizse null döner. */
+export function filamentRengiAlgila(baslik, urunUrl = '', gorselUrl = '') {
   const temizBaslik = decodeEntities(String(baslik || ''));
   const basliktan = metindenTonBul(temizBaslik);
   if (basliktan) return basliktan;
@@ -615,6 +615,28 @@ export function filamentRengiAlgila(baslik, urunUrl = '') {
       }
     } catch {
       /* geçersiz URL */
+    }
+  }
+
+  // Çok renkli/paket ilanları dosya adından tek renge zorlama
+  if (gorselUrl && !/\b(rainbow|gokkusagi|gökkuşağı|multicolor|colorshift|paket|seti|bundle|combo|pack)\b/i.test(temizBaslik)) {
+    try {
+      const gu = new URL(gorselUrl);
+      const dosya = decodeURIComponent(gu.pathname.split('/').filter(Boolean).pop() || '')
+        .replace(/\.[a-z0-9]{2,5}$/i, '');
+      if (dosya.length >= 3 && !/^(?:image|img|photo|pic|product|urun|default|placeholder|noimage|thumb|banner|logo)(?:[-_]\d+)*$/i.test(dosya)) {
+        const temizDosya = dosya
+          .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, ' ')
+          .replace(/\b[0-9a-f]{10,}\b/gi, ' ')
+          .replace(/[-_+.]+/g, ' ')
+          .trim();
+        if (temizDosya.length >= 3) {
+          const dosyaTon = metindenTonBul(temizDosya);
+          if (dosyaTon) return dosyaTon;
+        }
+      }
+    } catch {
+      /* geçersiz görsel URL */
     }
   }
   return null;
@@ -640,6 +662,7 @@ function marketFilamentHavuzu(market = 'tr', { taze = false } = {}) {
 
   const izinliSiteler = taramaMarketSiteIds(etkinMarket);
   const afiliyeAyar = afiliyeAyarlari();
+  const gorselRenkHaritasi = gorselRenkTopluOku();
   const dil = etkinMarket === 'tr' ? 'tr' : (etkinMarket === 'jp' ? 'ja' : (etkinMarket === 'ru' ? 'ru' : (etkinMarket === 'it' ? 'it' : (etkinMarket === 'cn' ? 'cn' : 'en'))));
   const tekilAnahtar = new Set();
   const havuz = [];
@@ -649,7 +672,18 @@ function marketFilamentHavuzu(market = 'tr', { taze = false } = {}) {
     const temizBaslik = decodeEntities(String(baslik || '')).replace(/\s+/g, ' ').trim();
     if (!gercekFilamentMi(temizBaslik, hamUrl, urunFiyati, beklenenPara)) return;
 
-    const ton = filamentRengiAlgila(temizBaslik, hamUrl);
+    let renkKaynagi = 'metin';
+    let ton = filamentRengiAlgila(temizBaslik, hamUrl, gorsel);
+    let ozelHex = null;
+    if (!ton && gorsel) {
+      const gKayit = gorselRenkHaritasi.get(gorsel);
+      const gTon = gKayit?.tonKod ? TON_HARITASI.get(gKayit.tonKod) : null;
+      if (gTon && (gKayit.guven == null || gKayit.guven >= 0.50)) {
+        ton = gTon;
+        ozelHex = gKayit.rgbHex || gTon.hex;
+        renkKaynagi = gKayit.kaynak || 'gorsel';
+      }
+    }
     if (!ton) return;
 
     const anahtar = `${siteId}::${hamUrl}`;
@@ -686,9 +720,10 @@ function marketFilamentHavuzu(market = 'tr', { taze = false } = {}) {
       doku,
       miniMakara,
       tonKod: ton.kod,
-      tonHex: ton.hex,
+      tonHex: ozelHex || ton.hex,
       tonAd: ton.ad,
-      tonLab: ton.lab,
+      tonLab: (ozelHex && hexToLab(ozelHex)) || ton.lab,
+      renkKaynagi,
       urunFiyati: Math.round(Number(urunFiyati) * 100) / 100,
       toplamFiyat: Math.round(netToplam * 100) / 100,
       kiyasFiyat,
