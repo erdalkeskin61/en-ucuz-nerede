@@ -87,7 +87,7 @@ function kobiV3Site({ id, name, hosts, base }) {
       const alan = html.match(/id="fiyat_alani"[\s\S]{0,600}/i)?.[0] || '';
       const hamFiyat = alan.match(/class="[^"]*urun-detay-fiyat2[^"]*"[^>]*>[\s\S]{0,80}?([\d.,]+)/i)?.[1]
         || alan.match(/class="[^"]*urun-detay-fiyat1[^"]*"[^>]*>[\s\S]{0,80}?([\d.,]+)/i)?.[1];
-      const sellingPrice = hamFiyat ? enSayi(hamFiyat) : (extractSelfHealingPrice(html)?.price || null);
+      const sellingPrice = hamFiyat ? enSayi(hamFiyat) : (extractSelfHealingPrice(html)?.fiyat || null);
       if (!title || !(sellingPrice > 0)) return null;
       const listHam = alan.match(/class="[^"]*urun-detay-fiyat1[^"]*"[^>]*>[\s\S]{0,80}?([\d.,]+)/i)?.[1];
       const listPrice = listHam ? enSayi(listHam) : null;
@@ -162,7 +162,7 @@ function efortekSite({ id, name, hosts, base }) {
       const title = decodeEntities(h1.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
       const hamFiyat = html.match(/class="[^"]*fiyat-son[^"]*"[^>]*>[\s\S]{0,120}?([\d.,]+)\s*(?:TL|₺)/i)?.[1]
         || html.match(/class="[^"]*indirimli-fiyat[^"]*"[^>]*>\s*([\d.,]+)\s*(?:TL|₺)/i)?.[1];
-      const sellingPrice = hamFiyat ? parseNum(hamFiyat) : (extractSelfHealingPrice(html)?.price || null);
+      const sellingPrice = hamFiyat ? parseNum(hamFiyat) : (extractSelfHealingPrice(html)?.fiyat || null);
       if (!title || !(sellingPrice > 0)) return null;
       const listHam = html.match(/class="[^"]*eski-fiyat[^"]*"[^>]*>\s*([\d.,]+)\s*(?:TL|₺)/i)?.[1]
         || html.match(/<del[^>]*>\s*([\d.,]+)\s*(?:TL|₺)/i)?.[1];
@@ -219,11 +219,11 @@ export const yeniSiteler2 = [
     hosts: ['robomer.com', 'www.robomer.com'], base: 'https://robomer.com',
   }),
 
-  // ---- IdeaSoft klasik ----
-  ideasoftKlasikSite({
+  // ---- T-Soft yeni tema (3DMarketim T-Soft'a geçti: /arama?q= + JSON-LD @graph) ----
+  tsoftSite({
     id: '3dmarketim', name: '3DMarketim',
-    hosts: ['3dmarketim.com', 'www.3dmarketim.com'], base: 'https://www.3dmarketim.com',
-    aramaYolu: '/arama/',
+    hosts: ['3dmarketim.com', 'www.3dmarketim.com'], base: 'https://3dmarketim.com',
+    tema: 'url',
   }),
 
   // ---- Ticimax (kart: productName detailUrl + discountPriceSpan) ----
@@ -570,7 +570,7 @@ export const yeniSiteler2 = [
     name: 'Flexis3D',
     hosts: ['flexis3d.com', 'www.flexis3d.com'],
     isProductUrl(url) {
-      const p = url.pathname;
+      const p = url.pathname.replace(/\/+$/, '') || '/';
       if (/^\/(ara|sepet|hesabim|hakkimizda|iletisim|kargo|blog|upload|assets|fdm-3d-yazicilar|sla-3d-yazicilar|dlp-3d-yazicilar|3d-yazicilar|filamentler)/i.test(p)) return false;
       return /^\/[a-z0-9-]+$/i.test(p) && p.length > 6;
     },
@@ -582,7 +582,10 @@ export const yeniSiteler2 = [
         site: this.id,
         purpose: 'arama',
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Referer': 'https://flexis3d.com/',
+        },
         body: `kelime=${encodeURIComponent(query)}`,
       });
       ctx.spend += r.requestsSpent;
@@ -592,8 +595,8 @@ export const yeniSiteler2 = [
       let m;
       while ((m = blokRe.exec(html))) {
         const b = m[0];
-        const linkM = b.match(/<a[^>]+href="(https?:\/\/flexis3d\.com\/[^"]+|\/[^"]+)"[^>]*class="title"[^>]*>([\s\S]{3,200}?)<\/a>/i)
-          || b.match(/<a[^>]+class="title"[^>]*href="(https?:\/\/flexis3d\.com\/[^"]+|\/[^"]+)"[^>]*>([\s\S]{3,200}?)<\/a>/i);
+        const linkM = b.match(/<a[^>]+href="(https?:\/\/(?:www\.)?flexis3d\.com\/[^"]+|\/[^"]+)"[^>]*class="title"[^>]*>([\s\S]{3,200}?)<\/a>/i)
+          || b.match(/<a[^>]+class="title"[^>]*href="(https?:\/\/(?:www\.)?flexis3d\.com\/[^"]+|\/[^"]+)"[^>]*>([\s\S]{3,200}?)<\/a>/i);
         if (!linkM) continue;
         const url = absUrl('https://flexis3d.com', linkM[1]);
         if (gorulen.has(url)) continue;
@@ -612,8 +615,10 @@ export const yeniSiteler2 = [
       const title = decodeEntities(h1.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
       const blok = html.match(/<div class="sepetle">[\s\S]{0,900}/i)?.[0] || '';
       const sellingHam = blok.match(/<div class="fiyat">[\s\S]{0,220}?<b>\s*([\d.,]+)\s*(?:TL|₺)/i)?.[1];
-      const sellingPrice = sellingHam ? parseNum(sellingHam) : (extractSelfHealingPrice(html)?.price || null);
-      if (!title || !(sellingPrice > 0)) return null;
+      const sellingPrice = sellingHam ? parseNum(sellingHam) : (extractSelfHealingPrice(html, null, this.name)?.fiyat || null);
+      if (!title || !(sellingPrice > 0)) {
+        throw new Error('Flexis3D ürün verisi sayfada bulunamadı.');
+      }
       const listHam = blok.match(/<span class="oldprice">\s*([\d.,]+)\s*(?:TL|₺)/i)?.[1];
       const listPrice = listHam ? parseNum(listHam) : null;
       const inStock = /id="pbasket"[^>]*>[\s\S]{0,120}?Sepete/i.test(blok) && !/Tükendi|Stokta Yok/i.test(blok);

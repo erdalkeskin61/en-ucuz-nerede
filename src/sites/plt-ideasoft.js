@@ -44,45 +44,55 @@ export function ideasoftSite(cfg) {
     async searchProducts(query, ctx) {
       // Her arama için ayrı oturum kimliği: doğrudan çekimde IP zaten yapışkandır
       // (yerel makine); ScraperAPI'ye düşülürse session_number aynı IP'yi tutar.
-      // Token IP'ye bağlı ve kısa ömürlü olduğundan ana sayfa ASLA önbellekten okunmaz
-      // (önbellekteki token başka IP'den alınmışsa CSRF reddi alır).
-      const oturum = 'is' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      const r0 = await fetchPage(base + '/', { site: this.id, purpose: 'token', session: oturum, fresh: true, headers: { 'User-Agent': SABIT_UA } });
-      ctx.spend += r0.requestsSpent;
-      const token = r0.body.match(/SITE_CONFIG\s*=\s*\{[\s\S]{0,800}?token:\s*['"]([^'"]+)['"]/)?.[1];
-      if (!token) throw new Error('IdeaSoft arama anahtarı (token) sayfadan okunamadı.');
-
+      // Token ve oturum çerezi IP'ye bağlı ve kısa ömürlü olduğundan ana sayfa
+      // ASLA önbellekten okunmaz ve Set-Cookie mutlaka POST isteğine taşınır.
       const body = new URLSearchParams({ dataType: 'json', phrase: query }).toString();
-      const r = await fetchPage(base + '/client/Visitor/search?length=20', {
-        site: this.id,
-        purpose: 'arama',
-        method: 'POST',
-        headers: {
-          'User-Agent': SABIT_UA,
-          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          'Accept-Content-Token': token,
-          'X-Requested-With': 'XMLHttpRequest',
-          'Accept': 'application/json',
-          'Referer': base + '/',
-        },
-        body,
-        session: oturum,
-      });
-      ctx.spend += r.requestsSpent;
+      for (let deneme = 0; deneme < 2; deneme++) {
+        const oturum = 'is' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const r0 = await fetchPage(base + '/', { site: this.id, purpose: 'token', session: oturum, fresh: true, headers: { 'User-Agent': SABIT_UA } });
+        ctx.spend += r0.requestsSpent;
+        const token = r0.body.match(/SITE_CONFIG\s*=\s*\{[\s\S]{0,800}?token:\s*['"]([^'"]+)['"]/)?.[1];
+        if (!token) throw new Error('IdeaSoft arama anahtarı (token) sayfadan okunamadı.');
+        const cerez = Array.isArray(r0.cookies)
+          ? r0.cookies.map(c => String(c || '').split(';')[0].trim()).filter(Boolean).join('; ')
+          : '';
 
-      let data;
-      try { data = JSON.parse(r.body); } catch { throw new Error('IdeaSoft arama yanıtı JSON değil.'); }
-      if (!Array.isArray(data)) {
-        if (data?.status === 'csrf') throw new Error('IdeaSoft arama anahtarı reddedildi (CSRF).');
-        throw new Error('IdeaSoft arama yanıtı beklenmedik biçimde.');
+        const r = await fetchPage(base + '/client/Visitor/search?length=20', {
+          site: this.id,
+          purpose: 'arama',
+          method: 'POST',
+          headers: {
+            'User-Agent': SABIT_UA,
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            'Accept-Content-Token': token,
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json',
+            'Referer': base + '/',
+            ...(cerez ? { Cookie: cerez } : {}),
+          },
+          body,
+          session: oturum,
+        });
+        ctx.spend += r.requestsSpent;
+
+        let data;
+        try { data = JSON.parse(r.body); } catch { throw new Error('IdeaSoft arama yanıtı JSON değil.'); }
+        if (!Array.isArray(data)) {
+          if (data?.status === 'csrf') {
+            if (deneme === 0) continue;
+            throw new Error('IdeaSoft arama anahtarı reddedildi (CSRF).');
+          }
+          throw new Error('IdeaSoft arama yanıtı beklenmedik biçimde.');
+        }
+        return data.map(u => ({
+          title: u.name || '',
+          url: u.link || null,
+          price: null,
+          brand: null,
+          modelCode: u.code || null,
+        })).filter(u => u.url && u.title).slice(0, 20);
       }
-      return data.map(u => ({
-        title: u.name || '',
-        url: u.link || null,
-        price: null,
-        brand: null,
-        modelCode: u.code || null,
-      })).filter(u => u.url && u.title).slice(0, 20);
+      return [];
     },
 
     async getProduct(url, ctx, opts = {}) {
