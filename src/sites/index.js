@@ -68,8 +68,16 @@ export function adaptersByMarket(market = 'tr', havuz = adapters) {
  * Fransa ('fr') ve Avrupa ('eu') aynı EUR pazarını paylaştığından aynı host'lu
  * kopyaları tekilleştirerek birlikte taranır (ör. AzureFilm, Elegoo EU, E3D Online).
  */
+const CIN_DOGRUDAN_URETICI_IDLERI = new Set(['kingroon_us', 'biqu_us', 'sovol_us', 'sunlu_us']);
+
 export function taramaAdaptersByMarket(market = 'tr', havuz = adapters) {
   const m = normalizeMarket(market);
+  if (m === 'cn') {
+    const birincil = adaptersByMarket('cn', havuz);
+    const gorulenId = new Set(birincil.map(a => a.id));
+    const cinUreticiler = havuz.filter(a => CIN_DOGRUDAN_URETICI_IDLERI.has(a.id) && !gorulenId.has(a.id));
+    return [...birincil, ...cinUreticiler];
+  }
   if (m !== 'fr' && m !== 'eu') return adaptersByMarket(m, havuz);
   const birincil = adaptersByMarket(m, havuz);
   const ikincil = adaptersByMarket(m === 'fr' ? 'eu' : 'fr', havuz);

@@ -910,6 +910,17 @@ async function sonucuTamamla({
     fiyatZekasi = { tavsiye: 'veri_yok', durum: null, neden: 'Fiyat geçmişi okunamadı: ' + String(e.message || e).slice(0, 80) };
   }
 
+  const etkinMarket = opts.market
+    ? normalizeMarket(opts.market)
+    : (adapter ? adapterMarket(adapter) : 'tr');
+  const kiyasTutar = (r) => {
+    const f = karsilastirmaFiyati(r);
+    if (!Number.isFinite(f)) return Infinity;
+    if (etkinMarket !== 'cn') return f;
+    const p = String(r?.product?.currency || 'CNY').toUpperCase();
+    return f * (CNY_KURLAR[p] || 1);
+  };
+
   const uygunFiyatli = (r) => {
     const f = karsilastirmaFiyati(r);
     return Number.isFinite(f) && f > 0;
@@ -917,11 +928,11 @@ async function sonucuTamamla({
   const eligible = found.filter(r => r.renkAyni !== false && uygunFiyatli(r) && r.product.inStock !== false);
   let cheapest = null;
   for (const r of eligible) {
-    if (!cheapest || karsilastirmaFiyati(r) < karsilastirmaFiyati(cheapest)) cheapest = r;
+    if (!cheapest || kiyasTutar(r) < kiyasTutar(cheapest)) cheapest = r;
   }
   if (cheapest) cheapest.enUcuz = true;
 
-  const sortedEligible = [...eligible].sort((a, b) => karsilastirmaFiyati(a) - karsilastirmaFiyati(b));
+  const sortedEligible = [...eligible].sort((a, b) => kiyasTutar(a) - kiyasTutar(b));
   const runnerUp = sortedEligible.length > 1 ? sortedEligible[1] : null;
   let nedenDahaUcuz = null;
   if (cheapest && runnerUp && !iptalMi() && !genelBaslik) {
@@ -945,9 +956,6 @@ async function sonucuTamamla({
 
   const totalRequests = allResults.reduce((s, r) => s + (r.requestsSpent || 0), 0);
   const afiliyeAyar = afiliyeAyarlari();
-  const etkinMarket = opts.market
-    ? normalizeMarket(opts.market)
-    : (adapter ? adapterMarket(adapter) : 'tr');
   const etkinCurrency = etkinSrcProduct?.currency
     || (adapter ? adapterCurrency(adapter) : PAZARLAR[etkinMarket]?.currency)
     || 'TRY';
@@ -1341,13 +1349,13 @@ function genelKategoriBasligiFormatla(sorgu) {
 const IKINCI_EL_RE = /\b(pre[-\s]?owned|refurbished|renewed|open[-\s]?box|second[-\s]?hand|used\b|reconditionn[ée]|d['’]?occasion|occasion\b|b[-\s]?ware|clearance\s*return|damaged)\b|(中古|訳あり|アウトレット|整備済)/i;
 const ORNEK_MINI_RE = /\b(sample|coil\b|swatch|mini\s*spool|trial\s*pack|numune|[ée]chantillon|echantillon|50\s*g\b|100\s*g\b|150\s*g\b|200\s*g\b|250\s*g\b|300\s*g\b)\b|(サンプル|お試し|50g|100g|200g|250g)/i;
 const REFILL_RE = /\b(refill|spoolless|sans\s*bobine|rechargement)\b|(リフィル|スプールなし)/i;
-const TOPLU_PAKET_RE = /\b(?:pack\s*(?:de\s*)?(?:[3-9]|1\d)\b|(?:[3-9]|1\d)\s*(?:x\s*1\s*kg|kg|spools?|rolls?|pack|bobines?)|mega\s*pack|bulk\s*pack|bundle\s*(?:of\s*)?(?:[3-9]|1\d))\b|(5kg|10kg|セット)/i;
-const FILAMENT_NUMUNE_TABAN = Object.freeze({ TRY: 220, USD: 7.5, EUR: 7.5, JPY: 1000 });
-const YAZICI_MIN_TABAN = Object.freeze({ TRY: 4000, USD: 85, EUR: 85, JPY: 12000 });
+const TOPLU_PAKET_RE = /\b(?:pack\s*(?:de\s*)?(?:[3-9]|1\d)\b|(?:[3-9]|1\d)\s*(?:x\s*1\s*kg|kg|spools?|rolls?|pack|bobines?)|mega\s*pack|bulk\s*pack|wholesale|100\s*kg|bundle\s*(?:of\s*)?(?:[3-9]|1\d))\b|(5kg|10kg|セット|批發|批发)/i;
+const FILAMENT_NUMUNE_TABAN = Object.freeze({ TRY: 220, USD: 7.5, EUR: 7.5, JPY: 1000, RUB: 550, CNY: 35, TWD: 220 });
+const YAZICI_MIN_TABAN = Object.freeze({ TRY: 4000, USD: 85, EUR: 85, JPY: 12000, RUB: 7000, CNY: 600, TWD: 3000 });
 
 /**
- * Pazara duyarlı bölge-dışı etiket ve voltaj filtresi (US / EU / FR / JP / TR).
- * Örnek: `[EU Only]` US'te elenir ama FR/EU'da kabul edilir; `[US Only]` FR/EU/JP'de elenir;
+ * Pazara duyarlı bölge-dışı etiket ve voltaj filtresi (US / EU / FR / JP / RU / IT / CN / TR).
+ * Örnek: `[EU Only]` US'te elenir ama FR/EU'da kabul edilir; `[US Only]` FR/EU/JP/CN'de elenir;
  * `[Japan Only]` JP'de kabul edilir ama US/EU'da elenir.
  */
 export function bolgeDisiEtiketMi(baslik, market = 'tr') {
@@ -1359,12 +1367,15 @@ export function bolgeDisiEtiketMi(baslik, market = 'tr') {
     us: 'australia|au|canada|ca|uk|europe|eu|japan|jp|china|cn',
     eu: 'us|usa|america|australia|au|canada|ca|uk|japan|jp|china|cn',
     fr: 'us|usa|america|australia|au|canada|ca|uk|japan|jp|china|cn',
+    it: 'us|usa|america|australia|au|canada|ca|uk|japan|jp|china|cn',
     jp: 'us|usa|america|australia|au|canada|ca|uk|europe|eu|china|cn',
+    ru: 'us|usa|america|australia|au|canada|ca|uk|europe|eu|japan|jp|china|cn',
+    cn: 'us|usa|america|australia|au|canada|ca|uk|europe|eu|japan|jp',
     tr: 'us|usa|america|australia|au|canada|ca|uk|europe|eu|japan|jp|china|cn',
   };
   const dis = disBolgeHarita[m] || disBolgeHarita.tr;
   const onlyRe = new RegExp(
-    `(?:\\[|\\()\\s*(?:${dis})(?:\\s+only)?\\s*(?:\\]|\\))|\\b(?:${dis})\\s+only\\b`,
+    `(?:\\[|\\()\\s*(?:${dis})(?:\\s+only)?\\s*(?:\\]|\\))|\\b(?:${dis})\\s+only\\b|\\b(?:for|ship(?:s|ping)?\\s+to)\\s+(?:${dis})\\b|(?:—|\\||/)\\s*(?:${dis})\\s*(?=/|$)`,
     'i',
   );
   if (onlyRe.test(s)) return true;
@@ -1374,7 +1385,7 @@ export function bolgeDisiEtiketMi(baslik, market = 'tr') {
   if (!dualVolt) {
     if (m === 'us' && /\b2[234]0\s*v\b/i.test(s) && !/\b1[012]0\s*v\b/i.test(s)) return true;
     if (m === 'jp' && /\b2[234]0\s*v\b/i.test(s) && !/\b1[01]0\s*v\b/i.test(s)) return true;
-    if ((m === 'eu' || m === 'fr') && /\b1[012]0\s*v\b/i.test(s) && !/\b2[234]0\s*v\b/i.test(s)) return true;
+    if ((m === 'eu' || m === 'fr' || m === 'it' || m === 'ru' || m === 'cn') && /\b1[012]0\s*v\b/i.test(s) && !/\b2[234]0\s*v\b/i.test(s)) return true;
   }
   return false;
 }
@@ -1390,6 +1401,12 @@ export function bolgeDisiEtiketMi(baslik, market = 'tr') {
  *   5) Gerçek teslim birim değeri (filament/reçinede teslim $/kg · €/kg · ¥/kg; yazıcıda teslim toplam)
  *   6) Sorgu marka/seri tam kelime alakası (eşit fiyatta tam eşleşen ürün öne çıkar)
  */
+const PAZAR_KABUL_PARALARI = {
+  cn: new Set(['CNY', 'USD', 'TWD']),
+};
+const CNY_KURLAR = { CNY: 1, USD: 7.25, TWD: 0.225, EUR: 7.85, GBP: 9.2 };
+const cnyEsdegeri = (tutar, para) => Number(tutar) * (CNY_KURLAR[String(para || 'CNY').toUpperCase()] || 1);
+
 export function genelUrunOncelikSkoru(product, istenenRenk, sorgu = '', market = 'tr') {
   const baslik = `${product?.brand || ''} ${product?.title || ''}`.trim();
   const sorguStr = String(sorgu || '');
@@ -1441,6 +1458,9 @@ export function genelUrunOncelikSkoru(product, istenenRenk, sorgu = '', market =
     if (Number.isFinite(birimDeger) && birimDeger > 0) {
       degerFiyati = birimDeger;
     }
+  }
+  if (m === 'cn' && para !== 'CNY') {
+    degerFiyati = cnyEsdegeri(degerFiyati, para);
   }
 
   // Sorgu marka/seri alaka ince ayarı (fiyatı bozmadan yakın tekliflerde doğru ürünü seçer)
@@ -1499,8 +1519,11 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
 
   const numuneVeyaKusurluMu = (product, tamBaslik) => {
     const urunFiyat = Number(product?.sellingPrice ?? product?.pricing?.toplam ?? 0);
+    const urunPara = String(product?.pricing?.currency || product?.currency || etkinCurrency).toUpperCase();
+    const urunMinYazici = YAZICI_MIN_TABAN[urunPara] ?? minYaziciTaban;
+    const urunMinFil = FILAMENT_NUMUNE_TABAN[urunPara] ?? minFilamentTaban;
     if (yaziciMi) {
-      if (urunFiyat < minYaziciTaban) return 'dusuk_fiyat';
+      if (urunFiyat < urunMinYazici) return 'dusuk_fiyat';
       if (!ikinciElIstendi && IKINCI_EL_RE.test(tamBaslik)) return 'ikinci_el';
       return null;
     }
@@ -1508,7 +1531,7 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
     const gram = birimFiyat(product)?.gram ?? null;
     const ml = birimFiyat(product)?.ml ?? null;
     const kucuk = (gram != null && gram < 400) || (ml != null && ml < 350);
-    if (!ornekIstendi && (kucuk || ORNEK_MINI_RE.test(tamBaslik) || urunFiyat < minFilamentTaban)) {
+    if (!ornekIstendi && (kucuk || ORNEK_MINI_RE.test(tamBaslik) || urunFiyat < urunMinFil)) {
       return 'numune';
     }
     return null;
@@ -1535,8 +1558,9 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
     if (kayit.fiyat == null || !(Number(kayit.fiyat) > 0)) continue;
     if (bolgeDisiEtiketMi(kayit.baslik, etkinMarket)) continue;
 
+    const kabulParalari = PAZAR_KABUL_PARALARI[etkinMarket] || new Set([etkinCurrency]);
     const para = String(kayit.paraBirimi || etkinCurrency).toUpperCase();
-    if (para !== etkinCurrency) continue;
+    if (!kabulParalari.has(para)) continue;
     const adayMarka = String(kayit.marka || '').trim();
     const adayTamBaslik = (adayMarka && !String(kayit.baslik || '').toLowerCase().includes(adayMarka.toLowerCase()))
       ? `${adayMarka} ${kayit.baslik}`
@@ -1546,7 +1570,8 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
     const product = katalogUrunuOlustur(kayit, adapter);
     const toplam = product.pricing?.toplam ?? product.sellingPrice;
     if (!(Number(toplam) > 0)) continue;
-    if (maxFiyat != null && Number(toplam) > maxFiyat) continue;
+    const butceKiyas = etkinMarket === 'cn' ? cnyEsdegeri(toplam, para) : Number(toplam);
+    if (maxFiyat != null && butceKiyas > maxFiyat) continue;
 
     const skor = genelUrunOncelikSkoru(product, istenenRenk, sorguTemiz, etkinMarket);
     const mevcut = magazaSecimleri.get(adapter.id);
@@ -1624,13 +1649,14 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
         const uygunlar = adaylar.filter(adayBaslikKontrol);
         if (!uygunlar.length) return null;
 
+        const kabulParalari = PAZAR_KABUL_PARALARI[etkinMarket] || new Set([etkinCurrency]);
         let enIyi = null;
         let enIyiSkor = Infinity;
         for (const c of uygunlar) {
           const kartFiyat = Number(c.sellingPrice ?? c.price ?? 0);
           if (!(kartFiyat > 0)) continue;
           const para = String(c.currency || c.paraBirimi || adapterCurrency(adapter) || etkinCurrency).toUpperCase();
-          if (para !== etkinCurrency) continue;
+          if (!kabulParalari.has(para)) continue;
           const kartRenk = c.color
             || dominantColor(c.title)
             || (c.image ? gorselDosyaAdindanTonBul(c.image)?.renkAilesi : null)
@@ -1655,7 +1681,8 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
           };
           fiyatlaHizli(p);
           const toplam = Number(p.pricing?.toplam ?? p.sellingPrice ?? 0);
-          if (maxFiyat != null && toplam > maxFiyat) continue;
+          const butceKiyas = etkinMarket === 'cn' ? cnyEsdegeri(toplam, para) : toplam;
+          if (maxFiyat != null && butceKiyas > maxFiyat) continue;
           const s = genelUrunOncelikSkoru(p, istenenRenk, sorguTemiz, etkinMarket);
           if (s < enIyiSkor) {
             enIyi = p;
@@ -1702,7 +1729,9 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
               p.shipping = p.shipping || kargoCikar('', adapter.id);
               fiyatlaHizli(p);
               const toplam = Number(p.pricing?.toplam ?? p.sellingPrice ?? 0);
-              if (maxFiyat != null && toplam > maxFiyat) continue;
+              const sayfaPara = String(p.currency || adapterCurrency(adapter) || etkinCurrency).toUpperCase();
+              const butceKiyas = etkinMarket === 'cn' ? cnyEsdegeri(toplam, sayfaPara) : toplam;
+              if (maxFiyat != null && butceKiyas > maxFiyat) continue;
               const renkTamam = !istenenRenk || !p.color || sameColor(istenenRenk, p.color);
               const stokTamam = p.inStock !== false;
               if (renkTamam && stokTamam) {
@@ -1805,20 +1834,22 @@ export async function runGlobalFallbackComparison(sorgu, opts = {}) {
     if (!adapter) continue;
     if (kayit.fiyat == null || !(Number(kayit.fiyat) > 0)) continue;
     if (bolgeDisiEtiketMi(kayit.baslik, etkinMarket)) continue;
+    const kabulParalari = PAZAR_KABUL_PARALARI[etkinMarket] || new Set([etkinCurrency]);
     const para = String(kayit.paraBirimi || etkinCurrency).toUpperCase();
-    if (para !== etkinCurrency) continue;
+    if (!kabulParalari.has(para)) continue;
 
     const adayMarka = String(kayit.marka || '').trim();
     const adayTamBaslik = (adayMarka && !String(kayit.baslik || '').toLowerCase().includes(adayMarka.toLowerCase()))
       ? `${adayMarka} ${kayit.baslik}`
       : kayit.baslik;
     if (aksesuarAdayMi(sorguTemiz, adayTamBaslik)) continue;
-    if (yaziciMi && Number(kayit.fiyat) < (YAZICI_MIN_TABAN[etkinCurrency] || 85)) continue;
+    if (yaziciMi && Number(kayit.fiyat) < (YAZICI_MIN_TABAN[para] || 85)) continue;
 
     const product = katalogUrunuOlustur(kayit, adapter);
     const toplam = Number(product.pricing?.toplam ?? product.sellingPrice ?? 0);
     if (!(toplam > 0)) continue;
-    if (maxFiyat != null && toplam > maxFiyat) continue;
+    const butceKiyas = etkinMarket === 'cn' ? cnyEsdegeri(toplam, para) : toplam;
+    if (maxFiyat != null && butceKiyas > maxFiyat) continue;
 
     // Alaka skoru birincil, çok faktörlü değer skoru ikincil: yüksek alakalı gerçek ürün kazanır
     const degerSkor = genelUrunOncelikSkoru(product, istenenRenk, sorguTemiz, etkinMarket);

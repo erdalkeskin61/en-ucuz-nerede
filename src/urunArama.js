@@ -261,7 +261,7 @@ export function dogalDilTavsiyeMi(metin) {
   return false;
 }
 
-const AKSESUAR_REGEX = /\b(silikon\s*çorap|silikon\s*corap|silicone\s*sock|çorap|corap|termistör|termistor|thermistor|ısıtıcı\s*blok|isitici\s*blok|ısıtıcı|isitici|heater|hotend|nozzle|nozül|nozul|buse|tabla|pei|build\s*plate|plateau|yay\s*çeliği|kayış|kayis|belt|courroie|kasnak|pulley|step\s*motor|stepper|anakart(?:[ıi]|lar[ıi]?)?|mainboard|motherboard|kontrol\s*kart[ıi]|sürücü(?:sü)?|surucu(?:su)?|step\s*driver|driver[ıi]?|pcb|güç\s*kaynağ[ıi]|guc\s*kaynag[ıi]|psu|power\s*supply|ekran(?:[ıi]|\s*modül[üu]?)?|lcd|screen\s*protector|protection\s*d['’]?[ée]cran|dokunmatik\s*ekran|touchscreen|modül[üu]?|modul[u]?|kamera(?:s[ıi])?|anten[i]?|antenna|panel[i]?|kapak|kapağ[ıi]|bltouch|sensör|sensor|prob|probe|fan(?:[ıi]|lar[ıi]?)?|ventilateur|yedek\s*parça|yedek\s*parca|spare\s*part|pi[èe]ce\s*d[ée]tach[ée]e|kit\s*de\s*remplacement|racleur|t[êe]te\s*d['’]?impression|print\s*core|removal\s*station|filament\s*(?:cutter|guide|sensor|holder|rack|buffer|clip)|nozzle\s*(?:brush|wiper|blocker)|kablo(?:su)?|cable|adaptör|adaptor|hepa\s*filter|magnetic\s*sheet)\b|(ノズル|ビルドプレート|エクストルーダー|交換用|用部品|シリーズ用|プリンター用|空気清浄機|プリンタースタンド|保証プラン|保護フィルム|ブラシ|スクレーパー|シリコン)/i;
+const AKSESUAR_REGEX = /\b(silikon\s*çorap|silikon\s*corap|silicone\s*sock|çorap|corap|termistör|termistor|thermistor|ısıtıcı\s*blok|isitici\s*blok|ısıtıcı|isitici|heater|hotend|nozzle|nozül|nozul|buse|tabla|pei|build\s*plate|plateau|yay\s*çeliği|kayış|kayis|belt|courroie|kasnak|pulley|step\s*motor|stepper|anakart(?:[ıi]|lar[ıi]?)?|mainboard|motherboard|kontrol\s*kart[ıi]|sürücü(?:sü)?|surucu(?:su)?|step\s*driver|driver[ıi]?|pcb|güç\s*kaynağ[ıi]|guc\s*kaynag[ıi]|psu|power\s*supply|ekran(?:[ıi]|\s*modül[üu]?)?|lcd|screen\s*protector|protection\s*d['’]?[ée]cran|dokunmatik\s*ekran|touchscreen|modül[üu]?|modul[u]?|kamera(?:s[ıi])?|anten[i]?|antenna|panel[i]?|kapak|kapağ[ıi]|bltouch|sensör|sensor|prob|probe|fan(?:[ıi]|lar[ıi]?)?|ventilateur|yedek\s*parça|yedek\s*parca|spare\s*part|pi[èe]ce\s*d[ée]tach[ée]e|kit\s*de\s*remplacement|racleur|t[êe]te\s*d['’]?impression|print\s*core|removal\s*station|filament\s*(?:cutter|guide|sensor|holder|rack|buffer|clip)|nozzle\s*(?:brush|wiper|blocker)|kablo(?:su)?|cable|adaptör|adaptor|hepa\s*filter|magnetic\s*sheet)\b|(ノズル|ビルドプレート|エクストルーダー|交換用|用部品|シリーズ用|プリンター用|空気清浄機|プリンタースタンド|保証プラン|保護フィルム|ブラシ|スクレーパー|シリコン|料槽|樹脂槽|树脂槽|螺帽|離型膜|离型膜|保護膜|保护膜|保護貼|保护贴|螢幕|屏幕|主板|刮刀|漏斗|濾網|滤网|噴頭|喷头|熱端|热端|平台板|磁貼|磁贴|色漿|色浆|清洗機|固化機|保護殼|保护壳|零件|配件)/i;
 
 /**
  * Tire normalizasyonu (2026-11-10).
@@ -351,7 +351,7 @@ const MARKA_GENEL = new Set([
   'yeni', 'orijinal', 'original', 'bobine',
   'филамент', 'пластик', 'нить', 'нити', 'смола', 'принтер', 'фотополимерная', 'катушка',
   'フィラメント', 'レジン', 'プリンター', 'プリンタ',
-  '耗材', '线材', '树脂', '打印机',
+  '耗材', '线材', '树脂', '樹脂', '光敏树脂', '打印机', '列印機', '套装',
 ]);
 
 const GENEL_CEKIRDEK = new Set([
@@ -359,7 +359,7 @@ const GENEL_CEKIRDEK = new Set([
   'pc', 'pa', 'pa6', 'pa12', 'nylon', 'hips', 'pva', 'pp', 'resin', 'recine', 'resine', 'resina', '3d',
   'филамент', 'филаменты', 'пластик', 'пластика', 'нить', 'нити', 'смола', 'смолы', 'фотополимерная', 'фотополимер',
   'フィラメント', 'レジン',
-  '耗材', '线材', '树脂',
+  '耗材', '线材', '树脂', '樹脂', '光敏树脂',
 ]);
 
 const GENEL_NITELEYICI = new Set([
@@ -378,7 +378,7 @@ const GENEL_NITELEYICI = new Set([
   '1кг', '500г', '250г', '1000г', '1л', 'кг', 'г', 'мм', 'матовый', 'матовая', 'шелковый', 'карбон', 'гибкий', 'быстрый',
   // Japonca & Çince niteleyiciler
   'プリンター', 'プリンタ', '高速', 'マット', 'シルク', 'カーボン', 'グリッター', '水洗い', 'フレキシブル', 'ウッド', 'マーブル',
-  '打印机', '1公斤',
+  '打印机', '列印機', '1公斤', '套装', '光固化',
 ]);
 
 /**
@@ -413,7 +413,7 @@ export function genelKategoriSorgusuMu(sorgu) {
         if (p === '3d') ucdVar = true;
         else cekirdekVar = true;
       } else if (GENEL_NITELEYICI.has(p)) {
-        if (p === 'yazici' || p === 'printer' || p === 'imprimante' || p === 'stampante' || p === 'принтер' || p === '3d-принтер' || p === '3dпринтер' || p === 'プリンター' || p === 'プリンタ' || p === '打印机') yaziciVar = true;
+        if (p === 'yazici' || p === 'printer' || p === 'imprimante' || p === 'stampante' || p === 'принтер' || p === '3d-принтер' || p === '3dпринтер' || p === 'プリンター' || p === 'プリンタ' || p === '打印机' || p === '3d打印机' || p === '列印機' || p === '3d列印機') yaziciVar = true;
       } else if (extractColors(p).length > 0) {
         // Sadece saf renk kelimesi kabul (ör. "black petg", "siyah pla", "pla noir", "pla 黒")
       } else {
@@ -552,7 +552,7 @@ function muhtemelMarka(sorgu) {
 export function yaziciSorgusuMu(sorgu) {
   const s = katla(tireNormalize(String(sorgu || '')));
   return /\b(yazici|printer|3d\s*printer|imprimante|stampante)\b/.test(s)
-    || /(?:принтер|3d[\s-]*принтер|プリンター|プリンタ|打印机)/i.test(s)
+    || /(?:принтер|3d[\s-]*принтер|プリンター|プリンタ|打印机|列印機)/i.test(s)
     || /\b(ender|kobra|neptune|k1c|k1\s*max|p1s|a1\s*mini|x1c|k1|k2\s*plus|saturn|mars\s*\d|centauri|mk4s?|plus\s*4)\b/.test(s);
 }
 
@@ -571,8 +571,8 @@ export function aksesuarAdayMi(sorgu, adayBaslik) {
   return parcaMi(baslik) || AKSESUAR_REGEX.test(baslik);
 }
 
-const GENEL_GURULTU_REGEX = /\b(dryer|dry\s*box|sechoir|kurutma|kurutucu|vacuum\s*bag|vakum|silica|desiccant|nem\s*alici|swatch|sample(?:\s*(?:pack|kit|spool|coil|roll))?|mini\s*spool|numune|glue|yapistirici|build\s*plate|pei\s*plate|plateau|enclosure|kabin|caisson|rack|raf|shelf|holder|tutucu|support\s*de\s*bobine|adapter|adaptor|connector|conduit|sensor|hub|ams\s*(?:lite|2\s*pro)?\s*mount|filament\s*(?:cutter|guide|dryer|holder|rack|sensor|buffer)|screen\s*protector|protection\s*d['’]?ecran|removal\s*station|warranty|garantie|wash\s*(?:&|and)\s*cure)\b|(乾燥機|シリカゲル|サンプル|お試し|保証プラン|空気清浄機|プリンタースタンド|保護フィルム|ビルドプレート|スクレーパー)/i;
-const YAZICI_BUNDLE_REGEX = /\b(3d\s*printer|fdm\s*printer|resin\s*printer|sla\s*printer|lcd\s*printer|3d\s*yazici|imprimante\s*3d)\b|(3d\s*プリンター|3d\s*プリンタ)/i;
+const GENEL_GURULTU_REGEX = /\b(dryer|dry\s*box|sechoir|kurutma|kurutucu|vacuum\s*bag|vakum|silica|desiccant|nem\s*alici|swatch|sample(?:\s*(?:pack|kit|spool|coil|roll))?|mini\s*spool|numune|glue|yapistirici|build\s*plate|pei\s*plate|plateau|enclosure|kabin|caisson|rack|raf|shelf|holder|tutucu|support\s*de\s*bobine|adapter|adaptor|connector|conduit|sensor|hub|ams\s*(?:lite|2\s*pro)?\s*mount|filament\s*(?:cutter|guide|dryer|holder|rack|sensor|buffer)|screen\s*protector|protection\s*d['’]?ecran|removal\s*station|warranty|garantie|wash\s*(?:&|and)\s*cure)\b|(乾燥機|シリカゲル|サンプル|お試し|保証プラン|空気清浄機|プリンタースタンド|保護フィルム|ビルドプレート|スクレーパー|料槽|樹脂槽|树脂槽|螺帽|離型膜|离型膜|保護膜|保护膜|保護貼|保护贴|螢幕|屏幕|主板|刮刀|漏斗|濾網|滤网|色漿|色浆|清洗機|固化機|保護殼|保护壳|配件)/i;
+const YAZICI_BUNDLE_REGEX = /\b(3d\s*printer|fdm\s*printer|resin\s*printer|sla\s*printer|lcd\s*printer|3d\s*yazici|imprimante\s*3d)\b|(3d\s*プリンター|3d\s*プリンタ|3d\s*打印机|3d\s*列印機)/i;
 
 /**
  * Genel malzeme/kategori aramalarında ("PETG", "PLA", "TPU", "Résine", "PLA フィラメント")
@@ -618,16 +618,25 @@ export function genelAdayUygunMu(sorgu, adayBaslik) {
       if (!esl) return false;
       continue;
     }
-    if (qt === 'resin' || qt === 'recine' || qt === 'resine' || qt === 'resina' || qt === 'смола' || qt === 'смолы' || qt === 'фотополимерная' || qt === 'фотополимер' || qt === 'レジン' || qt === '树脂') {
+    if (qt === 'resin' || qt === 'recine' || qt === 'resine' || qt === 'resina' || qt === 'смола' || qt === 'смолы' || qt === 'фотополимерная' || qt === 'фотополимер' || qt === 'レジン' || qt === '树脂' || qt === '樹脂' || qt === '光敏树脂') {
       const esl = bTokens.has('resin') || bTokens.has('recine') || bTokens.has('resine') || bTokens.has('resina') || bTokens.has('レジン')
         || bKat.includes('resin') || bKat.includes('recine') || bKat.includes('resine') || bKat.includes('resina') || bKat.includes('レジン')
-        || bKat.includes('смол') || bKat.includes('фотополимер') || bKat.includes('fotopolimer') || bKat.includes('smol') || bKat.includes('树脂');
+        || bKat.includes('смол') || bKat.includes('фотополимер') || bKat.includes('fotopolimer') || bKat.includes('smol')
+        || bKat.includes('树脂') || bKat.includes('樹脂') || bKat.includes('光敏') || bKat.includes('光固化');
       if (!esl) return false;
       continue;
     }
     if (qt === '1кг' || qt === '1kg') {
-      const kgEsles = bTokens.has('1kg') || bTokens.has('1кг') || bKat.includes('1 kg') || bKat.includes('1 кг') || bKat.includes('1000g') || bKat.includes('1000г');
-      if (!kgEsles) return false;
+      // Pek çok üretici katalog başlığında standart 1kg makaralar için "1kg" ibaresini yazmaz;
+      // açıkça uyumsuz gramaj/çoklu paketler elenir, 1kg ibaresi taşıyanlar ise sıralamada öne çıkar.
+      const kucukVeyaCoklu = /\b(?:50|100|200|250|300|500)\s*(?:g|г|克)\b|\b(?:0\.[2568]|[2-9]|1\d)\s*(?:kg|кг|公斤)\b/i.test(bKat);
+      if (kucukVeyaCoklu) return false;
+      continue;
+    }
+    if (qt === '打印机' || qt === '3d打印机' || qt === '列印機' || qt === '3d列印機' || qt === 'yazici' || qt === 'printer' || qt === 'imprimante' || qt === 'stampante') {
+      const prEsles = bTokens.has('printer') || bTokens.has('yazici') || bTokens.has('imprimante') || bTokens.has('stampante')
+        || bKat.includes('printer') || bKat.includes('yazici') || bKat.includes('打印机') || bKat.includes('列印機') || bKat.includes('принтер');
+      if (!prEsles) return false;
       continue;
     }
     if (qt === 'pla') {

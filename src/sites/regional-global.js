@@ -256,13 +256,22 @@ const sunluCn = {
     const html = r.body || '';
     engelKontrolGenis(html, r.url, this.name);
 
+    const slugBaslik = (u) => {
+      try {
+        const s = decodeURIComponent(new URL(u).pathname).split('/').filter(Boolean).pop() || '';
+        return s.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim() || 'SUNLU Product';
+      } catch {
+        return 'SUNLU Product';
+      }
+    };
     const goruldu = new Set();
     const out = [];
     for (const m of html.matchAll(/href=["']((?:https:\/\/www\.sunlu\.com)?\/zh-cn\/products\/[a-z0-9-]+)["']/gi)) {
       const u = mutlak(m[1], 'https://www.sunlu.com');
       if (u && !goruldu.has(u)) {
         goruldu.add(u);
-        out.push({ url: u, titleHint: null, priceHint: null, imageHint: null });
+        const bas = slugBaslik(u);
+        out.push({ title: bas, url: u, price: null, paraBirimi: 'CNY', brand: 'SUNLU', titleHint: bas, priceHint: null, imageHint: null });
       }
       if (out.length >= 24) break;
     }
@@ -281,7 +290,8 @@ const sunluCn = {
               const u = `https://www.sunlu.com/zh-cn/products/${item}`;
               if (!goruldu.has(u)) {
                 goruldu.add(u);
-                out.push({ url: u, titleHint: null, priceHint: null, imageHint: null });
+                const bas = slugBaslik(u);
+                out.push({ title: bas, url: u, price: null, paraBirimi: 'CNY', brand: 'SUNLU', titleHint: bas, priceHint: null, imageHint: null });
                 if (out.length >= 24) break;
               }
             }

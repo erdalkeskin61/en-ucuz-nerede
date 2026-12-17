@@ -321,5 +321,43 @@ await test('Rusça (/ru): Kiril renk/malzeme çözümlemesi, genel arama ve app.
   assert.ok(appJs.includes('REHBER_ORNEK_HARITA') && appJs.includes('Совпадений по названию не найдено'), 'app.js /ru boş durum mesajı Rusça olmalı');
 });
 
+// 11) Çince (/cn) bütçe/malzeme/reçine/renk aramaları ve çoklu para birimi (CNY/USD/TWD) eşleştirme
+await test('Çince (/cn): Basitleştirilmiş/Geleneksel Çince eşleştirme, aksesuar eleme ve canlı/katalog arama', async () => {
+  assert.deepEqual(butceCikar('PETG 80元以内'), {
+    temizSorgu: 'PETG',
+    maxFiyat: 80,
+    paraBirimi: 'CNY',
+    hamEslesme: '80元以内',
+  });
+  assert.equal(genisUrunAramasiMi('PLA 耗材 1kg'), true);
+  assert.equal(genisUrunAramasiMi('光敏树脂'), true);
+  assert.equal(genisUrunAramasiMi('3D打印机'), true);
+  assert.equal(genisUrunAramasiMi('黑色 耗材'), true);
+
+  assert.equal(genelAdayUygunMu('光敏树脂', 'Phrozen 標準湖水藍樹脂'), true);
+  assert.equal(genelAdayUygunMu('光敏树脂', '樹脂料槽高筒螺帽  (Sonic Mighty 4K)'), false);
+  assert.equal(genelAdayUygunMu('光敏树脂', 'Phrozen 快拆膜樹脂槽組 Mighty Revo 16K MAX 適用'), false);
+  assert.equal(genelAdayUygunMu('PLA 耗材 1kg', 'Flashforge PLA基礎'), true);
+  assert.equal(genelAdayUygunMu('PLA 耗材 1kg', 'KINGROON PETG Basic 250g'), false);
+  assert.equal(genelAdayUygunMu('3D打印机', 'Flashforge Adventurer 5M Pro 3D Printer'), true);
+
+  assert.equal(bolgeDisiEtiketMi('SUNLU Basic Filament Collection for USA — Ship to USA', 'cn'), true);
+  assert.equal(bolgeDisiEtiketMi('BIQU PLA HS Filament 1KG — China / Black', 'cn'), false);
+
+  const cnTarama = taramaMarketSiteIds('cn');
+  const cnBirincil = marketSiteIds('cn');
+  assert.ok(!cnBirincil.has('kingroon_us'), 'marketSiteIds(cn) birincil pazar izolasyonunu korumalı');
+  assert.ok(cnTarama.has('phrozen_cn') && cnTarama.has('sunlu_us'), 'taramaMarketSiteIds(cn) yerel + açık Çin üretici kataloglarını kapsamalı');
+
+  for (const q of ['PLA 耗材 1kg', 'PETG 80元以内', '光敏树脂', '黑色 耗材', '3D打印机']) {
+    const res = await runBroadCategoryComparison(q, { market: 'cn', canliAtla: true });
+    const bulunan = (res.sonuclar || []).filter(s => s.status === 'found');
+    assert.ok(bulunan.length >= 1, `/cn "${q}" için en az 1 katalog sonucu dönmeli`);
+  }
+
+  const appJs = fs.readFileSync('public/app.js', 'utf8');
+  assert.ok(appJs.includes('未找到匹配商品'), 'app.js /cn boş durum mesajı Çince olmalı');
+});
+
 console.log(`\nSonuç: ${gecen} geçti, ${kalan} kaldı.`);
 process.exit(kalan > 0 ? 1 : 0);

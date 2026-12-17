@@ -200,7 +200,15 @@ export function enIyiVaryant(variants, kaynak = null) {
 }
 
 const TERIM_ESANLAMLILARI = {
-  filament: ['filament', 'フィラメント', 'bobine'],
+  filament: ['filament', 'フィラメント', 'bobine', '耗材', '线材', 'пластик', 'филамент'],
+  耗材: ['filament', 'pla', 'petg', 'abs', 'tpu', 'asa', '耗材', '线材'],
+  线材: ['filament', 'pla', 'petg', 'abs', 'tpu', 'asa', '耗材', '线材'],
+  树脂: ['resin', '樹脂', '树脂', '光敏'],
+  光敏树脂: ['resin', '樹脂', '树脂', '光敏'],
+  打印机: ['printer', '列印機', '打印机', '3d printer'],
+  '3d打印机': ['printer', '列印機', '3d'],
+  套装: ['combo', 'kit', 'bundle', 'pack', '套装'],
+  '1kg': ['1kg', '1 kg', '1000g', '1公斤'],
 };
 
 /**
@@ -294,9 +302,9 @@ export function shopifySite(cfg) {
     },
 
     async searchProducts(query, ctx) {
-      // Shopify JP/TW mağazaları `/search/suggest.json` ucunda HTTP 417
-      // ("Unsupported buyer locale") döndürebilir; JP/JPY ve TWD için doğrudan /products.json'a geç.
-      if (market !== 'jp' && currency !== 'JPY' && currency !== 'TWD') {
+      // Shopify JP/TW/CN mağazaları `/search/suggest.json` ucunda HTTP 417
+      // ("Unsupported buyer locale") döndürebilir; JP/CN/JPY/TWD için doğrudan /products.json'a geç.
+      if (market !== 'jp' && market !== 'cn' && currency !== 'JPY' && currency !== 'TWD') {
         const url = base + '/search/suggest.json?q=' + encodeURIComponent(query)
           + '&resources[type]=product&resources[limit]=10&resources[options][fields]=title,product_type,variants.title,tag';
         try {

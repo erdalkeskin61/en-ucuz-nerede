@@ -39,6 +39,8 @@ import { dbBaglantisi } from './store.js';
 import { adapterById, marketSiteIds, taramaMarketSiteIds, normalizeMarket, PAZARLAR } from './sites/index.js';
 import { globalKatalogHedefleri } from './sites/global.js';
 import { httpIste } from './impitIstemci.js';
+import { fetchPage } from './scraper.js';
+import { guvenliJsonAyristir } from './sites/plt-shopify.js';
 import { ikasTumVaryantlariCoz } from './sites/plt-ikas.js';
 import { titleSimilarity, toLowerTr, gercekMarkaBul, extractColors } from './util.js';
 import { kdvDahilFiyat, kdvOraniBul } from './kdv.js';
@@ -603,8 +605,9 @@ const ESANLAM_GRUPLARI = [
   ['gumus', 'silver', 'argent', 'argento', 'серебристый', 'серебряный', 'serebristyy', 'シルバー', '银色'],
   ['seffaf', 'transparent', 'translucent', 'translucide', 'trasparente', 'clear', 'natural', 'naturel', 'прозрачный', 'прозрачная', 'prozrachnyy', 'натуральный', 'naturalnyy', 'クリア', '透明'],
   ['filament', 'filamento', 'филамент', 'пластик', 'plastik', 'нить', 'нити', 'フィラメント', 'bobine', '耗材', '线材'],
-  ['recine', 'resin', 'resine', 'résine', 'resina', 'смола', 'фотополимерная', 'фотополимер', 'smola', 'レジン', '树脂'],
-  ['yazici', 'printer', 'imprimante', 'stampante', 'принтер', '3d-принтер', 'プリンター', 'プリンタ', '打印机'],
+  ['recine', 'resin', 'resine', 'résine', 'resina', 'смола', 'фотополимерная', 'фотополимер', 'smola', 'レジン', '树脂', '樹脂', '光敏树脂', '光固化'],
+  ['yazici', 'printer', 'imprimante', 'stampante', 'принтер', '3d-принтер', 'プリンター', 'プリンタ', '打印机', '列印機'],
+  ['combo', 'kit', 'bundle', '套装'],
   ['mat', 'matte', 'opaco', 'матовый', 'матовая', 'マット'],
   ['ipek', 'silk', 'soie', 'seta', 'шелковый', 'шелк', 'シルク'],
   ['karbon', 'carbon', 'carbone', 'carbonio', 'карбон', 'углеволокно', 'カーボン'],
@@ -745,9 +748,13 @@ export function katalogUrunleriAra(sorgu, opts = {}) {
     } else if (pazarFiltresi && pazarFiltresi.size === 0 && etkinMarket !== 'tr') {
       return [];
     }
-    if (beklenenPara) {
-      sql += ' AND (k.paraBirimi IS NULL OR k.paraBirimi = ?)';
-      args.push(beklenenPara);
+    const kabulParalari = !opts.siteId && etkinMarket === 'cn'
+      ? ['CNY', 'USD', 'TWD']
+      : (beklenenPara ? [beklenenPara] : []);
+    const kabulParaKumesi = kabulParalari.length ? new Set(kabulParalari) : null;
+    if (kabulParalari.length) {
+      sql += ` AND (k.paraBirimi IS NULL OR k.paraBirimi IN (${kabulParalari.map(() => '?').join(',')}))`;
+      args.push(...kabulParalari);
     }
     if (opts.stokta === true) {
       sql += ' AND (k.stokta IS NULL OR k.stokta != 0)';
@@ -787,7 +794,7 @@ export function katalogUrunleriAra(sorgu, opts = {}) {
     }
     const pazarSatirlari = pazarFiltresi
       ? satirlar.filter(s => (pazarFiltresi.has(s.siteId) || (!adapterById(s.siteId) && etkinMarket === 'tr'))
-        && (!beklenenPara || !s.paraBirimi || s.paraBirimi === beklenenPara))
+        && (!kabulParaKumesi || !s.paraBirimi || kabulParaKumesi.has(s.paraBirimi)))
       : satirlar;
     const simdi = Date.now();
     const puanli = pazarSatirlari.map((s) => {
@@ -897,9 +904,13 @@ export function katalogAkilliArama(sorgu, opts = {}) {
         AND k.fiyat IS NOT NULL AND k.fiyat > 0
     `;
     const args = [esik, ...siteListesi];
-    if (beklenenPara) {
-      sql += ' AND (k.paraBirimi IS NULL OR k.paraBirimi = ?)';
-      args.push(beklenenPara);
+    const kabulParalari = !opts.siteId && etkinMarket === 'cn'
+      ? ['CNY', 'USD', 'TWD']
+      : (beklenenPara ? [beklenenPara] : []);
+    const kabulParaKumesi = kabulParalari.length ? new Set(kabulParalari) : null;
+    if (kabulParalari.length) {
+      sql += ` AND (k.paraBirimi IS NULL OR k.paraBirimi IN (${kabulParalari.map(() => '?').join(',')}))`;
+      args.push(...kabulParalari);
     }
     if (opts.stokta !== false) {
       sql += ' AND (k.stokta IS NULL OR k.stokta != 0)';
@@ -1055,7 +1066,7 @@ export function katalogSiteAdayi(siteId, kaynak, opts = {}) {
  * "Error reading response stream: TimedOut" alınıyordu. Artık iptal sinyali
  * YOK; yalnızca istek düzeyinde cömert bir `timeout` veriliyor.
  */
-async function beslemeCek(url, { timeoutMs = 60000 } = {}) {
+async function beslemeCek(url, { timeoutMs = 60000, tarayiciYedek = false, siteId = null } = {}) {
   const t0 = Date.now();
   const { response, katman, ms } = await httpIste(url, {
     redirect: 'follow',
@@ -1065,6 +1076,22 @@ async function beslemeCek(url, { timeoutMs = 60000 } = {}) {
     },
     timeout: timeoutMs,
   });
+  if ((response.status === 403 || response.status === 429) && tarayiciYedek) {
+    try {
+      const rTarayici = await fetchPage(url, { site: siteId || 'katalog', purpose: 'katalog', fresh: true });
+      const govdeT = String(rTarayici?.body || '');
+      if (govdeT.length > 2 && !/human-signals-library|__cf_chl/i.test(govdeT)) {
+        return {
+          durum: 200,
+          govde: govdeT,
+          katman: 'tarayici',
+          ms: Date.now() - t0,
+          boyut: govdeT.length,
+          toplamMs: Date.now() - t0,
+        };
+      }
+    } catch {}
+  }
   const boyut = Number(response.headers.get('content-length') || 0);
   if (boyut > AZAMI_BAYT) {
     throw new Error(`yanıt çok büyük (${Math.round(boyut / 1048576)} MB > ${Math.round(AZAMI_BAYT / 1048576)} MB)`);
@@ -1076,14 +1103,9 @@ async function beslemeCek(url, { timeoutMs = 60000 } = {}) {
   return { durum: response.status, govde, katman, ms, boyut: govde.length, toplamMs: Date.now() - t0 };
 }
 
-/** JSON yanıtı güvenle ayrıştırır; HTML dönerse anlaşılır hata verir. */
+/** JSON yanıtı güvenle ayrıştırır (`<pre>` Chromium sarmalaması dahil). */
 function jsonCoz(govde, baglam) {
-  const metin = String(govde || '').trim();
-  if (!metin) throw new Error(`${baglam}: boş yanıt`);
-  if (metin.startsWith('<')) {
-    throw new Error(`${baglam}: JSON yerine HTML döndü (uç nokta kapalı/redirect)`);
-  }
-  return JSON.parse(metin);
+  return guvenliJsonAyristir(govde, baglam);
 }
 
 /**
@@ -1111,7 +1133,7 @@ async function hedefSenkronize(hedef, { onProgress = null } = {}) {
     if (hedef.tur === 'shopify') {
       for (let sayfa = 1; sayfa <= AZAMI_SAYFA; sayfa++) {
         const url = `${hedef.base}/products.json?limit=${SAYFA_BOYU}&page=${sayfa}`;
-        const r = await beslemeCek(url);
+        const r = await beslemeCek(url, { tarayiciYedek: true, siteId: hedef.siteId });
         if (r.durum !== 200) throw new Error(`Shopify HTTP ${r.durum}`);
         const json = jsonCoz(r.govde, 'Shopify products.json');
         const urunler = Array.isArray(json?.products) ? json.products : [];
