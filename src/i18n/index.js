@@ -146,7 +146,7 @@ export function sssSablonlari(dil = 'tr', {
   return liste;
 }
 
-const BOT_UA_RE = /bot|crawler|spider|slurp|bingbot|googlebot|yandex|duckduckbot|baiduspider|applebot|facebookexternalhit|twitterbot|linkedinbot|whatsapp|telegrambot|slackbot|headless/i;
+const BOT_UA_RE = /bot|crawler|spider|slurp|bingbot|googlebot|google-inspectiontool|storebot-google|googleother|google-read-aloud|mediapartners-google|apis-google|feedfetcher-google|yandex|duckduckbot|baiduspider|applebot|oai-searchbot|gptbot|chatgpt-user|claudebot|anthropic-ai|perplexitybot|facebookexternalhit|twitterbot|linkedinbot|whatsapp|telegrambot|slackbot|headless|lighthouse|pagespeed/i;
 const ULKE_DIL_HARITASI = Object.freeze({
   TR: 'tr',
   FR: 'fr',
@@ -241,7 +241,7 @@ export function ulkeVeyaIstekDiliCoz(req = {}) {
   if (acceptLang) {
     const ilkTercih = acceptLang.split(',')[0]?.split(';')[0]?.trim().toLowerCase();
     const bas = ilkTercih ? ilkTercih.split(/[-_]/)[0] : '';
-    if (bas) {
+    if (bas && bas !== '*') {
       const dil = bas === 'zh' ? 'cn' : (DESTEKLENEN_DILLER.includes(bas) ? bas : 'en');
       return {
         dil,

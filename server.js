@@ -284,8 +284,8 @@ app.use((req, res, next) => {
     || req.path === '/admin/afiliye'
   ) {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  } else if (req.query && (req.query.url || req.query.sorgu)) {
-    // Dinamik arama parametresi (?url=... / ?sorgu=...) dizine eklenmemeli; kanonik kök korunur.
+  } else if (req.query && (req.query.url || req.query.sorgu || req.query.q || req.query.lang || req.query.hex || req.query.doku || req.query.malzeme || req.query.market)) {
+    // Dinamik arama/filtre/dil parametreleri dizine eklenmemeli; kanonik kök korunur.
     res.setHeader('X-Robots-Tag', 'noindex, follow');
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') return next();

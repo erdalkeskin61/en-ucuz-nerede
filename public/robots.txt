@@ -63,6 +63,7 @@ Disallow: /api/gorsel/
 Disallow: /api/barkod/
 Disallow: /*?url=
 Disallow: /*?sorgu=
+Disallow: /*?q=
 Disallow: /sepet-paylas
 Disallow: /borsa-kart.html
 Disallow: /widget
@@ -104,6 +105,7 @@ Disallow: /admin
 Disallow: /api/
 Disallow: /*?url=
 Disallow: /*?sorgu=
+Disallow: /*?q=
 Disallow: /widget
 Disallow: /sepet-paylas
 Disallow: /borsa-kart.html
@@ -139,6 +141,7 @@ Disallow: /admin
 Disallow: /api/
 Disallow: /*?url=
 Disallow: /*?sorgu=
+Disallow: /*?q=
 Disallow: /widget
 Disallow: /sepet-paylas
 Disallow: /borsa-kart.html
@@ -174,6 +177,7 @@ Disallow: /admin
 Disallow: /api/
 Disallow: /*?url=
 Disallow: /*?sorgu=
+Disallow: /*?q=
 Disallow: /widget
 Disallow: /sepet-paylas
 Disallow: /borsa-kart.html
@@ -209,6 +213,7 @@ Disallow: /admin
 Disallow: /api/
 Disallow: /*?url=
 Disallow: /*?sorgu=
+Disallow: /*?q=
 Disallow: /widget
 Disallow: /sepet-paylas
 Disallow: /borsa-kart.html
@@ -244,6 +249,7 @@ Disallow: /admin
 Disallow: /api/
 Disallow: /*?url=
 Disallow: /*?sorgu=
+Disallow: /*?q=
 Disallow: /widget
 Disallow: /sepet-paylas
 Disallow: /borsa-kart.html
@@ -279,6 +285,7 @@ Disallow: /admin
 Disallow: /api/
 Disallow: /*?url=
 Disallow: /*?sorgu=
+Disallow: /*?q=
 Disallow: /widget
 Disallow: /sepet-paylas
 Disallow: /borsa-kart.html
@@ -314,6 +321,7 @@ Disallow: /admin
 Disallow: /api/
 Disallow: /*?url=
 Disallow: /*?sorgu=
+Disallow: /*?q=
 Disallow: /widget
 Disallow: /sepet-paylas
 Disallow: /borsa-kart.html
