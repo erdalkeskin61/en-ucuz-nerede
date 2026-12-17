@@ -4330,12 +4330,135 @@ $('#karsilastirForm').addEventListener('submit', async (e) => {
  * Yeni davranış: ikon + başlık + "ne yapmalı" açıklaması + TEK TIKLA çalışan
  * gerçek ürün linkleri. Örnek linkler canlı doğrulanmış ürünlere gider.
  */
-const REHBER_ORNEK_URUNLER = [
-  { ad: 'Porima PETG Filament', url: 'https://porima3d.com/products/porima-petg-filament' },
-  { ad: 'Anycubic UV Reçine', url: 'https://porima3d.com/products/anycubic-standart-recine' },
-  { ad: 'Bambu Lab P1S 3D Yazıcı', url: 'https://3dcim.com/bambu-lab-p1s-719' },
-  { ad: 'eSun PLA+ (Ürün Adıyla Ara)', url: 'eSun PLA+ Siyah 1kg' },
-];
+const REHBER_ORNEK_HARITA = {
+  tr: [
+    { ad: 'Porima PETG Filament', url: 'https://porima3d.com/products/porima-petg-filament' },
+    { ad: 'Anycubic UV Reçine', url: 'https://porima3d.com/products/anycubic-standart-recine' },
+    { ad: 'Bambu Lab P1S 3D Yazıcı', url: 'https://3dcim.com/bambu-lab-p1s-719' },
+    { ad: 'eSun PLA+ (Ürün Adıyla Ara)', url: 'eSun PLA+ Siyah 1kg' },
+  ],
+  ru: [
+    { ad: 'KREMEN PLA Красный 1кг', url: 'красный филамент' },
+    { ad: 'Bestfilament PETG 1кг', url: 'PETG до 2000₽' },
+    { ad: 'Creality K1C 3D-принтер', url: 'Creality K1C' },
+    { ad: 'eSUN PLA+ (поиск по названию)', url: 'eSUN PLA+' },
+  ],
+  en: [
+    { ad: 'Polymaker PETG 1kg', url: 'Polymaker PETG' },
+    { ad: 'Elegoo Rapid PLA+ 1kg', url: 'Elegoo PLA+' },
+    { ad: 'Bambu Lab P1S 3D Printer', url: 'Bambu Lab P1S' },
+    { ad: 'Black PETG under $20', url: 'PETG under $20' },
+  ],
+  fr: [
+    { ad: 'Arianeplast PLA 1kg', url: 'Arianeplast PLA' },
+    { ad: 'PETG ≤ 20€', url: 'PETG sous 20€' },
+    { ad: 'Bambu Lab A1 Mini', url: 'Bambu Lab A1 Mini' },
+    { ad: 'Résine 3D Standard', url: 'Résine' },
+  ],
+  ja: [
+    { ad: 'Polymaker PLA 1kg', url: 'Polymaker PLA' },
+    { ad: 'PLA フィラメント', url: 'PLA フィラメント' },
+    { ad: 'Bambu Lab A1 Mini', url: 'Bambu Lab A1 Mini' },
+    { ad: 'Elegoo レジン', url: 'レジン' },
+  ],
+  it: [
+    { ad: 'Polymaker PETG 1kg', url: 'Polymaker PETG' },
+    { ad: 'PLA Filamento 1kg', url: 'PLA Bianco' },
+    { ad: 'Bambu Lab A1 Mini', url: 'Bambu Lab A1 Mini' },
+    { ad: 'Resina UV 3D', url: 'Resina' },
+  ],
+  cn: [
+    { ad: 'eSUN PLA+ 1公斤', url: 'eSUN PLA+' },
+    { ad: 'Bambu Lab A1 Mini', url: 'Bambu Lab A1 Mini' },
+    { ad: 'PETG 耗材', url: 'PETG' },
+    { ad: '光敏树脂', url: '树脂' },
+  ],
+};
+
+function hataMetinPaketi(dil, sorguOrnek) {
+  const qStr = sorguOrnek ? `"${sorguOrnek}"` : '';
+  const map = {
+    ru: {
+      ornekEtiket: 'Попробуйте пример:',
+      katBaslik: 'Нужна прямая ссылка на товар',
+      katAciklama: 'Похоже на ссылку категории, главной страницы или поиска. Вставьте ссылку на карточку конкретного товара либо введите его название.',
+      yokBaslik: 'Совпадений по названию не найдено',
+      yokAciklama: (qStr ? `Для запроса ${qStr} не найдено подходящих товаров в открытых магазинах. ` : '') + 'Уточните бренд, материал или цвет (напр. «KREMEN PLA 1кг», «PETG до 2000₽»).',
+      gecBaslik: 'Не удалось распознать ссылку',
+      gecAciklama: 'Проверьте, что ссылка ведёт на страницу товара, или выполните поиск по названию.',
+      agBaslik: 'Ошибка соединения',
+      agAciklama: 'Не удалось связаться с магазинами. Проверьте подключение и попробуйте снова.',
+      genBaslik: 'Поиск не завершён',
+      genAciklama: 'Произошла непредвиденная ошибка. Повторите запрос или выберите один из примеров ниже.',
+    },
+    en: {
+      ornekEtiket: 'Try an example:',
+      katBaslik: 'Direct product link required',
+      katAciklama: 'This looks like a category or search page URL. Paste a specific product page link or search by product name.',
+      yokBaslik: 'No matching product found',
+      yokAciklama: (qStr ? `No open-store matches found for ${qStr}. ` : '') + 'Try adding brand, material, or color (e.g. "Polymaker PETG", "Black PLA 1kg").',
+      gecBaslik: 'Could not verify product link',
+      gecAciklama: 'Make sure the URL points to a product page or search by product name.',
+      agBaslik: 'Connection error',
+      agAciklama: 'Could not reach stores. Please check your connection and try again.',
+      genBaslik: 'Search did not complete',
+      genAciklama: 'An unexpected error occurred. Try again or pick one of the examples below.',
+    },
+    fr: {
+      ornekEtiket: 'Essayez un exemple :',
+      katBaslik: 'Lien produit direct requis',
+      katAciklama: 'Cette URL semble pointer vers une catégorie ou recherche. Collez la fiche d’un produit ou recherchez par nom.',
+      yokBaslik: 'Aucun produit correspondant',
+      yokAciklama: (qStr ? `Aucun résultat trouvé pour ${qStr}. ` : '') + 'Précisez la marque, le matériau ou la couleur (ex. « Polymaker PETG »).',
+      gecBaslik: 'Lien produit invalide',
+      gecAciklama: 'Vérifiez qu’il s’agit bien d’une fiche produit ou recherchez par nom.',
+      agBaslik: 'Erreur de connexion',
+      agAciklama: 'Impossible de joindre les boutiques. Vérifiez votre connexion et réessayez.',
+      genBaslik: 'Recherche inachevée',
+      genAciklama: 'Une erreur est survenue. Réessayez ou utilisez un exemple ci-dessous.',
+    },
+    ja: {
+      ornekEtiket: '検索例をお試しください:',
+      katBaslik: '商品ページのURLが必要です',
+      katAciklama: 'カテゴリや検索結果のURLのようです。個別商品ページのURLを貼るか、商品名で検索してください。',
+      yokBaslik: '一致する商品が見つかりません',
+      yokAciklama: (qStr ? `${qStr} に一致する商品が見つかりませんでした。` : '') + 'ブランド名や素材・色を追加して再検索してください。',
+      gecBaslik: '商品リンクを確認できません',
+      gecAciklama: '商品ページのURLか確認するか、商品名で検索してください。',
+      agBaslik: '通信エラー',
+      agAciklama: 'ショップに接続できませんでした。接続を確認して再試行してください。',
+      genBaslik: '検索を完了できませんでした',
+      genAciklama: '予期しないエラーが発生しました。下の例からお試しください。',
+    },
+    it: {
+      ornekEtiket: 'Prova un esempio:',
+      katBaslik: 'Serve il link diretto al prodotto',
+      katAciklama: 'Questo link sembra una categoria o ricerca. Incolla la pagina del singolo prodotto oppure cerca per nome.',
+      yokBaslik: 'Nessun prodotto corrispondente',
+      yokAciklama: (qStr ? `Nessun risultato trovato per ${qStr}. ` : '') + 'Specifica marca, materiale o colore (es. «Polymaker PETG»).',
+      gecBaslik: 'Link prodotto non valido',
+      gecAciklama: 'Verifica che il link punti a un prodotto o cerca per nome.',
+      agBaslik: 'Errore di connessione',
+      agAciklama: 'Impossibile contattare i negozi. Controlla la connessione e riprova.',
+      genBaslik: 'Ricerca non completata',
+      genAciklama: 'Si è verificato un errore imprevisto. Riprova o usa un esempio qui sotto.',
+    },
+    cn: {
+      ornekEtiket: '试试以下示例：',
+      katBaslik: '需要直接的商品页面链接',
+      katAciklama: '这看起来像分类或搜索页链接。请粘贴具体商品详情页链接，或直接输入商品名称搜索。',
+      yokBaslik: '未找到匹配商品',
+      yokAciklama: (qStr ? `未在开放商店中找到与 ${qStr} 匹配的商品。` : '') + '请补充品牌、材料或颜色后重试（如 “eSUN PLA+”）。',
+      gecBaslik: '无法识别商品链接',
+      gecAciklama: '请确认链接为单个商品页面，或直接输入名称搜索。',
+      agBaslik: '网络连接错误',
+      agAciklama: '无法连接商店，请检查网络后重试。',
+      genBaslik: '搜索未完成',
+      genAciklama: '发生意外错误，请重试或点击下方示例搜索。',
+    },
+  };
+  return map[dil] || null;
+}
 
 /**
  * Kullanıcıyı azarlamayan, ne yapacağını anlatan ve örnek link sunan rehber hata.
@@ -4362,21 +4485,32 @@ function hataGoster(mesaj, tur = 'genel') {
   // ÖNEMLİ: Ürün adıyla aramada ("eSun PLA+") mesaj "ürün linki" sözcüğünü
   // içerse bile kategori linki hatası GÖSTERİLMEZ; yalnızca girdi gerçekten URL ise
   // `kategori` rehberi açılır.
+  const dil = (typeof BASKI_ORTAM !== 'undefined' && BASKI_ORTAM.dil) ? BASKI_ORTAM.dil : 'tr';
+  const sorguDegeri = String($('#urunUrl')?.value || '').trim();
   const kucuk = String(mesaj || '').toLocaleLowerCase('tr-TR');
-  const girdiLinkMi = linkGibiMi($('#urunUrl')?.value || '');
+  const girdiLinkMi = linkGibiMi(sorguDegeri);
   let tip = tur;
   if (tip === 'genel') {
-    if (girdiLinkMi && /kategori|desteklenmiyor|ürün linki|urun linki|ürün sayfas|koleksiyon/.test(kucuk)) tip = 'kategori';
-    else if (!girdiLinkMi && /bulunamadı|bulunamadi/.test(kucuk)) tip = 'urun_bulunamadi';
-    else if (/bağlantı|baglanti|network|fetch|internet|zaman aşımı|ulaşılamadı/.test(kucuk)) tip = 'ag';
+    if (girdiLinkMi && /kategori|desteklenmiyor|ürün linki|urun linki|ürün sayfas|koleksiyon|category|catégorie|категор/i.test(kucuk)) tip = 'kategori';
+    else if (!girdiLinkMi && /bulunamadı|bulunamadi|not found|aucun|найден|見つかり|trovat|未找到/i.test(kucuk)) tip = 'urun_bulunamadi';
+    else if (/bağlantı|baglanti|network|fetch|internet|zaman aşımı|ulaşılamadı|timeout|connect|соедин/i.test(kucuk)) tip = 'ag';
   }
 
-  const REHBER = {
+  const yerel = dil !== 'tr' ? hataMetinPaketi(dil, sorguDegeri) : null;
+  const mesajTurkceMi = /[ğüşöçıİĞÜŞÖÇ]|bulunamadı|ürün|mağaza|bağlantı/i.test(String(mesaj || ''));
+
+  const REHBER = yerel ? {
+    kategori: { ikon: '🔍', baslik: yerel.katBaslik, aciklama: yerel.katAciklama },
+    urun_bulunamadi: { ikon: '🔎', baslik: yerel.yokBaslik, aciklama: (!mesajTurkceMi && mesaj) ? mesaj : yerel.yokAciklama },
+    gecersiz: { ikon: '🔍', baslik: yerel.gecBaslik, aciklama: yerel.gecAciklama },
+    ag: { ikon: '📡', baslik: yerel.agBaslik, aciklama: yerel.agAciklama },
+    genel: { ikon: '🧭', baslik: yerel.genBaslik, aciklama: (!mesajTurkceMi && mesaj) ? mesaj : yerel.genAciklama },
+  } : {
     kategori: {
       ikon: '🔍',
       baslik: 'Doğrudan Ürün Linki Gerekiyor',
       aciklama: 'Bu bir kategori, anasayfa veya arama sayfası bağlantısı gibi görünüyor. '
-        + '86 mağazada anlık fiyat karşılaştırabilmemiz için lütfen ürünün kendi detay '
+        + '87+ mağazada anlık fiyat karşılaştırabilmemiz için lütfen ürünün kendi detay '
         + 'sayfasının linkini yapıştırın. Aşağıdaki örneklerden biriyle hemen deneyebilirsiniz.',
     },
     urun_bulunamadi: {
@@ -4405,8 +4539,10 @@ function hataGoster(mesaj, tur = 'genel') {
     },
   };
   const r = REHBER[tip] || REHBER.genel;
+  const ornekListe = REHBER_ORNEK_HARITA[dil] || REHBER_ORNEK_HARITA.tr;
+  const ornekEtiket = yerel ? yerel.ornekEtiket : 'Örnek linkle dene:';
 
-  const orneklerHtml = REHBER_ORNEK_URUNLER.map(o => `
+  const orneklerHtml = ornekListe.map(o => `
     <button type="button" class="rehber-ornek-btn" data-ornek-url="${esc(o.url)}">
       💡 ${esc(o.ad)} ➔
     </button>
@@ -4419,7 +4555,7 @@ function hataGoster(mesaj, tur = 'genel') {
         <div class="rehber-hata-baslik">${esc(r.baslik)}</div>
         <div class="rehber-hata-aciklama">${esc(r.aciklama)}</div>
         <div class="rehber-ornekler">
-          <span class="rehber-ornek-etiket">Örnek linkle dene:</span>
+          <span class="rehber-ornek-etiket">${esc(ornekEtiket)}</span>
           ${orneklerHtml}
         </div>
       </div>

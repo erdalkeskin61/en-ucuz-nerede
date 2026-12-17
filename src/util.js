@@ -76,6 +76,68 @@ const JA_TO_TR = {
   シルク: 'ipek', マーブル: 'mermer', ウッド: 'ahşap',
 };
 
+const RU_TO_TR = {
+  // Rusça Kiril renk adları + çekim ekleri (ё → е normalize edilir)
+  черный: 'siyah', черная: 'siyah', черное: 'siyah', черного: 'siyah', черные: 'siyah', черных: 'siyah',
+  белый: 'beyaz', белая: 'beyaz', белое: 'beyaz', белого: 'beyaz', белые: 'beyaz', белых: 'beyaz',
+  серый: 'gri', серая: 'gri', серое: 'gri', серого: 'gri', серые: 'gri', серых: 'gri',
+  красный: 'kırmızı', красная: 'kırmızı', красное: 'kırmızı', красного: 'kırmızı', красные: 'kırmızı', красных: 'kırmızı',
+  синий: 'mavi', синяя: 'mavi', синее: 'mavi', синего: 'mavi', синие: 'mavi',
+  голубой: 'mavi', голубая: 'mavi', голубое: 'mavi',
+  зеленый: 'yeşil', зеленая: 'yeşil', зеленое: 'yeşil', зеленого: 'yeşil', зеленые: 'yeşil',
+  желтый: 'sarı', желтая: 'sarı', желтое: 'sarı', желтого: 'sarı',
+  оранжевый: 'turuncu', оранжевая: 'turuncu', оранжевое: 'turuncu', оранжевого: 'turuncu',
+  фиолетовый: 'mor', фиолетовая: 'mor', фиолетовое: 'mor', сиреневый: 'mor', лиловый: 'mor',
+  розовый: 'pembe', розовая: 'pembe', розовое: 'pembe',
+  коричневый: 'kahverengi', коричневая: 'kahverengi', бронзовый: 'kahverengi', шоколадный: 'kahverengi',
+  золотой: 'altın', золотая: 'altın', золотистый: 'altın', золото: 'altın',
+  серебристый: 'gümüş', серебряный: 'gümüş', серебро: 'gümüş',
+  прозрачный: 'şeffaf', прозрачная: 'şeffaf', прозрачное: 'şeffaf',
+  натуральный: 'naturel', натуральная: 'naturel', естественный: 'naturel',
+  бежевый: 'bej', бежевая: 'bej', кремовый: 'krem',
+  бирюзовый: 'turkuaz', бирюзовая: 'turkuaz',
+  мраморный: 'mermer', мрамор: 'mermer', дерево: 'ahşap', древесный: 'ahşap',
+  // Rusça Latin transliterasyon (URL slug ve başlıklar)
+  chernyy: 'siyah', chernaya: 'siyah', chernoe: 'siyah',
+  belyy: 'beyaz', belaya: 'beyaz', beloe: 'beyaz',
+  seryy: 'gri', seraya: 'gri', seroe: 'gri',
+  krasnyy: 'kırmızı', krasnaya: 'kırmızı', krasnoe: 'kırmızı',
+  siniy: 'mavi', sinyaya: 'mavi', sinee: 'mavi', goluboy: 'mavi',
+  zelenyy: 'yeşil', zelenaya: 'yeşil', zelenoe: 'yeşil',
+  zheltyy: 'sarı', zheltaya: 'sarı', zheltoe: 'sarı',
+  oranzhevyy: 'turuncu', oranzhevaya: 'turuncu',
+  fioletovyy: 'mor', fioletovaya: 'mor', rozovyy: 'pembe', rozovaya: 'pembe',
+  korichnevyy: 'kahverengi', zolotoy: 'altın', serebristyy: 'gümüş',
+  prozrachnyy: 'şeffaf', naturalnyy: 'naturel', bezhevyy: 'bej', biryuzovyy: 'turkuaz',
+};
+
+const IT_TO_TR = {
+  nero: 'siyah', nera: 'siyah',
+  bianco: 'beyaz', bianca: 'beyaz',
+  rosso: 'kırmızı', rossa: 'kırmızı',
+  blu: 'mavi', azzurro: 'mavi', azzurra: 'mavi',
+  grigio: 'gri', grigia: 'gri', argento: 'gümüş', oro: 'altın',
+  verde: 'yeşil', giallo: 'sarı', gialla: 'sarı',
+  arancione: 'turuncu', viola: 'mor', rosa: 'pembe', marrone: 'kahverengi',
+  trasparente: 'şeffaf', naturale: 'naturel', marmo: 'mermer', legno: 'ahşap', seta: 'ipek',
+};
+
+const CN_TO_TR = {
+  黑色: 'siyah', 黑: 'siyah',
+  白色: 'beyaz', 白: 'beyaz',
+  红色: 'kırmızı', 红: 'kırmızı',
+  蓝色: 'mavi', 蓝: 'mavi',
+  灰色: 'gri', 灰: 'gri',
+  绿色: 'yeşil', 绿: 'yeşil',
+  黄色: 'sarı', 黄: 'sarı',
+  橙色: 'turuncu', 橙: 'turuncu',
+  紫色: 'mor', 紫: 'mor',
+  粉色: 'pembe', 粉: 'pembe',
+  棕色: 'kahverengi', 棕: 'kahverengi',
+  金色: 'altın', 银色: 'gümüş',
+  透明: 'şeffaf',
+};
+
 const COLOR_CANON = {
   kirmizi: 'kırmızı', gumus: 'gümüş', altin: 'altın', yesil: 'yeşil', yesim: 'yeşil', 'yeşim': 'yeşil', sari: 'sarı',
   seffaf: 'şeffaf', 'gok mavisi': 'mavi', 'acik gri': 'gri', 'koyu gri': 'gri',
@@ -91,9 +153,12 @@ const COLOR_CANON = {
   bronze: 'kahverengi', cocoa: 'kahverengi', chocolate: 'kahverengi', coffee: 'kahverengi',
   ivory: 'beyaz', bone: 'beyaz', clear: 'şeffaf', transparent: 'şeffaf',
   marble: 'mermer', wood: 'ahşap', silk: 'ipek', glitter: 'simli',
-  // Fransızca & Japonca kanonik eşlemeler
+  // Fransızca, Japonca, Rusça, İtalyanca & Çince kanonik eşlemeler
   ...FR_TO_TR,
   ...JA_TO_TR,
+  ...RU_TO_TR,
+  ...IT_TO_TR,
+  ...CN_TO_TR,
   // Türkçe ton adları → temel renk
   eflatun: 'mor', lila: 'mor', fuşya: 'pembe', fusya: 'pembe', haki: 'yeşil',
   hardal: 'sarı', vişne: 'kırmızı', visne: 'kırmızı', mercan: 'turuncu',
@@ -104,9 +169,10 @@ const COLOR_CANON = {
   beyazımsı: 'beyaz', 'kum rengi': 'bej', 'taş rengi': 'gri', 'tas rengi': 'gri',
 };
 
-/** Fransızca vb. Latin aksanlarını (é, è, ê, à, ô…) eşleştirme için düzleştirir. */
+/** Fransızca vb. Latin aksanlarını (é, è, ê, à, ô…) ve Rusça `ё → е` harfini düzleştirir. */
 function aksanDuzlestir(s) {
   return String(s || '')
+    .replace(/[ёЁ]/g, 'е')
     .replace(/[éèêë]/g, 'e').replace(/[àâä]/g, 'a').replace(/[îï]/g, 'i')
     .replace(/[ô]/g, 'o').replace(/[ùû]/g, 'u').replace(/[ÿ]/g, 'y')
     .replace(/œ/g, 'oe').replace(/æ/g, 'ae');
@@ -116,7 +182,7 @@ export function toLowerTr(s) {
   return String(s || '').toLocaleLowerCase('tr-TR');
 }
 
-/** Metindeki renk adlarını (TR / EN / FR / JA) bulur, standart Türkçe adlara çevirir. */
+/** Metindeki renk adlarını (TR / EN / FR / JA / RU / IT / CN) bulur, standart Türkçe adlara çevirir. */
 export function extractColors(text) {
   if (!text) return [];
   const norm = aksanDuzlestir(toLowerTr(text));
@@ -135,17 +201,16 @@ export function extractColors(text) {
       if (t.includes(' ' + c + ek + ' ')) { found.add(c); break; }
     }
   }
-  for (const en of Object.keys(EN_TO_TR)) {
-    if (t.includes(' ' + en + ' ') || t.includes(' ' + en + '-') || t.includes('-' + en)) found.add(en);
+  for (const ekMap of [EN_TO_TR, FR_TO_TR, RU_TO_TR, IT_TO_TR]) {
+    for (const w of Object.keys(ekMap)) {
+      if (t.includes(' ' + w + ' ') || t.includes(' ' + w + '-') || t.includes('-' + w)) found.add(w);
+    }
   }
-  for (const fr of Object.keys(FR_TO_TR)) {
-    if (t.includes(' ' + fr + ' ') || t.includes(' ' + fr + '-') || t.includes('-' + fr)) found.add(fr);
-  }
-  for (const ja of Object.keys(JA_TO_TR)) {
-    if (ja.length === 1) {
-      if (new RegExp(`(?:^|[^\\p{Script=Han}])${ja}(?=$|[^\\p{Script=Han}])`, 'u').test(norm)) found.add(ja);
-    } else if (norm.includes(ja)) {
-      found.add(ja);
+  for (const cjk of [...Object.keys(JA_TO_TR), ...Object.keys(CN_TO_TR)]) {
+    if (cjk.length === 1) {
+      if (new RegExp(`(?:^|[^\\p{Script=Han}])${cjk}(?=$|[^\\p{Script=Han}])`, 'u').test(norm)) found.add(cjk);
+    } else if (norm.includes(cjk)) {
+      found.add(cjk);
     }
   }
   return [...found].map(c => COLOR_CANON[c] || c);

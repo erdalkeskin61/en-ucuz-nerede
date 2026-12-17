@@ -13,7 +13,9 @@
  *  9) `/en`, `/fr`, `/ja` SSR HTML doğrulaması (US↔EU geçişi, bütçe çipleri, sıfır TR sızıntısı)
  */
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { marketSiteIds, taramaMarketSiteIds } from '../src/sites/index.js';
+import { extractColors } from '../src/util.js';
 import { temizBaslik, kelimeEsAnlamlari, katalogUrunleriAra, katalogAkilliArama } from '../src/katalogSync.js';
 import {
   butceCikar, dogalDilTavsiyeMi, yazimDuzelt,
@@ -300,6 +302,23 @@ await test('SSR HTML (/en, /fr, /ja): US↔EU seçici, bütçe çipleri, yerelle
   assert.ok(jaHtml.includes('クイック絞り込み'), '/ja Hızlı Filtre butonu Japonca olmalı');
   assert.ok(jaHtml.includes('¥/kg 最安'), '/ja birim fiyat filtresi Japonca olmalı');
   assert.ok(!jaHtml.includes('Porima xPLA'), '/ja HTML içinde TR placeholder sızıntısı olmamalı');
+});
+
+// 10) Rusça (/ru) Kiril renk/malzeme araması ve yerelleştirilmiş hata kutusu
+await test('Rusça (/ru): Kiril renk/malzeme çözümlemesi, genel arama ve app.js yerelleştirmesi', () => {
+  assert.deepEqual(extractColors('красный филамент'), ['kırmızı']);
+  assert.deepEqual(extractColors('чёрный пластик'), ['siyah']);
+  assert.deepEqual(extractColors('Filament Start PLA Krasnyy Na Plastike 1kg'), ['kırmızı']);
+  assert.equal(genisUrunAramasiMi('красный филамент'), true);
+  assert.equal(genisUrunAramasiMi('чёрный филамент'), true);
+  assert.equal(genisUrunAramasiMi('PLA пластик 1кг'), true);
+  assert.equal(genisUrunAramasiMi('Фотополимерная смола'), true);
+  assert.equal(genelAdayUygunMu('красный филамент', 'PETG пластик для 3D-принтеров Bestfilament. Цвет красный 1 кг.'), true);
+  assert.equal(genelAdayUygunMu('красный филамент', 'Филамент Start by KREMEN PLA Черный 1кг'), false);
+  assert.ok(kelimeEsAnlamlari('филамент').includes('пластик'));
+
+  const appJs = fs.readFileSync('public/app.js', 'utf8');
+  assert.ok(appJs.includes('REHBER_ORNEK_HARITA') && appJs.includes('Совпадений по названию не найдено'), 'app.js /ru boş durum mesajı Rusça olmalı');
 });
 
 console.log(`\nSonuç: ${gecen} geçti, ${kalan} kaldı.`);

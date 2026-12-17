@@ -1610,10 +1610,18 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
         } catch {
           adaylar = [];
         }
-        const uygunlar = adaylar.filter(c =>
-          c?.title && c?.url
-          && !bolgeDisiEtiketMi(c.title, etkinMarket)
-          && genelAdayUygunMu(sorguTemiz, c.title));
+        const adayBaslikKontrol = (c) => {
+          if (!c?.title || !c?.url) return false;
+          if (bolgeDisiEtiketMi(c.title, etkinMarket)) return false;
+          if (genelAdayUygunMu(sorguTemiz, c.title)) return true;
+          try {
+            const yolMetni = decodeURIComponent(new URL(c.url).pathname).replace(/[-_/]+/g, ' ').trim();
+            return !!yolMetni && genelAdayUygunMu(sorguTemiz, `${c.title} ${yolMetni}`);
+          } catch {
+            return false;
+          }
+        };
+        const uygunlar = adaylar.filter(adayBaslikKontrol);
         if (!uygunlar.length) return null;
 
         let enIyi = null;
@@ -1671,6 +1679,8 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
               else if (r) p += 50;
             }
             if (/\b(?:3\s*kg|5\s*kg|10\s*kg|2\s*kg|bundle|set)\b/i.test(bas)) p += 25;
+            if (/(?:\b0[.,]?5\s*(?:kg|кг)|500\s*(?:g|г)|05[\s-]kg)/i.test(bas)) p += 15;
+            if (/(?:\b1\s*(?:kg|кг)|1000\s*(?:g|г))/i.test(bas)) p -= 15;
             if (ORNEK_MINI_RE.test(bas)) p += 40;
             return p;
           };
@@ -1683,7 +1693,7 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
               const p = await adapter.getProduct(aday.url, ctx, sayfaOpts);
               if (!p || !(Number(p.sellingPrice) > 0)) continue;
               if (bolgeDisiEtiketMi(p.title || '', etkinMarket)) continue;
-              if (!genelAdayUygunMu(sorguTemiz, p.title || '')) continue;
+              if (!adayBaslikKontrol(p)) continue;
               if (istenenRenk && !p.color) {
                 await filamentGorselRengiZenginlestir(p, { zamanAsimiMs: 2200 });
               }

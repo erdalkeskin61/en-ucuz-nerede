@@ -129,7 +129,51 @@ function bolgeselHtmlAdaptor(cfg) {
         const u = mutlak(rawHref, origin);
         if (!u || goruldu.has(u)) continue;
         goruldu.add(u);
-        sonuclar.push({ url: u, titleHint: null, priceHint: null, imageHint: null });
+
+        // Kart başlığı: yakındaki <a ...>...</a> metni / title / alt, yoksa okunabilir URL slug'ı
+        let baslik = '';
+        const openIdx = html.lastIndexOf('<a', m.index);
+        const closeIdx = openIdx >= 0 ? html.indexOf('</a>', m.index) : -1;
+        if (openIdx >= 0 && closeIdx > m.index && closeIdx - openIdx < 3200) {
+          const anchorHtml = html.slice(openIdx, closeIdx + 4);
+          const attrM = anchorHtml.match(/\b(?:title|aria-label|alt)=["']([^"']{3,200})["']/i);
+          const icMetin = decodeEntities(stripTags(anchorHtml)).replace(/\s+/g, ' ').trim();
+          baslik = (icMetin.length >= 4 && !/^(подробнее|купить|в\s*корзину|more|buy)$/i.test(icMetin))
+            ? icMetin
+            : decodeEntities(attrM?.[1] || '').trim();
+        }
+        if (!baslik || baslik.length < 3) {
+          try {
+            const parcalar = decodeURIComponent(new URL(u).pathname).split('/').filter(Boolean);
+            const son = parcalar.findLast(p => !/^\d+$/.test(p) && !/^(catalog|tov|product)$/i.test(p)) || parcalar.at(-1) || '';
+            baslik = son.replace(/\.(html?|php)$/i, '').replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+          } catch {}
+        }
+        if (!baslik || baslik.length < 2) continue;
+
+        let kartFiyat = null;
+        if (fiyatReListe.length) {
+          const kartBlok = html.slice(Math.max(0, m.index - 150), m.index + 1500);
+          for (const fre of fiyatReListe) {
+            const fm = kartBlok.match(fre);
+            if (fm) {
+              const p = fiyatCikar(fm[1] || fm[0], currency);
+              if (p != null && p > 0) { kartFiyat = p; break; }
+            }
+          }
+        }
+
+        sonuclar.push({
+          title: baslik,
+          url: u,
+          price: kartFiyat,
+          paraBirimi: currency,
+          currency,
+          ...(defaultBrand ? { brand: defaultBrand } : {}),
+          titleHint: baslik,
+          priceHint: kartFiyat,
+          imageHint: null,
+        });
         if (sonuclar.length >= 24) break;
       }
       return sonuclar;

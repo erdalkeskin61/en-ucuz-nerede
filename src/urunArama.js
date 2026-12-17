@@ -345,16 +345,21 @@ export function sorguPuanla(urunBaslik, sorgu) {
  * Bu yüzden yalnızca iki güçlü sinyal uygulanır: MARKA ve RENK.
  */
 const MARKA_GENEL = new Set([
-  'filament', 'yazici', 'yazıcı', 'printer', 'imprimante', 'baski', 'baskı', 'set', 'paket',
+  'filament', 'yazici', 'yazıcı', 'printer', 'imprimante', 'stampante', 'baski', 'baskı', 'set', 'paket',
   'adet', 'combo', 'model', 'seri', 'renk', 'pla', 'pla+', 'epla', 'xpla', 'hpla',
-  'petg', 'abs', 'tpu', 'asa', 'pa', 'pc', 'resin', 'reçine', 'recine', 'resine', '3d',
-  'yeni', 'orijinal', 'original', 'bobine', 'フィラメント', 'レジン', 'プリンター', 'プリンタ',
+  'petg', 'abs', 'tpu', 'asa', 'pa', 'pc', 'resin', 'reçine', 'recine', 'resine', 'resina', 'filamento', '3d',
+  'yeni', 'orijinal', 'original', 'bobine',
+  'филамент', 'пластик', 'нить', 'нити', 'смола', 'принтер', 'фотополимерная', 'катушка',
+  'フィラメント', 'レジン', 'プリンター', 'プリンタ',
+  '耗材', '线材', '树脂', '打印机',
 ]);
 
 const GENEL_CEKIRDEK = new Set([
-  'filament', 'pla', 'pla+', 'epla', 'xpla', 'hpla', 'petg', 'abs', 'tpu', 'asa',
-  'pc', 'pa', 'pa6', 'pa12', 'nylon', 'hips', 'pva', 'pp', 'resin', 'recine', 'resine', '3d',
+  'filament', 'filamento', 'pla', 'pla+', 'epla', 'xpla', 'hpla', 'petg', 'abs', 'tpu', 'asa',
+  'pc', 'pa', 'pa6', 'pa12', 'nylon', 'hips', 'pva', 'pp', 'resin', 'recine', 'resine', 'resina', '3d',
+  'филамент', 'филаменты', 'пластик', 'пластика', 'нить', 'нити', 'смола', 'смолы', 'фотополимерная', 'фотополимер',
   'フィラメント', 'レジン',
+  '耗材', '线材', '树脂',
 ]);
 
 const GENEL_NITELEYICI = new Set([
@@ -366,10 +371,14 @@ const GENEL_NITELEYICI = new Set([
   'glow', 'marble', 'marbre', 'wood', 'ahsap', 'bois', 'rainbow', 'gokkusagi', 'tough', 'hard',
   'flexible', 'souple', 'esnek', 'water', 'washable', 'lavable', 'standard', 'standart', 'basic', 'temel',
   'like', '8k', '4k', '12k', '14k', '16k', '85a', '90a', '95a', '98a', 'fdm', 'sla', 'lcd',
-  'yazici', 'printer', 'imprimante', 'baski', 'renk', 'color', 'couleur', 'pack', 'bundle', 'set', 'lot',
+  'yazici', 'printer', 'imprimante', 'stampante', 'baski', 'renk', 'color', 'couleur', 'pack', 'bundle', 'set', 'lot',
   'glitter', 'sparkle', 'paillete', 'esd',
-  // Japonca niteleyiciler
+  // Rusça niteleyiciler
+  'принтер', '3d-принтер', '3dпринтер', 'принтера', 'принтеров', 'фотополимерный', 'катушка', 'катушке',
+  '1кг', '500г', '250г', '1000г', '1л', 'кг', 'г', 'мм', 'матовый', 'матовая', 'шелковый', 'карбон', 'гибкий', 'быстрый',
+  // Japonca & Çince niteleyiciler
   'プリンター', 'プリンタ', '高速', 'マット', 'シルク', 'カーボン', 'グリッター', '水洗い', 'フレキシブル', 'ウッド', 'マーブル',
+  '打印机', '1公斤',
 ]);
 
 /**
@@ -404,7 +413,7 @@ export function genelKategoriSorgusuMu(sorgu) {
         if (p === '3d') ucdVar = true;
         else cekirdekVar = true;
       } else if (GENEL_NITELEYICI.has(p)) {
-        if (p === 'yazici' || p === 'printer' || p === 'imprimante' || p === 'プリンター' || p === 'プリンタ') yaziciVar = true;
+        if (p === 'yazici' || p === 'printer' || p === 'imprimante' || p === 'stampante' || p === 'принтер' || p === '3d-принтер' || p === '3dпринтер' || p === 'プリンター' || p === 'プリンタ' || p === '打印机') yaziciVar = true;
       } else if (extractColors(p).length > 0) {
         // Sadece saf renk kelimesi kabul (ör. "black petg", "siyah pla", "pla noir", "pla 黒")
       } else {
@@ -429,6 +438,7 @@ const BILINEN_FILAMENT_MARKALARI = new Set([
   'atomic', 'atomicfilament', 'sainsmart', 'matterhackers', 'fillamentum',
   'filamentum', 'devil', 'recyclingfabrik', 'ultimaker', 'raise3d', 'biqu',
   'e3d', 'sovol', 'snapmaker', 'longer', 'kexcelled', 'sunstella', 'skhonpo',
+  'kremen', 'bestfilament', 'filamentarno', 'greenplast', 'inslogic', 'siraya',
   'バンブー', 'エレグー', 'クリアリティ', 'ポリメーカー', 'エニーキュービック',
 ]);
 
@@ -450,8 +460,10 @@ const YAZICI_MODEL_DISLAMA = new Set([
 const FILAMENT_MALZEME_CEKIRDEK = new Set([
   'pla', 'pla+', 'xpla', 'epla', 'hpla', 'petg', 'abs', 'tpu', 'asa',
   'pc', 'pa', 'pa6', 'pa12', 'nylon', 'hips', 'pva', 'pp', 'peek',
-  'resin', 'recine', 'resine', 'filament', 'bobine',
+  'resin', 'recine', 'resine', 'resina', 'filament', 'filamento', 'bobine',
+  'филамент', 'пластик', 'смола', 'фотополимерная', 'фотополимер',
   'フィラメント', 'レジン',
+  '耗材', '线材', '树脂',
 ]);
 
 /**
@@ -512,6 +524,7 @@ export function genisUrunAramasiMi(sorgu) {
 
 function katla(s) {
   return toLowerTr(tamGenislikFold(s))
+    .replace(/[ёЁ]/g, 'е')
     .replace(/[ıİ]/g, 'i').replace(/[şŞ]/g, 's').replace(/[ğĞ]/g, 'g')
     .replace(/[üÜùû]/g, 'u').replace(/[öÖô]/g, 'o').replace(/[çÇ]/g, 'c')
     .replace(/[éèêë]/g, 'e').replace(/[àâä]/g, 'a').replace(/[îï]/g, 'i')
@@ -538,8 +551,8 @@ function muhtemelMarka(sorgu) {
 /** Katalogda "yazıcı" olarak aranan bir sorgu mu? (yedek parça filtresi için) */
 export function yaziciSorgusuMu(sorgu) {
   const s = katla(tireNormalize(String(sorgu || '')));
-  return /\b(yazici|printer|3d\s*printer|imprimante)\b/.test(s)
-    || /(プリンター|プリンタ)/.test(s)
+  return /\b(yazici|printer|3d\s*printer|imprimante|stampante)\b/.test(s)
+    || /(?:принтер|3d[\s-]*принтер|プリンター|プリンタ|打印机)/i.test(s)
     || /\b(ender|kobra|neptune|k1c|k1\s*max|p1s|a1\s*mini|x1c|k1|k2\s*plus|saturn|mars\s*\d|centauri|mk4s?|plus\s*4)\b/.test(s);
 }
 
@@ -595,17 +608,26 @@ export function genelAdayUygunMu(sorgu, adayBaslik) {
   );
 
   for (const qt of qTokens) {
-    if (qt === 'filament' || qt === 'フィラメント' || qt === 'bobine') {
+    if (qt === 'filament' || qt === 'филамент' || qt === 'филаменты' || qt === 'пластик' || qt === 'пластика' || qt === 'нить' || qt === 'нити' || qt === 'filamento' || qt === 'フィラメント' || qt === 'bobine' || qt === '耗材' || qt === '线材') {
       const esl = bTokens.has('filament') || bKat.includes('filament')
+        || bKat.includes('филамент') || bKat.includes('пластик') || bKat.includes('plastik') || bKat.includes('нить')
+        || bKat.includes('filamento') || bKat.includes('耗材') || bKat.includes('线材')
         || bTokens.has('フィラメント') || bKat.includes('フィラメント')
-        || bTokens.has('bobine');
+        || bTokens.has('bobine')
+        || /\b(?:pla|petg|abs|tpu|asa|pa6|pa12|hips|pva)\b/.test(bKat);
       if (!esl) return false;
       continue;
     }
-    if (qt === 'resin' || qt === 'recine' || qt === 'resine' || qt === 'レジン') {
-      const esl = bTokens.has('resin') || bTokens.has('recine') || bTokens.has('resine') || bTokens.has('レジン')
-        || bKat.includes('resin') || bKat.includes('recine') || bKat.includes('resine') || bKat.includes('レジン');
+    if (qt === 'resin' || qt === 'recine' || qt === 'resine' || qt === 'resina' || qt === 'смола' || qt === 'смолы' || qt === 'фотополимерная' || qt === 'фотополимер' || qt === 'レジン' || qt === '树脂') {
+      const esl = bTokens.has('resin') || bTokens.has('recine') || bTokens.has('resine') || bTokens.has('resina') || bTokens.has('レジン')
+        || bKat.includes('resin') || bKat.includes('recine') || bKat.includes('resine') || bKat.includes('resina') || bKat.includes('レジン')
+        || bKat.includes('смол') || bKat.includes('фотополимер') || bKat.includes('fotopolimer') || bKat.includes('smol') || bKat.includes('树脂');
       if (!esl) return false;
+      continue;
+    }
+    if (qt === '1кг' || qt === '1kg') {
+      const kgEsles = bTokens.has('1kg') || bTokens.has('1кг') || bKat.includes('1 kg') || bKat.includes('1 кг') || bKat.includes('1000g') || bKat.includes('1000г');
+      if (!kgEsles) return false;
       continue;
     }
     if (qt === 'pla') {
