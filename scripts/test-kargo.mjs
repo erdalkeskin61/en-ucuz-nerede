@@ -200,5 +200,24 @@ kontrol('hepsivar 2150 TL kargo açığı 450 TL kargoya göre hesaplanır',
   hkAcik.var === true && hkAcik.eksik === 350 && hkAcik.kargoUcreti === 450,
   JSON.stringify(hkAcik));
 
+// hepsivar HTML banner kademeleri ezmez (son satırlar üstünde ek doğrulama: craft3donline)
+const craftKural = SITE_KARGO_VARSAYILANLARI.craft3donline;
+kontrol('craft3donline kuralı tanımlı (fee: null, freeOver: 3000)',
+  !!craftKural && craftKural.fee === null && craftKural.freeOver === 3000);
+const craftAlt = computePricing({
+  siteName: 'craft3donline', sellingPrice: 800, listPrice: null,
+  shipping: craftKural, campaigns: [], classifiedCampaigns: [],
+});
+kontrol('craft3donline 800 TL (< 3000) → ücret sepette (uygulanir null, ucret null, toplam 800)',
+  craftAlt.kargo?.uygulanir === null && craftAlt.kargo?.ucret === null && craftAlt.kargo?.freeOver === 3000 && craftAlt.toplam === 800,
+  JSON.stringify(craftAlt.kargo));
+const craftUst = computePricing({
+  siteName: 'craft3donline', sellingPrice: 3500, listPrice: null,
+  shipping: craftKural, campaigns: [], classifiedCampaigns: [],
+});
+kontrol('craft3donline 3500 TL (>= 3000) → ücretsiz kargo (ucret 0)',
+  craftUst.kargo?.ucret === 0 && craftUst.toplam === 3500,
+  JSON.stringify(craftUst.kargo));
+
 console.log(`KARGO ${gecen}/${toplam}`);
 process.exit(gecen === toplam ? 0 : 1);

@@ -23,8 +23,52 @@ import { tsoftSite } from './plt-tsoft.js';
 import { wooSite } from './plt-woocommerce.js';
 import { fetchPage } from '../scraper.js';
 import { kargoCikar } from '../kargo.js';
-import { dominantColor, decodeEntities, parseNum, absUrl } from '../util.js';
+import { dominantColor, decodeEntities, parseNum, absUrl, findJsonLdProduct, gercekMarkaBul } from '../util.js';
 import { extractSelfHealingPrice, extractSelfHealingImage, extractSelfHealingBrand } from '../selfHealingParser.js';
+
+/** Craft 3D Online kategori ve arama HTML'indeki .product-cart-wrap kartlarını ayıklar. */
+export function craft3dKartlariAyikla(html, base = 'https://www.craft3donline.com.tr') {
+  const ham = String(html || '');
+  if (!ham.includes('product-cart-wrap')) return [];
+  const gorulen = new Set();
+  const sonuc = [];
+  for (const blok of ham.split('<div class="product-cart-wrap').slice(1)) {
+    const baslikEsles = blok.match(/<h2[^>]*>\s*<a[^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/i);
+    if (!baslikEsles) continue;
+    const url = absUrl(base, baslikEsles[1].trim());
+    if (!url || gorulen.has(url)) continue;
+    const title = decodeEntities(baslikEsles[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')).trim();
+    if (!title) continue;
+
+    const fiyatBlok = blok.match(/<div[^>]*class=["'][^"']*product-price[^"']*["'][^>]*>([\s\S]*?)<\/div>/i)?.[1] || '';
+    const eskiHam = fiyatBlok.match(/<span[^>]*class=["'][^"']*old-price[^"']*["'][^>]*>([\s\S]*?)<\/span>/i)?.[1] || '';
+    const eskiFiyat = eskiHam ? parseNum(eskiHam) : null;
+    const temizFiyatBlok = fiyatBlok
+      .replace(/<span[^>]*class=["'][^"']*(?:old-price|indirim)[^"']*["'][^>]*>[\s\S]*?<\/span>/gi, ' ');
+    const spanlar = [...temizFiyatBlok.matchAll(/<span[^>]*>([\s\S]*?)<\/span>/gi)];
+    let sellingPrice = null;
+    for (let i = spanlar.length - 1; i >= 0; i--) {
+      const n = parseNum(spanlar[i][1]);
+      if (n && n > 0) { sellingPrice = n; break; }
+    }
+    if (!(sellingPrice > 0)) continue;
+
+    const imgHam = blok.match(/<img[^>]+data-src=["']([^"']+)["']/i)?.[1]
+      || blok.match(/<img[^>]+src=["'](?!upload\/lazy\.svg)([^"']+)["']/i)?.[1]
+      || '';
+    const image = imgHam ? absUrl(base, imgHam.trim()) : null;
+
+    gorulen.add(url);
+    sonuc.push({
+      url,
+      title,
+      image,
+      listPrice: (eskiFiyat && eskiFiyat > sellingPrice) ? eskiFiyat : null,
+      sellingPrice,
+    });
+  }
+  return sonuc;
+}
 
 /** EN biçimli sayıları ("2,669.08" / "895.79") güvenle çözer, TR biçimine düşer. */
 function enSayi(ham) {
@@ -671,4 +715,99 @@ export const yeniSiteler2 = [
     id: 'egiteklab', name: 'EgitekLab',
     hosts: ['egiteklab.com', 'www.egiteklab.com'], base: 'https://www.egiteklab.com',
   }),
+  {
+    id: 'craft3donline',
+    name: 'Craft 3D Online',
+    hosts: ['craft3donline.com.tr', 'www.craft3donline.com.tr'],
+    matchesUrl: (u) => {
+      const p = u.pathname.toLowerCase();
+      return p.startsWith('/urun/') && !/\/siparis|\/sepet|\/giris/i.test(p);
+    },
+    async searchProducts(query, ctx, opts = {}) {
+      const base = 'https://www.craft3donline.com.tr';
+      const r = await fetchPage(`${base}/ara`, {
+        site: this.id,
+        purpose: 'arama',
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: 'ara=' + encodeURIComponent(query),
+        fresh: !!opts?.fresh,
+      });
+      ctx.spend += r.requestsSpent;
+      if (r.status >= 400 || !r.body) return [];
+      return craft3dKartlariAyikla(r.body, base).map((k) => ({
+        title: k.title,
+        url: k.url,
+        sellingPrice: k.sellingPrice,
+        listPrice: k.listPrice,
+        currency: 'TRY',
+        color: dominantColor(k.title),
+        image: k.image,
+      }));
+    },
+    async getProduct(url, ctx, opts = {}) {
+      const base = 'https://www.craft3donline.com.tr';
+      const r = await fetchPage(url, {
+        site: this.id,
+        purpose: 'urun',
+        maxAgeMs: opts?.fresh ? 0 : undefined,
+      });
+      ctx.spend += r.requestsSpent;
+      const html = r.body;
+      if (r.status >= 400 || !html) throw new Error(`HTTP ${r.status}`);
+
+      const ld = findJsonLdProduct(html);
+      const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, '');
+      const title = decodeEntities((ld?.name || h1 || '').trim());
+      if (!title) throw new Error('Craft 3D Online ürün başlığı bulunamadı.');
+
+      const guncelHam = html.match(/id=["']guncel_fiyat["'][^>]*>([\s\S]*?)<\/span>/i)?.[1];
+      const ldOffer = Array.isArray(ld?.offers) ? ld.offers[0] : ld?.offers;
+      const sellingPrice = parseNum(guncelHam)
+        || parseNum(ldOffer?.price ?? ldOffer?.lowPrice)
+        || extractSelfHealingPrice(html);
+      if (!(sellingPrice > 0)) {
+        throw new Error('Craft 3D Online ürün fiyatı bulunamadı (stokta olmayabilir).');
+      }
+
+      const eskiHam = html.match(/class=["'][^"']*product-price[^"']*["'][\s\S]{0,500}?class=["'][^"']*old-price[^"']*["'][^>]*>([\s\S]*?)<\/span>/i)?.[1];
+      const parsedOld = eskiHam ? parseNum(eskiHam) : null;
+      const listPrice = parsedOld && parsedOld > sellingPrice ? parsedOld : null;
+
+      const stokMetni = html.match(/Stok Durumu\s*:\s*<\/span>\s*<strong[^>]*>([\s\S]*?)<\/strong>/i)?.[1] || '';
+      const tukendi = /stokta\s*yok|t[üu]kendi|temin\s*edilemiyor/i.test(stokMetni)
+        || (!/id=["']ekle["']/.test(html) && /stokta\s*yok|t[üu]kendi/i.test(html));
+      const inStock = !tukendi;
+
+      const rawBrand = ld?.brand?.name ? decodeEntities(String(ld.brand.name)).trim() : null;
+      const shBrand = extractSelfHealingBrand(html);
+      const kendiAdiMi = (b) => !b || /craft\s*3d|craft3donline|azezhobi/i.test(b);
+      const brand = (!kendiAdiMi(rawBrand) ? rawBrand : (!kendiAdiMi(shBrand) ? shBrand : null))
+        || gercekMarkaBul(null, title)
+        || null;
+
+      const ldImg = Array.isArray(ld?.image) ? ld.image[0] : ld?.image;
+      const ogImg = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1];
+      const image = absUrl(base, ldImg || ogImg || extractSelfHealingImage(html) || '') || null;
+
+      return {
+        site: this.id,
+        siteName: this.name,
+        url,
+        title,
+        brand,
+        modelCode: ld?.sku || null,
+        barcode: ld?.gtin13 || ld?.gtin || null,
+        color: dominantColor(title),
+        listPrice,
+        sellingPrice,
+        currency: 'TRY',
+        inStock,
+        seller: null,
+        image,
+        campaigns: [],
+        shipping: kargoCikar(html, this.id),
+      };
+    },
+  },
 ];

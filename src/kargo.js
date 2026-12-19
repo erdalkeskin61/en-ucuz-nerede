@@ -520,6 +520,13 @@ export const SITE_KARGO_VARSAYILANLARI = {
     applies: true,
     note: 'Kargo 130 TL (sabit)',
   },
+  // 2026-12-19: craft3donline.com.tr banner ("3000 TL üzeri siparişlerinde kargo ücreti ödeme!")
+  'craft3donline': {
+    fee: null,
+    freeOver: 3000,
+    applies: true,
+    note: '3.000 TL üzeri ücretsiz kargo · altında kargo ücreti sepette/alıcı ödemede netleşir',
+  },
 };
 
 /**

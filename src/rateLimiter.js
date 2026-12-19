@@ -140,6 +140,6 @@ const NAZIK_HOSTLAR = [
   'robotistan.com', 'direnc.net', 'motorobit.com', '3dortgen.com', 'shop.3dortgen.com',
   'nmosphere.com.tr', 'hepsivar.com', 'deneystore.com', 'trendruum.com',
   'bisiparisver.com', 'www.bisiparisver.com', 'metatechtr.com', 'store.metatechtr.com',
-  '3dhocasi.com', 'filamenteria.com', 'bigbang3d.com', 'robottr.com.tr', 'proff3d.com', 'egiteklab.com',
+  '3dhocasi.com', 'filamenteria.com', 'bigbang3d.com', 'robottr.com.tr', 'proff3d.com', 'egiteklab.com', 'craft3donline.com.tr', 'www.craft3donline.com.tr',
 ];
 for (const h of NAZIK_HOSTLAR) rateLimiter.configure(h, { rate: 1, burst: 2 });

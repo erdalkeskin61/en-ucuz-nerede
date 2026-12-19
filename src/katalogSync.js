@@ -42,6 +42,7 @@ import { httpIste } from './impitIstemci.js';
 import { fetchPage } from './scraper.js';
 import { guvenliJsonAyristir } from './sites/plt-shopify.js';
 import { ikasTumVaryantlariCoz } from './sites/plt-ikas.js';
+import { craft3dKartlariAyikla } from './sites/yeni2.js';
 import { titleSimilarity, toLowerTr, gercekMarkaBul, extractColors } from './util.js';
 import { kdvDahilFiyat, kdvOraniBul } from './kdv.js';
 
@@ -117,6 +118,13 @@ export const KATALOG_HEDEFLERI = [
   { siteId: 'matersan', tur: 'sitemap', base: 'https://matersan.com.tr', cocukDeseni: /product/i },
   { siteId: 'robotizmo', tur: 'sitemap', base: 'https://www.robotizmo.net', cocukDeseni: /product/i },
   { siteId: 'egiteklab', tur: 'sitemap', base: 'https://www.egiteklab.com', cocukDeseni: /products/i },
+  // 2026-12-19: Craft 3D Online (/sitemap.xml eski alan adına ait olduğu için canlı kategoriler taranır)
+  {
+    siteId: 'craft3donline',
+    tur: 'html_kategoriler',
+    base: 'https://www.craft3donline.com.tr',
+    kategoriler: ['kategori/filamentler', 'kategori/3d-yazicilar', 'kategori/yazici-yedek-parca-ve-sarf'],
+  },
 
   // ---- Global US / FR / EU / JP mağazaları (Shopify + WooCommerce Store API) ----
   ...globalKatalogHedefleri,
@@ -1290,6 +1298,49 @@ async function hedefSenkronize(hedef, { onProgress = null } = {}) {
       });
       satirlar.push(...parti);
       rapor.cekilen += parti.length;
+    } else if (hedef.tur === 'html_kategoriler') {
+      const ziyaretEdilen = new Set();
+      const gorulenUrun = new Set();
+      const kuyruk = (hedef.kategoriler || []).map(k => `${hedef.base}/${String(k).replace(/^\/+/, '')}`);
+      for (let i = 0; i < kuyruk.length && i < 30; i++) {
+        const sayfaUrl = kuyruk[i];
+        if (ziyaretEdilen.has(sayfaUrl)) continue;
+        ziyaretEdilen.add(sayfaUrl);
+        const r = await beslemeCek(sayfaUrl, { timeoutMs: 12000 });
+        if (r.durum !== 200) continue;
+        rapor.sayfa++;
+        rapor.istekMs.push(r.ms);
+        rapor.katman = r.katman;
+
+        // İlk kategori sayfalarındaki /N sayfalama bağlantılarını kuyruğa ekle
+        const sayfalar = [...String(r.govde || '').matchAll(/href=["'](kategori\/[^"']+\/\d+)["']/gi)]
+          .map(m => `${hedef.base}/${m[1].replace(/^\/+/, '')}`);
+        for (const su of sayfalar) {
+          if (!ziyaretEdilen.has(su) && !kuyruk.includes(su)) kuyruk.push(su);
+        }
+
+        const kartlar = craft3dKartlariAyikla(r.govde, hedef.base);
+        for (const k of kartlar) {
+          if (gorulenUrun.has(k.url)) continue;
+          gorulenUrun.add(k.url);
+          satirlar.push({
+            siteId: hedef.siteId,
+            urunUrl: k.url,
+            baslik: k.title,
+            temizBaslik: temizBaslik(k.title),
+            marka: gercekMarkaBul(null, k.title) || null,
+            fiyat: k.sellingPrice,
+            stokta: 1,
+            gorselUrl: k.image || null,
+            paraBirimi: 'TRY',
+            kaynakTur: 'kategori',
+            guncellemeTs: simdi,
+          });
+          rapor.cekilen++;
+        }
+        if (satirlar.length >= AZAMI_KAYIT) break;
+        await uyu(180);
+      }
     } else {
       throw new Error('Bilinmeyen besleme türü: ' + hedef.tur);
     }
