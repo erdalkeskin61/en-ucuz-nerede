@@ -84,6 +84,7 @@ const BEKLENEN = {
   hepsivar: { fee: 150, freeOver: 2500 },
   artyteknoloji: { fee: 100, freeOver: 2000 },
   egiteklab: { fee: 130, freeOver: null, sabitUcret: true },
+  rhino3dprinter: { fee: 149, freeOver: 2500 },
 };
 for (const [site, b] of Object.entries(BEKLENEN)) {
   const k = SITE_KARGO_VARSAYILANLARI[site];

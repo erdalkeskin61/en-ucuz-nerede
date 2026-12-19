@@ -527,6 +527,13 @@ export const SITE_KARGO_VARSAYILANLARI = {
     applies: true,
     note: '3.000 TL üzeri ücretsiz kargo · altında kargo ücreti sepette/alıcı ödemede netleşir',
   },
+  // 2026-12-19: kullanıcı bildirimi (149 TL) + site ücretsiz kargo barı (FSB_LIMIT = 2500)
+  'rhino3dprinter': {
+    fee: 149,
+    freeOver: 2500,
+    applies: true,
+    note: 'Kargo 149 TL · 2.500 TL ve üzeri ücretsiz',
+  },
 };
 
 /**
