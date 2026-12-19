@@ -164,9 +164,13 @@ const yeniRehberYollari = [
   '/rehber/baslangic-icin-en-iyi-3d-yazicilar',
   '/rehber/en-ucuz-petg-ve-tpu-filamentler',
 ];
+const yeniRehberYollari2 = [
+  ...yeniRehberYollari,
+  '/rehber/uv-recine-rehberi-ve-fiyatlari',
+];
 const sitemapYollari = new Set(rehberSitemapKayitlari().map((k) => k.yol));
 
-for (const yol of yeniRehberYollari) {
+for (const yol of yeniRehberYollari2) {
   const kayit = rehberSayfasiBul(yol);
   kontrol(`rehberSayfasiBul(${yol}) mevcut`, !!kayit);
   kontrol(`sitemap kaydı var (${yol})`, sitemapYollari.has(yol));
@@ -176,6 +180,12 @@ for (const yol of yeniRehberYollari) {
   }
 }
 
+const recineRehberHtml = rehberSayfasiBul('/rehber/uv-recine-rehberi-ve-fiyatlari')?.olustur(rehberOrnekUrunler, 'https://baskihesap.com') || '';
+kontrol('UV Reçine rehberi TechArticle + Speakable + .geo-ozet taşır',
+  recineRehberHtml.includes('"@type":"TechArticle"')
+  && recineRehberHtml.includes('SpeakableSpecification')
+  && recineRehberHtml.includes('geo-ozet'));
+
 const a1VsMiniHtml = rehberSayfasiBul('/karsilastir/bambu-lab-a1-vs-bambu-lab-a1-mini')?.olustur(rehberOrnekUrunler, 'https://baskihesap.com') || '';
 kontrol('A1 vs A1 Mini doğru eşleşir (Combo karışmaz)', a1VsMiniHtml.includes('/urun/bambu-lab-a1-3d-yazici') && a1VsMiniHtml.includes('/urun/bambu-lab-a1-mini-3d-yazici') && !a1VsMiniHtml.includes('/urun/bambu-lab-a1-combo-3d-yazici'));
 
@@ -183,7 +193,7 @@ const baslangicHtml = rehberSayfasiBul('/rehber/baslangic-icin-en-iyi-3d-yazicil
 kontrol('Başlangıç yazıcı rehberi parça ve Combo ürünleri eler', baslangicHtml.includes('Bambu Lab A1 Mini') && baslangicHtml.includes('Ender 3 V3 KE') && !baslangicHtml.includes('Nozzle Kit') && !baslangicHtml.includes('bambu-lab-a1-combo-3d-yazici'));
 
 const dizinHtml = rehberDiziniHtml('https://baskihesap.com', rehberOrnekUrunler);
-kontrol('Rehber dizini yeni sayfaları listeler', dizinHtml.includes('/karsilastir/bambu-lab-a1-vs-bambu-lab-a1-mini') && dizinHtml.includes('/rehber/baslangic-icin-en-iyi-3d-yazicilar'));
+kontrol('Rehber dizini yeni sayfaları listeler', dizinHtml.includes('/karsilastir/bambu-lab-a1-vs-bambu-lab-a1-mini') && dizinHtml.includes('/rehber/baslangic-icin-en-iyi-3d-yazicilar') && dizinHtml.includes('/rehber/uv-recine-rehberi-ve-fiyatlari'));
 
 const serverKaynak = fs.readFileSync('server.js', 'utf8');
 kontrol("server.js /rehber/en-ucuz-petg-tpu-filament -> 301 yönlendirmesi içerir", serverKaynak.includes("'/rehber/en-ucuz-petg-tpu-filament'") && serverKaynak.includes("res.redirect(301, '/rehber/en-ucuz-petg-ve-tpu-filamentler')"));

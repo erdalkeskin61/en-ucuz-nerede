@@ -126,6 +126,8 @@ function altAraclarCubugu() {
     </div>
     <div class="seo-rehber-baglar">
       <a href="/rehber">Tüm Rehberler</a>
+      <a href="/rehber/pla-vs-petg-filament">PLA vs PETG Rehberi</a>
+      <a href="/rehber/uv-recine-rehberi-ve-fiyatlari">🧪 UV Reçine Rehberi</a>
       <a href="/rehber/meshy-vs-hi3d-3d-baski-maliyeti">Meshy vs Hi3D Maliyet Rehberi</a>
       <a href="/kategori/3d-yazici">3D Yazıcı Fiyatları</a>
       <a href="/kategori/pla-filament">PLA &amp; PLA+ Filamentler</a>
@@ -748,6 +750,162 @@ function plaVsPetgRehberiHtml(tumUrunler, tabanUrl) {
   });
 }
 
+function recineUrunleriFiltrele(tumUrunler) {
+  return tumUrunler
+    .filter((u) => {
+      const ad = String(u.ad || '');
+      if (u.kategoriSlug !== 'recine-ve-sarf') return false;
+      if (!/reçine|recine|resin/i.test(ad)) return false;
+      if (parcaMi(ad) || /kurutucu|dryer|kapak|tekne|tank|vat\b|fep|acf|nfep|filtre|wash|cure|süzgeç|eldiven|pipet|spatula|boya|pigment/i.test(ad)) return false;
+      return Number(u.enUcuzFiyat) > 200;
+    })
+    .sort((a, b) => a.enUcuzFiyat - b.enUcuzFiyat);
+}
+
+function uvRecineRehberiHtml(tumUrunler, tabanUrl) {
+  const canonicalUrl = `${tabanUrl}/rehber/uv-recine-rehberi-ve-fiyatlari`;
+  const recineler = recineUrunleriFiltrele(tumUrunler);
+  const standart = recineler.find(u => !/suyla|suda|water\s*wash|abs[-\s]?like|tough|flexible|esnek|castable|döküm/i.test(u.ad)) || recineler[0] || null;
+  const suyla = recineler.find(u => /suyla|suda|water\s*wash/i.test(u.ad)) || null;
+  const absLike = recineler.find(u => /abs[-\s]?like|tough|hard|engineering|high\s*impact/i.test(u.ad)) || null;
+  const enUcuz = recineler[0] || null;
+  const bugun = new Date().toISOString().slice(0, 10);
+
+  const kartlar = recineler.slice(0, 8).map(u => `<a class="seo-urun-kart" href="${htmlKacis(u.yol)}">
+    <div class="seo-urun-ust">
+      ${u.gorsel ? `<img class="seo-urun-img" src="${htmlKacis(u.gorsel)}" alt="${htmlKacis(u.ad)}" loading="lazy" />` : '<span class="seo-urun-ikon">🧪</span>'}
+      <div class="seo-mini-ad">${htmlKacis(u.ad)}</div>
+    </div>
+    <div class="seo-urun-etiketler">
+      <span class="seo-urun-etiket">🏪 ${htmlKacis(u.enUcuzSite || 'Katalog')}</span>
+      ${u.stokluSayisi > 1 ? `<span class="seo-urun-etiket">${u.stokluSayisi} mağaza</span>` : ''}
+    </div>
+    <div class="seo-urun-alt">
+      <span class="seo-mini-fiyat">${formatTL(u.enUcuzFiyat)}</span>
+      <span class="seo-urun-ok">Teklifleri Gör →</span>
+    </div>
+  </a>`).join('');
+
+  const sss = sssBolumu([
+    {
+      soru: 'İlk kez SLA/MSLA reçine baskı alacak biri Standart mı Suyla Yıkanabilir reçine mi seçmeli?',
+      cevap: 'Bütçe ve mekanik parça odaklıysanız Standart 405 nm veya ABS-Like reçine daha az çatlama riski ve daha uzun raf kararlılığı sunar. Evde %99 izopropil alkol (IPA) kokusunu en aza indirmek ve figür/minyatür basmak istiyorsanız Suyla Yıkanabilir (Water Washable) reçine daha pratiktir.',
+    },
+    {
+      soru: 'Suyla yıkanabilir reçine kullandığım kirli suyu lavaboya dökebilir miyim?',
+      cevap: 'Hayır, kesinlikle lavaboya veya gidere dökülmemelidir. Suyla yıkanabilir reçinelerdeki fotopolimer çözelti suda çözülmüş olsa da çevreye toksiktir. Yıkama kabındaki suyu şeffaf kapta gün ışığına veya UV kürleme lambasına tutarak reçineyi tamamen katılaştırıp süzmeli, katı atığı evsel çöpe atmalısınız.',
+    },
+    {
+      soru: 'Reçine baskılar haftalar sonra neden kendi kendine çatlar veya yapışkan kalır?',
+      cevap: 'İki ana sebebi vardır: 1) İçi boşaltılmış (hollow) modellerde tahliye deliği açılmadığı için içeride hapis kalan sıvı reçinenin zamanla gaz basıncı üretmesi; 2) Yıkama sonrası model tamamen kurumadan UV kürlemeye sokulması (özellikle suyla yıkanabilir reçinede nemli kürleme yüzeyi çatlatır).',
+    },
+    {
+      soru: 'Kışın soğuk odada (18 °C altı) reçine baskısı neden FEP filme yapışıp kalır?',
+      cevap: 'Fotopolimer reçinelerin viskozitesi sıcaklık düştükçe hızla koyulaşır; 15–18 °C altında akış yavaşlar ve pozlanan katman tabla yerine FEP filme yapışır. Baskı öncesi şişeyi 25 °C civarında tutmak veya tekne ısıtıcısı kullanmak başarı oranını ciddi oranda yükseltir.',
+    },
+    {
+      soru: 'Bir figürün gerçek reçine baskı maliyetini (%15 yıkama firesi dahil) nasıl hesaplayabilirim?',
+      cevap: 'Dilimleyiciden aldığınız ml veya gram hacmini Türkiye 1 kg şişe fiyatıyla çarpmak yetmez; destek ve yıkama banyosu kaybı için +%15–20 reçine + FEP film payı eklenmelidir. Baskı Hesap Maliyet Hesaplayıcıdaki Standart / ABS-Like Reçine profilleriyle STL dosyanızı saniyede hesaplayabilirsiniz.',
+    },
+  ]);
+
+  const ozetParcalari = [];
+  if (standart) ozetParcalari.push(`En ucuz baz reçine: <b>${formatTL(standart.enUcuzFiyat)}</b> (${htmlKacis(standart.ad)} · ${htmlKacis(standart.enUcuzSite || 'Mağaza')})`);
+  if (suyla) ozetParcalari.push(`Suyla yıkanabilir: <b>${formatTL(suyla.enUcuzFiyat)}</b> (${htmlKacis(suyla.ad)})`);
+  if (absLike) ozetParcalari.push(`ABS-Like / Tough: <b>${formatTL(absLike.enUcuzFiyat)}</b> (${htmlKacis(absLike.ad)})`);
+
+  return sayfaIskeleti({
+    title: 'UV Reçine (SLA/MSLA) Rehberi 2026: Standart vs Suyla Yıkanabilir + Canlı Fiyatlar | Baskı Hesap',
+    description: '405 nm UV reçine türleri: Standart, Suyla Yıkanabilir (Water Washable) ve ABS-Like farkları, IPA yıkama, kürleme, güvenlik ve canlı Türkiye şişe fiyatları.',
+    canonicalUrl,
+    ogImage: enUcuz?.gorsel || `${tabanUrl}/og-gorsel.png`,
+    ogType: 'article',
+    aktifNav: 'rehber',
+    jsonLdList: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'TechArticle',
+        headline: 'UV Reçine (SLA/MSLA) Rehberi: Standart vs Suyla Yıkanabilir vs ABS-Like ve Canlı Fiyatlar',
+        description: '405 nm fotopolimer reçine çeşitlerinin mekanik dayanım, IPA/su yıkama, baskı firesi ve Türkiye piyasa fiyatları açısından karşılaştırmalı teknik rehberi.',
+        inLanguage: 'tr',
+        mainEntityOfPage: canonicalUrl,
+        dateModified: bugun,
+        speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '.geo-ozet'] },
+        author: { '@type': 'Organization', name: 'Baskı Hesap' },
+        publisher: { '@type': 'Organization', name: 'Baskı Hesap' },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: `${tabanUrl}/` },
+          { '@type': 'ListItem', position: 2, name: 'Rehberler', item: `${tabanUrl}/rehber` },
+          { '@type': 'ListItem', position: 3, name: 'UV Reçine Rehberi', item: canonicalUrl },
+        ],
+      },
+      ...(sss.jsonLd ? [sss.jsonLd] : []),
+    ],
+    govdeHtml: `
+      <nav class="seo-yol"><a href="/">Ana Sayfa</a> › <a href="/rehber">Rehberler</a> › <span>UV Reçine Rehberi</span></nav>
+      ${heroAlani({
+        rozet: '🧪 SLA / MSLA Malzeme & Maliyet Rehberi · 2026',
+        baslikHtml: 'UV Reçine Rehberi: <b>Standart, Suyla Yıkanabilir &amp; ABS-Like</b>',
+        altMetin: 'Minyatür figürden mekanik prototipe hangi 405 nm fotopolimer reçineyi seçmeli? Yıkama maliyeti (IPA vs su), çatlama önleme kuralları ve canlı Türkiye şişe fiyatları tek rehberde.',
+        istatistikler: [
+          enUcuz ? `💧 En ucuz şişe: <b>${formatTL(enUcuz.enUcuzFiyat)}</b>` : '🧪 405 nm UV reçine kıyası',
+          `📦 <b>${recineler.length}</b> canlı reçine teklifi`,
+          '☀️ UV kürleme &amp; %15 yıkama firesi',
+        ],
+      })}
+      <section class="seo-kart">
+        <div class="seo-fiyat-kutu geo-ozet">
+          <div>💡 <b>Hızlı Seçim &amp; Canlı Piyasa Özeti (${bugun}):</b> ${ozetParcalari.length ? ozetParcalari.join(' · ') + '. ' : ''}Detaylı figür ve hobi baskılarında <b>Standart 405 nm</b> fiyat/keskinlik şampiyonudur; IPA kullanmak istemeyen ev kullanıcıları <b>Suyla Yıkanabilir</b>, kırılma istemeyen fonksiyonel parça basanlar ise <b>ABS-Like</b> seçmelidir.</div>
+        </div>
+        <div class="seo-butonlar">
+          <a class="seo-cta" href="/kategori/recine-ve-sarf">🧪 Tüm Canlı UV Reçine Fiyatları →</a>
+          <a class="seo-cta ikincil" href="/maliyet.html">🧮 Reçine Baskı Maliyeti Hesapla</a>
+          <a class="seo-cta ikincil" href="/sepet.html">🧺 Birden Fazla Şişeyi Kargosuz Sepetle</a>
+        </div>
+      </section>
+      <section class="seo-kart">
+        <h2 style="margin-top:0">1. Reçine Türleri Karşılaştırması: Hangisi Size Göre?</h2>
+        <div style="overflow-x:auto">
+          <table class="seo-tablo">
+            <thead><tr><th>Kriter</th><th>Standart 405 nm Reçine</th><th>Suyla Yıkanabilir (Water Washable)</th><th>ABS-Like / Tough Reçine</th></tr></thead>
+            <tbody>
+              <tr><td><b>Yıkama Sıvısı</b></td><td>%99 İzopropil Alkol (IPA) veya reçine temizleyici</td><td>Ilık çeşme suyu (kürleme öncesi tam kurutma şart)</td><td>%99 IPA (çift banyo önerilir)</td></tr>
+              <tr><td><b>Darbe Dayanımı &amp; Esneklik</b></td><td>Düşük — sert ama sert düşmede kırılgan</td><td>Düşük-Orta — nem kalırsa çatlama yapabilir</td><td>Yüksek — eğilme ve vida sıkma toleransı güçlü</td></tr>
+              <tr><td><b>Detay Keskinliği (8K / 12K / 14K)</b></td><td>Çok yüksek (en keskin kenar ve gölge detayı)</td><td>Yüksek (figür ve büstlerde çok net)</td><td>İyi (hafif mat/viskoz yapı ince ayrıntıyı yumuşatabilir)</td></tr>
+              <tr><td><b>Baskı Kokusu</b></td><td>Belirgin akrilik/monomer kokusu (havalandırma şart)</td><td>Daha hafif koku (ancak yine kapalı kapak + maske gerekir)</td><td>Orta-Yüksek koku</td></tr>
+              <tr><td><b>Tipik Kullanım Alanı</b></td><td>Masaüstü figürler, büstler, dişli/görsel prototip</td><td>Ev atölyesi, IPA stoğu tutmadan dekoratif figür</td><td>Geçmeli kapaklar, menteşe, aparat, hafif mekanik parça</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="seo-kart">
+        <h2 style="margin-top:0">2. Gerçek Reçine Baskı Maliyeti: Sadece Şişe Fiyatı Neden Yetmez?</h2>
+        <p style="font-size:14px;color:var(--gri-metin);line-height:1.65">FDM filamentte 100 gramlık bir model desteklerle birlikte yaklaşık 108–112 gram tüketirken, MSLA reçine baskıda parça duvarlarında ve yıkama kabında kalan sıvı reçine nedeniyle <b>%15–20 ek sarf firesi</b> oluşur. Ayrıca 1 litre (%99 saflıkta) IPA banyosu, tek kullanımlık nitril eldivenler, kâğıt havlu süzgeçler ve her 20–40 baskıda yenilenen <b>FEP / ACF film</b> ömrü birim mililitre maliyetine eklenir.</p>
+        <p style="font-size:14px;color:var(--gri-metin);line-height:1.65;margin-bottom:0">Büyük figürlerin içini dilimleyicide 2–2,5 mm et kalınlığı ile boşaltıp (<i>Hollow</i>) en alt ve en üst noktaya minimum 2,5–3 mm <b>tahliye deliği</b> açmak hem reçine sarfiyatını <b>%45–60 azaltır</b> hem de içeride sıkışmış kürlenmemiş reçinenin haftalar sonra modeli çatlatmasını önler.</p>
+      </section>
+      <section class="seo-kart">
+        <h2 style="margin-top:0">3. Baskı Kalitesi ve Güvenlik Kontrol Listesi</h2>
+        <ul style="margin:0;padding-left:20px;font-size:14px;color:var(--gri-metin);line-height:1.75">
+          <li><b>İdeal sıcaklık penceresi (22 – 28 °C):</b> Soğuk balkonda veya bodrumda kalınlaşan reçine katman kopmasına yol açar; baskı öncesi şişeyi ılık ortamda çalkalayıp köpüğün sönmesi için 10 dakika bekletin.</li>
+          <li><b>Çift aşamalı IPA yıkama:</b> İlk kirli banyoda kaba reçineyi çözüp ikinci temiz banyoda durulamak, yüzeydeki beyaz mat lekelenmeyi (white residue) ortadan kaldırır.</li>
+          <li><b>Atık yönetimi:</b> IPA veya suyla yıkanabilir banyo sıvılarını asla gidere dökmeyin; şeffaf bir kapta UV kürleme ile sertleştirip katı plastik atık olarak bertaraf edin.</li>
+        </ul>
+      </section>
+      <section class="seo-kart">
+        <h2 style="margin-top:0">4. Bugünkü En Ucuz UV Reçine Teklifleri (Canlı Katalog)</h2>
+        ${kartlar
+          ? `<div class="seo-izgara">${kartlar}</div>`
+          : '<p style="font-size:14px;color:var(--gri-metin)">Güncel Türkiye reçine fiyatlarını canlı görmek için <a href="/kategori/recine-ve-sarf">UV Reçine &amp; Sarf</a> kategorisini açabilirsiniz.</p>'}
+      </section>
+      ${sss.html}
+      ${altAraclarCubugu()}`,
+  });
+}
+
 function baskiMaliyetiRehberiHtml(tumUrunler, tabanUrl) {
   const canonicalUrl = `${tabanUrl}/rehber/3d-baski-maliyeti-nasil-hesaplanir`;
   const plaOrnek = tumUrunler
@@ -1151,6 +1309,18 @@ export const REHBER_SAYFALARI = [
     olustur: plaVsPetgRehberiHtml,
   },
   {
+    yol: '/rehber/uv-recine-rehberi-ve-fiyatlari',
+    ikon: '🧪',
+    baslik: 'UV Reçine Rehberi: Standart vs Suyla Yıkanabilir & ABS-Like',
+    ozet: '405 nm reçine türleri, IPA/su yıkama maliyeti, çatlama önleme ve canlı 1 kg Türkiye şişe fiyatları.',
+    tur: 'Malzeme Rehberi',
+    canliOzet: (u) => {
+      const en = recineUrunleriFiltrele(u)[0];
+      return en ? `Şu an #1: ${en.ad} · ${formatTL(en.enUcuzFiyat)}` : 'Standart vs Water Washable vs ABS-Like kıyaslaması';
+    },
+    olustur: uvRecineRehberiHtml,
+  },
+  {
     yol: '/rehber/3d-baski-maliyeti-nasil-hesaplanir',
     ikon: '🧮',
     baslik: '3D Baskı Maliyeti Nasıl Hesaplanır?',
@@ -1290,6 +1460,7 @@ function rehberIkonSvg(id) {
   const v = String(id || '');
   const s = 'class="svg-ik svg-ik-18" viewBox="0 0 24 24" aria-hidden="true"';
   if (v === 'guide-printers' || v.includes('3d-yazicilar')) return `<svg ${s}><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>`;
+  if (v.includes('recine') || v.includes('resin')) return `<svg ${s}><path d="M10 2v7.31l-4.6 7.67A2 2 0 0 0 7.11 20h9.78a2 2 0 0 0 1.71-3.02L14 9.31V2"/><path d="M8.5 2h7"/></svg>`;
   if (v === 'guide-pla' || v.includes('filament')) return `<svg ${s}><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>`;
   if (v === 'guide-cost' || v.includes('maliyet')) return `<svg ${s}><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="8" x2="16" y1="14" y2="14"/><line x1="8" x2="12" y1="18" y2="18"/></svg>`;
   if (v === 'guide-ai-3d' || v.includes('meshy') || v.includes('hi3d')) return `<svg ${s}><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`;
