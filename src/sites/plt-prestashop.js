@@ -23,6 +23,7 @@ export function prestashopSite(cfg) {
     hosts,
 
     isProductUrl(url) {
+      if (cfg.productUrlDeseni) return cfg.productUrlDeseni.test(url.pathname);
       // Ürün URL'leri: /kategori/929-creality-hyper-pla-mavi.html (son bölüm id ile başlar)
       const son = url.pathname.split('/').filter(Boolean).pop() || '';
       return /^\d+-[a-z0-9-]+\.html$/i.test(son);
@@ -48,15 +49,19 @@ export function prestashopSite(cfg) {
         const bit = Math.min(pozisyonlar[i + 1] ?? html.length, bas + 3500);
         const blok = html.slice(bas, bit);
 
-        // Hızlı görünüm (quickview) linklerini atla
+        // Hızlı görünüm (quickview) ve favori (wishlist/#) linklerini atla
         let linkM = null;
         for (const am of blok.matchAll(/<a[^>]+href="([^"]+)"[^>]+title="([^"]{5,200})"/gi)) {
-          if (/quickview|hızlı görünüm/i.test(am[0])) continue;
+          if (/quickview|hızlı görünüm|iqitwishlist|Beğendiklerime/i.test(am[0]) || /^#/.test(am[1].trim())) continue;
           linkM = am;
           break;
         }
         if (!linkM) {
-          const hm = blok.match(/<h[1-6][^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>([\s\S]{5,200}?)<\/a>/i);
+          const thM = blok.match(/<a[^>]+href="([^"#][^"]*)"[^>]*class="[^"]*product-thumbnail[^"]*"[^>]*>[\s\S]{0,600}?<img[^>]+alt="([^"]{4,220})"/i);
+          if (thM) linkM = thM;
+        }
+        if (!linkM) {
+          const hm = blok.match(/<h[1-6][^>]*>\s*<a[^>]+href="([^"#][^"]*)"[^>]*>([\s\S]{5,200}?)<\/a>/i);
           if (hm) linkM = [hm[0], hm[1], hm[2].replace(/<[^>]*>/g, ' ')];
         }
         if (!linkM) continue;

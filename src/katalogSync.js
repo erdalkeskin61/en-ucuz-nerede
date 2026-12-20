@@ -144,6 +144,11 @@ export const KATALOG_HEDEFLERI = [
   { siteId: 'fibromast', tur: 'ikas', base: 'https://fibromast.com' },
   { siteId: '3dprintermarketi', tur: 'woo', base: 'https://www.3dprintermarketi.com' },
   { siteId: 'primac', tur: 'sitemap', base: 'https://www.primac.com.tr', cocukDeseni: /urunler/i },
+  // 2026-12-21: Yeni eklenen TR mağazaları
+  { siteId: '3ddepom', tur: 'woo', base: 'https://3ddepom.com' },
+  { siteId: 'alp3dprinter', tur: 'sitemap', base: 'https://alp3dprinter.com.tr', urunDeseni: /\/urun\//i },
+  { siteId: 'pozitronlabs', tur: 'sitemap', base: 'https://pozitronlabs.com', cocukDeseni: /products/i },
+  { siteId: '3dmanya', tur: 'sitemap', base: 'https://3dmanya.com', urunDeseni: /\/urun\//i },
 
   // ---- Global US / FR / EU / JP mağazaları (Shopify + WooCommerce Store API) ----
   ...globalKatalogHedefleri,

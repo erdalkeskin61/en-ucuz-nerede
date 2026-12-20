@@ -67,13 +67,15 @@ export function ticimaxSite(cfg) {
       const re2 = /<div class="productName detailUrl"[^>]*>\s*<a[^>]*href=['"]([^'"]+)['"][^>]*title="([^"]{5,200})"/gi;
       let m;
       while ((m = re.exec(html))) {
+        if (!m[2] || m[2].includes('{{') || m[1].includes('{{')) continue;
         const url = absUrl(base, m[2]);
-        if (!url || url.includes('{{') || url.includes('}}')) continue;
+        if (!url || url.includes('{{') || url.includes('%7B%7B')) continue;
         gorulen.set(url, { title: decodeEntities(m[1]).trim(), url, _konum: m.index });
       }
       while ((m = re2.exec(html))) {
+        if (!m[1] || m[1].includes('{{') || m[2].includes('{{')) continue;
         const url = absUrl(base, m[1]);
-        if (!url || url.includes('{{') || url.includes('}}')) continue;
+        if (!url || url.includes('{{') || url.includes('%7B%7B')) continue;
         if (!gorulen.has(url)) gorulen.set(url, { title: decodeEntities(m[2]).trim(), url, _konum: m.index });
       }
 
@@ -127,9 +129,11 @@ export function ticimaxSite(cfg) {
       const fiyat = kdvDahil ?? extractSelfHealingPrice(html, null, this.name).fiyat;
       if (fiyat == null) throw new Error('Ticimax ürün fiyatı sayfada bulunamadı.');
 
-      const urunAdi = html.match(/"product"\s*:\s*\{[^}]*?"urunAdi"\s*:\s*"([^"]{5,200})"/)?.[1];
+      const urunAdi = html.match(/"product"\s*:\s*\{[\s\S]{0,800}?"urunAdi"\s*:\s*"([^"]{5,200})"/)?.[1]
+        || html.match(/"urunAdi"\s*:\s*"([^"]{5,200})"/)?.[1];
       const baslikM = urunAdi || html.match(/<h1[^>]*>([\s\S]{5,200}?)<\/h1>/i)?.[1];
-      const title = (p?.name && String(p.name).trim())
+      const jsonLdAd = p?.name && !/\{#.*#\}|\{\{.*\}\}/.test(String(p.name)) ? String(p.name).trim() : null;
+      const title = jsonLdAd
         || (baslikM ? decodeEntities(String(baslikM).replace(/\\u([0-9a-f]{4})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))).replace(/\s+/g, ' ').trim() : null)
         || extractSelfHealingTitle(html);
       if (!title) throw new Error('Ticimax ürün başlığı bulunamadı.');
@@ -189,8 +193,14 @@ export function ticimaxSite(cfg) {
         currency,
         inStock: stokta,
         seller: null,
-        image: (html.match(/<meta property="og:image" content="([^"]+)"/i)?.[1])
-          || (Array.isArray(p?.image) ? (typeof p.image[0] === 'string' ? p.image[0] : p.image[0]?.url || null) : (p?.image || null)),
+        image: (() => {
+          const adaylar = [
+            html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1],
+            Array.isArray(p?.image) ? (typeof p.image[0] === 'string' ? p.image[0] : p.image[0]?.url) : p?.image,
+            html.match(/https:\/\/[^"'\s)]*ticimax[^"'\s)]*\/uploads\/urunresimleri\/buyuk\/[^"'\s)]+/i)?.[0],
+          ];
+          return adaylar.find(u => u && !/\{#|\{\{/.test(u)) || null;
+        })(),
         campaigns: kampanyalar,
         shipping: kargoCikar(r.body, this.id),
       };

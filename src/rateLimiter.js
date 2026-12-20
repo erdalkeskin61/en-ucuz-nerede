@@ -143,5 +143,9 @@ const NAZIK_HOSTLAR = [
   '3dhocasi.com', 'filamenteria.com', 'bigbang3d.com', 'robottr.com.tr', 'proff3d.com', 'egiteklab.com', 'craft3donline.com.tr', 'www.craft3donline.com.tr',
   'elas3d.com', 'seninfabrikan.com', 'robotsepeti.com', 'www.robotsepeti.com', '3dprintermarketi.com', 'www.3dprintermarketi.com',
   'microzey.com', 'primac.com.tr', 'www.primac.com.tr', 'fibromast.com', 'atlas3boyut.com',
+  '3dgrande.com', 'www.3dgrande.com', '3ddepom.com', 'alp3dprinter.com.tr', 'dukkan.3d3teknoloji.com',
+  '3boyutshop.com', 'www.3boyutshop.com', 'pozitronlabs.com', 'www.pozitronlabs.com',
+  'smyrna3d.com', 'myledteknoloji.com', 'toner.com.tr', 'www.toner.com.tr',
+  'makerslab3d.com', 'www.makerslab3d.com', '3dmanya.com',
 ];
 for (const h of NAZIK_HOSTLAR) rateLimiter.configure(h, { rate: 1, burst: 2 });

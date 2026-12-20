@@ -85,6 +85,8 @@ export function sorguGrubu(siteId) {
     '3dhocasi', 'filamenteria', 'bigbang3d', 'robottr', 'proff3d', 'egiteklab', 'craft3donline',
     // 2026-12-20: Kullanıcı tarafından eklenen 8 yeni TR 3D / Filament mağazası
     'elas3d', 'seninfabrikan', 'robotsepeti', '3dprintermarketi', 'microzey', 'primac', 'fibromast', 'atlas3boyut',
+    // 2026-12-21: Kullanıcı tarafından eklenen 11 yeni TR 3D / Filament mağazası
+    '3dgrande', '3ddepom', 'alp3dprinter', '3d3teknoloji', '3boyutshop', 'pozitronlabs', 'smyrna3d', 'myledteknoloji', 'toner', 'makerslab3d', '3dmanya',
     // 2026-11-23: Global (US / FR / EU / JP) 3D yazıcı & filament mağazaları
     ...GLOBAL_MAGAZA_TANIMLARI.map(m => m.id),
     'creality_us', 'creality_fr', 'creality_eu', 'creality_jp',

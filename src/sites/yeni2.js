@@ -19,8 +19,27 @@ import { ideasoftKlasikSite } from './plt-ideasoft-klasik.js';
 import { ideasoftQukaSite } from './plt-ideasoft-quka.js';
 import { shopifySite } from './plt-shopify.js';
 import { prestashopSite } from './plt-prestashop.js';
+import { platinmarketSite } from './plt-platinmarket.js';
 import { tsoftSite } from './plt-tsoft.js';
 import { wooSite } from './plt-woocommerce.js';
+
+let _usdTryCache = { rate: null, ts: 0 };
+/** USD → TRY canlı kuru (6 saat önbellekli; yalnız USD listeleyen yerel mağazalar için). */
+async function usdTryKuruAl() {
+  if (_usdTryCache.rate && Date.now() - _usdTryCache.ts < 6 * 3600_000) return _usdTryCache.rate;
+  try {
+    const r = await fetch('https://open.er-api.com/v6/latest/USD', { signal: AbortSignal.timeout(5000) });
+    if (r.ok) {
+      const j = await r.json();
+      const rate = Number(j?.rates?.TRY);
+      if (Number.isFinite(rate) && rate > 10) {
+        _usdTryCache = { rate, ts: Date.now() };
+        return rate;
+      }
+    }
+  } catch { /* canlı kur alınamazsa null döner */ }
+  return _usdTryCache.rate;
+}
 import { fetchPage } from '../scraper.js';
 import { kargoCikar } from '../kargo.js';
 import { dominantColor, decodeEntities, parseNum, absUrl, findJsonLdProduct, gercekMarkaBul } from '../util.js';
@@ -950,6 +969,388 @@ export const yeniSiteler2 = [
         inStock,
         seller: null,
         image,
+        campaigns: [],
+        shipping: kargoCikar(html, this.id),
+      };
+    },
+  },
+  // 2026-12-21: Kullanıcı tarafından eklenen 11 yeni TR 3D / Filament mağazası
+  prestashopSite({
+    id: '3dgrande',
+    name: '3D Grande',
+    hosts: ['3dgrande.com', 'www.3dgrande.com'],
+    base: 'https://www.3dgrande.com',
+    aramaYolu: '/tr/module/iqitsearch/searchiqit?s=',
+    productUrlDeseni: /^\/tr\/(?!module\/|content\/|sepet|iletisim|marka|kategori)[a-z0-9-]+$/i,
+  }),
+  wooSite({
+    id: '3ddepom',
+    name: '3D Depom',
+    hosts: ['3ddepom.com', 'www.3ddepom.com'],
+    base: 'https://3ddepom.com',
+    market: 'tr',
+    currency: 'TRY',
+  }),
+  platinmarketSite({
+    id: '3d3teknoloji',
+    name: '3D3 Teknoloji',
+    hosts: ['dukkan.3d3teknoloji.com'],
+    base: 'https://dukkan.3d3teknoloji.com',
+  }),
+  ticimaxSite({
+    id: '3boyutshop',
+    name: '3Boyut Shop',
+    hosts: ['3boyutshop.com', 'www.3boyutshop.com'],
+    base: 'https://www.3boyutshop.com',
+    aramaYolu: '/Arama?kelime=',
+  }),
+  (() => {
+    const temel = ticimaxSite({
+      id: 'pozitronlabs',
+      name: 'Pozitron Labs',
+      hosts: ['pozitronlabs.com', 'www.pozitronlabs.com'],
+      base: 'https://www.pozitronlabs.com',
+      aramaYolu: '/arama?kelime=',
+    });
+    const baseSearch = temel.searchProducts.bind(temel);
+    return {
+      ...temel,
+      async searchProducts(query, ctx) {
+        const ssr = await baseSearch(query, ctx);
+        if (ssr.length) return ssr;
+        // Pozitron Labs /arama kartları Handlebars ile istemcide kuruluyor → sitemap/products/0.xml yedek eşleşmesi
+        const r = await fetchPage('https://pozitronlabs.com/sitemap/products/0.xml', { site: this.id, purpose: 'arama' });
+        ctx.spend += r.requestsSpent;
+        if (r.status >= 400 || !r.body) return [];
+        const kelimeler = String(query || '')
+          .toLocaleLowerCase('tr-TR')
+          .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/ı/g, 'i')
+          .split(/\s+/)
+          .filter(k => k.length >= 2);
+        const eslesen = [];
+        for (const m of r.body.matchAll(/<loc>(https?:\/\/[^<]+)<\/loc>/gi)) {
+          const u = m[1].replace(/^https:\/\/pozitronlabs\.com/, 'https://www.pozitronlabs.com');
+          const slug = u.split('/').filter(Boolean).pop() || '';
+          const norm = slug.replace(/-/g, ' ');
+          if (!kelimeler.length || kelimeler.every(k => norm.includes(k))) {
+            const title = slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+            eslesen.push({ title, url: u });
+          }
+        }
+        return eslesen.slice(0, 30);
+      },
+    };
+  })(),
+  ticimaxSite({
+    id: 'makerslab3d',
+    name: "Maker's Lab 3D",
+    hosts: ['makerslab3d.com', 'www.makerslab3d.com'],
+    base: 'https://www.makerslab3d.com',
+    aramaYolu: '/Arama?kelime=',
+  }),
+  tsoftSite({
+    id: 'toner',
+    name: 'toner.com.tr',
+    hosts: ['toner.com.tr', 'www.toner.com.tr'],
+    base: 'https://www.toner.com.tr',
+    tema: 'baslik',
+  }),
+  {
+    id: 'alp3dprinter',
+    name: 'Alp 3D Printer',
+    hosts: ['alp3dprinter.com.tr', 'www.alp3dprinter.com.tr'],
+    isProductUrl(url) {
+      return /^\/urun\/[a-z0-9-]+$/i.test(url.pathname.replace(/\/+$/, ''));
+    },
+    searchUrl(q) {
+      return `https://alp3dprinter.com.tr/urunler?q=${encodeURIComponent(q)}`;
+    },
+    async searchProducts(query, ctx, opts = {}) {
+      const base = 'https://alp3dprinter.com.tr';
+      const r = await fetchPage(`${base}/api/v1/storefront/products?q=${encodeURIComponent(query)}`, {
+        site: this.id, purpose: 'arama', fresh: !!opts?.fresh,
+      });
+      ctx.spend += r.requestsSpent;
+      if (r.status >= 400 || !r.body) return [];
+      let dizi = [];
+      try {
+        const j = JSON.parse(r.body);
+        dizi = Array.isArray(j?.data) ? j.data : [];
+      } catch { return []; }
+      const kur = await usdTryKuruAl();
+      const sonuclar = [];
+      for (const p of dizi.slice(0, 30)) {
+        if (!p?.name || !p?.slug) continue;
+        const rawP = Number(p.price);
+        const cur = String(p.currency_code || p.product_currency_code || 'TRY').toUpperCase();
+        let tlFiyat = null;
+        if (Number.isFinite(rawP) && rawP > 0) {
+          if (cur === 'TRY') tlFiyat = rawP;
+          else if (cur === 'USD' && kur) tlFiyat = Math.round(rawP * kur * 100) / 100;
+        }
+        sonuclar.push({
+          title: String(p.name).trim(),
+          url: `${base}/urun/${p.slug}`,
+          ...(tlFiyat ? { price: tlFiyat } : {}),
+          brand: p.brand?.name || gercekMarkaBul(null, p.name) || null,
+          color: dominantColor(p.name),
+          image: p.cover?.url ? absUrl(base, p.cover.url) : null,
+        });
+      }
+      return sonuclar;
+    },
+    async getProduct(url, ctx, opts = {}) {
+      const base = 'https://alp3dprinter.com.tr';
+      const slug = new URL(url).pathname.replace(/^\/urun\//i, '').replace(/\/+$/, '');
+      const r = await fetchPage(`${base}/api/v1/storefront/products/${encodeURIComponent(slug)}`, {
+        site: this.id, purpose: 'urun', fresh: !!opts?.fresh,
+      });
+      ctx.spend += r.requestsSpent;
+      if (r.status >= 400 || !r.body) throw new Error(`HTTP ${r.status}`);
+      const p = JSON.parse(r.body)?.data;
+      if (!p?.name) throw new Error('Alp 3D Printer ürün verisi bulunamadı.');
+      const rawP = Number(p.price);
+      const cur = String(p.currency_code || p.product_currency_code || 'TRY').toUpperCase();
+      let sellingPrice = null;
+      if (Number.isFinite(rawP) && rawP > 0) {
+        if (cur === 'TRY') sellingPrice = rawP;
+        else if (cur === 'USD') {
+          const kur = await usdTryKuruAl();
+          if (kur) sellingPrice = Math.round(rawP * kur * 100) / 100;
+        }
+      }
+      if (!(sellingPrice > 0)) throw new Error('Alp 3D Printer TL fiyat hesaplanamadı.');
+      const rawCmp = Number(p.compare_at_price);
+      let listPrice = null;
+      if (Number.isFinite(rawCmp) && rawCmp > rawP) {
+        const cmpCur = cur === 'USD' ? (await usdTryKuruAl()) : 1;
+        if (cmpCur) listPrice = Math.round(rawCmp * cmpCur * 100) / 100;
+      }
+      return {
+        site: this.id,
+        siteName: this.name,
+        url,
+        title: String(p.name).trim(),
+        brand: p.brand?.name || gercekMarkaBul(null, p.name) || null,
+        modelCode: p.sku || null,
+        barcode: null,
+        color: dominantColor(p.name),
+        listPrice,
+        sellingPrice,
+        currency: 'TRY',
+        inStock: p.stock?.in_stock !== false && !p.ecommerce_sale_closed,
+        seller: null,
+        image: p.cover?.url ? absUrl(base, p.cover.url) : null,
+        campaigns: [],
+        shipping: kargoCikar('', this.id),
+      };
+    },
+  },
+  {
+    id: 'smyrna3d',
+    name: 'Smyrna 3D',
+    hosts: ['smyrna3d.com', 'www.smyrna3d.com'],
+    isProductUrl(url) {
+      return /^\/urun\/[a-z0-9-]+/i.test(url.pathname);
+    },
+    searchUrl(q) {
+      return `https://smyrna3d.com/ara?ara=${encodeURIComponent(q)}`;
+    },
+    async searchProducts(query, ctx, opts = {}) {
+      const base = 'https://smyrna3d.com';
+      const r = await fetchPage(`${base}/ara`, {
+        site: this.id,
+        purpose: 'arama',
+        method: 'POST',
+        fresh: !!opts?.fresh,
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `ara=${encodeURIComponent(query)}`,
+      });
+      ctx.spend += r.requestsSpent;
+      if (r.status >= 400 || !r.body) return [];
+      const gorulen = new Map();
+      for (const blok of r.body.split(/class="product-wrap"/i).slice(1)) {
+        const b = blok.slice(0, 2200);
+        const hm = b.match(/<h4[^>]*class="[^"]*product-name[^"]*"[^>]*>\s*<a[^>]+href=["']([^"']+)["'][^>]*>([\s\S]{3,200}?)<\/a>/i)
+          || b.match(/<a[^>]+href=["']([^"']*urun\/[^"']+)["'][^>]*>([^<]{4,200})<\/a>/i);
+        if (!hm) continue;
+        const url = absUrl(base, hm[1]);
+        if (gorulen.has(url)) continue;
+        const title = decodeEntities(hm[2].replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+        if (!title) continue;
+        const fm = b.match(/class="[^"]*new-price[^"]*"[^>]*>([\s\S]{0,60}?[\d.,]+)/i)
+          || b.match(/class="[^"]*product-price[^"]*"[^>]*>([\s\S]{0,80}?[\d.,]+)/i);
+        const price = fm ? parseNum(fm[1]) : null;
+        gorulen.set(url, { title, url, ...(price > 0 ? { price } : {}), color: dominantColor(title) });
+      }
+      return [...gorulen.values()].slice(0, 30);
+    },
+    async getProduct(url, ctx, opts = {}) {
+      const base = 'https://smyrna3d.com';
+      const r = await fetchPage(url, { site: this.id, purpose: 'urun', fresh: !!opts?.fresh });
+      ctx.spend += r.requestsSpent;
+      const html = r.body || '';
+      if (r.status >= 400 || !html) throw new Error(`HTTP ${r.status}`);
+      const detay = html.match(/class="product-details"[\s\S]{0,3500}/i)?.[0] || html;
+      const title = decodeEntities((detay.match(/<h1[^>]*class="[^"]*product-title[^"]*"[^>]*>([\s\S]*?)<\/h1>/i)?.[1]
+        || html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i)?.[1] || '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+      if (!title) throw new Error('Smyrna 3D ürün başlığı bulunamadı.');
+      const yeniM = detay.match(/<ins[^>]+class="[^"]*new-price[^"]*"[^>]*data-guncel-fiyat=["']([\d.,]+)["']/i)?.[1]
+        || detay.match(/class="[^"]*product-price[^"]*"[\s\S]{0,120}?>([\d.,]+)\s*TL/i)?.[1];
+      const sellingPrice = parseNum(yeniM) || extractSelfHealingPrice(detay)?.fiyat || null;
+      if (!(sellingPrice > 0)) throw new Error('Smyrna 3D ürün fiyatı bulunamadı.');
+      const eskiM = detay.match(/<ins[^>]+class="[^"]*old-price[^"]*"[^>]*>[\s\S]{0,80}?([\d.,]+)\s*TL/i)?.[1];
+      const parsedOld = parseNum(eskiM);
+      const listPrice = parsedOld && parsedOld > sellingPrice ? parsedOld : null;
+      const stokMetni = detay.match(/Stok Durumu:\s*<\/?[^>]*>\s*<span[^>]*>([\s\S]{1,40}?)<\/span>/i)?.[1]
+        || detay.match(/Stok Durumu:\s*([^\n<]{1,40})/i)?.[1] || '';
+      const inStock = !/stokta yok|tükendi|tükenmiştir/i.test(stokMetni) && (/mevcut|stokta/i.test(stokMetni) || !/stokta yok|tükendi/i.test(detay));
+      const ogImg = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1];
+      return {
+        site: this.id,
+        siteName: this.name,
+        url,
+        title,
+        brand: gercekMarkaBul(null, title) || null,
+        modelCode: detay.match(/Stok Kodu:\s*<span[^>]*>([^<]{1,40})</i)?.[1]?.trim() || null,
+        barcode: null,
+        color: dominantColor(title),
+        listPrice,
+        sellingPrice,
+        currency: 'TRY',
+        inStock,
+        seller: null,
+        image: ogImg ? absUrl(base, ogImg) : null,
+        campaigns: [],
+        shipping: kargoCikar(html, this.id),
+      };
+    },
+  },
+  {
+    id: 'myledteknoloji',
+    name: 'MY LED Teknoloji',
+    hosts: ['myledteknoloji.com', 'www.myledteknoloji.com'],
+    isProductUrl(url) {
+      return /^\/urun\/[a-z0-9-]+/i.test(url.pathname);
+    },
+    searchUrl(q) {
+      return `https://myledteknoloji.com/arama?q=${encodeURIComponent(q)}`;
+    },
+    async searchProducts(query, ctx, opts = {}) {
+      const base = 'https://myledteknoloji.com';
+      const r = await fetchPage(this.searchUrl(query), { site: this.id, purpose: 'arama', fresh: !!opts?.fresh });
+      ctx.spend += r.requestsSpent;
+      if (r.status >= 400 || !r.body) return [];
+      const gorulen = new Map();
+      const re = /href="(\/urun\/[^"]+)"[^>]*class="card-name">([\s\S]{3,200}?)<\/a>[\s\S]{0,250}?class="card-price">([\s\S]{0,160}?)<\/strong>/gi;
+      for (const m of r.body.matchAll(re)) {
+        const url = absUrl(base, m[1]);
+        if (gorulen.has(url)) continue;
+        const title = decodeEntities(m[2].replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+        const cleanedPriceHtml = m[3].replace(/<s\b[^>]*>[\s\S]*?<\/s>/gi, ' ');
+        const price = parseNum(cleanedPriceHtml);
+        if (title) gorulen.set(url, { title, url, ...(price > 0 ? { price } : {}), color: dominantColor(title) });
+      }
+      return [...gorulen.values()].slice(0, 30);
+    },
+    async getProduct(url, ctx, opts = {}) {
+      const base = 'https://myledteknoloji.com';
+      const r = await fetchPage(url, { site: this.id, purpose: 'urun', fresh: !!opts?.fresh });
+      ctx.spend += r.requestsSpent;
+      const html = r.body || '';
+      if (r.status >= 400 || !html) throw new Error(`HTTP ${r.status}`);
+      const ld = findJsonLdProduct(html);
+      const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, '');
+      const title = decodeEntities((ld?.name || h1 || '').replace(/\s+/g, ' ').trim());
+      if (!title) throw new Error('MY LED Teknoloji ürün başlığı bulunamadı.');
+      const ldOffer = Array.isArray(ld?.offers) ? ld.offers[0] : ld?.offers;
+      const sellingPrice = enSayi(ldOffer?.price) || extractSelfHealingPrice(html)?.fiyat || null;
+      if (!(sellingPrice > 0)) throw new Error('MY LED Teknoloji ürün fiyatı bulunamadı.');
+      const oldM = html.match(/<s class="fiyat-eski">([\s\S]{1,40}?)<\/s>/i)?.[1];
+      const parsedOld = parseNum(oldM);
+      const listPrice = parsedOld && parsedOld > sellingPrice ? parsedOld : null;
+      const inStock = /InStock/i.test(String(ldOffer?.availability || '')) || !/OutOfStock|Stokta Yok|Tükendi/i.test(html);
+      const ldImg = Array.isArray(ld?.image) ? ld.image[0] : ld?.image;
+      const rawBrand = ld?.brand?.name ? decodeEntities(String(ld.brand.name)).trim() : null;
+      return {
+        site: this.id,
+        siteName: this.name,
+        url,
+        title,
+        brand: (rawBrand && !/my\s*led/i.test(rawBrand) ? rawBrand : null) || gercekMarkaBul(null, title) || null,
+        modelCode: ld?.sku || null,
+        barcode: ld?.gtin13 || ld?.gtin || null,
+        color: dominantColor(title),
+        listPrice,
+        sellingPrice,
+        currency: 'TRY',
+        inStock,
+        seller: null,
+        image: ldImg ? absUrl(base, ldImg) : null,
+        campaigns: [],
+        shipping: kargoCikar(html, this.id),
+      };
+    },
+  },
+  {
+    id: '3dmanya',
+    name: '3DMANYA',
+    hosts: ['3dmanya.com', 'www.3dmanya.com'],
+    isProductUrl(url) {
+      return /^\/urun\/[a-z0-9-]+/i.test(url.pathname);
+    },
+    searchUrl(q) {
+      return `https://3dmanya.com/urunler?ara=${encodeURIComponent(q)}`;
+    },
+    async searchProducts(query, ctx, opts = {}) {
+      const base = 'https://3dmanya.com';
+      const r = await fetchPage(this.searchUrl(query), { site: this.id, purpose: 'arama', fresh: !!opts?.fresh });
+      ctx.spend += r.requestsSpent;
+      if (r.status >= 400 || !r.body) return [];
+      const gorulen = new Map();
+      const re = /href="(\/urun\/[^"?]+)"[^>]*>([^<]{4,200})<\/a><\/h3>[\s\S]{0,240}?>([\d.,]+)\s*TL</gi;
+      for (const m of r.body.matchAll(re)) {
+        const url = absUrl(base, m[1]);
+        if (gorulen.has(url)) continue;
+        const title = decodeEntities(m[2]).replace(/\s+/g, ' ').trim();
+        const price = parseNum(m[3]);
+        if (title) gorulen.set(url, { title, url, ...(price > 0 ? { price } : {}), color: dominantColor(title) });
+      }
+      return [...gorulen.values()].slice(0, 30);
+    },
+    async getProduct(url, ctx, opts = {}) {
+      const base = 'https://3dmanya.com';
+      const r = await fetchPage(url, { site: this.id, purpose: 'urun', fresh: !!opts?.fresh });
+      ctx.spend += r.requestsSpent;
+      const html = r.body || '';
+      if (r.status >= 400 || !html) throw new Error(`HTTP ${r.status}`);
+      const ld = findJsonLdProduct(html);
+      const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, '');
+      const title = decodeEntities((ld?.name || h1 || '').replace(/\s+/g, ' ').trim());
+      if (!title) throw new Error('3DMANYA ürün başlığı bulunamadı.');
+      const ldOffer = Array.isArray(ld?.offers) ? ld.offers[0] : ld?.offers;
+      const metaFiyat = html.match(/fiyatı\s*([\d.,]+)\s*TL/i)?.[1];
+      const sellingPrice = enSayi(ldOffer?.price ?? ldOffer?.lowPrice) || parseNum(metaFiyat) || extractSelfHealingPrice(html)?.fiyat || null;
+      if (!(sellingPrice > 0)) throw new Error('3DMANYA ürün fiyatı bulunamadı.');
+      const inStock = /InStock/i.test(String(ldOffer?.availability || '')) || !/OutOfStock|Stokta Yok|Tükendi/i.test(html);
+      const ldImg = Array.isArray(ld?.image) ? ld.image[0] : ld?.image;
+      const rawBrand = ld?.brand?.name ? decodeEntities(String(ld.brand.name)).trim() : null;
+      return {
+        site: this.id,
+        siteName: this.name,
+        url,
+        title,
+        brand: (rawBrand && !/3dmanya/i.test(rawBrand) ? rawBrand : null) || gercekMarkaBul(null, title) || null,
+        modelCode: ld?.sku || ldOffer?.sku || null,
+        barcode: ld?.gtin13 || ld?.gtin || null,
+        color: dominantColor(title),
+        listPrice: null,
+        sellingPrice,
+        currency: 'TRY',
+        inStock,
+        seller: null,
+        image: ldImg ? absUrl(base, ldImg) : null,
         campaigns: [],
         shipping: kargoCikar(html, this.id),
       };

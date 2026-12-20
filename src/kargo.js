@@ -583,6 +583,73 @@ export const SITE_KARGO_VARSAYILANLARI = {
     applies: null,
     note: 'Kargo ücreti sepette netleşir (hafta içi 15:00 öncesi aynı gün kargo)',
   },
+  // 2026-12-21: Kullanıcı tarafından eklenen 11 yeni TR 3D / Filament mağazası
+  '3dgrande': {
+    fee: 150,
+    freeOver: null,
+    applies: true,
+    note: 'Kargo 150 TL (Yurtiçi Kargo / JSON-LD)',
+  },
+  '3ddepom': {
+    fee: null,
+    freeOver: 2000,
+    applies: true,
+    note: '2.000 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
+  },
+  'alp3dprinter': {
+    fee: null,
+    freeOver: null,
+    applies: null,
+    note: 'Kargo ücreti sepette netleşir (Ankara mağazadan teslim seçeneği)',
+  },
+  '3d3teknoloji': {
+    fee: null,
+    freeOver: null,
+    applies: null,
+    note: 'Kargo ücreti sepette netleşir',
+  },
+  '3boyutshop': {
+    fee: null,
+    freeOver: 2000,
+    applies: true,
+    note: '2.000 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
+  },
+  'pozitronlabs': {
+    fee: null,
+    freeOver: null,
+    applies: null,
+    note: 'Kargo ücreti sepette netleşir',
+  },
+  'smyrna3d': {
+    fee: null,
+    freeOver: null,
+    applies: null,
+    note: 'Kargo ücreti sepette netleşir',
+  },
+  'myledteknoloji': {
+    fee: 99,
+    freeOver: 2000,
+    applies: true,
+    note: 'Kargo 99 TL · 2.000 TL ve üzeri ücretsiz',
+  },
+  'toner': {
+    fee: null,
+    freeOver: 1500,
+    applies: true,
+    note: '1.500 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
+  },
+  'makerslab3d': {
+    fee: null,
+    freeOver: 2500,
+    applies: true,
+    note: '2.500 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
+  },
+  '3dmanya': {
+    fee: null,
+    freeOver: 2000,
+    applies: true,
+    note: '2.000 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
+  },
 };
 
 /**
