@@ -21,6 +21,11 @@ function ikasUrunVaryantlariniCoz(html, jsonLdProduct = null) {
   const hedefPid = jp?.productId || null;
   const hedefSku = jp?.sku || null;
   const hedefAd = String(jp?.name || '').trim().toLowerCase();
+  const jpOffer = Array.isArray(jp?.offers) ? jp.offers[0] : jp?.offers;
+  const ldFiyat = String(jpOffer?.priceCurrency || 'TRY').toUpperCase() === 'TRY'
+    ? parseNum(jpOffer?.price)
+    : null;
+  const tercihPlId = String(html || '').match(/"priceListId":"([0-9a-f-]{36})"/i)?.[1] || null;
 
   const goruldu = new Set();
   const urunBul = (dugum) => {
@@ -86,7 +91,11 @@ function ikasUrunVaryantlariniCoz(html, jsonLdProduct = null) {
       ? v.stocks.reduce((t, s) => t + (Number(s?.stockCount) || 0), 0)
       : (typeof v.stock === 'number' ? v.stock : null);
     const stokta = stokToplam == null ? v.isActive !== false : (stokToplam > 0 || v.sellIfOutOfStock === true);
-    const { fiyat } = tryFiyati(v.prices, ['discountPrice', 'sellPrice']);
+    const { fiyat: hamVarFiyat } = tryFiyati(v.prices, ['discountPrice', 'sellPrice'], {
+      priceListId: tercihPlId,
+      hedefFiyat: (hedefPid && v.id === hedefPid) ? ldFiyat : null,
+    });
+    const fiyat = hamVarFiyat != null ? Math.round(hamVarFiyat * 100) / 100 : null;
     const barcode = (v.barcodeList || []).find((b) => String(b || '').trim().length >= 8) || null;
     const adMetni = adlar.join(' ').trim();
     const renk = dominantColor(adMetni)
@@ -196,16 +205,44 @@ const IKAS_HARIC_YOLLAR = /^\/(search|arama|sepet|cart|checkout|kategori|categor
 const IKAS_KIMLIK_TTL_MS = 30 * 60 * 1000;
 const ikasKimlik = new Map(); // base -> { jwt, sf, sl, ts }
 
-/** Fiyatı yalnızca TRY ise döndürür; başka para birimi (ör. USD) TL sanılmaz. */
-function tryFiyati(prices, alanlar) {
-  const p = Array.isArray(prices) ? prices[0] : prices;
-  if (!p) return { fiyat: null, paraBirimi: null };
-  const kod = String(p.currencyCode || p.currency || '').toUpperCase();
-  const deger = alanlar.map(a => Number(p[a])).find(v => Number.isFinite(v) && v > 0) ?? null;
-  if (deger == null) return { fiyat: null, paraBirimi: kod || null };
-  // Para birimi bilinmiyorsa güvenli tarafta kal: TL olduğu VARSAYILMAZ.
-  if (kod !== 'TRY') return { fiyat: null, paraBirimi: kod || null };
-  return { fiyat: deger, paraBirimi: 'TRY' };
+/**
+ * Fiyatı yalnızca TRY ise döndürür; başka para birimi (ör. USD) TL sanılmaz.
+ * SAMM Market gibi mağazalarda `prices[0]` (`priceListId: null`) USD tutarı (ör. 16.66)
+ * TRY koduyla taşıyabilirken asıl TL KDV dahil tutar (`845.01`) ikinci fiyat listesi
+ * kaydındadır; bu yüzden `hedefFiyat` (JSON-LD), `priceListId` ve kur oranı kontrol edilir.
+ */
+function tryFiyati(prices, alanlar, { priceListId = null, hedefFiyat = null } = {}) {
+  const dizi = Array.isArray(prices) ? prices.filter(Boolean) : (prices ? [prices] : []);
+  if (!dizi.length) return { fiyat: null, paraBirimi: null };
+
+  const tryAdaylar = [];
+  let ilkKod = null;
+  for (const p of dizi) {
+    const kod = String(p.currencyCode || p.currency || '').toUpperCase();
+    if (!ilkKod && kod) ilkKod = kod;
+    const deger = alanlar.map(a => Number(p[a])).find(v => Number.isFinite(v) && v > 0) ?? null;
+    if (deger == null || kod !== 'TRY') continue;
+    tryAdaylar.push({ deger, priceListId: p.priceListId || null });
+  }
+  if (!tryAdaylar.length) return { fiyat: null, paraBirimi: ilkKod || null };
+  if (tryAdaylar.length === 1) return { fiyat: tryAdaylar[0].deger, paraBirimi: 'TRY' };
+
+  // 1) JSON-LD hedef fiyatına uyan aday varsa en güvenilir kaynak odur
+  if (Number.isFinite(hedefFiyat) && hedefFiyat > 0) {
+    const yakin = tryAdaylar.find(a => Math.abs(a.deger - hedefFiyat) / hedefFiyat < 0.03);
+    if (yakin) return { fiyat: yakin.deger, paraBirimi: 'TRY' };
+  }
+  // 2) Sayfada aktif mağaza priceListId'si biliniyorsa ve o listede belirgin yüksek TL çevirisi varsa seç
+  if (priceListId) {
+    const plAday = tryAdaylar.find(a => a.priceListId === priceListId);
+    if (plAday) return { fiyat: plAday.deger, paraBirimi: 'TRY' };
+  }
+  // 3) Null listeye kıyasla >=5 kat fark olan priceListId kaydı (USD→TRY çevrimi; % indirim değil)
+  const nullAday = tryAdaylar.find(a => !a.priceListId);
+  const listeAday = tryAdaylar.find(a => a.priceListId && nullAday && a.deger >= nullAday.deger * 5);
+  if (listeAday) return { fiyat: listeAday.deger, paraBirimi: 'TRY' };
+
+  return { fiyat: tryAdaylar[0].deger, paraBirimi: 'TRY' };
 }
 
 export function ikasSite(cfg) {
@@ -249,7 +286,7 @@ export function ikasSite(cfg) {
                 brand { name }
                 metaData { slug }
                 variants {
-                  prices { currencyCode discountPrice sellPrice buyPrice }
+                  prices { currencyCode priceListId discountPrice sellPrice buyPrice }
                   stocks { stockCount }
                   sellIfOutOfStock
                 }
@@ -264,6 +301,7 @@ export function ikasSite(cfg) {
               filterList: [],
               facetList: [],
               salesChannelId: kimlik.sl,
+              ...(kimlik.pl ? { priceListId: kimlik.pl } : {}),
               query: query,
               order: [{ direction: 'DESC', type: 'CREATED_AT' }],
               showStockOption: 'SHOW_ALL',
@@ -297,7 +335,10 @@ export function ikasSite(cfg) {
               if (items.length > 0) {
                 const liste = items.map(item => {
                   const v = item.variants?.[0] || {};
-                  const { fiyat, paraBirimi } = tryFiyati(v.prices, ['discountPrice', 'sellPrice']);
+                  const { fiyat: hamAramaFiyat, paraBirimi } = tryFiyati(v.prices, ['discountPrice', 'sellPrice'], {
+                    priceListId: kimlik.pl || null,
+                  });
+                  const fiyat = hamAramaFiyat != null ? Math.round(hamAramaFiyat * 100) / 100 : null;
                   return {
                     title: item.name,
                     url: absUrl(base, '/' + item.metaData?.slug),
@@ -373,7 +414,8 @@ export function ikasSite(cfg) {
       const jwt = jwtM[0];
       let payload;
       try { payload = JSON.parse(Buffer.from(jwt.split('.')[1], 'base64').toString('utf8')); } catch { return null; }
-      const veri = { jwt, sf: payload.sf, sl: payload.sl, ts: Date.now() };
+      const pl = rDirect.body.match(/"priceListId":"([0-9a-f-]{36})"/i)?.[1] || null;
+      const veri = { jwt, sf: payload.sf, sl: payload.sl, pl, ts: Date.now() };
       if (!veri.sf || !veri.sl) return null;
       ikasKimlik.set(base, veri);
       return veri;
@@ -386,7 +428,18 @@ export function ikasSite(cfg) {
       if (!p?.name) throw new Error('İkas ürün verisi (JSON-LD) sayfada bulunamadı.');
 
       const varyant = ikasVaryantCoz(r.body, p, opts.kaynak || null, url);
-      const hamPrice = varyant?.fiyat ?? parseNum(p.offers?.price);
+      const ldOffer = Array.isArray(p.offers) ? p.offers[0] : p.offers;
+      const ldPara = String(ldOffer?.priceCurrency || 'TRY').toUpperCase();
+      const ldFiyat = ldPara === 'TRY' ? parseNum(ldOffer?.price) : null;
+      let hamPrice = varyant?.fiyat ?? ldFiyat;
+      // Varyant fiyatı sayfada döviz işaretiyle (ör. "$ 16.66") geçiyorsa veya TRY JSON-LD fiyatının 5'te 1'inden küçükse döviz sızıntısıdır.
+      if (hamPrice != null && ldFiyat > 0) {
+        const kacisFiyat = String(Math.round(hamPrice * 100) / 100).replace('.', '[.,]');
+        const dovizEtiketi = new RegExp(`(?:[$€£]|\\b(?:USD|EUR|GBP)\\b)\\s*${kacisFiyat}\\b`, 'i').test(r.body);
+        if (dovizEtiketi || ldFiyat >= hamPrice * 5) {
+          hamPrice = ldFiyat;
+        }
+      }
       if (hamPrice == null) throw new Error('İkas ürün fiyatı JSON-LD içinde bulunamadı.');
       const price = Math.round(hamPrice * 100) / 100;
 
