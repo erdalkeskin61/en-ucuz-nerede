@@ -25,50 +25,9 @@ import { fetchPage } from '../scraper.js';
 import { kargoCikar } from '../kargo.js';
 import { dominantColor, decodeEntities, parseNum, absUrl, findJsonLdProduct, gercekMarkaBul } from '../util.js';
 import { extractSelfHealingPrice, extractSelfHealingImage, extractSelfHealingBrand } from '../selfHealingParser.js';
+import { craft3dKartlariAyikla, flexis3dKartlariAyikla } from './kartAyikla.js';
 
-/** Craft 3D Online kategori ve arama HTML'indeki .product-cart-wrap kartlarını ayıklar. */
-export function craft3dKartlariAyikla(html, base = 'https://www.craft3donline.com.tr') {
-  const ham = String(html || '');
-  if (!ham.includes('product-cart-wrap')) return [];
-  const gorulen = new Set();
-  const sonuc = [];
-  for (const blok of ham.split('<div class="product-cart-wrap').slice(1)) {
-    const baslikEsles = blok.match(/<h2[^>]*>\s*<a[^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/i);
-    if (!baslikEsles) continue;
-    const url = absUrl(base, baslikEsles[1].trim());
-    if (!url || gorulen.has(url)) continue;
-    const title = decodeEntities(baslikEsles[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')).trim();
-    if (!title) continue;
-
-    const fiyatBlok = blok.match(/<div[^>]*class=["'][^"']*product-price[^"']*["'][^>]*>([\s\S]*?)<\/div>/i)?.[1] || '';
-    const eskiHam = fiyatBlok.match(/<span[^>]*class=["'][^"']*old-price[^"']*["'][^>]*>([\s\S]*?)<\/span>/i)?.[1] || '';
-    const eskiFiyat = eskiHam ? parseNum(eskiHam) : null;
-    const temizFiyatBlok = fiyatBlok
-      .replace(/<span[^>]*class=["'][^"']*(?:old-price|indirim)[^"']*["'][^>]*>[\s\S]*?<\/span>/gi, ' ');
-    const spanlar = [...temizFiyatBlok.matchAll(/<span[^>]*>([\s\S]*?)<\/span>/gi)];
-    let sellingPrice = null;
-    for (let i = spanlar.length - 1; i >= 0; i--) {
-      const n = parseNum(spanlar[i][1]);
-      if (n && n > 0) { sellingPrice = n; break; }
-    }
-    if (!(sellingPrice > 0)) continue;
-
-    const imgHam = blok.match(/<img[^>]+data-src=["']([^"']+)["']/i)?.[1]
-      || blok.match(/<img[^>]+src=["'](?!upload\/lazy\.svg)([^"']+)["']/i)?.[1]
-      || '';
-    const image = imgHam ? absUrl(base, imgHam.trim()) : null;
-
-    gorulen.add(url);
-    sonuc.push({
-      url,
-      title,
-      image,
-      listPrice: (eskiFiyat && eskiFiyat > sellingPrice) ? eskiFiyat : null,
-      sellingPrice,
-    });
-  }
-  return sonuc;
-}
+export { craft3dKartlariAyikla, flexis3dKartlariAyikla };
 
 /** EN biçimli sayıları ("2,669.08" / "895.79") güvenle çözer, TR biçimine düşer. */
 function enSayi(ham) {
@@ -621,35 +580,67 @@ export const yeniSiteler2 = [
     searchUrl(q) {
       return `https://flexis3d.com/ara?kelime=${encodeURIComponent(q)}`;
     },
-    async searchProducts(query, ctx) {
-      const r = await fetchPage('https://flexis3d.com/ara', {
-        site: this.id,
-        purpose: 'arama',
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          'Referer': 'https://flexis3d.com/',
-        },
-        body: `kelime=${encodeURIComponent(query)}`,
-      });
-      ctx.spend += r.requestsSpent;
-      const html = r.body || '';
-      const gorulen = new Map();
-      const blokRe = /<div class="box urun"[\s\S]{0,2400}?<\/button>/gi;
-      let m;
-      while ((m = blokRe.exec(html))) {
-        const b = m[0];
-        const linkM = b.match(/<a[^>]+href="(https?:\/\/(?:www\.)?flexis3d\.com\/[^"]+|\/[^"]+)"[^>]*class="title"[^>]*>([\s\S]{3,200}?)<\/a>/i)
-          || b.match(/<a[^>]+class="title"[^>]*href="(https?:\/\/(?:www\.)?flexis3d\.com\/[^"]+|\/[^"]+)"[^>]*>([\s\S]{3,200}?)<\/a>/i);
-        if (!linkM) continue;
-        const url = absUrl('https://flexis3d.com', linkM[1]);
-        if (gorulen.has(url)) continue;
-        const title = decodeEntities(linkM[2].replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
-        const fiyatM = b.match(/<span class="price">\s*([\d.,]+)\s*(?:TL|₺)/i);
-        if (!title) continue;
-        gorulen.set(url, { title, url, price: fiyatM ? parseNum(fiyatM[1]) : null });
+    async searchProducts(query, ctx, opts = {}) {
+      let kartlar = [];
+      // 1) POST /ara dene (hızlı başarısız ol: bazı sunucu IP'lerinde IIS POST bağlantısı düşebiliyor)
+      try {
+        const r = await fetchPage('https://flexis3d.com/ara', {
+          site: this.id,
+          purpose: 'arama',
+          method: 'POST',
+          timeoutMs: 8000,
+          fresh: !!opts.fresh,
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'Referer': 'https://flexis3d.com/',
+          },
+          body: `kelime=${encodeURIComponent(query)}`,
+        });
+        ctx.spend += r.requestsSpent;
+        if (r?.status === 200 && r.body) {
+          kartlar = flexis3dKartlariAyikla(r.body, 'https://flexis3d.com');
+        }
+      } catch {
+        kartlar = [];
       }
-      return [...gorulen.values()].slice(0, 30);
+
+      // 2) POST başarısızsa veya marka adı (Esun/BETA/Polyture) yalnız logoda kaldığı için
+      //    0 döndüyse GET kategori sayfalarından (önbellekli + proxy uyumlu) süz
+      if (!kartlar.length) {
+        const katYollar = /\b(yazici|printer|ender|kobra|neptune|bambu|k1|p1s|a1|saturn|mars|centauri)\b/i.test(String(query || ''))
+          ? ['https://flexis3d.com/3d-yazicilar', 'https://flexis3d.com/filamentler']
+          : ['https://flexis3d.com/filamentler'];
+        const havuz = [];
+        for (const ku of katYollar) {
+          try {
+            const rk = await fetchPage(ku, { site: this.id, purpose: 'arama_kat', timeoutMs: 12000 });
+            ctx.spend += rk.requestsSpent;
+            if (rk?.status === 200 && rk.body) {
+              havuz.push(...flexis3dKartlariAyikla(rk.body, 'https://flexis3d.com'));
+            }
+          } catch { /* diğer kategori veya temiz boş sonuç */ }
+        }
+        const qKelimeler = String(query || '')
+          .toLowerCase()
+          .replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c')
+          .replace(/1\.75\s*mm|1\s*kg/gi, ' ')
+          .split(/[^a-z0-9+]+/)
+          .filter(w => w.length >= 2);
+        if (havuz.length && qKelimeler.length) {
+          kartlar = havuz
+            .map((k) => {
+              const txt = `${k.brand || ''} ${k.title}`
+                .toLowerCase()
+                .replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c');
+              const eslesen = qKelimeler.filter(w => txt.includes(w)).length;
+              return { k, eslesen };
+            })
+            .filter(x => x.eslesen === qKelimeler.length || (qKelimeler.length >= 3 && x.eslesen >= qKelimeler.length - 1))
+            .sort((a, b) => b.eslesen - a.eslesen)
+            .map(x => x.k);
+        }
+      }
+      return kartlar.slice(0, 30);
     },
     async getProduct(url, ctx, opts = {}) {
       const r = await fetchPage(url, { site: this.id, purpose: 'urun', fresh: !!opts.fresh });

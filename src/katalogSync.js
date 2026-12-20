@@ -42,8 +42,8 @@ import { httpIste } from './impitIstemci.js';
 import { fetchPage } from './scraper.js';
 import { guvenliJsonAyristir } from './sites/plt-shopify.js';
 import { ikasTumVaryantlariCoz } from './sites/plt-ikas.js';
-import { craft3dKartlariAyikla } from './sites/yeni2.js';
-import { titleSimilarity, toLowerTr, gercekMarkaBul, extractColors } from './util.js';
+import { craft3dKartlariAyikla, flexis3dKartlariAyikla } from './sites/kartAyikla.js';
+import { titleSimilarity, toLowerTr, gercekMarkaBul, extractColors, decodeEntities, parseNum, absUrl } from './util.js';
 import { kdvDahilFiyat, kdvOraniBul } from './kdv.js';
 
 /* ================================================================== */
@@ -116,7 +116,21 @@ export const KATALOG_HEDEFLERI = [
   { siteId: 'kirpilab', tur: 'sitemap', base: 'https://kirpilab.com', cocukDeseni: /product/i },
   { siteId: 'efilament', tur: 'sitemap', base: 'https://efilament.com', cocukDeseni: /product/i },
   { siteId: 'matersan', tur: 'sitemap', base: 'https://matersan.com.tr', cocukDeseni: /product/i },
-  { siteId: 'robotizmo', tur: 'sitemap', base: 'https://www.robotizmo.net', cocukDeseni: /product/i },
+  // 2026-12-20: Robotizmo canlı fiyatlı kategori senkronu (sitemap yerine fiyatları da alır, CF yükünü azaltır)
+  {
+    siteId: 'robotizmo',
+    tur: 'ticimax_kategoriler',
+    base: 'https://www.robotizmo.net',
+    kategoriler: ['filament-cesitleri', '3d-yazici-ve-filament', 'sla-uv-recine-resin'],
+    azamiSayfaKat: 5,
+  },
+  // 2026-12-20: Flexis3D (GET kategori sayfaları ~343 ürünü fiyat + markayla tek seferde senkronlar)
+  {
+    siteId: 'flexis3d',
+    tur: 'flexis3d_kategoriler',
+    base: 'https://flexis3d.com',
+    kategoriler: ['filamentler', '3d-yazicilar'],
+  },
   { siteId: 'egiteklab', tur: 'sitemap', base: 'https://www.egiteklab.com', cocukDeseni: /products/i },
   // 2026-12-19: Craft 3D Online (/sitemap.xml eski alan adına ait olduğu için canlı kategoriler taranır)
   {
@@ -1340,6 +1354,94 @@ async function hedefSenkronize(hedef, { onProgress = null } = {}) {
         }
         if (satirlar.length >= AZAMI_KAYIT) break;
         await uyu(180);
+      }
+    } else if (hedef.tur === 'flexis3d_kategoriler') {
+      const gorulenUrun = new Set();
+      for (const kat of (hedef.kategoriler || [])) {
+        const sayfaUrl = `${hedef.base}/${String(kat).replace(/^\/+/, '')}`;
+        const r = await beslemeCek(sayfaUrl, { tarayiciYedek: true, siteId: hedef.siteId, timeoutMs: 14000 });
+        if (r.durum !== 200) continue;
+        rapor.sayfa++;
+        rapor.istekMs.push(r.ms);
+        rapor.katman = r.katman;
+        for (const k of flexis3dKartlariAyikla(r.govde, hedef.base)) {
+          if (gorulenUrun.has(k.url) || !(k.price > 0)) continue;
+          gorulenUrun.add(k.url);
+          satirlar.push({
+            siteId: hedef.siteId,
+            urunUrl: k.url,
+            baslik: k.title,
+            temizBaslik: temizBaslik(k.title),
+            marka: k.brand || gercekMarkaBul(null, k.title) || null,
+            fiyat: k.price,
+            stokta: k.inStock ? 1 : 0,
+            gorselUrl: k.image || null,
+            paraBirimi: 'TRY',
+            kaynakTur: 'kategori',
+            guncellemeTs: simdi,
+          });
+          rapor.cekilen++;
+        }
+        await uyu(250);
+      }
+    } else if (hedef.tur === 'ticimax_kategoriler') {
+      const gorulenUrun = new Set();
+      const azamiSayfaKat = Math.max(1, Number(hedef.azamiSayfaKat) || 5);
+      for (const kat of (hedef.kategoriler || [])) {
+        const katTemiz = String(kat).replace(/^\/+/, '');
+        for (let sayfa = 1; sayfa <= azamiSayfaKat; sayfa++) {
+          const sayfaUrl = sayfa === 1 ? `${hedef.base}/${katTemiz}` : `${hedef.base}/${katTemiz}?sayfa=${sayfa}`;
+          const r = await beslemeCek(sayfaUrl, { tarayiciYedek: true, siteId: hedef.siteId, timeoutMs: 14000 });
+          if (r.durum !== 200 || !r.govde) break;
+          rapor.sayfa++;
+          rapor.istekMs.push(r.ms);
+          rapor.katman = r.katman;
+
+          let yeniEklenen = 0;
+          for (const blok of String(r.govde).split('<div class="productItem').slice(1)) {
+            const adEsles = blok.match(/<div class=["']productName detailUrl["'][^>]*>\s*<a[^>]*title=["']([^"']{4,220})["'][^>]*href=['"]([^'"]+)['"]/i)
+              || blok.match(/<div class=["']productName detailUrl["'][^>]*>\s*<a[^>]*href=['"]([^'"]+)['"][^>]*title=["']([^"']{4,220})["']/i);
+            if (!adEsles) continue;
+            const hrefIlk = /href=['"]/i.test(adEsles[0].slice(0, adEsles[0].indexOf(adEsles[1])));
+            const baslikHam = hrefIlk ? adEsles[2] : adEsles[1];
+            const hrefHam = hrefIlk ? adEsles[1] : adEsles[2];
+            const urunUrl = absUrl(hedef.base, hrefHam);
+            if (!urunUrl || urunUrl.includes('{{') || urunUrl.includes('}}') || gorulenUrun.has(urunUrl)) continue;
+            const baslik = decodeEntities(baslikHam).replace(/\s+/g, ' ').trim();
+            if (!baslik) continue;
+
+            const fiyatHam = blok.match(/discountPriceSpan["'][^>]*>\s*(?:₺|TRY|TL)?\s*([\d.,]+)/i)?.[1];
+            const fiyat = fiyatHam ? parseNum(fiyatHam) : null;
+            if (!(fiyat > 0)) continue;
+
+            const markaHam = blok.match(/<div class=["']productMarka["'][^>]*>([^<]+)<\/div>/i)?.[1];
+            const marka = markaHam ? decodeEntities(markaHam).trim() : (gercekMarkaBul(null, baslik) || null);
+            const gorselHam = blok.match(/data-original=['"]([^'"]+)['"]/i)?.[1]
+              || blok.match(/<img[^>]+src=['"](https?:\/\/[^'"]+)['"]/i)?.[1]
+              || '';
+            const stokta = /urunListeSpanSepeteEkle|btnAddToCart/i.test(blok) && !/t[üu]kendi|stokta\s*yok/i.test(blok) ? 1 : 0;
+
+            gorulenUrun.add(urunUrl);
+            satirlar.push({
+              siteId: hedef.siteId,
+              urunUrl,
+              baslik,
+              temizBaslik: temizBaslik(baslik),
+              marka,
+              fiyat,
+              stokta,
+              gorselUrl: gorselHam ? absUrl(hedef.base, gorselHam) : null,
+              paraBirimi: 'TRY',
+              kaynakTur: 'kategori',
+              guncellemeTs: simdi,
+            });
+            rapor.cekilen++;
+            yeniEklenen++;
+          }
+          if (yeniEklenen === 0 || satirlar.length >= AZAMI_KAYIT) break;
+          await uyu(HOST_ARASI_MS);
+        }
+        if (satirlar.length >= AZAMI_KAYIT) break;
       }
     } else {
       throw new Error('Bilinmeyen besleme türü: ' + hedef.tur);

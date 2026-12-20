@@ -281,7 +281,7 @@ const DOGRUDAN_HARIC = new Set([...RENDER_SITELERI, ...TR_ZOR_SITELER, 'n11']);
 const TR_PROXY_URL = String(process.env.TR_PROXY_URL || '').trim();
 const TR_PROXY_SITELER = new Set([
   ...DOGRUDAN_HARIC, 'mediamarkt', 'vatan', 'itopya', 'pazarama',
-  'ciceksepeti', 'hepsiburada', '3dultra', 'domirobot',
+  'ciceksepeti', 'hepsiburada', '3dultra', 'domirobot', 'robotizmo', 'flexis3d',
 ]);
 
 let scraperApiTukendi = { bitti: false, ts: 0 };
@@ -675,19 +675,19 @@ async function yedekFetch(targetUrl, opts) {
     let sonHata = null;
     if (config.crawlbaseToken) {
       const r = await rawFetchCrawlbase(targetUrl, opts);
-      const basarisiz = !r.status || r.status >= 100 || r.timedOut || r.networkError;
+      const basarisiz = !r.status || r.status >= 400 || r.timedOut || r.networkError;
       if (!basarisiz) return r;
       sonHata = r;
     }
     if (config.zenrowsApiKey) {
       const z = await rawFetchZenRows(targetUrl, opts);
-      const zBasarisiz = !z.status || z.status >= 100 || z.timedOut || z.networkError;
+      const zBasarisiz = !z.status || z.status >= 400 || z.timedOut || z.networkError;
       if (!zBasarisiz) return z;
       sonHata = sonHata || z;
     }
     if ((opts.method || 'GET') === 'GET') {
       const d = await rawFetchDirect(targetUrl, opts);
-      const dBasarisiz = !d.status || d.status >= 100 || d.timedOut || d.networkError || isEmptyBody(d.body);
+      const dBasarisiz = !d.status || d.status >= 400 || d.timedOut || d.networkError || isEmptyBody(d.body);
       if (!dBasarisiz) return d;
     }
     return sonHata;

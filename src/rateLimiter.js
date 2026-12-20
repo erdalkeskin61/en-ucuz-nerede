@@ -131,7 +131,7 @@ const NAZIK_HOSTLAR = [
   // filament / 3D baskı mağazaları (sepetin ana kitlesi)
   'filamentsan.com', '3dmarketim.com', 'filamentdepom.com', 'robo90.com', 'domirobot.com',
   'robitshop.com', 'robotzade.com', 'kurumsalit.com', 'mintengo.com', 'rhino3dprinter.com',
-  '3dultra.com.tr', 'robotizmo.net', '3dcim.com', 'makerfabrika.com', 'pusula3d.com',
+  '3dultra.com.tr', 'robotizmo.net', 'www.robotizmo.net', 'flexis3d.com', 'www.flexis3d.com', '3dcim.com', 'makerfabrika.com', 'pusula3d.com',
   'print3d.com.tr', 'ventatek.com', 'umr3d.com', 'teknikfilament3d.com', 'sivasrobotik.com.tr',
   'robolinkmarket.com', 'robomer.com', 'robocombo.com', 'tou3d.com', 'fixx3d.com',
   '3dprinterankara.com', 'filamentmarketim.com', 'filamenthane.com', 'filamentvakti.com',

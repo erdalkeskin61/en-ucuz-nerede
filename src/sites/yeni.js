@@ -23,7 +23,7 @@ export const yeniSiteler = [
   tsoftSite({ id: 'hepsivar', name: 'Hepsivar', hosts: ['hepsivar.com', 'www.hepsivar.com'], base: 'https://www.hepsivar.com', tema: 'baslik', aramaYolu: '/1-13.xhtml?q=' }),
   // Ticimax (arama yolu siteye göre değişir: /arama ya da /Arama)
   ticimaxSite({ id: '3dultra', name: '3D Ultra', hosts: ['3dultra.com.tr', 'www.3dultra.com.tr'], base: 'https://www.3dultra.com.tr', aramaYolu: '/Arama?kelime=' }),
-  ticimaxSite({ id: 'robotizmo', name: 'Robotizmo', hosts: ['robotizmo.net', 'www.robotizmo.net'], base: 'https://robotizmo.net', aramaYolu: '/Arama?kelime=' }),
+  ticimaxSite({ id: 'robotizmo', name: 'Robotizmo', hosts: ['robotizmo.net', 'www.robotizmo.net'], base: 'https://www.robotizmo.net', aramaYolu: '/Arama?kelime=' }),
   ticimaxSite({ id: '3dcim', name: '3Dcim', hosts: ['3dcim.com', 'www.3dcim.com'], base: 'https://3dcim.com', aramaYolu: '/Arama?kelime=' }),
   // Mintengo (IdeaSoft storefront v2 / catalog/search)
   mintengoSite({ id: 'mintengo', name: 'Mintengo', hosts: ['mintengo.com', 'www.mintengo.com'], base: 'https://www.mintengo.com' }),
