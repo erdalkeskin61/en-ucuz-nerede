@@ -210,6 +210,163 @@
       </div>
     </section>
 
+    <div class="arama-calisma-alani">
+      <button type="button" id="sidebarMobilToggle" class="sb-mobil-toggle" aria-expanded="false" aria-controls="aramaSidebar">
+        <span class="sb-mobil-sol">
+          <svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
+          <span>Ayrıntılı Arama Filtreleri</span>
+          <span class="sb-sayac" id="sidebarMobilSayi" hidden>0</span>
+        </span>
+        <svg class="svg-ik sb-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+
+      <aside class="arama-sidebar" id="aramaSidebar" aria-label="Ayrıntılı arama filtreleri">
+        <div class="sb-ust">
+          <div class="sb-baslik-sar">
+            <svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
+            <h2 class="sb-baslik">Ayrıntılı Arama</h2>
+            <span class="sb-sayac" id="sidebarAktifSayi" hidden>0</span>
+          </div>
+          <button type="button" class="sb-temizle" id="sidebarTemizleBtn" hidden>Temizle</button>
+        </div>
+
+        <div class="sb-scroll">
+          <details class="sb-grup" open>
+            <summary class="sb-grup-baslik">
+              <span>Kategori &amp; Malzeme</span>
+              <svg class="svg-ik sb-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="sb-cip-izgara">
+              <button type="button" class="sb-cip" data-ekle="PLA">PLA</button>
+              <button type="button" class="sb-cip" data-ekle="PLA+">PLA+</button>
+              <button type="button" class="sb-cip" data-ekle="xPLA">xPLA</button>
+              <button type="button" class="sb-cip" data-ekle="PETG">PETG</button>
+              <button type="button" class="sb-cip" data-ekle="TPU">TPU</button>
+              <button type="button" class="sb-cip" data-ekle="ABS">ABS</button>
+              <button type="button" class="sb-cip" data-ekle="ASA">ASA</button>
+              <button type="button" class="sb-cip" data-ekle="Reçine">Reçine</button>
+              <button type="button" class="sb-cip" data-ekle="3D Yazıcı">3D Yazıcı</button>
+              <button type="button" class="sb-cip" data-ekle="Nozzle">Nozzle</button>
+              <button type="button" class="sb-cip" data-ekle="Yedek Parça">Yedek Parça</button>
+              <button type="button" class="sb-cip" data-ekle="Combo">Combo</button>
+            </div>
+          </details>
+
+          <details class="sb-grup" open>
+            <summary class="sb-grup-baslik">
+              <span>Marka</span>
+              <svg class="svg-ik sb-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="sb-cip-izgara">
+              <button type="button" class="sb-cip" data-tekil-grup="marka" data-ekle="Porima">Porima</button>
+              <button type="button" class="sb-cip" data-tekil-grup="marka" data-ekle="eSUN">eSUN</button>
+              <button type="button" class="sb-cip" data-tekil-grup="marka" data-ekle="Bambu Lab">Bambu Lab</button>
+              <button type="button" class="sb-cip" data-tekil-grup="marka" data-ekle="Creality">Creality</button>
+              <button type="button" class="sb-cip" data-tekil-grup="marka" data-ekle="Sunlu">Sunlu</button>
+              <button type="button" class="sb-cip" data-tekil-grup="marka" data-ekle="Elegoo">Elegoo</button>
+              <button type="button" class="sb-cip" data-tekil-grup="marka" data-ekle="Polymaker">Polymaker</button>
+              <button type="button" class="sb-cip" data-tekil-grup="marka" data-ekle="Microzey">Microzey</button>
+              <button type="button" class="sb-cip" data-tekil-grup="marka" data-ekle="ABG">ABG</button>
+              <button type="button" class="sb-cip" data-tekil-grup="marka" data-ekle="Anycubic">Anycubic</button>
+              <button type="button" class="sb-cip" data-tekil-grup="marka" data-ekle="Prusa">Prusa</button>
+              <button type="button" class="sb-cip" data-tekil-grup="marka" data-ekle="Flashforge">Flashforge</button>
+            </div>
+          </details>
+
+          <details class="sb-grup" open>
+            <summary class="sb-grup-baslik">
+              <span>Bütçe Limiti</span>
+              <svg class="svg-ik sb-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="sb-butce-satir">
+              <input type="number" id="sidebarButceInput" class="sb-butce-input" min="50" step="50" placeholder="Maks. bütçe (TL)" aria-label="Maksimum bütçe" />
+              <button type="button" id="sidebarButceUygula" class="sb-butce-btn">Uygula</button>
+            </div>
+            <div class="sb-cip-izgara">
+              <button type="button" class="sb-cip" data-butce="1" data-ekle="500 TL altı">500 TL altı</button>
+              <button type="button" class="sb-cip" data-butce="1" data-ekle="750 TL altı">750 TL altı</button>
+              <button type="button" class="sb-cip" data-butce="1" data-ekle="1000 TL altı">1000 TL altı</button>
+              <button type="button" class="sb-cip" data-butce="1" data-ekle="5000 TL altı">5000 TL altı</button>
+              <button type="button" class="sb-cip" data-butce="1" data-ekle="15000 TL altı">15000 TL altı</button>
+            </div>
+          </details>
+
+          <details class="sb-grup">
+            <summary class="sb-grup-baslik">
+              <span>Renk &amp; Yüzey Dokusu</span>
+              <svg class="svg-ik sb-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="sb-cip-izgara">
+              <button type="button" class="sb-cip" data-ekle="Siyah"><span class="sb-renk-nokta" style="background:#111827"></span>Siyah</button>
+              <button type="button" class="sb-cip" data-ekle="Beyaz"><span class="sb-renk-nokta" style="background:#F8FAFC;border-color:#CBD5E1"></span>Beyaz</button>
+              <button type="button" class="sb-cip" data-ekle="Gri"><span class="sb-renk-nokta" style="background:#6B7280"></span>Gri</button>
+              <button type="button" class="sb-cip" data-ekle="Kırmızı"><span class="sb-renk-nokta" style="background:#DC2626"></span>Kırmızı</button>
+              <button type="button" class="sb-cip" data-ekle="Mavi"><span class="sb-renk-nokta" style="background:#2563EB"></span>Mavi</button>
+              <button type="button" class="sb-cip" data-ekle="Yeşil"><span class="sb-renk-nokta" style="background:#16A34A"></span>Yeşil</button>
+              <button type="button" class="sb-cip" data-ekle="Sarı"><span class="sb-renk-nokta" style="background:#EAB308"></span>Sarı</button>
+              <button type="button" class="sb-cip" data-ekle="Turuncu"><span class="sb-renk-nokta" style="background:#EA580C"></span>Turuncu</button>
+              <button type="button" class="sb-cip" data-ekle="Şeffaf">Şeffaf</button>
+              <button type="button" class="sb-cip" data-ekle="Mat">Mat</button>
+              <button type="button" class="sb-cip" data-ekle="Silk">Silk</button>
+              <button type="button" class="sb-cip" data-ekle="Karbon">Karbon</button>
+            </div>
+          </details>
+
+          <details class="sb-grup">
+            <summary class="sb-grup-baslik">
+              <span>Gramaj &amp; Teknik Özellik</span>
+              <svg class="svg-ik sb-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="sb-cip-izgara">
+              <button type="button" class="sb-cip" data-tekil-grup="gramaj" data-ekle="1kg">1kg</button>
+              <button type="button" class="sb-cip" data-tekil-grup="gramaj" data-ekle="500g">500g</button>
+              <button type="button" class="sb-cip" data-tekil-grup="gramaj" data-ekle="2kg">2kg</button>
+              <button type="button" class="sb-cip" data-tekil-grup="gramaj" data-ekle="250g">250g</button>
+              <button type="button" class="sb-cip" data-ekle="1.75mm">1.75mm</button>
+              <button type="button" class="sb-cip" data-ekle="Refill">Refill</button>
+              <button type="button" class="sb-cip" data-ekle="Hyper">Hyper / High Speed</button>
+              <button type="button" class="sb-cip" data-ekle="Yıkanabilir">Suyla Yıkanabilir</button>
+              <button type="button" class="sb-cip" data-ekle="ABS-Like">ABS-Like</button>
+              <button type="button" class="sb-cip" data-ekle="Kapalı Kasa">Kapalı Kasa</button>
+            </div>
+          </details>
+
+          <details class="sb-grup">
+            <summary class="sb-grup-baslik">
+              <span>Sonuç &amp; Mağaza Tercihi</span>
+              <svg class="svg-ik sb-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="sb-secenek-liste">
+              <label class="sb-secenek">
+                <input type="checkbox" class="sb-sonuc-filtre" data-sonuc-filtre="stokta_var" />
+                <span>Sadece stokta olanlar</span>
+              </label>
+              <label class="sb-secenek">
+                <input type="checkbox" class="sb-sonuc-filtre" data-sonuc-filtre="kargo" />
+                <span>Kargo bedava</span>
+              </label>
+              <label class="sb-secenek">
+                <input type="checkbox" class="sb-sonuc-filtre" data-sonuc-filtre="resmi" />
+                <span>Resmi satıcılar</span>
+              </label>
+              <label class="sb-secenek">
+                <input type="checkbox" class="sb-sonuc-filtre" data-sonuc-filtre="taksit" />
+                <span>Vade farksız taksit</span>
+              </label>
+              <label class="sb-secenek">
+                <input type="checkbox" class="sb-sonuc-filtre" data-sonuc-filtre="birim_kg" />
+                <span>₺/kg en ucuz sırala</span>
+              </label>
+            </div>
+          </details>
+        </div>
+
+        <div class="sb-alt">
+          <button type="button" class="sb-ara-btn" id="sidebarAraBtn">Fiyatları Bul →</button>
+        </div>
+      </aside>
+
+      <div class="arama-ana-alan">
     <!-- 🚀 All-in-One hibrit arama: link yapıştır ya da doğal dille ara -->
     <section class="giris-kart hibrit-kart">
       <!-- 🔗 Linkte ara / 💬 ürün adıyla ara modu -->
@@ -374,104 +531,6 @@
           Kâr, elektrik ve amortismanla tam maliyet hesabı →
         </a>
       </div>
-    </section>
-
-    <section id="crealityKampanyaAlani" class="partner-kampanya-banner" hidden></section>
-
-    <section id="sponsorVitrinAlani" class="sponsor-hero-banner" aria-labelledby="sponsorVitrinBaslik" hidden>
-      <div class="sponsor-parilti" aria-hidden="true"></div>
-      <div class="sponsor-icerik">
-        <div class="sponsor-medya">
-          <div class="sponsor-gorsel-sar">
-            <img id="sponsorGorsel" class="sponsor-gorsel" alt=""
-                 src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-                 width="140" height="140" hidden
-                 loading="eager" decoding="async" fetchpriority="high" />
-            <span class="sponsor-gorsel-yok" id="sponsorGorselYok" aria-hidden="true"><svg class="svg-ik svg-ik-18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="3"/></svg></span>
-          </div>
-          <span class="sponsor-marka" id="sponsorMarka">—</span>
-        </div>
-
-        <div class="sponsor-metin">
-          <span class="sponsor-rozet" id="sponsorRozet">Sponsorlu Kampanya</span>
-          <h2 class="sponsor-baslik" id="sponsorVitrinBaslik">—</h2>
-          <p class="sponsor-aciklama" id="sponsorAciklama"></p>
-          <div class="sponsor-fiyat-satiri">
-            <s class="sponsor-eski-fiyat" id="sponsorEskiFiyat" hidden>₺0</s>
-            <strong class="sponsor-yeni-fiyat" id="sponsorYeniFiyat">₺0</strong>
-            <span class="sponsor-indirim" id="sponsorIndirim" hidden></span>
-          </div>
-          <a class="sponsor-cta" id="sponsorCta" target="_blank" rel="noopener sponsored">
-            <span id="sponsorCtaMetin">Kampanyayı İncele</span>
-            <span class="sponsor-cta-ok" aria-hidden="true">→</span>
-          </a>
-          <p class="sponsor-dipnot" id="sponsorBitis"></p>
-        </div>
-      </div>
-    </section>
-
-    <section id="vitrinAlani" class="vitrin" aria-labelledby="vitrinBaslik" hidden>
-      <div class="vitrin-ust">
-        <div class="vitrin-baslik-grup">
-          <h2 id="vitrinBaslik" class="bolum-baslik">
-            <span class="vitrin-nabiz" aria-hidden="true"></span>
-            Canlı Filament &amp; 3D Yazıcı Borsası
-          </h2>
-          <p class="vitrin-alt" id="vitrinGuncelleme">Otonom radarın son stoklu dip fiyatları</p>
-        </div>
-        <div class="vitrin-eylemler">
-          <button type="button" class="vitrin-cip" id="borsaPaylasBtn" title="Canlı Borsa bağlantısını kopyala">Borsayı Paylaş</button>
-          <a class="vitrin-cip" href="/urunler" style="text-decoration:none">Tüm Katalog</a>
-          <button type="button" class="vitrin-cip" data-firsat-ac>Fırsatlar</button>
-          <button type="button" class="vitrin-yenile" id="vitrinYenile"
-            aria-label="Borsayı yenile" title="Yenile">↻</button>
-        </div>
-      </div>
-
-      <div id="vitrinOzetSerit" class="vitrin-ozet-serit" hidden aria-label="Piyasa özeti"></div>
-
-      <div class="vitrin-kontrol-bar">
-        <div id="vitrinCipleri" class="vitrin-filtre" role="tablist" aria-label="Borsa kategorileri" hidden>
-          <button type="button" class="vitrin-filtre-cip aktif" data-vitrin-kategori="hepsi" role="tab" aria-selected="true">
-            Hepsi <span class="vitrin-filtre-sayi" data-sayi="hepsi">0</span>
-          </button>
-          <button type="button" class="vitrin-filtre-cip" data-vitrin-kategori="filament" role="tab" aria-selected="false">
-            Filamentler <span class="vitrin-filtre-sayi" data-sayi="filament">0</span>
-          </button>
-          <button type="button" class="vitrin-filtre-cip" data-vitrin-kategori="yazici" role="tab" aria-selected="false">
-            3D Yazıcılar <span class="vitrin-filtre-sayi" data-sayi="yazici">0</span>
-          </button>
-          <button type="button" class="vitrin-filtre-cip" data-vitrin-kategori="genel" role="tab" aria-selected="false">
-            Parça &amp; Reçine <span class="vitrin-filtre-sayi" data-sayi="genel">0</span>
-          </button>
-        </div>
-
-        <div class="vitrin-sirala" id="vitrinSirala" role="group" aria-label="Borsa sıralaması" hidden>
-          <button type="button" class="vitrin-sirala-btn aktif" data-vitrin-sirala="oncelik">Fırsatlar Önce</button>
-          <button type="button" class="vitrin-sirala-btn" data-vitrin-sirala="ucuz">En Ucuz Önce</button>
-          <button type="button" class="vitrin-sirala-btn" data-vitrin-sirala="firsat">Sadece Fırsatlar</button>
-        </div>
-      </div>
-
-      <div id="vitrinGrid" class="vitrin-grid" aria-busy="true" aria-live="polite"></div>
-
-      <div class="vitrin-daha-fazla" id="vitrinDahaFazlaKap" hidden>
-        <button type="button" class="vitrin-cip" id="vitrinDahaFazlaBtn">Daha Fazla Ürün Göster (+24)</button>
-      </div>
-
-      <div id="vitrinBos" class="vitrin-bos" hidden>
-        <span class="vitrin-bos-ikon" aria-hidden="true"><svg class="svg-ik svg-ik-18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg></span>
-        <div>
-          <b>Borsa henüz açılmadı.</b>
-          <div class="vitrin-bos-alt">
-            Otonom radar ilk turunu tamamlayınca stoktaki en ucuz fiyatlar burada listelenir.
-          </div>
-        </div>
-      </div>
-
-      <p class="vitrin-dipnot">
-        Fiyatlar otonom radarın son taramasından gelir · <span id="vitrinSayac">—</span>
-      </p>
     </section>
 
     <section id="oneriDurum" class="oneri-durum" hidden>
@@ -884,6 +943,106 @@
     <section id="gecmisAlani" hidden>
       <h2 class="bolum-baslik">Son aramalar</h2>
       <ul id="gecmisListe" class="gecmis-liste"></ul>
+    </section>
+      </div><!-- /.arama-ana-alan -->
+    </div><!-- /.arama-calisma-alani -->
+
+    <section id="crealityKampanyaAlani" class="partner-kampanya-banner" hidden></section>
+
+    <section id="sponsorVitrinAlani" class="sponsor-hero-banner" aria-labelledby="sponsorVitrinBaslik" hidden>
+      <div class="sponsor-parilti" aria-hidden="true"></div>
+      <div class="sponsor-icerik">
+        <div class="sponsor-medya">
+          <div class="sponsor-gorsel-sar">
+            <img id="sponsorGorsel" class="sponsor-gorsel" alt=""
+                 src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                 width="140" height="140" hidden
+                 loading="eager" decoding="async" fetchpriority="high" />
+            <span class="sponsor-gorsel-yok" id="sponsorGorselYok" aria-hidden="true"><svg class="svg-ik svg-ik-18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="3"/></svg></span>
+          </div>
+          <span class="sponsor-marka" id="sponsorMarka">—</span>
+        </div>
+
+        <div class="sponsor-metin">
+          <span class="sponsor-rozet" id="sponsorRozet">Sponsorlu Kampanya</span>
+          <h2 class="sponsor-baslik" id="sponsorVitrinBaslik">—</h2>
+          <p class="sponsor-aciklama" id="sponsorAciklama"></p>
+          <div class="sponsor-fiyat-satiri">
+            <s class="sponsor-eski-fiyat" id="sponsorEskiFiyat" hidden>₺0</s>
+            <strong class="sponsor-yeni-fiyat" id="sponsorYeniFiyat">₺0</strong>
+            <span class="sponsor-indirim" id="sponsorIndirim" hidden></span>
+          </div>
+          <a class="sponsor-cta" id="sponsorCta" target="_blank" rel="noopener sponsored">
+            <span id="sponsorCtaMetin">Kampanyayı İncele</span>
+            <span class="sponsor-cta-ok" aria-hidden="true">→</span>
+          </a>
+          <p class="sponsor-dipnot" id="sponsorBitis"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="vitrinAlani" class="vitrin" aria-labelledby="vitrinBaslik" hidden>
+      <div class="vitrin-ust">
+        <div class="vitrin-baslik-grup">
+          <h2 id="vitrinBaslik" class="bolum-baslik">
+            <span class="vitrin-nabiz" aria-hidden="true"></span>
+            Canlı Filament &amp; 3D Yazıcı Borsası
+          </h2>
+          <p class="vitrin-alt" id="vitrinGuncelleme">Otonom radarın son stoklu dip fiyatları</p>
+        </div>
+        <div class="vitrin-eylemler">
+          <button type="button" class="vitrin-cip" id="borsaPaylasBtn" title="Canlı Borsa bağlantısını kopyala">Borsayı Paylaş</button>
+          <a class="vitrin-cip" href="/urunler" style="text-decoration:none">Tüm Katalog</a>
+          <button type="button" class="vitrin-cip" data-firsat-ac>Fırsatlar</button>
+          <button type="button" class="vitrin-yenile" id="vitrinYenile"
+            aria-label="Borsayı yenile" title="Yenile">↻</button>
+        </div>
+      </div>
+
+      <div id="vitrinOzetSerit" class="vitrin-ozet-serit" hidden aria-label="Piyasa özeti"></div>
+
+      <div class="vitrin-kontrol-bar">
+        <div id="vitrinCipleri" class="vitrin-filtre" role="tablist" aria-label="Borsa kategorileri" hidden>
+          <button type="button" class="vitrin-filtre-cip aktif" data-vitrin-kategori="hepsi" role="tab" aria-selected="true">
+            Hepsi <span class="vitrin-filtre-sayi" data-sayi="hepsi">0</span>
+          </button>
+          <button type="button" class="vitrin-filtre-cip" data-vitrin-kategori="filament" role="tab" aria-selected="false">
+            Filamentler <span class="vitrin-filtre-sayi" data-sayi="filament">0</span>
+          </button>
+          <button type="button" class="vitrin-filtre-cip" data-vitrin-kategori="yazici" role="tab" aria-selected="false">
+            3D Yazıcılar <span class="vitrin-filtre-sayi" data-sayi="yazici">0</span>
+          </button>
+          <button type="button" class="vitrin-filtre-cip" data-vitrin-kategori="genel" role="tab" aria-selected="false">
+            Parça &amp; Reçine <span class="vitrin-filtre-sayi" data-sayi="genel">0</span>
+          </button>
+        </div>
+
+        <div class="vitrin-sirala" id="vitrinSirala" role="group" aria-label="Borsa sıralaması" hidden>
+          <button type="button" class="vitrin-sirala-btn aktif" data-vitrin-sirala="oncelik">Fırsatlar Önce</button>
+          <button type="button" class="vitrin-sirala-btn" data-vitrin-sirala="ucuz">En Ucuz Önce</button>
+          <button type="button" class="vitrin-sirala-btn" data-vitrin-sirala="firsat">Sadece Fırsatlar</button>
+        </div>
+      </div>
+
+      <div id="vitrinGrid" class="vitrin-grid" aria-busy="true" aria-live="polite"></div>
+
+      <div class="vitrin-daha-fazla" id="vitrinDahaFazlaKap" hidden>
+        <button type="button" class="vitrin-cip" id="vitrinDahaFazlaBtn">Daha Fazla Ürün Göster (+24)</button>
+      </div>
+
+      <div id="vitrinBos" class="vitrin-bos" hidden>
+        <span class="vitrin-bos-ikon" aria-hidden="true"><svg class="svg-ik svg-ik-18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg></span>
+        <div>
+          <b>Borsa henüz açılmadı.</b>
+          <div class="vitrin-bos-alt">
+            Otonom radar ilk turunu tamamlayınca stoktaki en ucuz fiyatlar burada listelenir.
+          </div>
+        </div>
+      </div>
+
+      <p class="vitrin-dipnot">
+        Fiyatlar otonom radarın son taramasından gelir · <span id="vitrinSayac">—</span>
+      </p>
     </section>
 
     <section class="seo-rehber-kart" aria-label="Kategoriler ve Sık Sorulan Sorular">

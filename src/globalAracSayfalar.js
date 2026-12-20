@@ -3706,6 +3706,341 @@ const GLOBAL_BORSA_META = Object.freeze({
   },
 });
 
+function sidebarGlobalHtml(kod = 'en') {
+  const S = {
+    en: {
+      mobilToggle: 'Detailed Search Filters',
+      baslik: 'Detailed Search',
+      temizle: 'Clear',
+      katBaslik: 'Category & Material',
+      kategoriler: [
+        ['PLA', 'PLA'], ['PLA+', 'PLA+'], ['xPLA', 'xPLA'], ['PETG', 'PETG'],
+        ['TPU', 'TPU'], ['ABS', 'ABS'], ['ASA', 'ASA'], ['Resin', 'Resin'],
+        ['3D Printer', '3D Printer'], ['Nozzle', 'Nozzle'], ['Spare Part', 'Spare Parts'], ['Combo', 'Combo'],
+      ],
+      markaBaslik: 'Brand',
+      markalar: ['Bambu Lab', 'Creality', 'eSUN', 'Sunlu', 'Elegoo', 'Polymaker', 'Prusa', 'Anycubic', 'Flashforge', 'Overture', 'Hatchbox', 'Qidi'],
+      butceBaslik: 'Budget Limit',
+      butcePlaceholder: 'Max budget ($)',
+      uygula: 'Apply',
+      butceler: [
+        ['under $25', 'Under $25'], ['under $50', 'Under $50'], ['under $100', 'Under $100'],
+        ['under $300', 'Under $300'], ['under $750', 'Under $750'],
+      ],
+      renkBaslik: 'Color & Finish',
+      renkler: [
+        ['Black', 'Black', '#111827'], ['White', 'White', '#F8FAFC'], ['Gray', 'Gray', '#6B7280'],
+        ['Red', 'Red', '#DC2626'], ['Blue', 'Blue', '#2563EB'], ['Green', 'Green', '#16A34A'],
+        ['Yellow', 'Yellow', '#EAB308'], ['Orange', 'Orange', '#EA580C'],
+        ['Clear', 'Clear', ''], ['Matte', 'Matte', ''], ['Silk', 'Silk', ''], ['Carbon', 'Carbon', ''],
+      ],
+      ozellikBaslik: 'Weight & Specs',
+      gramajlar: [['1kg', '1kg'], ['500g', '500g'], ['2kg', '2kg'], ['250g', '250g']],
+      ozellikler: [
+        ['1.75mm', '1.75mm'], ['Refill', 'Refill'], ['High Speed', 'High Speed'],
+        ['Water Washable', 'Water Washable'], ['ABS-Like', 'ABS-Like'], ['Enclosed', 'Enclosed'],
+      ],
+      tercihBaslik: 'Result & Store Options',
+      tercihler: [
+        ['stokta_var', 'In stock only'], ['kargo', 'Free shipping'],
+        ['resmi', 'Official sellers'], ['taksit', 'Interest-free installments'], ['birim_kg', 'Sort lowest per kg'],
+      ],
+      araBtn: 'Find Best Prices →',
+    },
+    fr: {
+      mobilToggle: 'Filtres de recherche détaillés',
+      baslik: 'Recherche détaillée',
+      temizle: 'Effacer',
+      katBaslik: 'Catégorie & Matériau',
+      kategoriler: [
+        ['PLA', 'PLA'], ['PLA+', 'PLA+'], ['PETG', 'PETG'], ['TPU', 'TPU'],
+        ['ABS', 'ABS'], ['ASA', 'ASA'], ['Résine', 'Résine'], ['Imprimante 3D', 'Imprimante 3D'],
+        ['Buse', 'Buse'], ['Pièces', 'Pièces'], ['Combo', 'Combo'],
+      ],
+      markaBaslik: 'Marque',
+      markalar: ['Bambu Lab', 'Creality', 'eSUN', 'Sunlu', 'Elegoo', 'Polymaker', 'Prusa', 'Anycubic', 'Flashforge', 'ArianePlast', 'Qidi'],
+      butceBaslik: 'Budget maximum',
+      butcePlaceholder: 'Budget max (€)',
+      uygula: 'OK',
+      butceler: [
+        ['sous 25 €', 'Sous 25 €'], ['sous 50 €', 'Sous 50 €'], ['sous 100 €', 'Sous 100 €'],
+        ['sous 300 €', 'Sous 300 €'], ['sous 750 €', 'Sous 750 €'],
+      ],
+      renkBaslik: 'Couleur & Finition',
+      renkler: [
+        ['Noir', 'Noir', '#111827'], ['Blanc', 'Blanc', '#F8FAFC'], ['Gris', 'Gris', '#6B7280'],
+        ['Rouge', 'Rouge', '#DC2626'], ['Bleu', 'Bleu', '#2563EB'], ['Vert', 'Vert', '#16A34A'],
+        ['Jaune', 'Jaune', '#EAB308'], ['Orange', 'Orange', '#EA580C'],
+        ['Transparent', 'Transparent', ''], ['Mat', 'Mat', ''], ['Silk', 'Silk', ''], ['Carbone', 'Carbone', ''],
+      ],
+      ozellikBaslik: 'Poids & Spécifications',
+      gramajlar: [['1kg', '1kg'], ['500g', '500g'], ['2kg', '2kg'], ['250g', '250g']],
+      ozellikler: [
+        ['1.75mm', '1.75mm'], ['Refill', 'Refill'], ['High Speed', 'Haute vitesse'],
+        ['Water Washable', 'Lavable à l’eau'], ['ABS-Like', 'ABS-Like'], ['Caisson fermé', 'Fermée'],
+      ],
+      tercihBaslik: 'Options résultats & boutiques',
+      tercihler: [
+        ['stokta_var', 'En stock uniquement'], ['kargo', 'Livraison gratuite'],
+        ['resmi', 'Vendeurs officiels'], ['taksit', 'Paiement sans frais'], ['birim_kg', 'Trier €/kg moins cher'],
+      ],
+      araBtn: 'Trouver les prix →',
+    },
+    ja: {
+      mobilToggle: '詳細検索フィルター',
+      baslik: '詳細検索',
+      temizle: 'クリア',
+      katBaslik: 'カテゴリー・素材',
+      kategoriler: [
+        ['PLA', 'PLA'], ['PLA+', 'PLA+'], ['PETG', 'PETG'], ['TPU', 'TPU'],
+        ['ABS', 'ABS'], ['ASA', 'ASA'], ['レジン', 'レジン'], ['3Dプリンター', '3Dプリンター'],
+        ['ノズル', 'ノズル'], ['パーツ', '交換パーツ'], ['Combo', 'Combo'],
+      ],
+      markaBaslik: 'ブランド',
+      markalar: ['Bambu Lab', 'Creality', 'eSUN', 'Sunlu', 'Elegoo', 'Polymaker', 'Prusa', 'Anycubic', 'Flashforge', 'SK本舗', 'Qidi'],
+      butceBaslik: '予算上限',
+      butcePlaceholder: '上限金額 (円)',
+      uygula: '適用',
+      butceler: [
+        ['3000円以下', '3,000円以下'], ['5000円以下', '5,000円以下'], ['10000円以下', '10,000円以下'],
+        ['40000円以下', '40,000円以下'], ['100000円以下', '100,000円以下'],
+      ],
+      renkBaslik: 'カラー・質感',
+      renkler: [
+        ['ブラック', 'ブラック', '#111827'], ['ホワイト', 'ホワイト', '#F8FAFC'], ['グレー', 'グレー', '#6B7280'],
+        ['レッド', 'レッド', '#DC2626'], ['ブルー', 'ブルー', '#2563EB'], ['グリーン', 'グリーン', '#16A34A'],
+        ['イエロー', 'イエロー', '#EAB308'], ['オレンジ', 'オレンジ', '#EA580C'],
+        ['クリア', 'クリア', ''], ['マット', 'マット', ''], ['シルク', 'シルク', ''], ['カーボン', 'カーボン', ''],
+      ],
+      ozellikBaslik: '重量・仕様',
+      gramajlar: [['1kg', '1kg'], ['500g', '500g'], ['2kg', '2kg'], ['250g', '250g']],
+      ozellikler: [
+        ['1.75mm', '1.75mm'], ['Refill', 'リフィル'], ['高速', '高速対応'],
+        ['水洗い', '水洗いレジン'], ['ABSライク', 'ABSライク'], ['密閉', '密閉型'],
+      ],
+      tercihBaslik: '表示・ショップ条件',
+      tercihler: [
+        ['stokta_var', '在庫ありのみ'], ['kargo', '送料無料'],
+        ['resmi', '公式ストア'], ['taksit', '分割払い'], ['birim_kg', '円/kg 最安順'],
+      ],
+      araBtn: '価格を比較する →',
+    },
+    ru: {
+      mobilToggle: 'Фильтры подробного поиска',
+      baslik: 'Подробный поиск',
+      temizle: 'Очистить',
+      katBaslik: 'Категория и материал',
+      kategoriler: [
+        ['PLA', 'PLA'], ['PLA+', 'PLA+'], ['PETG', 'PETG'], ['TPU', 'TPU'],
+        ['ABS', 'ABS'], ['ASA', 'ASA'], ['Фотополимер', 'Фотополимер'], ['3D-принтер', '3D-принтер'],
+        ['Сопло', 'Сопло'], ['Запчасти', 'Запчасти'], ['Combo', 'Combo'],
+      ],
+      markaBaslik: 'Бренд',
+      markalar: ['Bambu Lab', 'Creality', 'eSUN', 'Sunlu', 'Elegoo', 'Polymaker', 'BestFilament', 'Filamentarno', 'Anycubic', 'Flashforge', 'Prusa'],
+      butceBaslik: 'Лимит бюджета',
+      butcePlaceholder: 'Макс. цена (₽)',
+      uygula: 'Применить',
+      butceler: [
+        ['до 1500 ₽', 'До 1 500 ₽'], ['до 3000 ₽', 'До 3 000 ₽'], ['до 5000 ₽', 'До 5 000 ₽'],
+        ['до 20000 ₽', 'До 20 000 ₽'], ['до 60000 ₽', 'До 60 000 ₽'],
+      ],
+      renkBaslik: 'Цвет и текстура',
+      renkler: [
+        ['Чёрный', 'Чёрный', '#111827'], ['Белый', 'Белый', '#F8FAFC'], ['Серый', 'Серый', '#6B7280'],
+        ['Красный', 'Красный', '#DC2626'], ['Синий', 'Синий', '#2563EB'], ['Зелёный', 'Зелёный', '#16A34A'],
+        ['Жёлтый', 'Жёлтый', '#EAB308'], ['Оранжевый', 'Оранжевый', '#EA580C'],
+        ['Прозрачный', 'Прозрачный', ''], ['Матовый', 'Матовый', ''], ['Silk', 'Silk', ''], ['Carbon', 'Карбон', ''],
+      ],
+      ozellikBaslik: 'Вес и характеристики',
+      gramajlar: [['1kg', '1 кг'], ['500g', '500 г'], ['2kg', '2 кг'], ['250g', '250 г']],
+      ozellikler: [
+        ['1.75mm', '1.75 мм'], ['Refill', 'Без катушки'], ['High Speed', 'Быстрый (HS)'],
+        ['Водосмываемая', 'Водосмываемая'], ['ABS-Like', 'ABS-Like'], ['Закрытый', 'Закрытый корпус'],
+      ],
+      tercihBaslik: 'Условия показа и магазинов',
+      tercihler: [
+        ['stokta_var', 'Только в наличии'], ['kargo', 'Бесплатная доставка'],
+        ['resmi', 'Официальные магазины'], ['taksit', 'Рассрочка'], ['birim_kg', 'Сортировать ₽/кг'],
+      ],
+      araBtn: 'Найти лучшие цены →',
+    },
+    it: {
+      mobilToggle: 'Filtri di ricerca avanzati',
+      baslik: 'Ricerca dettagliata',
+      temizle: 'Pulisci',
+      katBaslik: 'Categoria e Materiale',
+      kategoriler: [
+        ['PLA', 'PLA'], ['PLA+', 'PLA+'], ['PETG', 'PETG'], ['TPU', 'TPU'],
+        ['ABS', 'ABS'], ['ASA', 'ASA'], ['Resina', 'Resina'], ['Stampante 3D', 'Stampante 3D'],
+        ['Ugello', 'Ugello'], ['Ricambi', 'Ricambi'], ['Combo', 'Combo'],
+      ],
+      markaBaslik: 'Marca',
+      markalar: ['Bambu Lab', 'Creality', 'eSUN', 'Sunlu', 'Elegoo', 'Polymaker', 'Prusa', 'Anycubic', 'Flashforge', '3DJake', 'Qidi'],
+      butceBaslik: 'Limite di budget',
+      butcePlaceholder: 'Budget max (€)',
+      uygula: 'Applica',
+      butceler: [
+        ['sotto 25 €', 'Sotto 25 €'], ['sotto 50 €', 'Sotto 50 €'], ['sotto 100 €', 'Sotto 100 €'],
+        ['sotto 300 €', 'Sotto 300 €'], ['sotto 750 €', 'Sotto 750 €'],
+      ],
+      renkBaslik: 'Colore e Finitura',
+      renkler: [
+        ['Nero', 'Nero', '#111827'], ['Bianco', 'Bianco', '#F8FAFC'], ['Grigio', 'Grigio', '#6B7280'],
+        ['Rosso', 'Rosso', '#DC2626'], ['Blu', 'Blu', '#2563EB'], ['Verde', 'Verde', '#16A34A'],
+        ['Giallo', 'Giallo', '#EAB308'], ['Arancione', 'Arancione', '#EA580C'],
+        ['Trasparente', 'Trasparente', ''], ['Opaco', 'Opaco', ''], ['Silk', 'Silk', ''], ['Carbon', 'Carbonio', ''],
+      ],
+      ozellikBaslik: 'Peso e Specifiche',
+      gramajlar: [['1kg', '1kg'], ['500g', '500g'], ['2kg', '2kg'], ['250g', '250g']],
+      ozellikler: [
+        ['1.75mm', '1.75mm'], ['Refill', 'Refill'], ['High Speed', 'Alta velocità'],
+        ['Lavabile in acqua', 'Lavabile in acqua'], ['ABS-Like', 'ABS-Like'], ['Chiusa', 'Camera chiusa'],
+      ],
+      tercihBaslik: 'Opzioni risultati e negozi',
+      tercihler: [
+        ['stokta_var', 'Solo disponibili'], ['kargo', 'Spedizione gratuita'],
+        ['resmi', 'Rivenditori ufficiali'], ['taksit', 'Rate senza interessi'], ['birim_kg', 'Ordina €/kg min'],
+      ],
+      araBtn: 'Trova i prezzi migliori →',
+    },
+    cn: {
+      mobilToggle: '详细筛选条件',
+      baslik: '高级筛选',
+      temizle: '清空',
+      katBaslik: '分类与耗材材质',
+      kategoriler: [
+        ['PLA', 'PLA'], ['PLA+', 'PLA+'], ['PETG', 'PETG'], ['TPU', 'TPU'],
+        ['ABS', 'ABS'], ['ASA', 'ASA'], ['光敏树脂', '光敏树脂'], ['3D打印机', '3D打印机'],
+        ['喷嘴', '喷嘴'], ['配件', '配件耗材'], ['Combo', 'Combo 套装'],
+      ],
+      markaBaslik: '品牌',
+      markalar: ['Bambu Lab', 'Creality', 'eSUN', 'Sunlu', 'Elegoo', 'Polymaker', 'Kexcelled', 'Anycubic', 'Flashforge', 'Prusa', 'Qidi'],
+      butceBaslik: '预算上限',
+      butcePlaceholder: '最高预算 (元)',
+      uygula: '应用',
+      butceler: [
+        ['60元以内', '60元以内'], ['100元以内', '100元以内'], ['300元以内', '300元以内'],
+        ['1500元以内', '1500元以内'], ['4000元以内', '4000元以内'],
+      ],
+      renkBaslik: '颜色与表面效果',
+      renkler: [
+        ['黑色', '黑色', '#111827'], ['白色', '白色', '#F8FAFC'], ['灰色', '灰色', '#6B7280'],
+        ['红色', '红色', '#DC2626'], ['蓝色', '蓝色', '#2563EB'], ['绿色', '绿色', '#16A34A'],
+        ['黄色', '黄色', '#EAB308'], ['橙色', '橙色', '#EA580C'],
+        ['透明', '透明', ''], ['哑光', '哑光', ''], ['丝绸', '丝绸', ''], ['碳纤', '碳纤增强', ''],
+      ],
+      ozellikBaslik: '克重与规格参数',
+      gramajlar: [['1kg', '1kg'], ['500g', '500g'], ['2kg', '2kg'], ['250g', '250g']],
+      ozellikler: [
+        ['1.75mm', '1.75mm'], ['料盘补充装', '补充装 Refill'], ['高速', '高速打印'],
+        ['水洗', '水洗树脂'], ['类ABS', '类ABS'], ['封箱', '封箱机型'],
+      ],
+      tercihBaslik: '结果与店铺筛选',
+      tercihler: [
+        ['stokta_var', '仅看有货'], ['kargo', '包邮商品'],
+        ['resmi', '官方旗舰店'], ['taksit', '免息分期'], ['birim_kg', '按每公斤最低排序'],
+      ],
+      araBtn: '比价查找最低价 →',
+    },
+  };
+  const cfg = S[kod] || S.en;
+  const noktaHtml = (hex) => {
+    if (!hex) return '';
+    const extraBorder = hex === '#F8FAFC' ? ';border-color:#CBD5E1' : '';
+    return `<span class="sb-renk-nokta" style="background:${hex}${extraBorder}"></span>`;
+  };
+  return `<button type="button" id="sidebarMobilToggle" class="sb-mobil-toggle" aria-expanded="false" aria-controls="aramaSidebar">
+        <span class="sb-mobil-sol">
+          <svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
+          <span>${htmlKacis(cfg.mobilToggle)}</span>
+          <span class="sb-sayac" id="sidebarMobilSayi" hidden>0</span>
+        </span>
+        <svg class="svg-ik sb-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+
+      <aside class="arama-sidebar" id="aramaSidebar" aria-label="${htmlKacis(cfg.mobilToggle)}">
+        <div class="sb-ust">
+          <div class="sb-baslik-sar">
+            <svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
+            <h2 class="sb-baslik">${htmlKacis(cfg.baslik)}</h2>
+            <span class="sb-sayac" id="sidebarAktifSayi" hidden>0</span>
+          </div>
+          <button type="button" class="sb-temizle" id="sidebarTemizleBtn" hidden>${htmlKacis(cfg.temizle)}</button>
+        </div>
+
+        <div class="sb-scroll">
+          <details class="sb-grup" open>
+            <summary class="sb-grup-baslik">
+              <span>${htmlKacis(cfg.katBaslik)}</span>
+              <svg class="svg-ik sb-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="sb-cip-izgara">
+              ${cfg.kategoriler.map(([ek, lbl]) => `<button type="button" class="sb-cip" data-ekle="${htmlKacis(ek)}">${htmlKacis(lbl)}</button>`).join('\n              ')}
+            </div>
+          </details>
+
+          <details class="sb-grup" open>
+            <summary class="sb-grup-baslik">
+              <span>${htmlKacis(cfg.markaBaslik)}</span>
+              <svg class="svg-ik sb-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="sb-cip-izgara">
+              ${cfg.markalar.map((m) => `<button type="button" class="sb-cip" data-tekil-grup="marka" data-ekle="${htmlKacis(m)}">${htmlKacis(m)}</button>`).join('\n              ')}
+            </div>
+          </details>
+
+          <details class="sb-grup" open>
+            <summary class="sb-grup-baslik">
+              <span>${htmlKacis(cfg.butceBaslik)}</span>
+              <svg class="svg-ik sb-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="sb-butce-satir">
+              <input type="number" id="sidebarButceInput" class="sb-butce-input" min="1" step="1" placeholder="${htmlKacis(cfg.butcePlaceholder)}" aria-label="${htmlKacis(cfg.butcePlaceholder)}" />
+              <button type="button" id="sidebarButceUygula" class="sb-butce-btn">${htmlKacis(cfg.uygula)}</button>
+            </div>
+            <div class="sb-cip-izgara">
+              ${cfg.butceler.map(([ek, lbl]) => `<button type="button" class="sb-cip" data-butce="1" data-ekle="${htmlKacis(ek)}">${htmlKacis(lbl)}</button>`).join('\n              ')}
+            </div>
+          </details>
+
+          <details class="sb-grup">
+            <summary class="sb-grup-baslik">
+              <span>${htmlKacis(cfg.renkBaslik)}</span>
+              <svg class="svg-ik sb-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="sb-cip-izgara">
+              ${cfg.renkler.map(([ek, lbl, hex]) => `<button type="button" class="sb-cip" data-ekle="${htmlKacis(ek)}">${noktaHtml(hex)}${htmlKacis(lbl)}</button>`).join('\n              ')}
+            </div>
+          </details>
+
+          <details class="sb-grup">
+            <summary class="sb-grup-baslik">
+              <span>${htmlKacis(cfg.ozellikBaslik)}</span>
+              <svg class="svg-ik sb-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="sb-cip-izgara">
+              ${cfg.gramajlar.map(([ek, lbl]) => `<button type="button" class="sb-cip" data-tekil-grup="gramaj" data-ekle="${htmlKacis(ek)}">${htmlKacis(lbl)}</button>`).join('\n              ')}
+              ${cfg.ozellikler.map(([ek, lbl]) => `<button type="button" class="sb-cip" data-ekle="${htmlKacis(ek)}">${htmlKacis(lbl)}</button>`).join('\n              ')}
+            </div>
+          </details>
+
+          <details class="sb-grup">
+            <summary class="sb-grup-baslik">
+              <span>${htmlKacis(cfg.tercihBaslik)}</span>
+              <svg class="svg-ik sb-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="sb-secenek-liste">
+              ${cfg.tercihler.map(([fKey, lbl]) => `<label class="sb-secenek"><input type="checkbox" class="sb-sonuc-filtre" data-sonuc-filtre="${htmlKacis(fKey)}" /><span>${htmlKacis(lbl)}</span></label>`).join('\n              ')}
+            </div>
+          </details>
+        </div>
+
+        <div class="sb-alt">
+          <button type="button" class="sb-ara-btn" id="sidebarAraBtn">${htmlKacis(cfg.araBtn)}</button>
+        </div>
+      </aside>`;
+}
+
 export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = false } = {}) {
   const kod = ['en', 'fr', 'ja', 'ru', 'it', 'cn'].includes(normalizeDil(dil)) ? normalizeDil(dil) : 'en';
   const c = ANA_KOPYA[kod];
@@ -4319,6 +4654,7 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
     .replace('<button type="button" class="filtre-chip" data-filtre="kargo">Kargo Bedava</button>', `<button type="button" class="filtre-chip" data-filtre="kargo">${htmlKacis(filtreKopya.barKargo)}</button>`)
     .replace('<button type="button" class="filtre-chip" data-filtre="resmi">Resmi Satıcı</button>', `<button type="button" class="filtre-chip" data-filtre="resmi">${htmlKacis(filtreKopya.barResmi)}</button>`)
     .replace('<button type="button" class="filtre-chip" data-filtre="taksit">Vade Farksız Taksit</button>', `<button type="button" class="filtre-chip" data-filtre="taksit">${htmlKacis(filtreKopya.barTaksit)}</button>`)
+    .replace(/<button type="button" id="sidebarMobilToggle"[\s\S]*?<\/aside>/, sidebarGlobalHtml(kod))
     .replace('<button type="button" class="filtre-chip birim-sirala-chip" data-filtre="birim_kg">₺/kg En Ucuz</button>', `<button type="button" class="filtre-chip birim-sirala-chip" data-filtre="birim_kg">${htmlKacis(filtreKopya.barBirim)}</button>`);
 
   // 4) STL hızlı hesap kutusu + Alt mağaza listesi başlığı

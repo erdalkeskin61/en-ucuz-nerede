@@ -1625,18 +1625,44 @@ function aramaTemizleGuncelle() {
 }
 
 function adFiltreCipleriSenkronizeEt() {
-  const cubuk = $('#adAramaAracCubugu');
   const input = $('#urunUrl');
-  if (!cubuk || !input) return;
+  if (!input) return;
   const val = ' ' + input.value.toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim() + ' ';
-  cubuk.querySelectorAll('.ad-filtre-cip').forEach((btn) => {
+  const cipler = document.querySelectorAll('.ad-filtre-cip, .sb-cip');
+  const aktifEtiketler = new Set();
+  cipler.forEach((btn) => {
     const ek = String(btn.dataset.ekle || '').toLocaleLowerCase('tr-TR').trim();
     if (!ek) return;
     const kacisli = ek.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const varMi = new RegExp('(?:^|\\s)' + kacisli + '(?:$|\\s)', 'i').test(val);
     btn.classList.toggle('aktif', varMi);
     btn.setAttribute('aria-pressed', varMi ? 'true' : 'false');
+    if (varMi) aktifEtiketler.add(ek);
   });
+
+  const seciliSonuc = document.querySelector('.sb-sonuc-filtre:checked');
+  const toplamAktif = aktifEtiketler.size + (seciliSonuc ? 1 : 0);
+  const badge = $('#sidebarAktifSayi');
+  const mobilBadge = $('#sidebarMobilSayi');
+  const temizleBtn = $('#sidebarTemizleBtn');
+  if (badge) {
+    badge.textContent = String(toplamAktif);
+    badge.hidden = toplamAktif === 0;
+  }
+  if (mobilBadge) {
+    mobilBadge.textContent = String(toplamAktif);
+    mobilBadge.hidden = toplamAktif === 0;
+  }
+  if (temizleBtn) {
+    temizleBtn.hidden = !input.value.trim() && !seciliSonuc;
+  }
+}
+
+function sidebarSonucFiltreSenkronizeEt(aktifFiltre = 'hepsi') {
+  document.querySelectorAll('.sb-sonuc-filtre').forEach((chk) => {
+    chk.checked = chk.dataset.sonucFiltre === aktifFiltre;
+  });
+  adFiltreCipleriSenkronizeEt();
 }
 
 function adFiltrePaneliAyarla(acik) {
@@ -2045,7 +2071,7 @@ document.addEventListener('click', (e) => {
     }
     return;
   }
-  const filtreCip = e.target.closest?.('.ad-filtre-cip');
+  const filtreCip = e.target.closest?.('.ad-filtre-cip, .sb-cip');
   if (filtreCip) {
     const input = $('#urunUrl');
     if (!input) return;
@@ -2058,7 +2084,17 @@ document.addEventListener('click', (e) => {
     const zatenVar = re.test(mevcut);
     // Bütçe çipleri karşılıklı dışlayıcıdır: yeni bütçe tıklanınca eski bütçe silinir
     if (!zatenVar && filtreCip.dataset.butce === '1') {
-      document.querySelectorAll('.ad-filtre-cip[data-butce="1"]').forEach((diger) => {
+      document.querySelectorAll('.ad-filtre-cip[data-butce="1"], .sb-cip[data-butce="1"]').forEach((diger) => {
+        const dEk = String(diger.dataset.ekle || '').trim();
+        if (!dEk) return;
+        const dRe = new RegExp('(?:^|\\s)' + dEk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|\\s)', 'ig');
+        mevcut = mevcut.replace(dRe, ' ').replace(/\s+/g, ' ').trim();
+      });
+    }
+    // Tekil gruplar (marka, gramaj vb.) yeni seçimde önceki seçimi temizler
+    const tekilGrup = filtreCip.dataset.tekilGrup;
+    if (!zatenVar && tekilGrup) {
+      document.querySelectorAll(`.sb-cip[data-tekil-grup="${tekilGrup}"]`).forEach((diger) => {
         const dEk = String(diger.dataset.ekle || '').trim();
         if (!dEk) return;
         const dRe = new RegExp('(?:^|\\s)' + dEk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|\\s)', 'ig');
@@ -2074,6 +2110,55 @@ document.addEventListener('click', (e) => {
     input.focus();
     if (yeni.length >= 2) onerileriYukle(yeni);
     else bosOnerileriGoster();
+    return;
+  }
+
+  if (e.target.closest?.('#sidebarMobilToggle')) {
+    const sb = $('#aramaSidebar');
+    const btn = $('#sidebarMobilToggle');
+    if (sb && btn) {
+      const acik = sb.classList.toggle('acik');
+      btn.setAttribute('aria-expanded', acik ? 'true' : 'false');
+    }
+    return;
+  }
+
+  if (e.target.closest?.('#sidebarTemizleBtn')) {
+    const input = $('#urunUrl');
+    const butceInp = $('#sidebarButceInput');
+    if (input) input.value = '';
+    if (butceInp) butceInp.value = '';
+    document.querySelectorAll('.sb-sonuc-filtre').forEach((chk) => { chk.checked = false; });
+    const hepsiBtn = document.querySelector('.filtre-chip[data-filtre="hepsi"]');
+    if (hepsiBtn && !hepsiBtn.classList.contains('aktif') && typeof kartlariFiltreleVeCiz === 'function') {
+      document.querySelectorAll('.filtre-chip').forEach((c) => c.classList.remove('aktif'));
+      hepsiBtn.classList.add('aktif');
+      kartlariFiltreleVeCiz('hepsi');
+    }
+    aramaTemizleGuncelle();
+    adFiltreCipleriSenkronizeEt();
+    bosOnerileriGoster();
+    input?.focus();
+    return;
+  }
+
+  if (e.target.closest?.('#sidebarButceUygula')) {
+    sidebarOzelButceUygula();
+    return;
+  }
+
+  if (e.target.closest?.('#sidebarAraBtn')) {
+    const sb = $('#aramaSidebar');
+    const mBtn = $('#sidebarMobilToggle');
+    if (sb?.classList.contains('acik')) {
+      sb.classList.remove('acik');
+      mBtn?.setAttribute('aria-expanded', 'false');
+    }
+    const form = $('#karsilastirForm');
+    if (form) {
+      if (typeof form.requestSubmit === 'function') form.requestSubmit();
+      else form.dispatchEvent(new Event('submit', { cancelable: true }));
+    }
     return;
   }
   const oge = e.target.closest?.('.oneri-oge');
@@ -5364,12 +5449,74 @@ function kartlariFiltreleVeCiz(filtre = 'hepsi') {
   }
 }
 
+function sidebarOzelButceUygula() {
+  const butceInp = $('#sidebarButceInput');
+  const input = $('#urunUrl');
+  if (!butceInp || !input) return;
+  const val = Math.round(Number(butceInp.value));
+  if (!Number.isFinite(val) || val <= 0) return;
+  if (aramaModu === 'link') modAyarla('ad');
+  const dil = (typeof BASKI_ORTAM !== 'undefined' && BASKI_ORTAM.dil) || document.documentElement.dataset.pazar || 'tr';
+  const metin = dil === 'en'
+    ? `under $${val}`
+    : (dil === 'fr'
+      ? `sous ${val} €`
+      : (dil === 'ja'
+        ? `${val}円以下`
+        : (dil === 'ru'
+          ? `до ${val} ₽`
+          : (dil === 'it'
+            ? `sotto ${val} €`
+            : (dil === 'cn' ? `${val}元以内` : `${val} TL altı`)))));
+  let mevcut = input.value.trim();
+  mevcut = mevcut
+    .replace(/\b\d+\s*(?:tl|₺)\s*(?:altı|alti|ve\s*altı)\b/gi, ' ')
+    .replace(/\bunder\s*\$?\s*\d+\b/gi, ' ')
+    .replace(/\bsous\s*\d+\s*€?/gi, ' ')
+    .replace(/\d+\s*円以下/g, ' ')
+    .replace(/до\s*\d+\s*₽?/gi, ' ')
+    .replace(/\bsotto\s*\d+\s*€?/gi, ' ')
+    .replace(/\d+\s*元以内/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const yeni = mevcut ? `${mevcut} ${metin}` : metin;
+  input.value = yeni;
+  aramaTemizleGuncelle();
+  adFiltreCipleriSenkronizeEt();
+  if (yeni.length >= 2) onerileriYukle(yeni);
+}
+
+$('#sidebarButceInput')?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    sidebarOzelButceUygula();
+  }
+});
+
+document.addEventListener('change', (e) => {
+  const chk = e.target.closest?.('.sb-sonuc-filtre');
+  if (!chk) return;
+  const f = chk.dataset.sonucFiltre || 'hepsi';
+  if (chk.checked) {
+    document.querySelectorAll('.sb-sonuc-filtre').forEach((d) => {
+      if (d !== chk) d.checked = false;
+    });
+    const chip = document.querySelector(`.filtre-chip[data-filtre="${f}"]`);
+    if (chip) chip.click();
+  } else {
+    const hepsiChip = document.querySelector('.filtre-chip[data-filtre="hepsi"]');
+    if (hepsiChip) hepsiChip.click();
+  }
+});
+
 document.addEventListener('click', (e) => {
   const chip = e.target.closest('.filtre-chip');
   if (!chip) return;
   document.querySelectorAll('.filtre-chip').forEach(c => c.classList.remove('aktif'));
   chip.classList.add('aktif');
-  kartlariFiltreleVeCiz(chip.dataset.filtre || 'hepsi');
+  const filtreKey = chip.dataset.filtre || 'hepsi';
+  if (typeof sidebarSonucFiltreSenkronizeEt === 'function') sidebarSonucFiltreSenkronizeEt(filtreKey);
+  kartlariFiltreleVeCiz(filtreKey);
 });
 
 $('#sonucIcindeAra')?.addEventListener('input', (e) => {
