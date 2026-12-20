@@ -302,6 +302,7 @@ const KOPYA = Object.freeze({
             '<b>Tarayıcı depolama & çerezler:</b> Tema tercihiniz, akıllı sepet öğeleriniz ve dil seçiminiz (<code>bh_lang</code>) cihazınızda saklanır.',
             '<b>Bildirim & alarm:</b> Fiyat alarmı veya Web Push aboneliği yalnızca sizin açık onayınızla tarayıcınızdan alınan anonim push anahtarını kaydeder ve istediğiniz an kapatılabilir.',
             '<b>Analitik & güvenlik:</b> Trafik istatistikleri ve DDoS koruması için Cloudflare ve yapılandırılmışsa Google Analytics (GA4) kullanılabilir.',
+            '<b>Google AdSense & üçüncü taraf reklam çerezleri:</b> Sitemizde Google AdSense üzerinden reklam gösterildiğinde Google dahil üçüncü taraf satıcılar, kullanıcıların sitemize veya diğer web sitelerine yaptığı önceki ziyaretlere dayalı reklam sunmak için çerezler kullanabilir. Google’ın reklam çerezlerini kullanması, size ilgi alanlarınıza uygun reklamlar gösterilmesini sağlar. Kişiselleştirilmiş reklamcılığı <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener nofollow">Google Reklam Ayarları</a> veya <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener nofollow">aboutads.info</a> üzerinden dilediğiniz zaman devre dışı bırakabilirsiniz.',
           ],
         },
         {
@@ -336,6 +337,7 @@ const KOPYA = Object.freeze({
             '<b>Local storage & essential cookies:</b> We store theme preference, recent searches, basket links locally on your device, plus a language cookie (<code>bh_lang</code>) to keep your chosen regional edition.',
             '<b>Optional Web Push alerts:</b> Device price alerts store only your browser push subscription endpoint after explicit permission and can be revoked anytime.',
             '<b>Security & analytics:</b> Standard server logs, security edge protection, and optional privacy-respecting usage telemetry (Google Analytics if enabled) help keep service reliable and prevent abuse.',
+            '<b>Google AdSense & third-party advertising cookies:</b> Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites. Users may opt out of personalized advertising by visiting <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener nofollow">Google Ads Settings</a> or <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener nofollow">aboutads.info</a>.',
           ],
         },
         {
@@ -368,6 +370,7 @@ const KOPYA = Object.freeze({
             '<b>Sans création de compte :</b> Tous les comparateurs et calculateurs fonctionnent librement sans inscription.',
             '<b>Fichiers STL/3MF/G-Code 100 % locaux :</b> Vos modèles ne quittent jamais votre navigateur.',
             '<b>Cookies & stockage local :</b> Seuls la préférence linguistique (<code>bh_lang</code>), le thème et votre panier local sont mémorisés sur votre appareil (avec mesure d’audience anonymisée si activée).',
+            '<b>Google AdSense & cookies publicitaires tiers :</b> Des fournisseurs tiers, dont Google, utilisent des cookies pour diffuser des annonces en fonction des visites précédentes sur ce site ou d’autres sites. Vous pouvez désactiver la publicité personnalisée via <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener nofollow">les paramètres des annonces Google</a>.',
           ],
         },
         {
@@ -400,6 +403,7 @@ const KOPYA = Object.freeze({
             '<b>登録不要:</b> アカウント登録や個人情報の入力なしですべての比較・原価ツールを利用できます。',
             '<b>3Dデータの非送信:</b> STL / 3MF / G-Code ファイルはブラウザ内のみで解析され、サーバーへ送信・保存されません。',
             '<b>Cookie・ローカル保存:</b> 言語設定（<code>bh_lang</code>）・表示テーマ・カート機能のみ端末内に保存されます。',
+            '<b>Google AdSense・第三者配信の広告Cookie:</b> Google などの第三者配信事業者は、ユーザーの過去のアクセス情報に基づいて広告を配信するため Cookie を使用することがあります。パーソナライズ広告は <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener nofollow">Google 広告設定</a> から無効化できます。',
           ],
         },
         {
@@ -432,6 +436,7 @@ const KOPYA = Object.freeze({
             '<b>Без регистрации:</b> все инструменты сравнения и расчёта работают без создания аккаунта.',
             '<b>Локальный анализ STL / 3MF / G-Code:</b> модели обрабатываются исключительно в вашем браузере и не передаются на сервер.',
             '<b>Cookies и хранилище:</b> сохраняются только выбранный язык (<code>bh_lang</code>), тема оформления и локальная корзина.',
+            '<b>Google AdSense и рекламные файлы cookie:</b> Сторонние поставщики, включая Google, могут использовать файлы cookie для показа объявлений на основе прошлых посещений этого или других сайтов. Персонализацию рекламы можно отключить в <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener nofollow">настройках рекламы Google</a>.',
           ],
         },
         {
@@ -464,6 +469,7 @@ const KOPYA = Object.freeze({
             '<b>Nessuna registrazione:</b> tutti i comparatori e calcolatori funzionano senza account.',
             '<b>Analisi locale STL / 3MF / G-Code:</b> i tuoi modelli restano nel browser e non vengono mai trasmessi al server.',
             '<b>Cookie e memoria locale:</b> salviamo solo la lingua scelta (<code>bh_lang</code>), il tema e il carrello locale sul dispositivo.',
+            '<b>Google AdSense e cookie pubblicitari di terze parti:</b> Fornitori terzi, tra cui Google, utilizzano cookie per pubblicare annunci in base alle visite precedenti su questo o altri siti web. Puoi disattivare la pubblicità personalizzata nelle <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener nofollow">Impostazioni annunci Google</a>.',
           ],
         },
         {
@@ -496,6 +502,7 @@ const KOPYA = Object.freeze({
             '<b>无需注册账号：</b>全部比价、选色、成本计算与购物车功能均免登录免费使用。',
             '<b>STL / 3MF / G-Code 本地解析：</b>模型文件仅在本地浏览器内存中读取，绝不上传至任何服务器。',
             '<b>Cookie 与本地存储：</b>仅用于保存您选择的语言（<code>bh_lang</code>）、深浅色主题与本地购物车清单。',
+            '<b>Google AdSense 与第三方广告 Cookie：</b>包括 Google 在内的第三方广告服务商可能会使用 Cookie，根据您过往对本网站或其他网站的访问记录为您展示相关广告。您可随时在 <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener nofollow">Google 广告设置</a> 中管理或停用个性化广告。',
           ],
         },
         {

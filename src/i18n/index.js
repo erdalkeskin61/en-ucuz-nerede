@@ -146,7 +146,7 @@ export function sssSablonlari(dil = 'tr', {
   return liste;
 }
 
-const BOT_UA_RE = /bot|crawler|spider|slurp|bingbot|googlebot|google-inspectiontool|storebot-google|googleother|google-read-aloud|mediapartners-google|apis-google|feedfetcher-google|yandex|duckduckbot|baiduspider|applebot|oai-searchbot|gptbot|chatgpt-user|claudebot|anthropic-ai|perplexitybot|facebookexternalhit|twitterbot|linkedinbot|whatsapp|telegrambot|slackbot|headless|lighthouse|pagespeed/i;
+const BOT_UA_RE = /bot|crawler|spider|slurp|bingbot|googlebot|google-inspectiontool|storebot-google|googleother|google-read-aloud|mediapartners-google|adsbot-google|google-display-ads-bot|apis-google|feedfetcher-google|yandex|duckduckbot|baiduspider|applebot|oai-searchbot|gptbot|chatgpt-user|claudebot|anthropic-ai|perplexitybot|facebookexternalhit|twitterbot|linkedinbot|whatsapp|telegrambot|slackbot|headless|lighthouse|pagespeed/i;
 const ULKE_DIL_HARITASI = Object.freeze({
   TR: 'tr',
   FR: 'fr',

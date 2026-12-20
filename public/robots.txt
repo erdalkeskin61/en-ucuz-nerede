@@ -69,9 +69,18 @@ Disallow: /borsa-kart.html
 Disallow: /widget
 Disallow: /widget-demo.html
 
-# Google AdSense tarayıcısı
+# Google AdSense ve reklam doğrulama tarayıcıları
 User-agent: Mediapartners-Google
 Allow: /
+Allow: /ads.txt
+
+User-agent: Google-Display-Ads-Bot
+Allow: /
+Allow: /ads.txt
+
+User-agent: AdsBot-Google
+Allow: /
+Allow: /ads.txt
 
 # Yapay zekâ arama ve indeksleme botları (GEO)
 User-agent: OAI-SearchBot

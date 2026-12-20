@@ -2437,6 +2437,14 @@ function anaSeoRehberKartHtml(kod) {
       a4: '在本地浏览器上传参考图用吸管取色（5×5 像素均值）或从色板选色，CIE Lab（CIEDE2000）算法自动找出最接近的 PLA/PETG/哑光/丝绸现货卷材并按到手价排序。',
     },
   }[kod];
+  const bilgiMetni = {
+    en: 'Comparing filament and 3D printer prices purely by product card tags is misleading because single-spool ground shipping ($6–$15) and multi-spool free-shipping thresholds ($35–$79) dramatically change delivered totals. Baski Hesap parses package weight (250 g, 500 g, 1 kg, 2 kg) into true $/kg unit rates across verified regional storefronts while checking live variant stock, voltage compatibility, and client-side STL/3MF print economics.',
+    fr: 'Comparer le prix d’une bobine uniquement sur l’étiquette produit fausse souvent le calcul réel, car les frais de port (5 € à 12 €) et les seuils de livraison offerte (39 € à 89 €) pèsent fortement sur un achat de 1 à 2 kg. Baski Hesap normalise chaque annonce en €/kg livré tout en vérifiant la disponibilité réelle des variantes et le coût complet de vos impressions STL/3MF.',
+    ja: 'フィラメントや3Dプリンターの価格は本体表示だけでは比較できません。単品購入時の送料（¥500〜¥1,200）や送料無料ライン、500g・1kgなどの容量差を含めた実質「¥/kg」で比較することが重要です。Baski Hesapは国内正規ストア・公式ショップの実在庫と送料を自動計算し、STL/3MF原価計算や色マッチングまで一括で提供します。',
+    ru: 'Сравнивать филамент и 3D-принтеры только по цене на карточке некорректно: доставка одного-двух килограммов, пороги бесплатной доставки и нестандартная фасовка (500 г / 750 г / 1 кг) сильно меняют итоговую стоимость килограмма. Baski Hesap пересчитывает цену за реальный кг с учётом доставки, наличия нужного цвета и себестоимости моделей STL/3MF.',
+    it: 'Confrontare filamenti e stampanti 3D solo dal prezzo di listino è fuorviante perché spese di spedizione, soglie per la consegna gratuita e formati da 500 g, 750 g o 1 kg cambiano il costo reale al chilogrammo. Baski Hesap normalizza tutte le offerte dei negozi italiani ed europei in €/kg effettivo e verifica disponibilità, costi STL/3MF e corrispondenze colore.',
+    cn: '选购 3D 打印耗材和整机时，仅看商品标价容易忽略单卷运费、满额包邮门槛以及 250g/1kg/2kg 规格差异。Baski Hesap 实时汇总官方商城与开放渠道的含运费实际到手价及每公斤单价，并提供免上传浏览器的 STL/3MF 成本精算与 CIE Lab 耗材找色工具。',
+  }[kod];
   return `<section class="seo-rehber-kart" aria-label="${htmlKacis(k.aria)}">
       <div class="seo-rehber-ust">
         <div>
@@ -2458,6 +2466,7 @@ function anaSeoRehberKartHtml(kod) {
         <a href="${htmlKacis(nav.rehber)}#guide-pla">${k.ucuzPla}</a>
         <a href="${htmlKacis(nav.rehber)}#vs-p1s-k1c">${k.vs}</a>
       </div>
+      ${bilgiMetni ? `<p class="seo-aciklama-metin" style="margin:12px 0 16px;font-size:14px;line-height:1.68;color:var(--gri-metin)">${htmlKacis(bilgiMetni)}</p>` : ''}
       <div class="seo-sss">
         <details>
           <summary>${htmlKacis(k.q1)}</summary>
