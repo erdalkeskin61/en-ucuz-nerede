@@ -101,6 +101,8 @@ const BEKLENEN = {
   smyrna3d: { fee: 150, freeOver: null, sabitUcret: true },
   '3boyutshop': { fee: 150, freeOver: 2000 },
   metatechtr: { fee: 150, freeOver: 2000 },
+  atlas3boyut: { fee: 110, freeOver: 1500 },
+  seninfabrikan: { fee: 100, freeOver: 2000 },
 };
 for (const [site, b] of Object.entries(BEKLENEN)) {
   const k = SITE_KARGO_VARSAYILANLARI[site];

@@ -566,10 +566,10 @@ export const SITE_KARGO_VARSAYILANLARI = {
     note: '2.500 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
   },
   'atlas3boyut': {
-    fee: null,
+    fee: 110,
     freeOver: 1500,
     applies: true,
-    note: '1.500 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
+    note: 'Kargo 110 TL · 1.500 TL ve üzeri ücretsiz',
   },
   'primac': {
     fee: 150,
@@ -578,10 +578,10 @@ export const SITE_KARGO_VARSAYILANLARI = {
     note: 'Kargo 150 TL · 1.500 TL ve üzeri ücretsiz',
   },
   'seninfabrikan': {
-    fee: null,
-    freeOver: null,
-    applies: null,
-    note: 'Kargo ücreti sepette netleşir (hafta içi 15:00 öncesi aynı gün kargo)',
+    fee: 100,
+    freeOver: 2000,
+    applies: true,
+    note: 'Kargo 100 TL · 2.000 TL ve üzeri ücretsiz',
   },
   // 2026-12-21: Kullanıcı tarafından eklenen 11 yeni TR 3D / Filament mağazası
   '3dgrande': {
