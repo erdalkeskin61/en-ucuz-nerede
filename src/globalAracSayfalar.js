@@ -4226,6 +4226,16 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
     url: `${tamKok}${nav.ana}`,
     inLanguage: hreflangKodu(kod),
     description: sayfaDesc.replace(/&amp;/g, '&'),
+    speakable: {
+      '@type': 'SpeakableSpecification',
+      cssSelector: ['.hero h1', '.hero p', '.seo-rehber-kart'],
+    },
+    subjectOf: {
+      '@type': 'DigitalDocument',
+      name: `${sz.meta.siteAdi} LLMs & AI Market Index`,
+      encodingFormat: 'text/markdown',
+      url: `${tamKok}/llms.txt`,
+    },
     keywords: kod === 'fr'
       ? 'comparateur prix imprimante 3D, filament PLA PETG EUR/kg, calculateur coût STL 3MF, plugin Cura'
       : (kod === 'ja'

@@ -1444,7 +1444,7 @@ function borsaSsrHazirla(html, tamKok) {
     .sort((a, b) => Number(a.fiyat) - Number(b.fiyat))[0] || null;
   const enUcuzYaz = yazListe.filter(u => Number(u.fiyat) > 0)
     .sort((a, b) => Number(a.fiyat) - Number(b.fiyat))[0] || null;
-  const trMagazaSayisi = taramaAdaptersByMarket('tr').length || 86;
+  const trMagazaSayisi = taramaAdaptersByMarket('tr').length || 107;
   const takipSayi = Number(veri.toplam || urunler.length || 0);
   const geoOzet = `${bugun} itibarıyla Baskı Hesap Canlı Borsası ${trMagazaSayisi}+ Türkiye mağazasından ${takipSayi} stoklu ürünü izlemektedir`
     + (enUcuzFil ? `; bugün en düşük 1 kg filament ${enUcuzFil.ad} (${fmtTl(enUcuzFil.fiyat)} — ${enUcuzFil.site})` : '')
@@ -1595,7 +1595,15 @@ function statikHtmlSun(req, res, next, dosyaAdi, { anaSayfa = false, borsaOdak =
       cikti = borsaSsrHazirla(cikti, tamKok);
     }
     if (anaSayfa || borsaOdak) {
-      cikti = cikti.replace(/<section id="crealityKampanyaAlani"[\s\S]*?<\/section>/, anaSayfaKampanyaBannerHtml('tr'));
+      const canliTrSayi = String(taramaAdaptersByMarket('tr').length || 107);
+      cikti = cikti
+        .replace(/<section id="crealityKampanyaAlani"[\s\S]*?<\/section>/, anaSayfaKampanyaBannerHtml('tr'))
+        .replace('id="heroSiteSayisi">86<', `id="heroSiteSayisi">${canliTrSayi}<`)
+        .replace('id="kartSiteSayisi">86<', `id="kartSiteSayisi">${canliTrSayi}<`)
+        .replace('Az önce 86 mağazadan canlı doğrulandı', `Az önce ${canliTrSayi} mağazadan canlı doğrulandı`);
+    }
+    if (tamKok) {
+      res.setHeader('Link', `<${tamKok}/llms.txt>; rel="alternate"; type="text/markdown", <${tamKok}/llms-full.txt>; rel="alternate"; type="text/markdown"`);
     }
     if (canonicalEkle && tamKok) {
       cikti = cikti.replace(/content="\/og-gorsel\.png"/g, `content="${tamKok}/og-gorsel.png"`);

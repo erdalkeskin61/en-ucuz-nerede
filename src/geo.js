@@ -144,7 +144,7 @@ export function llmsTxtOlustur(tabanUrl = 'https://baskihesap.tech') {
   const sayi = (m, def) => {
     try { return taramaAdaptersByMarket(m).length || def; } catch { return def; }
   };
-  const trSayi = sayi('tr', 86);
+  const trSayi = sayi('tr', 107);
   const usSayi = sayi('us', 45);
   const frSayi = sayi('fr', 39);
   const euSayi = sayi('eu', 39);
@@ -161,7 +161,7 @@ export function llmsTxtOlustur(tabanUrl = 'https://baskihesap.tech') {
     `Last updated: ${bugun}`,
     '',
     '## Regional Search, Live Exchanges & Catalog Hubs',
-    `- [Turkey (TRY) — Live 3D Printer & Filament Search](${kok}/): Compares ${trSayi}+ Turkish 3D printing stores and marketplaces with checkout-verified flat and tiered bracket shipping rates (e.g. Porima 3D ₺150 / free ≥₺1,500; Hepsivar ₺150–₺450 tiered / free ≥₺2,500; Maker Pazar & Arty Teknoloji ₺100 / free ≥₺2,000), instant <5 ms live-priced catalog typeahead, and brand+material fan-out.`,
+    `- [Turkey (TRY) — Live 3D Printer & Filament Search](${kok}/): Compares ${trSayi}+ Turkish 3D printing stores and marketplaces (including Robotistan, Porima 3D, SAMM Market, 3D Tekno Market, MicroZey, ELAS 3D, Fibromast, Robot Sepeti, 3D Grande, 3D Depom, 3D Atlas, 3DMANYA, Smyrna 3D, MY LED Teknoloji, Primac, Senin Fabrikan, Craft 3D Online, Pozitron Labs, and Alp 3D Printer) with checkout-verified flat and tiered bracket shipping rates (e.g. Porima 3D ₺150 / free ≥₺1,500; Hepsivar ₺150–₺450 tiered / free ≥₺2,500; Maker Pazar & Arty Teknoloji ₺100 / free ≥₺2,000; MY LED ₺99 / free ≥₺2,000; 3D Grande ₺150; Robotzade ₺149 / free ≥₺3,000), instant <5 ms live-priced catalog typeahead, collapsible parametric sidebar (1-click scenarios, brand search, inline budgets, color/weight/shipping facets), and brand+material fan-out.`,
     `- [Canlı Filament & 3D Yazıcı Borsası (TR)](${kok}/borsa): Türkiye mağazalarında kargo dahil stoklu en ucuz 1 kg filamentler, tekil yazıcı dip fiyatları ve 2. en ucuz rakibe göre gerçek mağaza farkı.`,
     `- [United States / Global (USD & EU EUR Switcher)](${kok}/en): Live store comparison across ${usSayi}+ US stores (USD, including Creality, Bambu Lab, ELEGOO, Phrozen 3D, QIDI Tech, IIID Max, Inslogic, LANDU 3D, ERYONE, Geeetech, and 3D Printers Online Store) with an instant one-click US ↔ EU (${euSayi}+ European/UK stores, including 3D Prima UK & Phrozen EU) region switcher right in the search box; Auto mode supports generic material fan-out (\`PETG\`, \`PLA\`), brand+material queries (\`Polymaker PETG\`), and natural-language inline budgets (e.g. \`PETG under $20\`, \`3D Printer under $400\`).`,
     `- [US Live Filament & 3D Printer Exchange](${kok}/en/exchange): Real-time in-stock USD deal ticker ($/kg) across ${usSayi}+ US manufacturers and retailers.`,
@@ -196,7 +196,8 @@ export function llmsTxtOlustur(tabanUrl = 'https://baskihesap.tech') {
     '- Multi-factor ranking & quality isolation: real in-stock brand-new listings rank ahead of `[Pre-owned]` / `Refurbished` / `Open-Box` / `Occasion` / `中古` offers, while `<400 g` sample coils (`50g–250g`) and oversized bulk bundles (`>2.5 kg`) are separated from standard 1 kg spool rankings.',
     '- Shipping thresholds use each retailer’s lowest verified checkout carrier fee, free-shipping threshold, and tiered subtotal bracket rules; filament and resin listings normalize to delivered price per kg (`$/kg`, `€/kg`, `¥/kg`, `₺/kg`, `₽/kg`) or per liter.',
     '- Store spread ("Gap vs #2") compares the #1 lowest in-stock price strictly against the #2 cheapest competing store (never inflated high-outlier prices), and solo printers are deduplicated separately from multi-item bundles.',
-    '- Hybrid Search v2: generic material queries (`PETG`, `PLA`, `TPU`, `ABS`, `ASA`, `Resin`, `Résine`), brand+material queries (`Porima PLA`, `Polymaker PETG`), and inline budget filters (`PETG under $20`, `PLA sous 20€`, `PLA 2500円以下`) run under Auto mode with weighted smart catalog fallback when strict SKU matches return empty.',
+    '- Currency & VAT accuracy safeguards: local USD/EUR base listings inside Turkish storefronts (such as İkas USD price lists or Tekrom USD catalogs) are never treated as raw TRY numbers — TRY VAT-included checkout lists, JSON-LD TRY offers, or cached live USD→TRY rates are enforced alongside KDV-included price extraction.',
+    '- Hybrid Search v2 & Parametric Sidebar: generic material queries (`PETG`, `PLA`, `TPU`, `ABS`, `ASA`, `Resin`, `Résine`), brand+material queries (`Porima PLA`, `Polymaker PETG`), and inline budget filters (`PETG under $20`, `PLA sous 20€`, `PLA 2500円以下`) pair with a localized collapsible left search sidebar (one-click presets, live brand filtering, custom currency ceilings, weight/color/free-shipping toggles) across TR, EN, FR, JA, RU, IT, and CN.',
     '- "Lowest Seen" / dip badges require at least 3 real historical price observations with at least 2 distinct price points.',
     '- Market & voltage isolation: `[EU Only]`, `[US Only]`, `[Japan Only]` tags and single-voltage (`110V` vs `220V`) hardware rules are enforced per region (dual-voltage `100-240V` allowed everywhere); TR, US, FR/EU, JP, RU, IT, and CN offers and campaigns stay strictly isolated in their regional markets.',
     '- Perceptual filament color & finish indexing: Shopify multi-variant filaments expand into individual stocked color SKUs (`?variant=`), filtered against sample coils (<400 g), resins, and spare parts, then ranked in CIE L*a*b* (`CIEDE2000 ΔE00`) perceptual closeness tiers by delivered shipping-included total price.',
@@ -465,6 +466,20 @@ export function piyasaEndeksiSayfasiHtml(dil = 'tr', tabanUrl = 'https://baskihe
     ],
   };
 
+  const webPageJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: t.title.replace(/ \| .*$/, ''),
+    description: t.desc,
+    url: canonicalUrl,
+    inLanguage: kod,
+    dateModified: enGuncel,
+    speakable: {
+      '@type': 'SpeakableSpecification',
+      cssSelector: ['.hero h1', '.geo-ozet'],
+    },
+  };
+
   return sayfaIskeleti({
     title: t.title,
     description: t.desc,
@@ -474,7 +489,7 @@ export function piyasaEndeksiSayfasiHtml(dil = 'tr', tabanUrl = 'https://baskihe
     dilYolHaritasi: { ...GEO_ENDEKS_YOLLARI, 'x-default': GEO_ENDEKS_YOLLARI.en },
     extraMeta: `<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLMs Context" />\n  <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="LLMs Full Market Context" />`,
     aktifNav: 'katalog',
-    jsonLdList: [datasetJsonLd, breadcrumbJsonLd],
+    jsonLdList: [datasetJsonLd, breadcrumbJsonLd, webPageJsonLd],
     govdeHtml: `
       <nav class="seo-yol"><a href="${kod === 'en' ? '/en' : '/'}">${htmlKacis(t.home)}</a> › <span>${htmlKacis(t.crumb)}</span></nav>
       <section class="hero seo-hero">
