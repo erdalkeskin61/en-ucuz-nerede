@@ -650,6 +650,13 @@ export const SITE_KARGO_VARSAYILANLARI = {
     applies: true,
     note: '2.000 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
   },
+  // 2026-12-21: kullanıcı bildirimi (149 TL) + site banner'ı (3.000 TL üzeri ücretsiz)
+  'robotzade': {
+    fee: 149,
+    freeOver: 3000,
+    applies: true,
+    note: 'Kargo 149 TL · 3.000 TL ve üzeri ücretsiz',
+  },
 };
 
 /**
