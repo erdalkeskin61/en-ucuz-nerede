@@ -7705,26 +7705,87 @@ html[data-theme="dark"] .stl-hizli-cta {
 .kanal-cta-btn.wa { background: #16a34a; color: #fff; border-color: #16a34a; }
 
 /* ================= 🎨 2026 Tasarım Yenilemesi + Sol Arama Sidebar ================= */
-.kap {
-  max-width: 1240px;
+.kap,
+.ustbar .kap {
+  max-width: 1440px;
+  padding-left: 24px;
+  padding-right: 24px;
 }
 
 .hero {
-  border-radius: 18px;
-  padding: 28px 32px;
+  border-radius: 16px;
+  padding: 20px 28px;
   margin-bottom: 18px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 30px rgba(15, 23, 42, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 26px rgba(15, 23, 42, 0.08);
+}
+
+.hero-blueprint {
+  padding: 14px 16px;
 }
 
 .arama-calisma-alani {
   display: grid;
-  grid-template-columns: 284px minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: 276px minmax(0, 1fr);
+  gap: 24px;
   align-items: start;
-  margin: 0 0 24px;
+  margin: 0 0 26px;
+  transition: grid-template-columns .18s ease;
+}
+
+.arama-calisma-alani.sb-daraltilmis {
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.arama-calisma-alani.sb-daraltilmis .arama-sidebar {
+  display: none;
+}
+
+.sb-ac-dikey {
+  display: none;
+}
+
+.arama-calisma-alani.sb-daraltilmis .sb-ac-dikey {
+  display: flex !important;
+  grid-column: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  top: 76px;
+  width: 44px;
+  padding: 12px 6px;
+  border-radius: 14px;
+  border: 1px solid var(--cizgi);
+  background: var(--kart);
+  color: var(--metin);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  transition: border-color .14s ease, background-color .14s ease;
+}
+
+.arama-calisma-alani.sb-daraltilmis .sb-ac-dikey:hover {
+  border-color: var(--ana);
+  background: var(--zemin-2);
+}
+
+.sb-ac-dikey .svg-ik {
+  width: 16px;
+  height: 16px;
+  color: var(--ana);
+}
+
+.sb-ac-metin {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  letter-spacing: 0.02em;
 }
 
 .arama-ana-alan {
+  grid-column: 2;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -7733,6 +7794,7 @@ html[data-theme="dark"] .stl-hizli-cta {
 
 .arama-ana-alan > .hibrit-kart {
   margin: 0;
+  padding: 22px 24px;
   transform: none;
   border-radius: 16px;
   border: 1px solid var(--cizgi);
@@ -7755,7 +7817,7 @@ html[data-theme="dark"] .stl-hizli-cta {
 
 .hibrit-kart .mod-secim {
   border-radius: 8px;
-  padding: 7px 13px;
+  padding: 7px 14px;
   font-size: 13px;
 }
 
@@ -7788,9 +7850,135 @@ html[data-theme="dark"] .stl-hizli-cta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 14px 16px;
+  gap: 8px;
+  padding: 13px 14px 13px 16px;
   border-bottom: 1px solid var(--cizgi);
+  background: var(--kart);
+}
+
+.sb-ust-eylemler {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sb-daralt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--gri-metin-hafif);
+  cursor: pointer;
+  transition: background-color .14s ease, color .14s ease, border-color .14s ease;
+}
+
+.sb-daralt-btn:hover {
+  background: var(--zemin-2);
+  border-color: var(--cizgi);
+  color: var(--metin);
+}
+
+.sb-daralt-btn .svg-ik {
+  width: 15px;
+  height: 15px;
+}
+
+.sb-secili-ozet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 16px;
+  background: var(--zemin-2);
+  border-bottom: 1px solid var(--cizgi);
+}
+
+.sb-secili-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--ana) 28%, var(--cizgi));
+  background: var(--kart);
+  color: var(--ana);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .12s ease, background-color .12s ease;
+}
+
+.sb-secili-tag:hover {
+  border-color: var(--kirmizi);
+  color: var(--kirmizi);
+}
+
+.sb-senaryo-kutu {
+  padding: 11px 16px 13px;
+  border-bottom: 1px solid var(--cizgi);
+  background: var(--kart);
+}
+
+.sb-senaryo-etiket {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gri-metin-hafif);
+  margin-bottom: 7px;
+}
+
+.sb-senaryo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sb-senaryo-btn {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--cizgi);
+  background: var(--zemin-2);
+  color: var(--gri-metin);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: border-color .14s ease, background-color .14s ease, color .14s ease;
+}
+
+.sb-senaryo-btn:hover {
+  border-color: var(--ana);
+  background: var(--ana-acik);
+  color: var(--ana);
+}
+
+.sb-marka-ara-sar {
+  padding: 0 16px 8px;
+}
+
+.sb-marka-ara {
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--cizgi);
+  background: var(--zemin-2);
+  color: var(--metin);
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.sb-marka-ara:focus {
+  border-color: var(--ana);
   background: var(--kart);
 }
 
@@ -7848,7 +8036,7 @@ html[data-theme="dark"] .stl-hizli-cta {
 }
 
 .sb-scroll {
-  max-height: calc(100vh - 208px);
+  max-height: calc(100vh - 300px);
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -7919,6 +8107,10 @@ html[data-theme="dark"] .stl-hizli-cta {
   line-height: 1.25;
   cursor: pointer;
   transition: border-color .14s ease, background-color .14s ease, color .14s ease;
+}
+
+.sb-cip[hidden] {
+  display: none;
 }
 
 .sb-cip:hover {
@@ -8071,7 +8263,8 @@ html[data-theme="dark"] .sb-sayac {
 }
 
 html[data-theme="dark"] .arama-sidebar,
-html[data-theme="dark"] .arama-ana-alan > .hibrit-kart {
+html[data-theme="dark"] .arama-ana-alan > .hibrit-kart,
+html[data-theme="dark"] .sb-ac-dikey {
   box-shadow: 0 2px 16px rgba(0, 0, 0, 0.25);
 }
 
@@ -8085,10 +8278,27 @@ html[data-theme="dark"] .arama-ana-alan > .hibrit-kart {
 }
 
 @media (max-width: 960px) {
-  .arama-calisma-alani {
+  .kap,
+  .ustbar .kap {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .arama-calisma-alani,
+  .arama-calisma-alani.sb-daraltilmis {
     grid-template-columns: 1fr;
     gap: 12px;
     margin: 0 0 20px;
+  }
+
+  .arama-ana-alan {
+    grid-column: 1;
+  }
+
+  .sb-daralt-btn,
+  .sb-ac-dikey,
+  .arama-calisma-alani.sb-daraltilmis .sb-ac-dikey {
+    display: none !important;
   }
 
   .sb-mobil-toggle {
@@ -8120,12 +8330,14 @@ html[data-theme="dark"] .arama-ana-alan > .hibrit-kart {
     color: var(--ana);
   }
 
-  .arama-sidebar {
+  .arama-sidebar,
+  .arama-calisma-alani.sb-daraltilmis .arama-sidebar {
     display: none;
     position: static;
   }
 
-  .arama-sidebar.acik {
+  .arama-sidebar.acik,
+  .arama-calisma-alani.sb-daraltilmis .arama-sidebar.acik {
     display: block;
   }
 
@@ -8136,8 +8348,11 @@ html[data-theme="dark"] .arama-ana-alan > .hibrit-kart {
 
 @media (max-width: 720px) {
   .hero {
-    padding: 20px 18px;
+    padding: 18px 16px;
     border-radius: 14px;
+  }
+  .arama-ana-alan > .hibrit-kart {
+    padding: 14px;
   }
 }
 

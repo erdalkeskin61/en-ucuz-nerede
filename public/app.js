@@ -1644,6 +1644,7 @@ function adFiltreCipleriSenkronizeEt() {
   const toplamAktif = aktifEtiketler.size + (seciliSonuc ? 1 : 0);
   const badge = $('#sidebarAktifSayi');
   const mobilBadge = $('#sidebarMobilSayi');
+  const acBadge = $('#sbAcSayi');
   const temizleBtn = $('#sidebarTemizleBtn');
   if (badge) {
     badge.textContent = String(toplamAktif);
@@ -1653,8 +1654,36 @@ function adFiltreCipleriSenkronizeEt() {
     mobilBadge.textContent = String(toplamAktif);
     mobilBadge.hidden = toplamAktif === 0;
   }
+  if (acBadge) {
+    acBadge.textContent = String(toplamAktif);
+    acBadge.hidden = toplamAktif === 0;
+  }
   if (temizleBtn) {
     temizleBtn.hidden = !input.value.trim() && !seciliSonuc;
+  }
+
+  // Seçili sidebar etiketlerini canlı özet şeridinde kaldırılabilir rozetler olarak göster
+  const ozet = $('#sbSeciliOzet');
+  if (ozet) {
+    const sbAktifler = [];
+    const gorulenEtiket = new Set();
+    document.querySelectorAll('#aramaSidebar .sb-cip.aktif').forEach((b) => {
+      const ek = String(b.dataset.ekle || '').trim();
+      if (!ek) return;
+      const k = ek.toLocaleLowerCase('tr-TR');
+      if (gorulenEtiket.has(k)) return;
+      gorulenEtiket.add(k);
+      sbAktifler.push(ek);
+    });
+    if (!sbAktifler.length) {
+      ozet.innerHTML = '';
+      ozet.hidden = true;
+    } else {
+      ozet.innerHTML = sbAktifler
+        .map((ek) => `<button type="button" class="sb-secili-tag" data-kaldir="${esc(ek)}"><span>${esc(ek)}</span><span aria-hidden="true">×</span></button>`)
+        .join('');
+      ozet.hidden = false;
+    }
   }
 }
 
@@ -2158,6 +2187,47 @@ document.addEventListener('click', (e) => {
     if (form) {
       if (typeof form.requestSubmit === 'function') form.requestSubmit();
       else form.dispatchEvent(new Event('submit', { cancelable: true }));
+    }
+    return;
+  }
+
+  const senaryoBtn = e.target.closest?.('.sb-senaryo-btn');
+  if (senaryoBtn) {
+    const input = $('#urunUrl');
+    const sorgu = String(senaryoBtn.dataset.senaryo || '').trim();
+    if (!input || !sorgu) return;
+    if (aramaModu === 'link') modAyarla('ad');
+    input.value = sorgu;
+    aramaTemizleGuncelle();
+    adFiltreCipleriSenkronizeEt();
+    input.focus();
+    if (sorgu.length >= 2) onerileriYukle(sorgu);
+    return;
+  }
+
+  const kaldirTag = e.target.closest?.('.sb-secili-tag');
+  if (kaldirTag) {
+    const input = $('#urunUrl');
+    const ek = String(kaldirTag.dataset.kaldir || '').trim();
+    if (!input || !ek) return;
+    const kacisli = ek.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp('(?:^|\\s)' + kacisli + '(?=$|\\s)', 'ig');
+    const yeni = input.value.replace(re, ' ').replace(/\s+/g, ' ').trim();
+    input.value = yeni;
+    aramaTemizleGuncelle();
+    adFiltreCipleriSenkronizeEt();
+    if (yeni.length >= 2) onerileriYukle(yeni);
+    else bosOnerileriGoster();
+    return;
+  }
+
+  if (e.target.closest?.('#sbDaraltBtn') || e.target.closest?.('#sbAcBtn')) {
+    const alan = document.querySelector('.arama-calisma-alani');
+    const acBtn = $('#sbAcBtn');
+    if (alan) {
+      const dar = alan.classList.toggle('sb-daraltilmis');
+      if (acBtn) acBtn.hidden = !dar;
+      try { localStorage.setItem('sb_daralt', dar ? '1' : '0'); } catch {}
     }
     return;
   }
@@ -5492,6 +5562,24 @@ $('#sidebarButceInput')?.addEventListener('keydown', (e) => {
     sidebarOzelButceUygula();
   }
 });
+
+$('#sbMarkaAra')?.addEventListener('input', (e) => {
+  const q = String(e.target.value || '').toLocaleLowerCase('tr-TR').trim();
+  document.querySelectorAll('#sbMarkaListe .sb-cip').forEach((btn) => {
+    const ad = String(btn.dataset.ekle || btn.textContent || '').toLocaleLowerCase('tr-TR');
+    btn.hidden = q ? !ad.includes(q) : false;
+  });
+});
+
+try {
+  const acBtnInit = $('#sbAcBtn');
+  if (localStorage.getItem('sb_daralt') === '1') {
+    document.querySelector('.arama-calisma-alani')?.classList.add('sb-daraltilmis');
+    if (acBtnInit) acBtnInit.hidden = false;
+  } else if (acBtnInit) {
+    acBtnInit.hidden = true;
+  }
+} catch {}
 
 document.addEventListener('change', (e) => {
   const chk = e.target.closest?.('.sb-sonuc-filtre');

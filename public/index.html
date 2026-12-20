@@ -227,7 +227,24 @@
             <h2 class="sb-baslik">Ayrıntılı Arama</h2>
             <span class="sb-sayac" id="sidebarAktifSayi" hidden>0</span>
           </div>
-          <button type="button" class="sb-temizle" id="sidebarTemizleBtn" hidden>Temizle</button>
+          <div class="sb-ust-eylemler">
+            <button type="button" class="sb-temizle" id="sidebarTemizleBtn" hidden>Temizle</button>
+            <button type="button" class="sb-daralt-btn" id="sbDaraltBtn" title="Kenar çubuğunu daralt" aria-label="Kenar çubuğunu daralt">
+              <svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="sbSeciliOzet" class="sb-secili-ozet" hidden aria-live="polite"></div>
+
+        <div class="sb-senaryo-kutu">
+          <span class="sb-senaryo-etiket">Tek Tık Senaryo</span>
+          <div class="sb-senaryo-grid">
+            <button type="button" class="sb-senaryo-btn" data-senaryo="PLA 1kg 600 TL altı">Ekonomik 1kg PLA</button>
+            <button type="button" class="sb-senaryo-btn" data-senaryo="Hyper PLA 1kg">Hyper Hızlı PLA</button>
+            <button type="button" class="sb-senaryo-btn" data-senaryo="TPU 1kg">Esnek TPU</button>
+            <button type="button" class="sb-senaryo-btn" data-senaryo="3D Yazıcı 15000 TL altı">Başlangıç Yazıcı</button>
+          </div>
         </div>
 
         <div class="sb-scroll">
@@ -257,7 +274,10 @@
               <span>Marka</span>
               <svg class="svg-ik sb-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
-            <div class="sb-cip-izgara">
+            <div class="sb-marka-ara-sar">
+              <input type="search" id="sbMarkaAra" class="sb-marka-ara" placeholder="Marka süz…" aria-label="Marka süz" autocomplete="off" />
+            </div>
+            <div class="sb-cip-izgara" id="sbMarkaListe">
               <button type="button" class="sb-cip" data-tekil-grup="marka" data-ekle="Porima">Porima</button>
               <button type="button" class="sb-cip" data-tekil-grup="marka" data-ekle="eSUN">eSUN</button>
               <button type="button" class="sb-cip" data-tekil-grup="marka" data-ekle="Bambu Lab">Bambu Lab</button>
@@ -365,6 +385,12 @@
           <button type="button" class="sb-ara-btn" id="sidebarAraBtn">Fiyatları Bul →</button>
         </div>
       </aside>
+
+      <button type="button" id="sbAcBtn" class="sb-ac-dikey" title="Filtre kenar çubuğunu aç" aria-label="Filtre kenar çubuğunu aç">
+        <svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        <span class="sb-sayac" id="sbAcSayi" hidden>0</span>
+        <span class="sb-ac-metin">Filtreler</span>
+      </button>
 
       <div class="arama-ana-alan">
     <!-- 🚀 All-in-One hibrit arama: link yapıştır ya da doğal dille ara -->

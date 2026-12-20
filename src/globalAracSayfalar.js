@@ -3727,6 +3727,17 @@ function sidebarGlobalHtml(kod = 'en') {
         ['under $25', 'Under $25'], ['under $50', 'Under $50'], ['under $100', 'Under $100'],
         ['under $300', 'Under $300'], ['under $750', 'Under $750'],
       ],
+      daraltLabel: 'Collapse sidebar',
+      acLabel: 'Expand sidebar',
+      acMetin: 'Filters',
+      senaryoBaslik: 'Quick Presets',
+      senaryolar: [
+        ['PLA 1kg under $25', 'Budget 1kg PLA'],
+        ['High Speed PLA 1kg', 'High-Speed PLA'],
+        ['TPU 1kg', 'Flexible TPU'],
+        ['3D Printer under $400', 'Starter Printer'],
+      ],
+      markaAra: 'Filter brands…',
       renkBaslik: 'Color & Finish',
       renkler: [
         ['Black', 'Black', '#111827'], ['White', 'White', '#F8FAFC'], ['Gray', 'Gray', '#6B7280'],
@@ -3766,6 +3777,17 @@ function sidebarGlobalHtml(kod = 'en') {
         ['sous 25 €', 'Sous 25 €'], ['sous 50 €', 'Sous 50 €'], ['sous 100 €', 'Sous 100 €'],
         ['sous 300 €', 'Sous 300 €'], ['sous 750 €', 'Sous 750 €'],
       ],
+      daraltLabel: 'Réduire la barre',
+      acLabel: 'Afficher les filtres',
+      acMetin: 'Filtres',
+      senaryoBaslik: 'Préréglages rapides',
+      senaryolar: [
+        ['PLA 1kg sous 25 €', 'PLA 1kg économique'],
+        ['High Speed PLA 1kg', 'PLA Haute Vitesse'],
+        ['TPU 1kg', 'TPU Flexible'],
+        ['Imprimante 3D sous 400 €', 'Imprimante débutant'],
+      ],
+      markaAra: 'Filtrer les marques…',
       renkBaslik: 'Couleur & Finition',
       renkler: [
         ['Noir', 'Noir', '#111827'], ['Blanc', 'Blanc', '#F8FAFC'], ['Gris', 'Gris', '#6B7280'],
@@ -3805,6 +3827,17 @@ function sidebarGlobalHtml(kod = 'en') {
         ['3000円以下', '3,000円以下'], ['5000円以下', '5,000円以下'], ['10000円以下', '10,000円以下'],
         ['40000円以下', '40,000円以下'], ['100000円以下', '100,000円以下'],
       ],
+      daraltLabel: 'サイドバーを折りたたむ',
+      acLabel: 'フィルターを開く',
+      acMetin: '絞り込み',
+      senaryoBaslik: 'クイック条件',
+      senaryolar: [
+        ['PLA 1kg 3000円以下', '高コスパ 1kg PLA'],
+        ['高速 PLA 1kg', '高速対応 PLA'],
+        ['TPU 1kg', '軟質 TPU'],
+        ['3Dプリンター 50000円以下', '入門プリンター'],
+      ],
+      markaAra: 'ブランドを絞り込む…',
       renkBaslik: 'カラー・質感',
       renkler: [
         ['ブラック', 'ブラック', '#111827'], ['ホワイト', 'ホワイト', '#F8FAFC'], ['グレー', 'グレー', '#6B7280'],
@@ -3844,6 +3877,17 @@ function sidebarGlobalHtml(kod = 'en') {
         ['до 1500 ₽', 'До 1 500 ₽'], ['до 3000 ₽', 'До 3 000 ₽'], ['до 5000 ₽', 'До 5 000 ₽'],
         ['до 20000 ₽', 'До 20 000 ₽'], ['до 60000 ₽', 'До 60 000 ₽'],
       ],
+      daraltLabel: 'Свернуть панель',
+      acLabel: 'Показать фильтры',
+      acMetin: 'Фильтры',
+      senaryoBaslik: 'Быстрый выбор',
+      senaryolar: [
+        ['PLA 1kg до 1500 ₽', 'Выгодный PLA 1 кг'],
+        ['High Speed PLA 1kg', 'Быстрый PLA'],
+        ['TPU 1kg', 'Гибкий TPU'],
+        ['3D-принтер до 30000 ₽', 'Первый 3D-принтер'],
+      ],
+      markaAra: 'Поиск бренда…',
       renkBaslik: 'Цвет и текстура',
       renkler: [
         ['Чёрный', 'Чёрный', '#111827'], ['Белый', 'Белый', '#F8FAFC'], ['Серый', 'Серый', '#6B7280'],
@@ -3883,6 +3927,17 @@ function sidebarGlobalHtml(kod = 'en') {
         ['sotto 25 €', 'Sotto 25 €'], ['sotto 50 €', 'Sotto 50 €'], ['sotto 100 €', 'Sotto 100 €'],
         ['sotto 300 €', 'Sotto 300 €'], ['sotto 750 €', 'Sotto 750 €'],
       ],
+      daraltLabel: 'Comprimi barra',
+      acLabel: 'Mostra filtri',
+      acMetin: 'Filtri',
+      senaryoBaslik: 'Scelte rapide',
+      senaryolar: [
+        ['PLA 1kg sotto 25 €', 'PLA 1kg Conveniente'],
+        ['High Speed PLA 1kg', 'PLA Alta Velocità'],
+        ['TPU 1kg', 'TPU Flessibile'],
+        ['Stampante 3D sotto 400 €', 'Stampante Base'],
+      ],
+      markaAra: 'Filtra marche…',
       renkBaslik: 'Colore e Finitura',
       renkler: [
         ['Nero', 'Nero', '#111827'], ['Bianco', 'Bianco', '#F8FAFC'], ['Grigio', 'Grigio', '#6B7280'],
@@ -3922,6 +3977,17 @@ function sidebarGlobalHtml(kod = 'en') {
         ['60元以内', '60元以内'], ['100元以内', '100元以内'], ['300元以内', '300元以内'],
         ['1500元以内', '1500元以内'], ['4000元以内', '4000元以内'],
       ],
+      daraltLabel: '收起侧栏',
+      acLabel: '展开筛选',
+      acMetin: '筛选条件',
+      senaryoBaslik: '一键组合',
+      senaryolar: [
+        ['PLA 1kg 60元以内', '性价比 1kg PLA'],
+        ['高速 PLA 1kg', '高速打印 PLA'],
+        ['TPU 1kg', '高弹性 TPU'],
+        ['3D打印机 2000元以内', '入门 3D打印机'],
+      ],
+      markaAra: '筛选品牌…',
       renkBaslik: '颜色与表面效果',
       renkler: [
         ['黑色', '黑色', '#111827'], ['白色', '白色', '#F8FAFC'], ['灰色', '灰色', '#6B7280'],
@@ -3965,7 +4031,21 @@ function sidebarGlobalHtml(kod = 'en') {
             <h2 class="sb-baslik">${htmlKacis(cfg.baslik)}</h2>
             <span class="sb-sayac" id="sidebarAktifSayi" hidden>0</span>
           </div>
-          <button type="button" class="sb-temizle" id="sidebarTemizleBtn" hidden>${htmlKacis(cfg.temizle)}</button>
+          <div class="sb-ust-eylemler">
+            <button type="button" class="sb-temizle" id="sidebarTemizleBtn" hidden>${htmlKacis(cfg.temizle)}</button>
+            <button type="button" class="sb-daralt-btn" id="sbDaraltBtn" title="${htmlKacis(cfg.daraltLabel)}" aria-label="${htmlKacis(cfg.daraltLabel)}">
+              <svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="sbSeciliOzet" class="sb-secili-ozet" hidden aria-live="polite"></div>
+
+        <div class="sb-senaryo-kutu">
+          <span class="sb-senaryo-etiket">${htmlKacis(cfg.senaryoBaslik)}</span>
+          <div class="sb-senaryo-grid">
+            ${cfg.senaryolar.map(([sq, slbl]) => `<button type="button" class="sb-senaryo-btn" data-senaryo="${htmlKacis(sq)}">${htmlKacis(slbl)}</button>`).join('\n            ')}
+          </div>
         </div>
 
         <div class="sb-scroll">
@@ -3984,7 +4064,10 @@ function sidebarGlobalHtml(kod = 'en') {
               <span>${htmlKacis(cfg.markaBaslik)}</span>
               <svg class="svg-ik sb-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
-            <div class="sb-cip-izgara">
+            <div class="sb-marka-ara-sar">
+              <input type="search" id="sbMarkaAra" class="sb-marka-ara" placeholder="${htmlKacis(cfg.markaAra)}" aria-label="${htmlKacis(cfg.markaAra)}" autocomplete="off" />
+            </div>
+            <div class="sb-cip-izgara" id="sbMarkaListe">
               ${cfg.markalar.map((m) => `<button type="button" class="sb-cip" data-tekil-grup="marka" data-ekle="${htmlKacis(m)}">${htmlKacis(m)}</button>`).join('\n              ')}
             </div>
           </details>
@@ -4038,7 +4121,13 @@ function sidebarGlobalHtml(kod = 'en') {
         <div class="sb-alt">
           <button type="button" class="sb-ara-btn" id="sidebarAraBtn">${htmlKacis(cfg.araBtn)}</button>
         </div>
-      </aside>`;
+      </aside>
+
+      <button type="button" id="sbAcBtn" class="sb-ac-dikey" title="${htmlKacis(cfg.acLabel)}" aria-label="${htmlKacis(cfg.acLabel)}">
+        <svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        <span class="sb-sayac" id="sbAcSayi" hidden>0</span>
+        <span class="sb-ac-metin">${htmlKacis(cfg.acMetin)}</span>
+      </button>`;
 }
 
 export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = false } = {}) {
@@ -4654,7 +4743,7 @@ export function globalAnaSayfaHtml(dil = 'en', tabanUrl = '', { borsaOdak = fals
     .replace('<button type="button" class="filtre-chip" data-filtre="kargo">Kargo Bedava</button>', `<button type="button" class="filtre-chip" data-filtre="kargo">${htmlKacis(filtreKopya.barKargo)}</button>`)
     .replace('<button type="button" class="filtre-chip" data-filtre="resmi">Resmi Satıcı</button>', `<button type="button" class="filtre-chip" data-filtre="resmi">${htmlKacis(filtreKopya.barResmi)}</button>`)
     .replace('<button type="button" class="filtre-chip" data-filtre="taksit">Vade Farksız Taksit</button>', `<button type="button" class="filtre-chip" data-filtre="taksit">${htmlKacis(filtreKopya.barTaksit)}</button>`)
-    .replace(/<button type="button" id="sidebarMobilToggle"[\s\S]*?<\/aside>/, sidebarGlobalHtml(kod))
+    .replace(/<button type="button" id="sidebarMobilToggle"[\s\S]*?<\/aside>(?:\s*<button type="button" id="sbAcBtn"[\s\S]*?<\/button>)?/, sidebarGlobalHtml(kod))
     .replace('<button type="button" class="filtre-chip birim-sirala-chip" data-filtre="birim_kg">₺/kg En Ucuz</button>', `<button type="button" class="filtre-chip birim-sirala-chip" data-filtre="birim_kg">${htmlKacis(filtreKopya.barBirim)}</button>`);
 
   // 4) STL hızlı hesap kutusu + Alt mağaza listesi başlığı
