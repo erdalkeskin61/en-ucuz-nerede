@@ -801,4 +801,158 @@ export const yeniSiteler2 = [
       };
     },
   },
+  // 2026-12-20: Kullanıcı tarafından eklenen 8 yeni TR 3D / Filament mağazası
+  ikasSite({
+    id: 'elas3d',
+    name: 'ELAS 3D',
+    hosts: ['elas3d.com', 'www.elas3d.com'],
+    base: 'https://elas3d.com',
+  }),
+  ikasSite({
+    id: 'fibromast',
+    name: 'Fibromast',
+    hosts: ['fibromast.com', 'www.fibromast.com'],
+    base: 'https://fibromast.com',
+  }),
+  wooSite({
+    id: '3dprintermarketi',
+    name: '3D Printer Marketi',
+    hosts: ['3dprintermarketi.com', 'www.3dprintermarketi.com'],
+    base: 'https://www.3dprintermarketi.com',
+    market: 'tr',
+    currency: 'TRY',
+  }),
+  tsoftSite({
+    id: 'microzey',
+    name: 'MicroZey',
+    hosts: ['microzey.com', 'www.microzey.com'],
+    base: 'https://microzey.com',
+  }),
+  tsoftSite({
+    id: 'robotsepeti',
+    name: 'Robot Sepeti',
+    hosts: ['robotsepeti.com', 'www.robotsepeti.com'],
+    base: 'https://www.robotsepeti.com',
+  }),
+  ticimaxSite({
+    id: 'atlas3boyut',
+    name: '3D Atlas',
+    hosts: ['atlas3boyut.com', 'www.atlas3boyut.com'],
+    base: 'https://atlas3boyut.com',
+    aramaYolu: '/Arama?kelime=',
+  }),
+  kobiV3Site({
+    id: 'primac',
+    name: 'Primac',
+    hosts: ['primac.com.tr', 'www.primac.com.tr'],
+    base: 'https://www.primac.com.tr',
+  }),
+  {
+    id: 'seninfabrikan',
+    name: 'Senin Fabrikan',
+    hosts: ['seninfabrikan.com', 'www.seninfabrikan.com'],
+    isProductUrl(url) {
+      const p = url.pathname.replace(/\/+$/, '') || '/';
+      if (/^\/(arama|sepet|uyelik|hesabim|hakkimizda|iletisim|gizlilik-politikasi|iade-politikasi|autocomplete|redirect-query|exe)\b/i.test(p)) return false;
+      const segs = p.split('/').filter(Boolean);
+      return segs.length >= 5 && /^\/(uc-boyutlu-yazici|elektronik|robotik|hobi|maker)\//i.test(p);
+    },
+    searchUrl(q) {
+      return `https://seninfabrikan.com/arama/${encodeURIComponent(q)}`;
+    },
+    async searchProducts(query, ctx, opts = {}) {
+      const base = 'https://seninfabrikan.com';
+      const r = await fetchPage(`${base}/autocomplete/`, {
+        site: this.id,
+        purpose: 'arama',
+        method: 'POST',
+        fresh: !!opts?.fresh,
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'X-Requested-With': 'XMLHttpRequest',
+          'Referer': `${base}/`,
+        },
+        body: `keyword=${encodeURIComponent(query)}`,
+      });
+      ctx.spend += r.requestsSpent;
+      if (r.status >= 400 || !r.body) return [];
+      let contentHtml = '';
+      try {
+        const parsed = JSON.parse(r.body);
+        contentHtml = String(parsed?.content || '');
+      } catch {
+        contentHtml = r.body;
+      }
+      if (!contentHtml) return [];
+      const gorulen = new Map();
+      const linkRe = /<li[^>]*>[\s\S]{0,400}?<a[^>]+href=["']([^"']+)["'][^>]*>([\s\S]{2,220}?)<\/a>/gi;
+      for (const m of contentHtml.matchAll(linkRe)) {
+        const href = String(m[1] || '').trim();
+        if (!href || /^#|javascript:/i.test(href)) continue;
+        const url = absUrl(base, href);
+        if (gorulen.has(url)) continue;
+        const title = decodeEntities(String(m[2] || '').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+        if (!title || title.length < 4) continue;
+        gorulen.set(url, {
+          title,
+          url,
+          currency: 'TRY',
+          color: dominantColor(title),
+        });
+      }
+      return [...gorulen.values()].slice(0, 30);
+    },
+    async getProduct(url, ctx, opts = {}) {
+      const base = 'https://seninfabrikan.com';
+      const r = await fetchPage(url, { site: this.id, purpose: 'urun', fresh: !!opts?.fresh });
+      ctx.spend += r.requestsSpent;
+      const html = r.body || '';
+      if (r.status >= 400 || !html) throw new Error(`HTTP ${r.status}`);
+
+      const ld = findJsonLdProduct(html);
+      const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, '');
+      const title = decodeEntities((ld?.name || h1 || '').replace(/\s+/g, ' ').trim());
+      if (!title) throw new Error('Senin Fabrikan ürün başlığı bulunamadı.');
+
+      const ldOffer = Array.isArray(ld?.offers) ? ld.offers[0] : ld?.offers;
+      const sellingPrice = enSayi(ldOffer?.price ?? ldOffer?.lowPrice)
+        || extractSelfHealingPrice(html)?.fiyat
+        || null;
+      if (!(sellingPrice > 0)) {
+        throw new Error('Senin Fabrikan ürün fiyatı bulunamadı.');
+      }
+
+      const avail = String(ldOffer?.availability || '');
+      const inStock = /InStock/i.test(avail)
+        || (!/OutOfStock/i.test(avail) && /SEPETE EKLE/i.test(html) && !/Stokta Yok|Tükendi/i.test(html));
+
+      const rawBrand = ld?.brand?.name ? decodeEntities(String(ld.brand.name)).trim() : null;
+      const brand = (rawBrand && !/senin\s*fabrikan/i.test(rawBrand) ? rawBrand : null)
+        || gercekMarkaBul(null, title)
+        || null;
+
+      const ldImg = Array.isArray(ld?.image) ? ld.image[0] : ld?.image;
+      const ogImg = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1];
+      const image = absUrl(base, ldImg || ogImg || extractSelfHealingImage(html) || '') || null;
+
+      return {
+        site: this.id,
+        siteName: this.name,
+        url,
+        title,
+        brand,
+        modelCode: ld?.sku || null,
+        barcode: ld?.gtin13 || ld?.gtin || null,
+        color: dominantColor(title),
+        listPrice: null,
+        sellingPrice,
+        currency: 'TRY',
+        inStock,
+        seller: null,
+        image,
+        campaigns: [],
+        shipping: kargoCikar(html, this.id),
+      };
+    },
+  },
 ];

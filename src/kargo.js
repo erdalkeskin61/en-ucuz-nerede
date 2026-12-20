@@ -534,6 +534,55 @@ export const SITE_KARGO_VARSAYILANLARI = {
     applies: true,
     note: 'Kargo 149 TL · 2.500 TL ve üzeri ücretsiz',
   },
+  // 2026-12-20: Yeni eklenen 8 TR 3D / Filament mağazası
+  'elas3d': {
+    fee: null,
+    freeOver: 2000,
+    applies: true,
+    note: '2.000 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
+  },
+  'fibromast': {
+    fee: null,
+    freeOver: 1500,
+    applies: true,
+    note: '1.500 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
+  },
+  '3dprintermarketi': {
+    fee: null,
+    freeOver: 2000,
+    applies: true,
+    note: '2.000 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
+  },
+  'microzey': {
+    fee: null,
+    freeOver: 2500,
+    applies: true,
+    note: '2.500 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
+  },
+  'robotsepeti': {
+    fee: null,
+    freeOver: 2500,
+    applies: true,
+    note: '2.500 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
+  },
+  'atlas3boyut': {
+    fee: null,
+    freeOver: 1500,
+    applies: true,
+    note: '1.500 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
+  },
+  'primac': {
+    fee: null,
+    freeOver: 1500,
+    applies: true,
+    note: '1.500 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
+  },
+  'seninfabrikan': {
+    fee: null,
+    freeOver: null,
+    applies: null,
+    note: 'Kargo ücreti sepette netleşir (hafta içi 15:00 öncesi aynı gün kargo)',
+  },
 };
 
 /**

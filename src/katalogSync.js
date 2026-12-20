@@ -139,6 +139,11 @@ export const KATALOG_HEDEFLERI = [
     base: 'https://www.craft3donline.com.tr',
     kategoriler: ['kategori/filamentler', 'kategori/3d-yazicilar', 'kategori/yazici-yedek-parca-ve-sarf'],
   },
+  // 2026-12-20: Yeni eklenen TR mağazaları
+  { siteId: 'elas3d', tur: 'ikas', base: 'https://elas3d.com' },
+  { siteId: 'fibromast', tur: 'ikas', base: 'https://fibromast.com' },
+  { siteId: '3dprintermarketi', tur: 'woo', base: 'https://www.3dprintermarketi.com' },
+  { siteId: 'primac', tur: 'sitemap', base: 'https://www.primac.com.tr', cocukDeseni: /urunler/i },
 
   // ---- Global US / FR / EU / JP mağazaları (Shopify + WooCommerce Store API) ----
   ...globalKatalogHedefleri,

@@ -83,6 +83,8 @@ export function sorguGrubu(siteId) {
     'turbexa3d', 'robomil', '3dream', 'flexis3d', 'hobimekatronik', 'filetto3d', '3eksen', 'bilgitoptan', 'egcteknoloji', 'polimer3d', 'bizimhangar',
     // 2026-12-08: Kullanıcı isteğiyle eklenen mağazalar
     '3dhocasi', 'filamenteria', 'bigbang3d', 'robottr', 'proff3d', 'egiteklab', 'craft3donline',
+    // 2026-12-20: Kullanıcı tarafından eklenen 8 yeni TR 3D / Filament mağazası
+    'elas3d', 'seninfabrikan', 'robotsepeti', '3dprintermarketi', 'microzey', 'primac', 'fibromast', 'atlas3boyut',
     // 2026-11-23: Global (US / FR / EU / JP) 3D yazıcı & filament mağazaları
     ...GLOBAL_MAGAZA_TANIMLARI.map(m => m.id),
     'creality_us', 'creality_fr', 'creality_eu', 'creality_jp',
