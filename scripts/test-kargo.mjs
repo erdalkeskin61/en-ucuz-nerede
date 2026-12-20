@@ -85,6 +85,22 @@ const BEKLENEN = {
   artyteknoloji: { fee: 100, freeOver: 2000 },
   egiteklab: { fee: 130, freeOver: null, sabitUcret: true },
   rhino3dprinter: { fee: 149, freeOver: 2500 },
+  robotzade: { fee: 149, freeOver: 3000 },
+  // 2026-12-21 kullanıcı bildirimi
+  trendruum: { fee: 0, freeOver: null, bedava: true },
+  microzey: { fee: 160, freeOver: 2660 },
+  primac: { fee: 150, freeOver: 1500 },
+  '3ddepom': { fee: 120, freeOver: 2000 },
+  nmosphere: { fee: 90, freeOver: 1500 },
+  craft3donline: { fee: 100, freeOver: 3000 },
+  elas3d: { fee: 90, freeOver: 2000 },
+  fibromast: { fee: 99, freeOver: 1500 },
+  robotistan: { fee: 149, freeOver: 1500 },
+  bisiparisver: { fee: 149, freeOver: 2000 },
+  sivasrobotik: { fee: 150, freeOver: null, sabitUcret: true },
+  smyrna3d: { fee: 150, freeOver: null, sabitUcret: true },
+  '3boyutshop': { fee: 150, freeOver: 2000 },
+  metatechtr: { fee: 150, freeOver: 2000 },
 };
 for (const [site, b] of Object.entries(BEKLENEN)) {
   const k = SITE_KARGO_VARSAYILANLARI[site];
@@ -203,14 +219,14 @@ kontrol('hepsivar 2150 TL kargo açığı 450 TL kargoya göre hesaplanır',
 
 // hepsivar HTML banner kademeleri ezmez (son satırlar üstünde ek doğrulama: craft3donline)
 const craftKural = SITE_KARGO_VARSAYILANLARI.craft3donline;
-kontrol('craft3donline kuralı tanımlı (fee: null, freeOver: 3000)',
-  !!craftKural && craftKural.fee === null && craftKural.freeOver === 3000);
+kontrol('craft3donline kuralı tanımlı (fee: 100, freeOver: 3000)',
+  !!craftKural && craftKural.fee === 100 && craftKural.freeOver === 3000);
 const craftAlt = computePricing({
   siteName: 'craft3donline', sellingPrice: 800, listPrice: null,
   shipping: craftKural, campaigns: [], classifiedCampaigns: [],
 });
-kontrol('craft3donline 800 TL (< 3000) → ücret sepette (uygulanir null, ucret null, toplam 800)',
-  craftAlt.kargo?.uygulanir === null && craftAlt.kargo?.ucret === null && craftAlt.kargo?.freeOver === 3000 && craftAlt.toplam === 800,
+kontrol('craft3donline 800 TL (< 3000) → 100 TL kargo (toplam 900)',
+  craftAlt.kargo?.uygulanir === true && craftAlt.kargo?.ucret === 100 && craftAlt.kargo?.freeOver === 3000 && craftAlt.toplam === 900,
   JSON.stringify(craftAlt.kargo));
 const craftUst = computePricing({
   siteName: 'craft3donline', sellingPrice: 3500, listPrice: null,

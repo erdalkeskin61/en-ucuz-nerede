@@ -520,12 +520,12 @@ export const SITE_KARGO_VARSAYILANLARI = {
     applies: true,
     note: 'Kargo 130 TL (sabit)',
   },
-  // 2026-12-19: craft3donline.com.tr banner ("3000 TL üzeri siparişlerinde kargo ücreti ödeme!")
+  // 2026-12-21 (kullanıcı bildirimi): 100 TL · 3.000 TL üzeri ücretsiz
   'craft3donline': {
-    fee: null,
+    fee: 100,
     freeOver: 3000,
     applies: true,
-    note: '3.000 TL üzeri ücretsiz kargo · altında kargo ücreti sepette/alıcı ödemede netleşir',
+    note: 'Kargo 100 TL · 3.000 TL ve üzeri ücretsiz',
   },
   // 2026-12-19: kullanıcı bildirimi (149 TL) + site ücretsiz kargo barı (FSB_LIMIT = 2500)
   'rhino3dprinter': {
@@ -534,18 +534,18 @@ export const SITE_KARGO_VARSAYILANLARI = {
     applies: true,
     note: 'Kargo 149 TL · 2.500 TL ve üzeri ücretsiz',
   },
-  // 2026-12-20: Yeni eklenen 8 TR 3D / Filament mağazası
+  // 2026-12-21 (kullanıcı bildirimi): kargo ücret ve eşikleri
   'elas3d': {
-    fee: null,
+    fee: 90,
     freeOver: 2000,
     applies: true,
-    note: '2.000 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
+    note: 'Kargo 90 TL · 2.000 TL ve üzeri ücretsiz',
   },
   'fibromast': {
-    fee: null,
+    fee: 99,
     freeOver: 1500,
     applies: true,
-    note: '1.500 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
+    note: 'Kargo 99 TL · 1.500 TL ve üzeri ücretsiz',
   },
   '3dprintermarketi': {
     fee: null,
@@ -554,10 +554,10 @@ export const SITE_KARGO_VARSAYILANLARI = {
     note: '2.000 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
   },
   'microzey': {
-    fee: null,
-    freeOver: 2500,
+    fee: 160,
+    freeOver: 2660,
     applies: true,
-    note: '2.500 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
+    note: 'Kargo 160 TL · 2.660 TL ve üzeri ücretsiz',
   },
   'robotsepeti': {
     fee: null,
@@ -572,10 +572,10 @@ export const SITE_KARGO_VARSAYILANLARI = {
     note: '1.500 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
   },
   'primac': {
-    fee: null,
+    fee: 150,
     freeOver: 1500,
     applies: true,
-    note: '1.500 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
+    note: 'Kargo 150 TL · 1.500 TL ve üzeri ücretsiz',
   },
   'seninfabrikan': {
     fee: null,
@@ -591,10 +591,10 @@ export const SITE_KARGO_VARSAYILANLARI = {
     note: 'Kargo 150 TL (Yurtiçi Kargo / JSON-LD)',
   },
   '3ddepom': {
-    fee: null,
+    fee: 120,
     freeOver: 2000,
     applies: true,
-    note: '2.000 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
+    note: 'Kargo 120 TL · 2.000 TL ve üzeri ücretsiz',
   },
   'alp3dprinter': {
     fee: null,
@@ -609,10 +609,10 @@ export const SITE_KARGO_VARSAYILANLARI = {
     note: 'Kargo ücreti sepette netleşir',
   },
   '3boyutshop': {
-    fee: null,
+    fee: 150,
     freeOver: 2000,
     applies: true,
-    note: '2.000 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
+    note: 'Kargo 150 TL · 2.000 TL ve üzeri ücretsiz',
   },
   'pozitronlabs': {
     fee: null,
@@ -621,10 +621,10 @@ export const SITE_KARGO_VARSAYILANLARI = {
     note: 'Kargo ücreti sepette netleşir',
   },
   'smyrna3d': {
-    fee: null,
+    fee: 150,
     freeOver: null,
-    applies: null,
-    note: 'Kargo ücreti sepette netleşir',
+    applies: true,
+    note: 'Kargo 150 TL (sabit)',
   },
   'myledteknoloji': {
     fee: 99,
@@ -656,6 +656,43 @@ export const SITE_KARGO_VARSAYILANLARI = {
     freeOver: 3000,
     applies: true,
     note: 'Kargo 149 TL · 3.000 TL ve üzeri ücretsiz',
+  },
+  // 2026-12-21 (kullanıcı bildirimi)
+  'trendruum': {
+    fee: 0,
+    freeOver: null,
+    applies: false,
+    note: 'Tüm siparişlerde ücretsiz kargo',
+  },
+  'nmosphere': {
+    fee: 90,
+    freeOver: 1500,
+    applies: true,
+    note: 'Kargo 90 TL · 1.500 TL ve üzeri ücretsiz',
+  },
+  'robotistan': {
+    fee: 149,
+    freeOver: 1500,
+    applies: true,
+    note: 'Kargo 149 TL · 1.500 TL ve üzeri ücretsiz',
+  },
+  'bisiparisver': {
+    fee: 149,
+    freeOver: 2000,
+    applies: true,
+    note: 'Kargo 149 TL · 2.000 TL ve üzeri ücretsiz',
+  },
+  'sivasrobotik': {
+    fee: 150,
+    freeOver: null,
+    applies: true,
+    note: 'Kargo 150 TL (sabit)',
+  },
+  'metatechtr': {
+    fee: 150,
+    freeOver: 2000,
+    applies: true,
+    note: 'Kargo 150 TL · 2.000 TL ve üzeri ücretsiz',
   },
 };
 
