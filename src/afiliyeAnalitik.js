@@ -57,6 +57,7 @@ const OZEL_MAGAZA_AD = Object.freeze({
   flashforge_fr: 'Flashforge (FR)',
   flashforge_eu: 'Flashforge (EU)',
   sovol_us: 'Sovol 3D (US)',
+  anycubic_us: 'Anycubic (US)',
   snapmaker_us: 'Snapmaker (US)',
   snapmaker_fr: 'Snapmaker (FR)',
   snapmaker_eu: 'Snapmaker (EU)',
@@ -554,6 +555,7 @@ function siteIdNormalize(siteId, hedef, bilinenKume) {
       if (/elegoo\.sjv\.io/.test(h)) return 'elegoo_us';
       if (/flashforge\.sjv\.io/.test(h)) return 'flashforge_us';
       if (/sovol3d\.sjv\.io/.test(h)) return 'sovol_us';
+      if (/usanycubic3dcom\.sjv\.io/.test(h)) return 'anycubic_us';
       if (/snapmaker\.sjv\.io/.test(h)) return 'snapmaker_us';
       if (/heygears\.pxf\.io/.test(h)) return 'heygears_us';
       if (/longertechnologyhongkonglimited\.pxf\.io/.test(h)) return 'longer_us';

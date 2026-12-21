@@ -181,6 +181,7 @@ const VARSAYILAN_SITE_SABLONLARI = Object.freeze({
   elegoo_us: 'https://elegoo.sjv.io/c/8295867/1692726/19663?u={url}',
   elegoo_eu: 'https://elegoo.sjv.io/c/8295867/1692726/19663?u={url}',
   elegoo_jp: 'https://elegoo.sjv.io/c/8295867/1692726/19663?u={url}',
+  anycubic_us: 'https://usanycubic3dcom.sjv.io/c/8295867/3971439/55621?u={url}',
   snapmaker_us: 'https://snapmaker.sjv.io/c/8295867/1346054/16240?u={url}',
   snapmaker_fr: 'https://snapmaker.sjv.io/c/8295867/1346054/16240?u={url}',
   snapmaker_eu: 'https://snapmaker.sjv.io/c/8295867/1346054/16240?u={url}',
