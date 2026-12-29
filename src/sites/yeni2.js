@@ -1309,7 +1309,7 @@ export const yeniSiteler2 = [
       ctx.spend += r.requestsSpent;
       if (r.status >= 400 || !r.body) return [];
       const gorulen = new Map();
-      const re = /href="(\/urun\/[^"?]+)"[^>]*>([^<]{4,200})<\/a><\/h3>[\s\S]{0,240}?>([\d.,]+)\s*TL</gi;
+      const re = /href="(\/urun\/[^"]+)"[^>]*>([^<]{4,200})<\/a><\/h3>[\s\S]{0,240}?>([\d.,]+)\s*TL</gi;
       for (const m of r.body.matchAll(re)) {
         const url = absUrl(base, m[1]);
         if (gorulen.has(url)) continue;

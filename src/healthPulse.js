@@ -64,6 +64,7 @@ export function sorguGrubu(siteId) {
   // yüzünden mağaza yanlış gruba düşmesin.
   const t = String(siteId ?? '').trim().toLowerCase();
   if (t === '3dgamelab' || t === 'blockandbricks') return SAGLIK_SORGULARI._led_3d;
+  if (t === 'switchscience_jp') return ['usb', 'pla'];
   const d3 = [
     'filamentsan', '3dmarketim', 'filamentdepom', 'robo90', 'domirobot', 'robitshop',
     'robotzade', 'kurumsalit', 'mintengo', 'rhino3dprinter', '3dultra', 'robotizmo',

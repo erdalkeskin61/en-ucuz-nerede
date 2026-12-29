@@ -41,7 +41,7 @@ export function teklifBilgisi(ld, currency) {
 
 export function htmlEngelKontrol(html, name) {
   const s = String(html || '');
-  if (s.length < 3000 && /Robot or human|Access Denied|validateCaptcha|Pardon Our Interruption|Sorry, something went wrong/i.test(s)) {
+  if (s.length < 60000 && /Robot or human\??|Access Denied|validateCaptcha|Pardon Our Interruption|Sorry, something went wrong/i.test(s)) {
     throw new Error(`${name}: Erişim engeli / bot doğrulaması.`);
   }
   const gercekCfEngeli = /cf-browser-verification|_cf_chl_opt|<title>\s*Just a moment/i.test(s)
@@ -415,9 +415,10 @@ export const retailGlobalSiteler = [
     currency: 'USD',
     origin: 'https://www.bestbuy.com',
     hosts: ['bestbuy.com', 'www.bestbuy.com'],
-    searchPath: '/site/searchpage.jsp?st={q}',
-    productPathRe: /^\/site\/[^/]+\/\d+\.p$/i,
-    linkRe: /href=["']((?:https:\/\/www\.bestbuy\.com)?\/site\/[^"']+\/\d+\.p)/gi,
+    searchPath: '/site/searchpage.jsp?st={q}&intl=nosplash',
+    productPathRe: /^\/(?:site\/[^/]+\/\d+\.p|product\/[a-z0-9-]+\/[a-z0-9]+)/i,
+    linkRe: /href=["']((?:https:\/\/www\.bestbuy\.com)?\/(?:site\/[^"'?#]+\/\d+\.p|product\/[a-z0-9-]+\/[a-z0-9]+))(?:\?[^"']*)?["']/gi,
+    skipLinkRe: /\/(?:intl=|customer|account|cart)/i,
   }),
   {
     id: 'target_us',

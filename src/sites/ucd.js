@@ -29,6 +29,6 @@ export const ucdSiteler = [
   ideasoftKlasikSite({ id: 'matersan', name: 'Matersan', hosts: ['matersan.com.tr', 'www.matersan.com.tr'], base: 'https://matersan.com.tr', aramaYolu: '/arama/' }),
   // Ticimax
   ticimaxSite({ id: 'filamentdepom', name: 'Filament Depom', hosts: ['filamentdepom.com', 'www.filamentdepom.com'], base: 'https://filamentdepom.com' }),
-  // İkas
-  ikasSite({ id: 'samm', name: 'SAMM Market', hosts: ['market.samm.com', 'samm.com'], base: 'https://market.samm.com' }),
+  // T-Soft (SAMM Market İkas'tan T-Soft'a geçti)
+  tsoftSite({ id: 'samm', name: 'SAMM Market', hosts: ['market.samm.com', 'samm.com'], base: 'https://market.samm.com', tema: 'baslik' }),
 ];

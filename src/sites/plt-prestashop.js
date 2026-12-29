@@ -44,6 +44,12 @@ export function prestashopSite(cfg) {
       let km;
       while ((km = kartRe.exec(html))) pozisyonlar.push(km.index);
 
+      // PrestaShop 1.6 temaları (ör. SOVB 3D) js-product-miniature yerine div.product-container kullanır.
+      if (!pozisyonlar.length) {
+        const ps16Re = /<div[^>]+class="[^"]*\bproduct-container\b[^"]*"/gi;
+        while ((km = ps16Re.exec(html))) pozisyonlar.push(km.index);
+      }
+
       for (let i = 0; i < pozisyonlar.length; i++) {
         const bas = pozisyonlar[i];
         const bit = Math.min(pozisyonlar[i + 1] ?? html.length, bas + 3500);
@@ -80,31 +86,67 @@ export function prestashopSite(cfg) {
     async getProduct(url, ctx, opts = {}) {
       const r = await fetchPage(url, { site: this.id, purpose: 'urun', fresh: !!opts.fresh });
       ctx.spend += r.requestsSpent;
-      const p = findJsonLdProduct(r.body);
-      if (!p?.name) throw new Error('PrestaShop ürün verisi (JSON-LD) sayfada bulunamadı.');
-      const fiyatKodu = paraBirimiNormalize(p.offers?.priceCurrency || currency);
-      const rawPrice = p.offers?.price ?? p.offers?.lowPrice;
-      const price = typeof rawPrice === 'number' ? rawPrice : fiyatCikar(rawPrice, fiyatKodu);
-      if (price == null || price <= 0) throw new Error('Ürün fiyatı alınamadı (ürün stokta olmayabilir).');
+      const html = r.body || '';
+      const p = findJsonLdProduct(html);
+      if (p?.name) {
+        const fiyatKodu = paraBirimiNormalize(p.offers?.priceCurrency || currency);
+        const rawPrice = p.offers?.price ?? p.offers?.lowPrice;
+        const price = typeof rawPrice === 'number' ? rawPrice : fiyatCikar(rawPrice, fiyatKodu);
+        if (price == null || price <= 0) throw new Error('Ürün fiyatı alınamadı (ürün stokta olmayabilir).');
 
+        return {
+          site: this.id,
+          siteName: this.name,
+          market,
+          url,
+          title: decodeEntities(p.name),
+          brand: p.brand?.name || null,
+          modelCode: p.sku || p.mpn || null,
+          barcode: p.gtin13 || p.gtin || null,
+          color: dominantColor(p.name),
+          listPrice: null,
+          sellingPrice: price,
+          currency: fiyatKodu,
+          inStock: /InStock/i.test(p.offers?.availability || '') || p.offers?.availability == null,
+          seller: null,
+          image: Array.isArray(p.image) ? (typeof p.image[0] === 'string' ? p.image[0] : p.image[0]?.url || null) : (p.image || null),
+          campaigns: [],
+          shipping: kargoCikar(html, this.id, { currency: fiyatKodu }),
+        };
+      }
+
+      // PrestaShop 1.6 Microdata / DOM yedeği (ör. SOVB 3D — JSON-LD yerine itemprop kullanır)
+      const h1 = html.match(/<h1[^>]*>([\s\S]{3,220}?)<\/h1>/i)?.[1]
+        || html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']{3,220})["']/i)?.[1];
+      const title = h1 ? decodeEntities(h1.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim() : null;
+      const fpM = html.match(/id=["']our_price_display["'][^>]+content=["']([\d.,]+)["']/i)
+        || html.match(/id=["']our_price_display["'][^>]*>([^<]{2,40})</i)
+        || html.match(/itemprop=["']price["'][^>]+content=["']([\d.,]+)["']/i);
+      const price = fpM ? (/^\d+\.\d{1,2}$/.test(fpM[1].trim()) ? parseFloat(fpM[1].trim()) : fiyatCikar(fpM[1], currency)) : null;
+      if (!title || price == null || price <= 0) {
+        throw new Error('PrestaShop ürün verisi (JSON-LD) sayfada bulunamadı.');
+      }
+      const ogImg = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1]
+        || html.match(/id=["']bigpic["'][^>]+src=["']([^"']+)["']/i)?.[1]
+        || null;
       return {
         site: this.id,
         siteName: this.name,
         market,
         url,
-        title: decodeEntities(p.name),
-        brand: p.brand?.name || null,
-        modelCode: p.sku || p.mpn || null,
-        barcode: p.gtin13 || p.gtin || null,
-        color: dominantColor(p.name),
+        title,
+        brand: null,
+        modelCode: html.match(/itemprop=["']sku["'][^>]*>([^<]{2,64})</i)?.[1]?.trim() || null,
+        barcode: null,
+        color: dominantColor(title),
         listPrice: null,
         sellingPrice: price,
-        currency: fiyatKodu,
-        inStock: /InStock/i.test(p.offers?.availability || '') || p.offers?.availability == null,
+        currency,
+        inStock: !/out_of_stock|en rupture|indisponible|stokta yok/i.test(html.slice(0, 60000)),
         seller: null,
-        image: Array.isArray(p.image) ? (typeof p.image[0] === 'string' ? p.image[0] : p.image[0]?.url || null) : (p.image || null),
+        image: ogImg ? absUrl(base, ogImg) : null,
         campaigns: [],
-        shipping: kargoCikar(r.body, this.id, { currency: fiyatKodu }),
+        shipping: kargoCikar(html, this.id, { currency }),
       };
     },
   };

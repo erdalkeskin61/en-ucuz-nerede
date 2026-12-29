@@ -88,7 +88,7 @@ export const GLOBAL_MAGAZA_TANIMLARI = Object.freeze([
   { id: 'filamentabs_fr', name: 'Filament-ABS.fr', market: 'fr', currency: 'EUR', tur: 'woo', base: 'https://www.filament-abs.fr' },
   { id: 'arianeplast', name: 'Arianeplast', market: 'fr', currency: 'EUR', tur: 'presta', base: 'https://www.arianeplast.com', aramaYolu: '/recherche?controller=search&s=' },
   { id: 'polyfab3d', name: 'Polyfab3D', market: 'fr', currency: 'EUR', tur: 'presta', base: 'https://www.polyfab3d.fr', aramaYolu: '/recherche?controller=search&s=' },
-  { id: 'sovb3d', name: 'SOVB 3D', market: 'fr', currency: 'EUR', tur: 'presta', base: 'https://www.sovb3d.fr', aramaYolu: '/recherche?controller=search&s=' },
+  { id: 'sovb3d', name: 'SOVB 3D', market: 'fr', currency: 'EUR', tur: 'presta', base: 'https://www.sovb3d.fr', aramaYolu: '/recherche?controller=search&orderby=position&orderway=desc&search_query=' },
 
   // =========================================================================
   // 🇪🇺 Avrupa (EUR) — 11 üretici ve parça mağazası (+ creality_eu = 12)

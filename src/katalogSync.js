@@ -106,7 +106,8 @@ export const KATALOG_HEDEFLERI = [
     azamiSayfaKat: 4,
   },
   { siteId: 'robocombo', tur: 'ikas', base: 'https://www.robocombo.com' },
-  { siteId: 'samm', tur: 'ikas', base: 'https://market.samm.com' },
+  // SAMM Market İkas'tan T-Soft'a geçti → sitemap taraması
+  { siteId: 'samm', tur: 'sitemap', base: 'https://market.samm.com', cocukDeseni: /^https:\/\/market\.samm\.com\/[a-z0-9-]+-[a-z0-9-]+$/i },
   { siteId: 'tou3d', tur: 'ikas', base: 'https://tou3d.com' },
   { siteId: 'robomer', tur: 'ikas', base: 'https://robomer.com' },
   { siteId: 'makerpazar', tur: 'ikas', base: 'https://makerpazar.com' },

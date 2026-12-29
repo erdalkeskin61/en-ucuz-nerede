@@ -23,7 +23,7 @@ function metaTag(html, prop) {
   return m ? decodeEntities(m[1]).trim() : null;
 }
 
-const BOT_DUVAR_RE = /showcaptcha|risk_handler|login\.taobao\.com|login\.tmall\.com|sec\.1688\.com|baxia|__cf_chl|verify\s*you\s*are\s*human|sen\s*robot\s*de[ğg]il\s*misin|robot\s*de[ğg]il\s*misin|smartcaptcha|доступ\s*ограничен|подозрительная\s*активность|подтвердите,\s*что\s*вы\s*не\s*робот|вы\s*не\s*робот/i;
+const BOT_DUVAR_RE = /showcaptcha|risk_handler|login\.taobao\.com|login\.tmall\.com|sec\.1688\.com|baxia|rgv587|punish|windvane\.js|__cf_chl|verify\s*you\s*are\s*human|sen\s*robot\s*de[ğg]il\s*misin|robot\s*de[ğg]il\s*misin|smartcaptcha|доступ\s*ограничен|подозрительная\s*активность|подтвердите,\s*что\s*вы\s*не\s*робот|вы\s*не\s*робот/i;
 
 function mutlak(href, origin) {
   if (!href) return null;
@@ -34,7 +34,7 @@ function mutlak(href, origin) {
 
 function engelKontrolGenis(html, finalUrl, ad) {
   htmlEngelKontrol(html, ad);
-  if (BOT_DUVAR_RE.test(String(finalUrl || '')) || BOT_DUVAR_RE.test(String(html || '').slice(0, 6000))) {
+  if (BOT_DUVAR_RE.test(String(finalUrl || '')) || BOT_DUVAR_RE.test(String(html || '').slice(0, 48000))) {
     throw new Error(`${ad} bot koruması / CAPTCHA veya giriş duvarı döndürdü`);
   }
 }
@@ -526,7 +526,7 @@ const rusyaSiteleri = [
     currency: 'RUB',
     origin: 'https://kremen.ru',
     hosts: ['kremen.ru', 'www.kremen.ru'],
-    searchPath: '/search/?q={q}',
+    searchPath: '/search/index.php?q={q}',
     productPathRe: /^\/catalog\/3dpechat\/(?:[^/]+\/){2,}[^/]+\/?$/i,
     linkRe: /href=["']((?:https:\/\/kremen\.ru)?\/catalog\/3dpechat\/(?:[^/"']+\/){2,}[^/"']+\/?)["']/gi,
     skipLinkRe: /\/(?:filter|compare)\b/i,
@@ -539,7 +539,16 @@ const rusyaSiteleri = [
     currency: 'RUB',
     origin: 'https://esun-3d.ru',
     hosts: ['esun-3d.ru', 'www.esun-3d.ru'],
-    searchPath: '/catalog/?q={q}',
+    searchPath: '/catalog/pla_pla/',
+    searchUrl(q) {
+      const s = String(q || '').toLowerCase();
+      if (/\bpetg\b/.test(s)) return 'https://esun-3d.ru/catalog/petg/';
+      if (/\babs\b/.test(s)) return 'https://esun-3d.ru/catalog/abs/';
+      if (/\bhips\b/.test(s)) return 'https://esun-3d.ru/catalog/hips/';
+      if (/\b(tpu|flex)\b/.test(s)) return 'https://esun-3d.ru/catalog/dizaynerskiy/';
+      if (/\b(resin|смол)\b/.test(s)) return 'https://esun-3d.ru/catalog/fotopolimernye_smoly/';
+      return 'https://esun-3d.ru/catalog/pla_pla/';
+    },
     productPathRe: /^\/catalog\/[a-z0-9_-]+\/\d+\/?$/i,
     linkRe: /href=["']((?:https:\/\/esun-3d\.ru)?\/catalog\/[a-z0-9_-]+\/\d+\/?(?:\?oid=\d+)?)["']/gi,
     skipLinkRe: /\/compare\b/i,
@@ -567,10 +576,18 @@ const rusyaSiteleri = [
     currency: 'RUB',
     origin: 'https://cartridge.ru',
     hosts: ['cartridge.ru', 'www.cartridge.ru'],
-    searchPath: '/catalog/search.php?q={q}',
-    productPathRe: /^\/catalog\/(?:[^/]+\/){2,}[^/]+\/?$/i,
-    linkRe: /href=["']((?:https:\/\/cartridge\.ru)?\/catalog\/[^"']*plastik[^"']*\/[a-z0-9_-]+\/?)["']/gi,
-    skipLinkRe: /\/(?:filter|compare)\b/i,
+    searchPath: '/catalog/pla-plastik-dlya-3d-printera/',
+    searchUrl(q) {
+      const s = String(q || '').toLowerCase();
+      if (/\bpetg\b/.test(s)) return 'https://cartridge.ru/catalog/petg-plastik-dlya-3d-printera/';
+      if (/\babs\b/.test(s)) return 'https://cartridge.ru/catalog/abs-plastik-dlya-3d-printera/';
+      if (/\basa\b/.test(s)) return 'https://cartridge.ru/catalog/asa-plastik-dlya-3d-printera/';
+      if (/\btpu\b/.test(s)) return 'https://cartridge.ru/catalog/tpu-plastik-dlya-3d-printera/';
+      return 'https://cartridge.ru/catalog/pla-plastik-dlya-3d-printera/';
+    },
+    productPathRe: /^\/catalog\/(?:pla|petg|abs|asa|tpu|hips|peek|sbs|pp|pa)-plastik-[^/]+\/?$/i,
+    linkRe: /href=["']((?:https:\/\/cartridge\.ru)?\/catalog\/(?:pla|petg|abs|asa|tpu|hips|peek|sbs|pp|pa)-plastik-[^/"'?]+\/?)["']/gi,
+    skipLinkRe: /\/(?:filter|compare|search)\b|-dlya-3d-printera\/?$/i,
     fiyatReListe: [/([\d\s\u00a0]{2,10})\s*(?:₽|руб\.?|р\.)/i],
   }),
   {
@@ -668,21 +685,91 @@ const rusyaSiteleri = [
       };
     },
   },
-  bolgeselHtmlAdaptor({
+  {
     id: 'filamentarno_ru',
     name: 'Filamentarno!',
     market: 'ru',
     currency: 'RUB',
-    origin: 'https://filamentarno.ru',
     hosts: ['filamentarno.ru', 'www.filamentarno.ru'],
-    charset: 'windows-1251',
-    searchPath: '/catalog.html?search={q}',
-    productPathRe: /^\/(?:tov_|product_|catalog\/)[^/]+\.html$/i,
-    linkRe: /href=["']((?:https:\/\/filamentarno\.ru)?\/?(?:tov_|product_|catalog\/)[^"']+\.html)["']/gi,
-    skipLinkRe: /catalog\.html$/i,
-    defaultBrand: 'Filamentarno',
-    fiyatReListe: [/([\d\s\u00a0]{2,10})\s*(?:₽|руб\.?)/i],
-  }),
+    isProductUrl(url) {
+      return /^\/(?:catalog\.html|tov_|product_|catalog\/)/i.test(url.pathname);
+    },
+    searchUrl() {
+      return 'https://filamentarno.ru/catalog.html';
+    },
+    async _kartlariCek(ctx, fresh = false) {
+      const { body: html } = await sayfaCek('https://filamentarno.ru/catalog.html', {
+        id: 'filamentarno_ru', name: 'Filamentarno!', charset: 'windows-1251', purpose: 'arama', fresh, ctx,
+      });
+      const out = [];
+      const goruldu = new Set();
+      for (const hamBlok of String(html || '').split(/class="product-link-modal"/i).slice(1)) {
+        const blok = hamBlok.slice(0, 1400);
+        const idM = blok.match(/href="id=(\d+)"/i);
+        const titleM = blok.match(/title="([^"]+)"/i);
+        const priceBlok = blok.match(/<p[^>]+class="price"[^>]*>([\s\S]{0,250}?)<\/p>/i)?.[1] || '';
+        if (!idM || !titleM || !priceBlok) continue;
+        const pid = idM[1];
+        if (goruldu.has(pid)) continue;
+        goruldu.add(pid);
+        const rawTitle = decodeEntities(titleM[1]).replace(/&laquo;|&raquo;|[«»]/gi, ' ').replace(/\s+/g, ' ').trim();
+        const fiyatM = priceBlok.replace(/<[^>]+>/g, ' ').match(/(\d[\d\s]{1,8})\s*(?:Р|р|руб)/i);
+        const price = fiyatM ? Number(fiyatM[1].replace(/\s+/g, '')) : null;
+        if (!rawTitle || !(price > 0)) continue;
+        out.push({
+          id: pid,
+          title: `Filamentarno! ${rawTitle}`,
+          url: `https://filamentarno.ru/catalog.html?id=${pid}`,
+          price,
+        });
+      }
+      return out;
+    },
+    async searchProducts(query, ctx) {
+      const kartlar = await this._kartlariCek(ctx, false);
+      const q = String(query || '').toLowerCase();
+      const mat = q.match(/\b(pla|petg|abs|tpu|sbs|total)\b/i)?.[1]?.toLowerCase();
+      const secili = mat ? kartlar.filter(k => k.title.toLowerCase().includes(mat)) : kartlar;
+      const liste = secili.length ? secili : kartlar;
+      return liste.slice(0, 24).map(k => ({
+        title: k.title,
+        url: k.url,
+        price: k.price,
+        paraBirimi: 'RUB',
+        currency: 'RUB',
+        brand: 'Filamentarno',
+        titleHint: k.title,
+        priceHint: k.price,
+        imageHint: null,
+      }));
+    },
+    async getProduct(url, ctx, opts = {}) {
+      const kartlar = await this._kartlariCek(ctx, !!opts.fresh);
+      const pid = String(url || '').match(/[?&#]id=(\d+)/i)?.[1] || null;
+      const bulunan = (pid ? kartlar.find(k => k.id === pid) : null) || kartlar[0];
+      if (!bulunan) throw new Error('Filamentarno! katalog ürünü bulunamadı.');
+      return {
+        site: 'filamentarno_ru',
+        siteName: 'Filamentarno!',
+        market: 'ru',
+        url: bulunan.url,
+        title: bulunan.title,
+        brand: 'Filamentarno',
+        modelCode: bulunan.id,
+        barcode: null,
+        color: dominantColor(bulunan.title),
+        listPrice: null,
+        sellingPrice: bulunan.price,
+        currency: 'RUB',
+        inStock: bulunan.price != null,
+        seller: 'Filamentarno!',
+        image: null,
+        campaigns: [],
+        shipping: kargoCikar('', 'filamentarno_ru', { currency: 'RUB' }),
+        category: 'filament',
+      };
+    },
+  },
   bolgeselHtmlAdaptor({
     id: 'aliexpress_ru',
     name: 'AliExpress (RU)',

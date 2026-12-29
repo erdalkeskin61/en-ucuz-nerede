@@ -215,6 +215,8 @@ const TERIM_ESANLAMLILARI = {
  * `/products.json` yedeğinde çok dilli ürün ve varyant/renk eşleşmesi (başlık, tip, marka, etiket, varyantlar).
  * `filament` gibi sorgular JP (`フィラメント`) / FR (`bobine`) kataloglarını, `turuncu` ise `Vibrant Orange` varyantını da kapsar.
  */
+const MALZEME_SOZLUGU = new Set(['pla', 'petg', 'abs', 'tpu', 'asa', 'pa', 'pa12', 'pc', 'hips', 'pva', 'peek', 'pei']);
+
 function shopifyUrunSorguyaUyar(p, kelimeler) {
   if (!kelimeler.length) return true;
   const varyantMetni = Array.isArray(p.variants)
@@ -222,7 +224,13 @@ function shopifyUrunSorguyaUyar(p, kelimeler) {
     : '';
   const bas = `${p.vendor || ''} ${p.title || ''} ${p.product_type || ''} ${(p.tags || []).join(' ')} ${varyantMetni}`.toLowerCase();
   const basRenkler = extractColors(bas);
+  // "pla filament" gibi aramalarda başlığında yalnız "THE K6™ PLA" yazan mağazalar için
+  // yanında malzeme kelimesi varsa jenerik "filament" kelimesini zorunlu tutma.
+  const baskaSomutVar = kelimeler.some(w => MALZEME_SOZLUGU.has(w));
   return kelimeler.every(w => {
+    if (w === 'filament' && baskaSomutVar && [...MALZEME_SOZLUGU].some(m => bas.includes(m))) {
+      return true;
+    }
     const alternatifler = TERIM_ESANLAMLILARI[w];
     if (alternatifler ? alternatifler.some(t => bas.includes(t)) : bas.includes(w)) return true;
     if (basRenkler.length) {
