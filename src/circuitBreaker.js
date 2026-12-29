@@ -26,6 +26,16 @@ export class BotProtectionError extends Error {
  * Half-open: cooldown bitince tek deneme hakkı verilir. O deneme BAŞARILI olursa
  * domain anında sağlıklıya döner (`failures: 0, openedAt: null`).
  */
+import { AsyncLocalStorage } from 'node:async_hooks';
+
+const saglikYoklamaStore = new AsyncLocalStorage();
+export function saglikYoklamaBaglami(fn) {
+  return saglikYoklamaStore.run(true, fn);
+}
+export function saglikYoklamasindaMi() {
+  return !!saglikYoklamaStore.getStore();
+}
+
 export class DomainCircuitBreaker {
   /**
    * @param {object} [opts]
@@ -87,6 +97,7 @@ export class DomainCircuitBreaker {
 
   /** Domain şu an cooldown'da (açık devre) mı? */
   isOpen(domainOrUrl) {
+    if (saglikYoklamaStore.getStore()) return false;
     const domain = this._cleanDomain(domainOrUrl);
     const s = this._state(domain);
     if (s.openedAt == null) return false;
@@ -121,6 +132,7 @@ export class DomainCircuitBreaker {
    * @returns {boolean} true ise devre bu hata ile birlikte açıldı.
    */
   recordFailure(domainOrUrl) {
+    if (saglikYoklamaStore.getStore()) return false;
     const domain = this._cleanDomain(domainOrUrl);
     const s = this._state(domain);
     s.failures += 1;

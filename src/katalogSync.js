@@ -97,7 +97,14 @@ export const KATALOG_HEDEFLERI = [
   { siteId: 'bilgitoptan', tur: 'woo', base: 'https://bilgitoptan.com' },
 
   // ---- İkas TR (products.xml + __NEXT_DATA__ tüm renk/barkod/fiyat varyantları) ----
-  { siteId: 'fixx3d', tur: 'ikas', base: 'https://www.fixx3d.com' },
+  // ---- Ticimax Katalog Sync (fixx3d İkas'tan Ticimax'a geçti) ----
+  {
+    siteId: 'fixx3d',
+    tur: 'ticimax_kategoriler',
+    base: 'https://www.fixx3d.com',
+    kategoriler: ['filament', 'pla', '3d-yazici'],
+    azamiSayfaKat: 4,
+  },
   { siteId: 'robocombo', tur: 'ikas', base: 'https://www.robocombo.com' },
   { siteId: 'samm', tur: 'ikas', base: 'https://market.samm.com' },
   { siteId: 'tou3d', tur: 'ikas', base: 'https://tou3d.com' },

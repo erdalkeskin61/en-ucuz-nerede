@@ -20,11 +20,12 @@ import { tarayiciIleCek } from './tarayici.js';
 // güvenli düşüş yapar; `IMPIT_KAPALI=1` ile kapatılabilir.
 import { httpIste, impitDurumu } from './impitIstemci.js';
 import { rateLimiter } from './rateLimiter.js';
-import { circuitBreaker } from './circuitBreaker.js';
+import { circuitBreaker, saglikYoklamaBaglami, saglikYoklamasindaMi } from './circuitBreaker.js';
 import { rotasyonGerekliMi } from './logRotasyon.js';
 import { onbellekBudamayiTetikle } from './dbBakim.js';
 
-const BOT_CHALLENGE_RE = /just a moment|attention required|güvenlik|security check|cf-chl|verify you are human|are you a robot/i;
+const BOT_CHALLENGE_RE = /just a moment|attention required|güvenlik|security check|cf-chl|verify you are human|are you a robot|sen robot değil misin|robot değil misin|вы не робот|smartcaptcha/i;
+export { saglikYoklamaBaglami };
 
 const CACHE_DIR = path.join(config.dataDir, 'cache');
 const LOG_PATH = path.join(config.dataDir, 'request_log.jsonl');
@@ -68,7 +69,7 @@ function cacheGet(key, maxAgeMs) {
     // Zehirli kayıt temizliği (2026-10-28): geçmişte tarayıcı katmanından gelen
     // "sahte 200 + hata sayfası" önbelleğe yazılmıştı. Böyle bir kayıt okunursa
     // yok sayılır ve dosya SİLİNİR; aksi halde 6 saat boyunca fiyat bulunamıyordu.
-    if (kayit && (kayit.status === 404 || kayit.status === 410 || hataSayfasiMi(kayit.body, kayit.status))) {
+    if (kayit && (kayit.status === 404 || kayit.status === 410 || hataSayfasiMi(kayit.body, kayit.status) || BOT_CHALLENGE_RE.test(String(kayit.body || '').slice(0, 6000)))) {
       try { fs.unlinkSync(p); } catch { /* silinemezse yok say */ }
       return null;
     }
@@ -129,7 +130,7 @@ export function hataSayfasiMi(body, status) {
   const baslik = (ilk.match(/<title>([^<]*)<\/title>/i) || [])[1] || '';
   const h1 = (ilk.match(/<h1[^>]*>([\s\S]{0,120}?)<\/h1>/i) || [])[1] || '';
   const metin = (baslik + ' ' + h1).toLowerCase();
-  return /(^|\D)404(\D|$)|bulunamad[ıi]|sayfa bulunamad[ıi]|not found|page not found|arad[ıi][ğg][ıi]n[ıi]z sayfa/i.test(metin);
+  return /(^|\D)404(\D|$)|bulunamad[ıi]|sayfa bulunamad[ıi]|not found|page not found|arad[ıi][ğg][ıi]n[ıi]z sayfa|runtime error|server error in ['"]\/['"] application/i.test(metin);
 }
 
 // ---- Host başına eşzamanlılık sınırı (2026-10-28) ----
@@ -575,10 +576,10 @@ async function impitHafifDene(targetUrl, opts = {}) {
   }
 }
 
-async function rawFetchDirect(targetUrl, { timeoutMs, method = 'GET', headers = null, body = null, site = null, profil = null, proxyUrl = null, skipBreaker = false }) {
+async function rawFetchDirect(targetUrl, { timeoutMs, method = 'GET', headers = null, body = null, site = null, profil = null, proxyUrl = null, skipBreaker = false, bypassCooldown = false }) {
   let domain = 'default';
   try { domain = new URL(targetUrl).hostname.replace(/^www\./, ''); } catch {}
-  if (circuitBreaker.isOpen(domain)) {
+  if (!bypassCooldown && circuitBreaker.isOpen(domain)) {
     return { networkError: domain + ' cooldown durumunda', saglayici: 'dogrudan' };
   }
   // Host başına eşzamanlılık: aynı siteye paralel patlama WAF'ı tetikliyordu.
@@ -720,22 +721,24 @@ async function yedekFetch(targetUrl, opts) {
 async function rawFetch(targetUrl, opts = {}) {
   let domain = 'default';
   try { domain = new URL(targetUrl).hostname.replace(/^www\./, ''); } catch {}
-  const isCooldown = circuitBreaker.isOpen(domain);
+  const bypassCooldown = !!(opts.bypassCooldown || saglikYoklamasindaMi());
+  const isCooldown = !bypassCooldown && circuitBreaker.isOpen(domain);
 
   let directResult = null;
   let tarayiciResult = null;
   let scraperApiResult = null;
   if (!isCooldown) {
     if (!DOGRUDAN_HARIC.has(opts.site) && !opts.render) {
-      directResult = await rawFetchDirect(targetUrl, opts);
+      directResult = await rawFetchDirect(targetUrl, { ...opts, bypassCooldown, skipBreaker: bypassCooldown || opts.skipBreaker });
       if (directResult.status === 200 && !isEmptyBody(directResult.body)) return directResult;
 
       // 🛡️ 2026-11-13 GEÇİCİ ENGEL KURTARMASI:
       // 403/429/bot challenge → hemen pes etme. Kademeli bekleme (jitter) sonrası
       // farklı TLS profiliyle (firefox) BİR kez daha dene. Hâlâ engelliyse eskalasyon.
+      // Tek rawFetch içindeki ikinci deneme circuitBreaker sayacını çiftlemez (skipBreaker: true).
       if (geciciEngelMi(directResult)) {
         await sleepWithJitter(1);
-        const tekrar = await rawFetchDirect(targetUrl, { ...opts, profil: opts.profil || 'firefox' });
+        const tekrar = await rawFetchDirect(targetUrl, { ...opts, bypassCooldown, skipBreaker: true, profil: opts.profil || 'firefox' });
         if (tekrar.status === 200 && !isEmptyBody(tekrar.body)) return tekrar;
         directResult = tekrar;
       }
@@ -793,7 +796,7 @@ async function rawFetch(targetUrl, opts = {}) {
   }
 
   // 403 / WAF engeli durumunda yerel stealth tarayıcıyı yedek olarak dene
-  if ((opts.method || 'GET') === 'GET' && !TARAYICI_SITELER.has(opts.site) && !circuitBreaker.isOpen(domain)) {
+  if ((opts.method || 'GET') === 'GET' && !TARAYICI_SITELER.has(opts.site) && (bypassCooldown || !circuitBreaker.isOpen(domain))) {
     try {
       // Doğrudan deneme zaten başarısız olduysa aynı çıkış IP'siyle 3. kez impit
       // atıp circuitBreaker eşiğini (3) tarayıcıdan ÖNCE doldurma; yalnızca TR_PROXY_URL varsa dene.
@@ -933,7 +936,7 @@ async function fetchPageInner(targetUrl, opts = {}) {
     let ok = null;
     let sonHata = null;
     for (let i = 0; i < maksDeneme; i++) {
-      if (circuitBreaker.isOpen(domain) && !hariciSaglayiciVar()) {
+      if (!saglikYoklamasindaMi() && !opts.bypassCooldown && circuitBreaker.isOpen(domain) && !hariciSaglayiciVar()) {
         sonHata = `${domain} geçici beklemede (bot koruması cooldown)`;
         break;
       }
@@ -948,6 +951,7 @@ async function fetchPageInner(targetUrl, opts = {}) {
         body: reqBody,
         session,
         site,
+        bypassCooldown: !!(opts.bypassCooldown || saglikYoklamasindaMi()),
         ...(i > 0 && !hariciVar ? { profil: 'firefox' } : {}),
       });
       attempts.push(describeAttempt(r, true));
@@ -985,8 +989,12 @@ async function fetchPageInner(targetUrl, opts = {}) {
   }
 
   // 2) HTTP 500 / zaman aşımı / ağ hatası -> bir kez tekrar dene
+  // (İlk deneme devreyi yeni açtıysa ikinci denemeyle gerçek hatayı "cooldown" diye maskeleme.)
+  let domainForRetry = 'default';
+  try { domainForRetry = new URL(targetUrl).hostname.replace(/^www\./, ''); } catch {}
+  const bypassForRetry = !!(opts.bypassCooldown || saglikYoklamasindaMi());
   const retryable = !res.status || res.status === 500 || res.status === 502 || res.status === 503 || res.status === 501 || res.timedOut || res.networkError;
-  if (retryable) {
+  if (retryable && (bypassForRetry || !circuitBreaker.isOpen(domainForRetry) || hariciSaglayiciVar())) {
     res = await rawFetch(targetUrl, { render, timeoutMs: render ? 90000 : baseTimeout, method, headers: reqHeaders, body: reqBody, session, site });
     attempts.push(describeAttempt(res, render));
   }

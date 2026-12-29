@@ -150,3 +150,4 @@ const NAZIK_HOSTLAR = [
   '3dgamelab.com.tr', 'www.3dgamelab.com.tr', 'blockandbricks.com', 'www.blockandbricks.com',
 ];
 for (const h of NAZIK_HOSTLAR) rateLimiter.configure(h, { rate: 1, burst: 2 });
+rateLimiter.configure('alp3dprinter.com.tr', { rate: 0.4, burst: 1 });

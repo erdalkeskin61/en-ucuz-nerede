@@ -260,11 +260,11 @@ export const yeniSiteler2 = [
     aramaYolu: '/Arama?kelime=',
   }),
 
-  // ---- İkas (arama istemci tarafında yüklenir → render) ----
-  ikasSite({
+  // ---- Ticimax (fixx3d.com İkas'tan Ticimax'a geçti; Robocombo İkas'ta) ----
+  ticimaxSite({
     id: 'fixx3d', name: 'FIXX3D',
     hosts: ['fixx3d.com', 'www.fixx3d.com'], base: 'https://www.fixx3d.com',
-    render: true,
+    aramaYolu: '/Arama?kelime=',
   }),
   ikasSite({
     id: 'robocombo', name: 'Robocombo',

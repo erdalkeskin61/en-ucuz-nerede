@@ -23,7 +23,7 @@ function metaTag(html, prop) {
   return m ? decodeEntities(m[1]).trim() : null;
 }
 
-const BOT_DUVAR_RE = /showcaptcha|risk_handler|login\.taobao\.com|login\.tmall\.com|sec\.1688\.com|baxia|__cf_chl|verify\s*you\s*are\s*human|доступ\s*ограничен|подозрительная\s*активность|подтвердите,\s*что\s*вы\s*не\s*робот/i;
+const BOT_DUVAR_RE = /showcaptcha|risk_handler|login\.taobao\.com|login\.tmall\.com|sec\.1688\.com|baxia|__cf_chl|verify\s*you\s*are\s*human|sen\s*robot\s*de[ğg]il\s*misin|robot\s*de[ğg]il\s*misin|smartcaptcha|доступ\s*ограничен|подозрительная\s*активность|подтвердите,\s*что\s*вы\s*не\s*робот|вы\s*не\s*робот/i;
 
 function mutlak(href, origin) {
   if (!href) return null;
@@ -347,31 +347,124 @@ const sunluCn = {
 // ===========================================================================
 const cinSiteleri = [
   sunluCn,
-  perakendeciAdaptor({
-    id: 'esunchina_cn',
-    name: 'eSUN China',
-    market: 'cn',
-    currency: 'CNY',
-    origin: 'https://www.esunchina.net',
-    hosts: ['esunchina.net', 'www.esunchina.net'],
-    searchPath: '/?s={q}',
-    productPathRe: /^\/[a-z0-9-]+-product\/?$/i,
-    linkRe: /href=["']\s*((?:https:\/\/www\.esunchina\.net)?\/[a-z0-9-]+-product\/?)["']/gi,
-    skipLinkRe: /\/(?:wp-|filaments|news|about)\b/i,
-  }),
-  bolgeselHtmlAdaptor({
+  (() => {
+    const temel = perakendeciAdaptor({
+      id: 'esunchina_cn',
+      name: 'eSUN China',
+      market: 'cn',
+      currency: 'CNY',
+      origin: 'https://www.esunchina.net',
+      hosts: ['esunchina.net', 'www.esunchina.net'],
+      searchPath: '/?s={q}',
+      productPathRe: /^\/[a-z0-9-]+-product\/?$/i,
+      linkRe: /href=["']\s*((?:https:\/\/www\.esunchina\.net)?\/[a-z0-9-]+-product\/?)["']/gi,
+      skipLinkRe: /\/(?:wp-|filaments|news|about)\b/i,
+    });
+    return {
+      ...temel,
+      async getProduct(url, ctx, opts = {}) {
+        const p = await temel.getProduct(url, ctx, opts);
+        if (p && p.sellingPrice == null) {
+          p.inStock = false;
+          p.stockNote = 'eSUN CN katalog/vitrin sayfası (resmî satış Tmall/JD mağazası üzerinden)';
+        }
+        return p;
+      },
+    };
+  })(),
+  {
     id: 'bambulab_cn',
     name: 'Bambu Lab (CN)',
     market: 'cn',
     currency: 'CNY',
-    origin: 'https://bambulab.com',
-    hosts: ['bambulab.com', 'www.bambulab.com', 'cn.store.bambulab.com'],
-    matchesUrl: (u) => /bambulab\.com$/i.test(u.hostname) && (u.hostname.startsWith('cn.') || /^\/zh(?:\/|$)/i.test(u.pathname)),
-    searchPath: '/zh/search?keyword={q}',
-    productPathRe: /^\/zh\/(?:[a-z0-9-]+\/)*(?:a1|p1|x1|h2|filament|products)\b/i,
-    linkRe: /href=["']((?:https:\/\/bambulab\.com)?\/zh\/(?:a1|p1|x1|h2|filament|products)[^"']*)["']/gi,
-    defaultBrand: 'Bambu Lab',
-  }),
+    hosts: ['bambulab.com', 'www.bambulab.com', 'bambulab.cn', 'www.bambulab.cn', 'store.bambulab.cn', 'cn.store.bambulab.com'],
+    matchesUrl: (u) => /bambulab\.(?:com|cn)$/i.test(u.hostname) && (
+      u.hostname.startsWith('store.bambulab.cn')
+      || u.hostname.startsWith('cn.')
+      || /^\/(?:zh|zh-cn)(?:\/|$)/i.test(u.pathname)
+      || /^\/products\//i.test(u.pathname)
+    ),
+    isProductUrl(url) {
+      return /^\/(?:(?:zh|zh-cn)\/)?products\/[a-z0-9-]+/i.test(url.pathname);
+    },
+    searchUrl(q) {
+      return `https://store.bambulab.cn/search?q=${encodeURIComponent(q)}`;
+    },
+    async searchProducts(query, ctx) {
+      const q = String(query || '').toLowerCase();
+      const yaziciMi = /\b(?:printer|p1|x1|a1|h2|p3|mini|ams|принтер|打印机)\b/i.test(q);
+      const colUrls = yaziciMi
+        ? ['https://store.bambulab.cn/collections/3d-printer', 'https://store.bambulab.cn/collections/filament']
+        : ['https://store.bambulab.cn/collections/filament', 'https://store.bambulab.cn/collections/3d-printer'];
+      const slugs = new Set();
+      for (const cu of colUrls) {
+        try {
+          const r = await fetchPage(cu, { site: 'bambulab_cn', purpose: 'arama' });
+          ctx.spend += r.requestsSpent || 0;
+          engelKontrolGenis(r.body, cu, 'Bambu Lab (CN)');
+          for (const m of String(r.body || '').matchAll(/\/products\/([a-z0-9][a-z0-9-]{1,60})/gi)) {
+            slugs.add(m[1].toLowerCase());
+          }
+        } catch { /* koleksiyon yedek deneme */ }
+        if (slugs.size >= 15 && !yaziciMi) break;
+      }
+      const tokens = q.split(/[^a-z0-9]+/).filter(w => w.length >= 2);
+      const tum = [...slugs].map((slug) => ({
+        title: `Bambu Lab ${slug.replace(/-/g, ' ').toUpperCase()}`,
+        url: `https://store.bambulab.cn/products/${slug}`,
+        price: null,
+        paraBirimi: 'CNY',
+        brand: 'Bambu Lab',
+      }));
+      const eslesen = tum.filter(x => tokens.some(t => x.url.includes(t)));
+      return (eslesen.length ? eslesen : tum).slice(0, 20);
+    },
+    async getProduct(url, ctx, opts = {}) {
+      let hedef = String(url || '');
+      try {
+        const u = new URL(hedef);
+        if (!u.hostname.includes('store.bambulab.cn') && /\/products\/([a-z0-9-]+)/i.test(u.pathname)) {
+          hedef = `https://store.bambulab.cn/products/${RegExp.$1}`;
+        }
+      } catch {}
+      const { body: html, finalUrl } = await sayfaCek(hedef, { id: 'bambulab_cn', name: 'Bambu Lab (CN)', purpose: 'urun', fresh: !!opts.fresh, ctx });
+      engelKontrolGenis(html, finalUrl, 'Bambu Lab (CN)');
+      const ld = findJsonLdProduct(html);
+      const teklif = ld ? teklifBilgisi(ld, 'CNY') : { sellingPrice: null, currency: 'CNY', inStock: true };
+      let sellingPrice = teklif.sellingPrice;
+      if (sellingPrice == null) {
+        sellingPrice = fiyatHtmlOku(html, 'CNY', [/¥\s*([\d,.]+)/, /￥\s*([\d,.]+)/, /"price"\s*:\s*([\d.]+)/]);
+      }
+      const title = decodeEntities(
+        ld?.name
+        || metaTag(html, 'og:title')
+        || stripTags((html.match(/<title[^>]*>([^<]+)<\/title>/i) || [])[1] || ''),
+      ).replace(/\s*\|\s*Bambu Lab.*$/i, '').trim() || null;
+      const gorsel = (typeof ld?.image === 'string' ? ld.image : (Array.isArray(ld?.image) ? ld.image[0] : ld?.image?.url))
+        || metaTag(html, 'og:image')
+        || null;
+      return {
+        site: 'bambulab_cn',
+        siteName: 'Bambu Lab (CN)',
+        market: 'cn',
+        url: hedef,
+        title,
+        brand: 'Bambu Lab',
+        modelCode: ld?.sku || null,
+        barcode: ld?.gtin13 || ld?.gtin || null,
+        color: dominantColor(title),
+        listPrice: null,
+        sellingPrice,
+        currency: teklif.currency || 'CNY',
+        inStock: sellingPrice != null && teklif.inStock,
+        seller: 'Bambu Lab (CN)',
+        image: gorsel,
+        campaigns: [],
+        shipping: kargoCikar(html, 'bambulab_cn', { currency: 'CNY' }),
+        category: /printer|x1|p1|a1|h2|p3/i.test(hedef) ? 'yazici' : 'filament',
+      };
+    },
+  },
   bolgeselHtmlAdaptor({
     id: 'alibaba1688_cn',
     name: '1688.com (Alibaba CN)',
@@ -480,23 +573,101 @@ const rusyaSiteleri = [
     skipLinkRe: /\/(?:filter|compare)\b/i,
     fiyatReListe: [/([\d\s\u00a0]{2,10})\s*(?:₽|руб\.?|р\.)/i],
   }),
-  bolgeselHtmlAdaptor({
+  {
     id: 'greenplastik_ru',
     name: 'Green PLAST',
     market: 'ru',
     currency: 'RUB',
-    origin: 'https://greenplastik.ru',
     hosts: ['greenplastik.ru', 'www.greenplastik.ru'],
-    searchPath: '/{q}',
-    productPathRe: /^\/(?:pla|petg|abs|tpu|tproduct)\b/i,
-    linkRe: /href=["']((?:https:\/\/greenplastik\.ru)?\/(?:pla|petg|abs|tpu|tproduct)[^"']*)["']/gi,
-    defaultBrand: 'Green PLAST',
-    fiyatReListe: [/([\d\s\u00a0]{2,10})\s*(?:₽|руб\.?)/i],
+    isProductUrl(url) {
+      return /^\/(?:pla|petg|abs|tpu|tproduct)\b/i.test(url.pathname) || /\/tproduct\//i.test(url.pathname);
+    },
     searchUrl(q) {
       const m = String(q || '').toLowerCase().match(/\b(pla|petg|abs|tpu)\b/);
       return m ? `https://greenplastik.ru/${m[1]}` : 'https://greenplastik.ru/pla';
     },
-  }),
+    async _katalogCek(ctx, fresh = false) {
+      const apiUrl = 'https://store.tildaapi.com/api/getproductslist/?storepartuid=525124508622&getparts=true&slice=1&size=100';
+      const r = await fetchPage(apiUrl, { site: 'greenplastik_ru', purpose: 'arama', fresh });
+      if (ctx) ctx.spend = (ctx.spend || 0) + (r.requestsSpent || 0);
+      const j = JSON.parse(r.body);
+      const parcaAd = new Map((j.parts || []).map(p => [String(p.uid), String(p.title || '').trim()]));
+      return (j.products || []).map((p) => {
+        let partIds = [];
+        try { partIds = JSON.parse(p.partuids || '[]'); } catch {}
+        const katAd = partIds.map(id => parcaAd.get(String(id))).filter(Boolean)[0] || '';
+        const hamBaslik = decodeEntities(String(p.title || '').trim());
+        const title = katAd && !hamBaslik.toUpperCase().includes(katAd.toUpperCase())
+          ? `Green PLAST ${katAd} ${hamBaslik}`
+          : `Green PLAST ${hamBaslik}`;
+        const sellingPrice = Number(p.price) > 0 ? Math.round(Number(p.price) * 100) / 100 : null;
+        let gorsel = null;
+        try {
+          const gal = JSON.parse(p.gallery || '[]');
+          gorsel = gal[0]?.img || null;
+        } catch {}
+        return {
+          uid: String(p.uid || ''),
+          sku: p.sku || null,
+          title,
+          url: mutlak(p.url || '/pla', 'https://greenplastik.ru'),
+          sellingPrice,
+          image: gorsel,
+          inStock: sellingPrice != null && (p.quantity === '' || Number(p.quantity) > 0),
+        };
+      });
+    },
+    async searchProducts(query, ctx) {
+      const urunler = await this._katalogCek(ctx, false);
+      const q = String(query || '').toLowerCase();
+      const mat = q.match(/\b(pla|petg|abs|tpu)\b/i)?.[1]?.toLowerCase();
+      const secili = mat
+        ? urunler.filter(u => u.title.toLowerCase().includes(mat) || u.url.toLowerCase().includes(`/${mat}/`))
+        : urunler;
+      const liste = secili.length ? secili : urunler;
+      return liste.slice(0, 24).map(u => ({
+        title: u.title,
+        url: u.url,
+        price: u.sellingPrice,
+        paraBirimi: 'RUB',
+        currency: 'RUB',
+        brand: 'Green PLAST',
+        titleHint: u.title,
+        priceHint: u.sellingPrice,
+        imageHint: u.image,
+      }));
+    },
+    async getProduct(url, ctx, opts = {}) {
+      const urunler = await this._katalogCek(ctx, !!opts.fresh);
+      const pathStr = (() => { try { return new URL(url).pathname.toLowerCase(); } catch { return String(url || '').toLowerCase(); } })();
+      const tUid = pathStr.match(/\/tproduct\/(\d+)-/)?.[1];
+      let bulunan = urunler.find(u => u.url.toLowerCase() === String(url || '').toLowerCase())
+        || (tUid ? urunler.find(u => u.url.includes(tUid) || u.uid === tUid) : null)
+        || (/\/petg\b/.test(pathStr) ? urunler.find(u => u.url.includes('/petg/')) : null)
+        || urunler[0];
+      if (!bulunan) throw new Error('Green PLAST ürün katalogda bulunamadı.');
+      return {
+        site: 'greenplastik_ru',
+        siteName: 'Green PLAST',
+        market: 'ru',
+        url: bulunan.url,
+        title: bulunan.title,
+        brand: 'Green PLAST',
+        modelCode: bulunan.sku,
+        barcode: null,
+        color: dominantColor(bulunan.title),
+        listPrice: null,
+        sellingPrice: bulunan.sellingPrice,
+        currency: 'RUB',
+        inStock: bulunan.inStock,
+        seller: 'Green PLAST',
+        image: bulunan.image,
+        campaigns: [],
+        shipping: kargoCikar('', 'greenplastik_ru', { currency: 'RUB' }),
+        category: 'filament',
+      };
+    },
+  },
   bolgeselHtmlAdaptor({
     id: 'filamentarno_ru',
     name: 'Filamentarno!',

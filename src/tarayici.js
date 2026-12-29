@@ -349,7 +349,7 @@ export function tarayiciJsonGovdesi(html) {
   return cozulmus === html ? null : cozulmus;
 }
 
-export async function tarayiciIleCek(url, { timeoutMs = ZAMAN_ASIMI_MS } = {}) {
+export async function tarayiciIleCek(url, { timeoutMs = ZAMAN_ASIMI_MS, bypassCooldown = false, skipBreaker = false } = {}) {
   const domain = new URL(url).hostname.replace(/^www\./, '');
 
   // 0) 🛑 Acil bellek koruma modu: Chromium HİÇ başlatılmaz.
@@ -364,7 +364,7 @@ export async function tarayiciIleCek(url, { timeoutMs = ZAMAN_ASIMI_MS } = {}) {
   }
 
   // 1) Circuit Breaker kontrolü: Domain cooldown'da ise IP'yi yakma
-  if (circuitBreaker.isOpen(domain)) {
+  if (!bypassCooldown && circuitBreaker.isOpen(domain)) {
     const remainingMs = circuitBreaker.remainingCooldownMs(domain);
     return {
       networkError: `tarayıcı: ${domain} bot cooldown'da (${Math.ceil(remainingMs / 1000)}s kaldı)`,
@@ -564,7 +564,7 @@ export async function tarayiciIleCek(url, { timeoutMs = ZAMAN_ASIMI_MS } = {}) {
     // Challenge geçildiyse ancak sunucu son navigasyonu hâlâ 403 raporladıysa bile dolu sayfayı kontrol et
     if (challenge || ((status === 403 || status === 429) && await isBotChallenge(sayfa))) {
       DOMEN_CEREZLERI.delete(domain);
-      const opened = circuitBreaker.recordFailure(domain);
+      const opened = !skipBreaker && circuitBreaker.recordFailure(domain);
       return {
         networkError: `tarayıcı: bot koruması/challenge takıldı (status=${status}${opened ? ' - devre açıldı/cooldown başladı' : ''})`,
         saglayici: 'tarayici',
@@ -574,7 +574,7 @@ export async function tarayiciIleCek(url, { timeoutMs = ZAMAN_ASIMI_MS } = {}) {
       const ham = await sayfa.content().catch(() => '');
       if (!ham || ham.length < 4000) {
         DOMEN_CEREZLERI.delete(domain);
-        const opened = circuitBreaker.recordFailure(domain);
+        const opened = !skipBreaker && circuitBreaker.recordFailure(domain);
         return {
           networkError: `tarayıcı: bot koruması/challenge takıldı (status=${status}${opened ? ' - devre açıldı/cooldown başladı' : ''})`,
           saglayici: 'tarayici',
@@ -587,7 +587,7 @@ export async function tarayiciIleCek(url, { timeoutMs = ZAMAN_ASIMI_MS } = {}) {
 
     const html = await sayfa.content();
     if (!html || html.length < 500) {
-      circuitBreaker.recordFailure(domain);
+      if (!skipBreaker) circuitBreaker.recordFailure(domain);
       return { networkError: 'tarayıcı: sayfa boş döndü', saglayici: 'tarayici' };
     }
 
@@ -614,7 +614,7 @@ export async function tarayiciIleCek(url, { timeoutMs = ZAMAN_ASIMI_MS } = {}) {
     const msg = String(e?.message || e);
     // Yerel tarayıcı kurulu değilse / başlatılamadıysa hedef siteyi bot cooldown'a SOKMA.
     const yerelTarayiciHatasi = /Executable doesn't exist|Failed to launch|TARAYICI_KAPALI|Target .* closed/i.test(msg);
-    if (!yerelTarayiciHatasi) circuitBreaker.recordFailure(domain);
+    if (!yerelTarayiciHatasi && !skipBreaker) circuitBreaker.recordFailure(domain);
     return { networkError: 'tarayıcı: ' + msg.slice(0, 120), saglayici: 'tarayici' };
   } finally {
     if (sayfa) await sayfa.close().catch(() => {});

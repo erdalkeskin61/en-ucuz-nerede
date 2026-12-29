@@ -25,6 +25,7 @@
  */
 import { adapters } from './sites/index.js';
 import { GLOBAL_MAGAZA_TANIMLARI } from './sites/global.js';
+import { saglikYoklamaBaglami } from './scraper.js';
 import {
   addAdapterHealth, getAdapterHealthLatest, getAdapterHealthHistory,
   pruneAdapterHealth, getSettings,
@@ -94,6 +95,17 @@ export function sorguGrubu(siteId) {
     ...GLOBAL_MAGAZA_TANIMLARI.map(m => m.id),
     'creality_us', 'creality_fr', 'creality_eu', 'creality_jp',
     'prusa_us', 'prusa_fr', 'prusa_ja', '3djake_fr', '3djake_de', 'matterhackers',
+    // 2026-12: Küresel bölgesel & IT/CN/RU/UK/US/FR/JP mağazalar (Türkçe 'kablo' araması 404/boş dönüyordu)
+    '3djake_it', 'i3d_it', '3ditalyshop_it', '3dstoremonza_it',
+    '3dprima_uk', '3dprintersonlinestore_us',
+    'sunlu_cn', 'esunchina_cn', 'bambulab_cn',
+    'creality_ru', 'kremen_ru', 'esun_ru', 'bestfilament_ru', 'greenplastik_ru', 'filamentarno_ru',
+    'target_us', 'walmart_us', 'bestbuy_us', 'adafruit', 'ebay_us',
+    'ldlc', 'boulanger', 'ebay_fr', 'bigshopper_fr',
+    'amazon_it', 'idealo_it', 'bigshopper_it', 'ebay_it',
+    'rakuten_jp', 'yodobashi',
+    'alibaba1688_cn', 'taobao_cn', 'jd_cn', 'tmall_cn',
+    'aliexpress_ru', 'ozon_ru', 'wildberries_ru', 'yandex_market_ru', 'cartridge_ru',
   ];
   if (d3.includes(t)) return SAGLIK_SORGULARI._3d;
   if (t === 'amazon_us' || t === 'amazon_fr' || t === 'amazon_jp') {
@@ -170,7 +182,7 @@ export async function adaptorKontrol(adapter) {
   for (const sorgu of sorgular) {
     try {
       const r = await sureli(
-        adapter.searchProducts(sorgu, { spend: 0 }).then(x => x || []),
+        saglikYoklamaBaglami(() => adapter.searchProducts(sorgu, { spend: 0 })).then(x => x || []),
         ADAPTOR_ZAMAN_ASIMI_MS,
         'arama',
       );
@@ -221,7 +233,7 @@ export async function adaptorKontrol(adapter) {
     const urunBas = Date.now();
     try {
       const p = await sureli(
-        adapter.getProduct(aday.url, { spend: 0 }, { fresh: true }),
+        saglikYoklamaBaglami(() => adapter.getProduct(aday.url, { spend: 0 }, { fresh: true })),
         ADAPTOR_ZAMAN_ASIMI_MS,
         'ürün',
       );
@@ -236,7 +248,9 @@ export async function adaptorKontrol(adapter) {
         continue;
       }
       if (!Number.isFinite(fiyat) || fiyat <= 0) {
-        sonHata = `Fiyat okunamadı (bulunan: ${p?.sellingPrice ?? 'yok'}) — fiyat > 0 olmalı`;
+        sonHata = (p?.stockNote && /vitrin|katalog/i.test(p.stockNote))
+          ? `Online fiyat yok (${p.stockNote})`
+          : `Fiyat okunamadı (bulunan: ${p?.sellingPrice ?? 'yok'}) — fiyat > 0 olmalı`;
         continue;
       }
 

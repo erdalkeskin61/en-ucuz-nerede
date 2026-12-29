@@ -57,7 +57,7 @@ export function htmlEngelKontrol(html, name) {
  */
 export function perakendeciAdaptor({
   id, name, market, currency, origin, hosts,
-  searchPath, productPathRe, linkRe, skipLinkRe = null, preserveQuery = false, render = false,
+  searchPath, productPathRe, linkRe, skipLinkRe = null, preserveQuery = false, render = false, priceReList = [],
 }) {
   const para = paraBirimiNormalize(currency);
   return {
@@ -134,6 +134,16 @@ export function perakendeciAdaptor({
       if (selling == null) {
         const metaFiyat = html.match(/property=["'](?:product|og):price:amount["'][^>]+content=["']([^"']+)["']/i)?.[1];
         selling = metaFiyat ? parseGlobalFiyat(metaFiyat, para) : null;
+      }
+      if (selling == null && Array.isArray(priceReList) && priceReList.length) {
+        const govdeTemiz = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ');
+        for (const pre of priceReList) {
+          const pm = govdeTemiz.match(pre);
+          if (pm) {
+            const p = parseGlobalFiyat(pm[1] || pm[0], para);
+            if (p != null && p > 0) { selling = p; break; }
+          }
+        }
       }
 
       const rawImg = Array.isArray(ld?.image)
@@ -409,17 +419,150 @@ export const retailGlobalSiteler = [
     productPathRe: /^\/site\/[^/]+\/\d+\.p$/i,
     linkRe: /href=["']((?:https:\/\/www\.bestbuy\.com)?\/site\/[^"']+\/\d+\.p)/gi,
   }),
-  perakendeciAdaptor({
+  {
     id: 'target_us',
     name: 'Target',
     market: 'us',
     currency: 'USD',
-    origin: 'https://www.target.com',
     hosts: ['target.com', 'www.target.com'],
-    searchPath: '/s?searchTerm={q}',
-    productPathRe: /^\/p\/[^/?#]+/i,
-    linkRe: /href=["']((?:https:\/\/www\.target\.com)?\/p\/[^"'?#]+)/gi,
-  }),
+
+    isProductUrl(url) {
+      return /^\/p\/[^/?#]+/i.test(url.pathname);
+    },
+
+    searchUrl(q) {
+      return `https://www.target.com/s?searchTerm=${encodeURIComponent(q)}`;
+    },
+
+    async searchProducts(query, ctx) {
+      const apiUrl = 'https://redsky.target.com/redsky_aggregations/v1/web/plp_search_v2?'
+        + new URLSearchParams({
+          key: '9f36aeafbe60771e321a7cc95a78140772ab3e96',
+          keyword: String(query || ''),
+          channel: 'WEB',
+          count: '12',
+          offset: '0',
+          page: `/s/${encodeURIComponent(String(query || ''))}`,
+          pricing_store_id: '3991',
+          visitor_id: '0193a1b2c3d40000',
+        }).toString();
+      const r = await fetchPage(apiUrl, {
+        site: 'target_us',
+        purpose: 'arama',
+        headers: { Accept: 'application/json', Referer: 'https://www.target.com/' },
+      });
+      ctx.spend += r.requestsSpent;
+      if (/px-captcha|captcha\.px-cdn|access denied|<!doctype html|<html/i.test(String(r.body || '').slice(0, 1000))) {
+        throw new Error('Target: bot koruması / CAPTCHA doğrulaması (PerimeterX)');
+      }
+      const j = guvenliJsonAyristir(r.body, 'Target Redsky yanıtı JSON değil.');
+      const prods = j?.data?.search?.products || [];
+      const out = [];
+      for (const p of prods) {
+        const title = decodeEntities(String(p?.item?.product_description?.title || '').trim());
+        const rawUrl = p?.item?.enrichment?.buy_url;
+        const full = rawUrl ? mutlakUrl(rawUrl, 'https://www.target.com') : null;
+        if (!title || !full) continue;
+        const num = Number(p?.price?.current_retail ?? p?.price?.current_retail_min);
+        const selling = Number.isFinite(num) && num > 0
+          ? num
+          : parseGlobalFiyat(p?.price?.formatted_current_price, 'USD');
+        out.push({
+          title,
+          url: full.split('#')[0],
+          price: selling ?? null,
+          brand: p?.item?.primary_brand?.name || null,
+        });
+        if (out.length >= 12) break;
+      }
+      return out;
+    },
+
+    async getProduct(url, ctx, opts = {}) {
+      const tcin = String(url || '').match(/\/A-(\d+)/i)?.[1] || null;
+      if (tcin) {
+        try {
+          const pdpUrl = 'https://redsky.target.com/redsky_aggregations/v1/web/pdp_client_v1?'
+            + new URLSearchParams({
+              key: '9f36aeafbe60771e321a7cc95a78140772ab3e96',
+              tcin,
+              pricing_store_id: '3991',
+              has_pricing_store_id: 'true',
+            }).toString();
+          const r = await fetchPage(pdpUrl, {
+            site: 'target_us',
+            purpose: 'urun',
+            fresh: !!opts.fresh,
+            headers: { Accept: 'application/json', Referer: 'https://www.target.com/' },
+          });
+          ctx.spend += r.requestsSpent;
+          const j = guvenliJsonAyristir(r.body, 'Target PDP yanıtı JSON değil.');
+          const prod = j?.data?.product;
+          const title = decodeEntities(String(prod?.item?.product_description?.title || '').trim());
+          const pr = prod?.price || {};
+          const num = Number(pr.current_retail ?? pr.current_retail_min ?? pr.reg_retail_max);
+          const selling = Number.isFinite(num) && num > 0 ? num : parseGlobalFiyat(pr.formatted_current_price, 'USD');
+          if (title) {
+            const avail = String(prod?.fulfillment?.shipping_options?.availability_status || '');
+            const inStock = avail ? !/OUT_OF_STOCK|UNAVAILABLE/i.test(avail) : true;
+            return {
+              site: 'target_us',
+              siteName: 'Target',
+              market: 'us',
+              url,
+              title,
+              brand: prod?.item?.primary_brand?.name || null,
+              modelCode: tcin,
+              barcode: prod?.item?.upc || null,
+              color: dominantColor(title),
+              listPrice: null,
+              sellingPrice: selling ?? null,
+              currency: 'USD',
+              inStock: selling != null && inStock,
+              seller: 'Target',
+              image: prod?.item?.enrichment?.images?.primary_image_url || null,
+              campaigns: [],
+              shipping: kargoCikar('', 'target_us', { currency: 'USD' }),
+            };
+          }
+        } catch { /* Redsky PDP başarısızsa HTML yedeğine düş */ }
+      }
+      const r = await fetchPage(url, { site: 'target_us', purpose: 'urun', fresh: !!opts.fresh });
+      ctx.spend += r.requestsSpent;
+      const html = r.body;
+      htmlEngelKontrol(html, 'Target');
+      const ld = jsonLdUrunBul(html);
+      const title = decodeEntities(
+        ld?.name
+        || html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']{3,220})["']/i)?.[1]
+        || html.match(/<h1[^>]*>([\s\S]{3,200}?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+        || '',
+      );
+      if (!title) throw new Error('Target: Ürün başlığı okunamadı.');
+      const teklif = ld ? teklifBilgisi(ld, 'USD') : { sellingPrice: null, currency: 'USD', inStock: true };
+      const metaFiyat = html.match(/property=["'](?:product|og):price:amount["'][^>]+content=["']([^"']+)["']/i)?.[1];
+      const selling = teklif.sellingPrice ?? (metaFiyat ? parseGlobalFiyat(metaFiyat, 'USD') : null);
+      return {
+        site: 'target_us',
+        siteName: 'Target',
+        market: 'us',
+        url,
+        title,
+        brand: (typeof ld?.brand === 'string' ? ld.brand : ld?.brand?.name) || null,
+        modelCode: ld?.sku || tcin || null,
+        barcode: ld?.gtin13 || ld?.gtin || null,
+        color: dominantColor(title),
+        listPrice: null,
+        sellingPrice: selling,
+        currency: 'USD',
+        inStock: selling != null && teklif.inStock,
+        seller: 'Target',
+        image: html.match(/property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1] || null,
+        campaigns: [],
+        shipping: kargoCikar(html, 'target_us', { currency: 'USD' }),
+      };
+    },
+  },
   perakendeciAdaptor({
     id: '3dprintersonlinestore_us',
     name: '3D Printers Online Store',
@@ -639,6 +782,7 @@ export const retailGlobalSiteler = [
     productPathRe: /^\/(?:stampanti-3d[^/]*|materiali-per-la-stampa-3d)\/[a-z0-9-]+\/?$/i,
     linkRe: /href=["']((?:https:\/\/www\.i3d\.it)?\/(?:stampanti-3d[^/"']*|materiali-per-la-stampa-3d)\/[a-z0-9-]+\/?)["']/gi,
     skipLinkRe: /\/(?:wp-|category|tag|page)\b/i,
+    priceReList: [/€\s*([\d.,]+)(?:\s*(?:iva|€|\bEUR\b))?/i, /([\d.,]+)\s*€/i],
   }),
   perakendeciAdaptor({
     id: '3ditalyshop_it',
@@ -663,6 +807,7 @@ export const retailGlobalSiteler = [
     productPathRe: /^\/(?:prodotto|product|shop|negozio|filamenti)\/[^/]+/i,
     linkRe: /href=["']((?:https:\/\/www\.3dstoremonza\.it)?\/(?:prodotto|product|shop|negozio|filamenti)\/[^"']+)["']/gi,
     skipLinkRe: /\/(?:carrello|account|checkout|wp-|categorie)\b/i,
+    priceReList: [/€\s*([\d.,]+)/i, /([\d.,]+)\s*€/i],
   }),
   perakendeciAdaptor({
     id: 'bigshopper_it',
