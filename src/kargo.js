@@ -694,6 +694,19 @@ export const SITE_KARGO_VARSAYILANLARI = {
     applies: true,
     note: 'Kargo 150 TL · 2.000 TL ve üzeri ücretsiz',
   },
+  // 2026-12-29 (kullanıcı bildirimi)
+  '3dgamelab': {
+    fee: 129.9,
+    freeOver: 1750,
+    applies: true,
+    note: 'Kargo 129,90 TL · 1.750 TL ve üzeri ücretsiz',
+  },
+  'blockandbricks': {
+    fee: 175,
+    freeOver: 2500,
+    applies: true,
+    note: 'Kargo 175 TL · 2.500 TL ve üzeri ücretsiz',
+  },
 };
 
 /**

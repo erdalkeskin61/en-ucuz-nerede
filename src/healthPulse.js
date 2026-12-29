@@ -52,6 +52,8 @@ const TEK_UYARI_LIMIT = 5;
 const SAGLIK_SORGULARI = {
   // 3D baskı / filament mağazaları
   _3d: ['pla filament', 'filament'],
+  // 3D lamba / Bambu LED kit aksesuar mağazaları
+  _led_3d: ['led', 'bambu'],
 };
 
 /** Hangi adaptör hangi sorgu grubunu kullanır. */
@@ -60,6 +62,7 @@ export function sorguGrubu(siteId) {
   // Panelden elle yazılan/URL'den gelen değerlerde baştaki-sondaki boşluk
   // yüzünden mağaza yanlış gruba düşmesin.
   const t = String(siteId ?? '').trim().toLowerCase();
+  if (t === '3dgamelab' || t === 'blockandbricks') return SAGLIK_SORGULARI._led_3d;
   const d3 = [
     'filamentsan', '3dmarketim', 'filamentdepom', 'robo90', 'domirobot', 'robitshop',
     'robotzade', 'kurumsalit', 'mintengo', 'rhino3dprinter', '3dultra', 'robotizmo',

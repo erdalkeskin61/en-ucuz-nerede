@@ -103,6 +103,8 @@ const BEKLENEN = {
   metatechtr: { fee: 150, freeOver: 2000 },
   atlas3boyut: { fee: 110, freeOver: 1500 },
   seninfabrikan: { fee: 100, freeOver: 2000 },
+  '3dgamelab': { fee: 129.9, freeOver: 1750 },
+  blockandbricks: { fee: 175, freeOver: 2500 },
 };
 for (const [site, b] of Object.entries(BEKLENEN)) {
   const k = SITE_KARGO_VARSAYILANLARI[site];

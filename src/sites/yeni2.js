@@ -1356,4 +1356,118 @@ export const yeniSiteler2 = [
       };
     },
   },
+  // 2026-12-29: Wix Stores tabanlı 3D baskı & LED kit mağazaları (sitemap aramalı + SSR JSON-LD ürün)
+  ...(() => {
+    const trFold = (s) => String(s || '')
+      .replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i')
+      .replace(/Ğ/gi, 'g').replace(/ğ/gi, 'g')
+      .replace(/Ü/gi, 'u').replace(/ü/gi, 'u')
+      .replace(/Ş/gi, 's').replace(/ş/gi, 's')
+      .replace(/Ö/gi, 'o').replace(/ö/gi, 'o')
+      .replace(/Ç/gi, 'c').replace(/ç/gi, 'c')
+      .toLowerCase();
+    const wixSite = ({ id, name, hosts, base }) => ({
+      id,
+      name,
+      hosts,
+      isProductUrl(url) {
+        return /^\/product-page\/[^/]+/i.test(url.pathname);
+      },
+      searchUrl(q) {
+        return `${base}/search-results?q=${encodeURIComponent(q)}`;
+      },
+      async searchProducts(query, ctx, opts = {}) {
+        const r = await fetchPage(`${base}/store-products-sitemap.xml`, { site: this.id, purpose: 'arama', fresh: !!opts?.fresh });
+        ctx.spend += r.requestsSpent;
+        if (r.status >= 400 || !r.body) return [];
+        const kelimeler = trFold(query).split(/[^a-z0-9]+/).filter(w => w.length >= 2);
+        const adaylar = [];
+        const gorulen = new Set();
+        for (const m of r.body.matchAll(/<loc>(https?:\/\/[^<]+)<\/loc>/gi)) {
+          const rawUrl = String(m[1] || '').trim();
+          if (!/\/product-page\//i.test(rawUrl) || gorulen.has(rawUrl)) continue;
+          gorulen.add(rawUrl);
+          let cozulmus = rawUrl;
+          try { cozulmus = decodeURIComponent(rawUrl); } catch {}
+          const slug = (cozulmus.split('/product-page/')[1] || '').split(/[?#]/)[0];
+          const okunur = slug.replace(/-+/g, ' ').trim();
+          const norm = trFold(okunur);
+          const eslesmeSay = kelimeler.filter(k => norm.includes(k)).length;
+          if (!kelimeler.length || eslesmeSay > 0) {
+            const title = okunur.replace(/\b\w/g, c => c.toLocaleUpperCase('tr-TR'));
+            adaylar.push({
+              title,
+              url: rawUrl,
+              eslesme: eslesmeSay,
+              color: dominantColor(okunur),
+            });
+          }
+        }
+        adaylar.sort((a, b) => b.eslesme - a.eslesme);
+        return adaylar.slice(0, 30).map(({ eslesme, ...rest }) => rest);
+      },
+      async getProduct(url, ctx, opts = {}) {
+        // Wix filesusr preview URL gelirse ana alan adına normalize et
+        let hedef = String(url || '');
+        try {
+          const u = new URL(hedef);
+          if (u.hostname.endsWith('.filesusr.com')) {
+            const slug = u.pathname.replace(/^\/+/, '');
+            hedef = slug.startsWith('product-page/') ? `${base}/${slug}` : `${base}/product-page/${slug}`;
+          }
+        } catch {}
+        const r = await fetchPage(hedef, { site: this.id, purpose: 'urun', fresh: !!opts?.fresh });
+        ctx.spend += r.requestsSpent;
+        const html = r.body || '';
+        if (r.status >= 400 || !html) throw new Error(`HTTP ${r.status}`);
+        const ld = findJsonLdProduct(html);
+        const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, '');
+        const title = decodeEntities((ld?.name || h1 || '').replace(/\s+/g, ' ').trim());
+        if (!title) throw new Error(`${name} ürün başlığı bulunamadı.`);
+        const ldOffer = Array.isArray(ld?.offers) ? ld.offers[0] : ld?.offers;
+        const sellingPrice = enSayi(ldOffer?.price ?? ldOffer?.lowPrice) || extractSelfHealingPrice(html)?.fiyat || null;
+        if (!(sellingPrice > 0)) throw new Error(`${name} ürün fiyatı bulunamadı.`);
+        const avail = String(ldOffer?.availability || '');
+        const inStock = /InStock/i.test(avail) || (!/OutOfStock|Stokta Yok|Tükendi/i.test(avail + ' ' + html.slice(0, 20000)));
+        const rawImg = Array.isArray(ld?.image) ? ld.image[0] : ld?.image;
+        const imgUrl = (typeof rawImg === 'string' ? rawImg : (rawImg?.contentUrl || rawImg?.url))
+          || html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1]
+          || extractSelfHealingImage(html)
+          || null;
+        const rawBrand = ld?.brand?.name ? decodeEntities(String(ld.brand.name)).trim() : null;
+        return {
+          site: this.id,
+          siteName: this.name,
+          url: hedef,
+          title,
+          brand: (rawBrand && !/3dgamelab|blockandbricks/i.test(rawBrand) ? rawBrand : null) || gercekMarkaBul(null, title) || null,
+          modelCode: ld?.sku || null,
+          barcode: ld?.gtin13 || ld?.gtin || null,
+          color: dominantColor(title),
+          listPrice: null,
+          sellingPrice,
+          currency: String(ldOffer?.priceCurrency || 'TRY').toUpperCase(),
+          inStock,
+          seller: null,
+          image: imgUrl ? absUrl(base, imgUrl) : null,
+          campaigns: [],
+          shipping: kargoCikar(html, this.id),
+        };
+      },
+    });
+    return [
+      wixSite({
+        id: '3dgamelab',
+        name: '3DGameLab',
+        hosts: ['3dgamelab.com.tr', 'www.3dgamelab.com.tr'],
+        base: 'https://www.3dgamelab.com.tr',
+      }),
+      wixSite({
+        id: 'blockandbricks',
+        name: 'Block & Bricks',
+        hosts: ['blockandbricks.com', 'www.blockandbricks.com', 'www-blockandbricks-com.filesusr.com'],
+        base: 'https://www.blockandbricks.com',
+      }),
+    ];
+  })(),
 ];

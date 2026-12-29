@@ -147,5 +147,6 @@ const NAZIK_HOSTLAR = [
   '3boyutshop.com', 'www.3boyutshop.com', 'pozitronlabs.com', 'www.pozitronlabs.com',
   'smyrna3d.com', 'myledteknoloji.com', 'toner.com.tr', 'www.toner.com.tr',
   'makerslab3d.com', 'www.makerslab3d.com', '3dmanya.com',
+  '3dgamelab.com.tr', 'www.3dgamelab.com.tr', 'blockandbricks.com', 'www.blockandbricks.com',
 ];
 for (const h of NAZIK_HOSTLAR) rateLimiter.configure(h, { rate: 1, burst: 2 });
