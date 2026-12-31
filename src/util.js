@@ -543,7 +543,7 @@ export function muhtemelMarka(metin) {
  *  Çekim ekli biçimler ayrıca yazılır (boru/borusu, filtre/filtresi...). */
 const AKSESUAR_KELIMELERI = [
   'filtre', 'filtresi', 'filtreli', 'yedek', 'parca', 'parcasi', 'baslik', 'basligi',
-  'uc', 'ucu', 'adaptor', 'adaptoru', 'aparat', 'aparati', 'aksesuar', 'batarya',
+  'nozzle ucu', 'baski ucu', 'havya ucu', 'kalem ucu', 'adaptor', 'adaptoru', 'aparat', 'aparati', 'aksesuar', 'batarya',
   'bataryasi', 'kilif', 'kilifi', 'hortum', 'hortumu', 'boru', 'borusu', 'hazne',
   'haznesi', 'toz torbasi', 'torbasi', 'firca', 'fircasi', 'paspas', 'mop', 'kartus',
   'kartusu', 'nozzle', 'nozul', 'nozulu', 'hepa', 'tutucu', 'tutucusu', 'stand', 'standi', 'sarj aleti',
@@ -560,11 +560,11 @@ const AKSESUAR_KELIMELERI = [
   'anakart', 'anakarti', 'anakartlari', 'mainboard', 'mainboardu', 'motherboard', 'motherboardu',
   'kontrol karti', 'surucu', 'surucusu', 'step surucu', 'step driver', 'driver', 'driveri', 'tmc2208', 'tmc2209', 'pcb',
   'guc kaynagi', 'psu', 'power supply',
-  'ekran', 'ekrani', 'ekran modulu', 'dokunmatik ekran', 'lcd', 'modul', 'modulu',
+  'ekran', 'ekrani', 'ekran modulu', 'dokunmatik ekran', 'lcd ekran', 'lcd panel', 'modul', 'modulu',
   'kamera', 'kamerasi', 'kasa kamerasi', 'anten', 'anteni',
   'arka panel', 'yan panel', 'on kapak', 'kapagi', 'baski kafasi', 'isitma tablasi',
   'koruma plakasi', 'montaj grubu', 'x ekseni', 'y ekseni', 'z ekseni', 'lazer modulu',
-  'fpc kablo', 'fpc kablosu', 'kayisi', 'disli', 'dislisi', 'kasnagi', 'rulman', 'rulmani', 'kaplin',
+  'fpc kablo', 'fpc kablosu', 'gt2 kayisi', 'triger kayisi', 'zamanlama kayisi', 'eksen kayisi', 'disli', 'dislisi', 'kasnagi', 'rulman', 'rulmani', 'kaplin',
   'ekstruderi', 'extruderi', 'hotendi', 'hotend kiti',
   'bltouch', 'crtouch', 'cr touch', 'sensor', 'sensoru', 'prob', 'probu', 'filament sensoru',
   'fan', 'fani', 'fanlari', 'salyangoz fan', 'radyal fan', 'aksiyel fan', 'sogutucu blok', 'heatsink',
@@ -611,13 +611,19 @@ function aksesuarEslesmeleri(metin) {
   return latin.length && ja.length ? [...latin, ...ja] : (ja.length ? ja : latin);
 }
 
+const FILAMENT_VEYA_RECINE_BASLIK_RE = /(?:^|[^a-z0-9])(filament|filamenti|filamento|bobine|makara|pla|plaplus|xpla|epla|hpla|petg|abs|asa|tpu|recine|resin|resine|resina|fotopolimer)(?:$|[^a-z0-9])/;
+
 /** Başlık elektronik/mekanik yedek parça veya aksesuar mı? (TR / EN / FR / JA) */
 export function parcaMi(baslik) {
   const t = aksanDuzlestir(sadelestir(baslik || ''));
   if (!t) return false;
   if (aksesuarEslesmeleri(t).length > 0) return true;
-  if (/(^|[^a-z0-9])(uyumlu|uygun|icin)($|[^a-z0-9])/.test(t)) return true;
-  return /\b(compatible with|replacement for|pour imprimante|piece pour)\b/.test(t) || t.includes('交換用');
+  // Gerçek filament makaraları ve reçine şişeleri sıkça "AMS Uyumlu", "3D Yazıcılar İçin",
+  // "Yüksek Hızlı Baskıya Uygun", "Compatible with 3D Printers" ibareleri taşır — yedek parça değildir.
+  const filamentVeyaRecine = FILAMENT_VEYA_RECINE_BASLIK_RE.test(t);
+  if (!filamentVeyaRecine && /(^|[^a-z0-9])(uyumlu|uygun|icin)($|[^a-z0-9])/.test(t)) return true;
+  if (!filamentVeyaRecine && /\b(compatible with|pour imprimante)\b/.test(t)) return true;
+  return /\b(replacement for|piece pour)\b/.test(t) || t.includes('交換用');
 }
 
 /**

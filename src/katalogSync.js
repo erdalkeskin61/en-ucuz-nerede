@@ -673,7 +673,7 @@ const ESANLAM_GRUPLARI = [
   ['ahsap', 'wood', 'bois', 'legno', 'дерево', 'древесный', 'ウッド'],
   ['mermer', 'marble', 'marbre', 'marmo', 'мрамор', 'мраморный', 'マーブル'],
   ['simli', 'glitter', 'sparkle', 'paillete', 'pailleté', 'блестки', 'глиттер', 'グリッター'],
-  ['lavable', 'washable', 'lavabile', 'водосмываемая', '水洗い'],
+  ['yikanabilir', 'lavable', 'washable', 'lavabile', 'водосмываемая', '水洗い'],
   ['ekran', 'screen', 'ecran', 'écran', 'schermo', 'экран', 'ディスプレイ'],
   ['1kg', '1 kg', '1кг', '1 кг', '1000g', '1000gr', '1000 g', '1000г', '1公斤'],
   ['500g', '500gr', '500 g', '500г', '0.5kg', '0.5 kg'],

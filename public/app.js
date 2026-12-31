@@ -1453,6 +1453,8 @@ function sonucPanelleriniSifirla() {
   gizleVeBosalt('#filtreBar', () => {
     const c = $('#capFiltreleri'); if (c) c.innerHTML = '';
     const h = $('#hammaddeFiltreleri'); if (h) h.innerHTML = '';
+    const alt = $('#filtreBarAlt'); if (alt) alt.hidden = true;
+    const sr = $('#sonucSayiRozeti'); if (sr) { sr.textContent = ''; sr.hidden = true; }
   });
 
   const kartlar = $('#kartlar'); if (kartlar) kartlar.innerHTML = '';
@@ -1488,7 +1490,7 @@ document.addEventListener('click', (e) => {
     window.__bhSonAffTik = { site, ts: simdi };
     let vid = '';
     try { vid = localStorage.getItem('bh_vid') || ''; } catch { /* yok say */ }
-    const kart = a.closest('tr, .offer-card, .sonuc-kart, .vitrin-kart, .kart, .bento-kart, .fomo-kart');
+    const kart = a.closest('tr, .urun-karti, .offer-card, .sonuc-kart, .vitrin-kart, .kart, .bento-kart, .fomo-kart');
     const urunHam = a.getAttribute('title')
       || kart?.querySelector?.('.kart-baslik, .vitrin-urun, .urun-ad, .model-adi, h3, h2')?.textContent
       || a.textContent
@@ -2176,18 +2178,21 @@ document.addEventListener('click', (e) => {
     return;
   }
 
+function aramaFormunuTetikle() {
+  const sb = $('#aramaSidebar');
+  const mBtn = $('#sidebarMobilToggle');
+  if (sb?.classList.contains('acik')) {
+    sb.classList.remove('acik');
+    mBtn?.setAttribute('aria-expanded', 'false');
+  }
+  onerileriKapat();
+  const form = $('#karsilastirForm');
+  if (!form) return;
+  form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+}
+
   if (e.target.closest?.('#sidebarAraBtn')) {
-    const sb = $('#aramaSidebar');
-    const mBtn = $('#sidebarMobilToggle');
-    if (sb?.classList.contains('acik')) {
-      sb.classList.remove('acik');
-      mBtn?.setAttribute('aria-expanded', 'false');
-    }
-    const form = $('#karsilastirForm');
-    if (form) {
-      if (typeof form.requestSubmit === 'function') form.requestSubmit();
-      else form.dispatchEvent(new Event('submit', { cancelable: true }));
-    }
+    aramaFormunuTetikle();
     return;
   }
 
@@ -2200,8 +2205,7 @@ document.addEventListener('click', (e) => {
     input.value = sorgu;
     aramaTemizleGuncelle();
     adFiltreCipleriSenkronizeEt();
-    input.focus();
-    if (sorgu.length >= 2) onerileriYukle(sorgu);
+    aramaFormunuTetikle();
     return;
   }
 
@@ -3932,8 +3936,12 @@ function baskiRozetYerellestir(raw) {
     '🤸 Esnek': { en: '🤸 Flexible', fr: '🤸 Flexible', ja: '🤸 フレキシブル', ru: '🤸 Гибкий', it: '🤸 Flessibile', cn: '🤸 柔性弹性' },
     '🚿 Suda Yıkanabilir': { en: '🚿 Water Washable', fr: '🚿 Lavable à l’eau', ja: '🚿 水洗い可', ru: '🚿 Водосмываемая', it: '🚿 Lavabile in acqua', cn: '🚿 水洗免酒精' },
     '🧴 Standart Reçine': { en: '🧴 Standard Resin', fr: '🧴 Résine standard', ja: '🧴 標準レジン', ru: '🧴 Стандартная смола', it: '🧴 Resina standard', cn: '🧴 标准树脂' },
+    '🚀 Hyper Hızlı Baskı': { en: 'Hyper High-Speed', fr: 'Hyper Haute Vitesse', ja: 'Hyper 高速造形', ru: 'Hyper Скоростной', it: 'Hyper Alta Velocità', cn: 'Hyper 高速打印' },
+    'Hyper Hızlı Baskı': { en: 'Hyper High-Speed', fr: 'Hyper Haute Vitesse', ja: 'Hyper 高速造形', ru: 'Hyper Скоростной', it: 'Hyper Alta Velocità', cn: 'Hyper 高速打印' },
   };
   if (nitMap[s]?.[d]) return nitMap[s][d];
+  const sTemiz = emojiTemizle(s);
+  if (nitMap[sTemiz]?.[d]) return nitMap[sTemiz][d];
   return s;
 }
 
@@ -4381,8 +4389,10 @@ $('#karsilastirForm').addEventListener('submit', async (e) => {
     $('#urunUrl').value = url;
   }
 
-  // Yeni aramada 3D filtreleri ve gramaj varsayılana döner (2026-10-30).
-  seciliFiltre = 'hepsi';
+  // Yeni aramada kenar çubuğunda seçili sonuç tercihi (Stokta/Kargo/₺/kg) korunur;
+  // yoksa varsayılan "hepsi" kullanılır.
+  const sbSeciliFiltre = document.querySelector('.sb-sonuc-filtre:checked')?.dataset?.sonucFiltre || 'hepsi';
+  seciliFiltre = sbSeciliFiltre;
   baskiGramaj = 100;
 
   $('#araBtn').disabled = true;
@@ -5310,12 +5320,12 @@ function cipleriGuncelle(progress) {
 // ---- Filtreleme Mantığı ----
 let seciliFiltre = 'hepsi';
 
-/** Hammadde türü görünen adları (sunucudaki src/baskiMaliyet.js ile aynı). */
+/** Hammadde türü görünen adları (temiz, emojisiz). */
 const BASKI_HAMMADDE_ADLARI = {
-  pla: '🌱 PLA', 'pla+': '💪 PLA+', hyper: '🚀 Hyper',
-  petg: '🧪 PETG', abs: '🔥 ABS/ASA', tpu: '🪢 TPU', pva: '💧 PVA', cf: '🖤 CF',
-  standart_recine: '🧴 Standart Reçine', suda_yikanabilir: '🚿 Water Washable',
-  abs_like: '🧱 ABS-Like', tough: '🛡️ Tough',
+  pla: 'PLA', 'pla+': 'PLA+', hyper: 'Hyper',
+  petg: 'PETG', abs: 'ABS/ASA', tpu: 'TPU', pva: 'PVA', cf: 'CF',
+  standart_recine: 'Standart Reçine', suda_yikanabilir: 'Water Washable',
+  abs_like: 'ABS-Like', tough: 'Tough',
 };
 
 /**
@@ -5325,35 +5335,42 @@ const BASKI_HAMMADDE_ADLARI = {
 function baskiFiltreleriniDoldur(sonuc) {
   const capEl = $('#capFiltreleri');
   const hmEl = $('#hammaddeFiltreleri');
+  const altBar = $('#filtreBarAlt');
   if (!capEl && !hmEl) return;
   const ozet = sonuc?.ozet?.baskiOzet || null;
   const capS = ozet?.capSayac || {};
   const hmS = ozet?.hammaddeSayac || {};
   const secili = seciliFiltre;
+  let capVar = false;
+  let hmVar = false;
 
   if (capEl) {
     const parcalar = [];
     if ((capS['1.75'] || 0) > 0) {
-      parcalar.push(`<button type="button" class="filtre-chip cap-chip" data-filtre="cap:1.75">${esc(CANLI_YEREL.filtreCap175(capS['1.75']))}</button>`);
+      parcalar.push(`<button type="button" class="filtre-chip cap-chip" data-filtre="cap:1.75">1.75 mm (${capS['1.75']})</button>`);
     }
     if ((capS['2.85'] || 0) > 0) {
-      parcalar.push(`<button type="button" class="filtre-chip cap-chip cap-tehlike" data-filtre="cap:2.85">${esc(CANLI_YEREL.filtreCap285(capS['2.85']))}</button>`);
+      parcalar.push(`<button type="button" class="filtre-chip cap-chip cap-tehlike" data-filtre="cap:2.85">2.85 mm (${capS['2.85']})</button>`);
     }
-    capEl.innerHTML = parcalar.length
-      ? `<span class="filtre-alt-etiket">${esc(CANLI_YEREL.filtreCapEtiket)}</span>${parcalar.join('')}` : '';
+    capVar = parcalar.length > 0;
+    capEl.innerHTML = capVar
+      ? `<span class="filtre-alt-etiket">${esc(CANLI_YEREL.filtreCapEtiket.replace(/:$/, ''))}</span>${parcalar.join('')}` : '';
   }
 
   if (hmEl) {
     const parcalar = Object.entries(hmS)
       .filter(([, n]) => n > 0)
       .sort((a, b) => b[1] - a[1])
-      .map(([tur, n]) => `<button type="button" class="filtre-chip hm-chip" data-filtre="hm:${esc(tur)}">${esc(hammaddeEtiketiYerellestir(tur, BASKI_HAMMADDE_ADLARI[tur] || tur))} (${n})</button>`);
+      .map(([tur, n]) => `<button type="button" class="filtre-chip hm-chip" data-filtre="hm:${esc(tur)}">${esc(emojiTemizle(hammaddeEtiketiYerellestir(tur, BASKI_HAMMADDE_ADLARI[tur] || tur)))} (${n})</button>`);
     if (ozet?.yuksekBirimSayisi > 0) {
-      parcalar.push(`<button type="button" class="filtre-chip hm-chip birim-chip" data-filtre="birim_uyari">${esc(CANLI_YEREL.filtreYuksekBirim(ozet.yuksekBirimSayisi))}</button>`);
+      parcalar.push(`<button type="button" class="filtre-chip hm-chip birim-chip" data-filtre="birim_uyari">${esc(emojiTemizle(CANLI_YEREL.filtreYuksekBirim(ozet.yuksekBirimSayisi)))}</button>`);
     }
-    hmEl.innerHTML = parcalar.length
-      ? `<span class="filtre-alt-etiket">${esc(CANLI_YEREL.filtreHammaddeEtiket)}</span>${parcalar.join('')}` : '';
+    hmVar = parcalar.length > 0;
+    hmEl.innerHTML = hmVar
+      ? `<span class="filtre-alt-etiket">${esc(CANLI_YEREL.filtreHammaddeEtiket.replace(/:$/, ''))}</span>${parcalar.join('')}` : '';
   }
+
+  if (altBar) altBar.hidden = !(capVar || hmVar);
 
   // Seçili filtre korunur (canlı güncellemede sıfırlanmasın).
   document.querySelectorAll('.filtre-chip').forEach(c => {
@@ -5442,13 +5459,114 @@ function fomoIleBasla(sonuc, htmlGovde, filtre = 'hepsi') {
 
 let sonucAramaMetni = '';
 
+/** Arayüz metinlerindeki başlangıç dekoratif emojilerini temizler (unslop ikon standardı). */
+function emojiTemizle(metin) {
+  return String(metin ?? '')
+    .replace(/^[\s]*(?:[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]+[\s]*)+/gu, '')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+const KART_SVG = {
+  makara: '<svg class="svg-ik kart-yedek-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6"/></svg>',
+  alarm: '<svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+  sepet: '<svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>',
+  embed: '<svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+  kargo: '<svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>',
+  hesap: '<svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M8 18h.01M12 18h.01"/></svg>',
+  ok: '<svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>',
+};
+
+window.kartResimYedek = function kartResimYedek(img) {
+  if (!img) return;
+  img.onerror = null;
+  if (img.parentElement) img.parentElement.innerHTML = KART_SVG.makara;
+};
+
+const RENK_HEX_MAP = {
+  siyah: '#111827', black: '#111827', noir: '#111827',
+  beyaz: '#F8FAFC', white: '#F8FAFC', blanc: '#F8FAFC',
+  gri: '#6B7280', gray: '#6B7280', grey: '#6B7280', antrasit: '#374151', gumus: '#9CA3AF', silver: '#9CA3AF',
+  kirmizi: '#DC2626', red: '#DC2626', bordo: '#881337',
+  mavi: '#2563EB', blue: '#2563EB', lacivert: '#1E3A8A', turkuaz: '#06B6D4',
+  yesil: '#16A34A', green: '#16A34A', haki: '#4D7C0F', mint: '#34D399',
+  sari: '#EAB308', yellow: '#EAB308', altin: '#CA8A04', gold: '#CA8A04',
+  turuncu: '#EA580C', orange: '#EA580C',
+  mor: '#7C3AED', purple: '#7C3AED', lila: '#A78BFA',
+  pembe: '#EC4899', pink: '#EC4899',
+  kahverengi: '#78350F', brown: '#78350F', bej: '#D6C7B2', krem: '#F5EFE6', ten: '#E5B89B', ahsap: '#A16207',
+  seffaf: '#E2E8F0', clear: '#E2E8F0', natural: '#E2E8F0',
+};
+
+function kartRenkHex(renk) {
+  const k = String(renk || '').toLocaleLowerCase('tr-TR')
+    .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
+    .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').trim();
+  if (!k) return null;
+  if (RENK_HEX_MAP[k]) return RENK_HEX_MAP[k];
+  for (const [ad, hex] of Object.entries(RENK_HEX_MAP)) {
+    if (k.includes(ad)) return hex;
+  }
+  return null;
+}
+
+/** Bulunan ürünleri kart olarak çizer; eşleşmeyen mağazaları tek daraltılabilir blokta toplar. */
+function kartListesiHtml(siraliListe) {
+  const bulunanlar = siraliListe.filter(r => r.status === 'found' && r.product);
+  const bulunamayanlar = siraliListe.filter(r => r.status !== 'found' || !r.product);
+  const bulunanHtml = bulunanlar.map(kartHtml).join('');
+  if (!bulunamayanlar.length) return bulunanHtml;
+
+  const dil = BASKI_ORTAM.dil || 'tr';
+  const ozetYazi = dil === 'en'
+    ? `${bulunamayanlar.length} other store(s) had no match`
+    : (dil === 'fr'
+      ? `${bulunamayanlar.length} autre(s) boutique(s) sans correspondance`
+      : (dil === 'ja'
+        ? `その他 ${bulunamayanlar.length} ストアでは一致なし`
+        : (dil === 'ru'
+          ? `В остальных ${bulunamayanlar.length} маг. совпадений не найдено`
+          : (dil === 'it'
+            ? `Nessuna corrispondenza in altri ${bulunamayanlar.length} negozi`
+            : (dil === 'cn'
+              ? `其余 ${bulunamayanlar.length} 家店铺未匹配到报价`
+              : `Diğer ${bulunamayanlar.length} mağazada eşleşme bulunamadı`)))));
+  return `${bulunanHtml}<details class="bulunamadi-grup">
+    <summary>${esc(ozetYazi)}</summary>
+    <div class="bulunamadi-liste">${bulunamayanlar.map(kartHtml).join('')}</div>
+  </details>`;
+}
+
+function sonucSayiGuncelle(gorunenBulunan, toplamBulunan) {
+  const el = $('#sonucSayiRozeti');
+  if (!el) return;
+  const dil = BASKI_ORTAM.dil || 'tr';
+  const birim = dil === 'en' ? 'offers'
+    : (dil === 'fr' ? 'offres'
+    : (dil === 'ja' ? '件'
+    : (dil === 'ru' ? 'предл.'
+    : (dil === 'it' ? 'offerte'
+    : (dil === 'cn' ? '条报价' : 'mağaza')))));
+  if (toplamBulunan <= 0) {
+    el.textContent = '';
+    el.hidden = true;
+    return;
+  }
+  el.hidden = false;
+  el.textContent = gorunenBulunan === toplamBulunan
+    ? `${toplamBulunan} ${birim}`
+    : `${gorunenBulunan} / ${toplamBulunan} ${birim}`;
+}
+
 function kartlariFiltreleVeCiz(filtre = 'hepsi') {
   seciliFiltre = filtre;
   if (!sonSonuc || !Array.isArray(sonSonuc.sonuclar)) return;
 
+  const toplamBulunan = sonSonuc.sonuclar.filter(r => r.status === 'found' && r.product).length;
   let liste = [...sonSonuc.sonuclar];
 
-  // 🔎 Sonuçlar içinde anlık canlı metin filtresi (mağaza, başlık, marka, renk)
+  // Sonuçlar içinde anlık canlı metin filtresi (mağaza, başlık, marka, renk)
   const metinSorgu = String(sonucAramaMetni || '').trim().toLocaleLowerCase('tr-TR');
   if (metinSorgu) {
     const arananlar = metinSorgu.split(/\s+/).filter(Boolean);
@@ -5476,10 +5594,8 @@ function kartlariFiltreleVeCiz(filtre = 'hepsi') {
   } else if (filtre === 'taksit') {
     liste = liste.filter(r => r.status === 'found' && (r.vadeFarksizTaksit || (r.product?.pricing?.kampanyaTaksit || []).length > 0));
   } else if (filtre === 'birim_kg') {
-    // Sıralama modu: filtre uygulanmaz, kartlar ₺/kg artan sıralanır (2026-11-01).
-    // Birim fiyatı hesaplanamayanlar (yazıcı/aksesuar) listenin sonunda kalır.
+    // Sıralama modu: bulunan ürünler stoklu öncelikli ₺/kg artan sıralanır.
   } else if (filtre.startsWith('cap:')) {
-    // 🖨️ Çap filtresi: '1.75' | '2.85' | 'bilinmiyor'
     const v = filtre.slice(4);
     liste = liste.filter(r => {
       const mm = r.baski?.capMm;
@@ -5487,7 +5603,6 @@ function kartlariFiltreleVeCiz(filtre = 'hepsi') {
       return v === '1.75' ? mm < 2 : mm >= 2;
     });
   } else if (filtre.startsWith('hm:')) {
-    // 🧪 Hammadde türü filtresi (pla, petg, standart_recine…)
     const tur = filtre.slice(3);
     liste = liste.filter(r => r.baski?.hammadde?.tur === tur);
   } else if (filtre === 'birim_uyari') {
@@ -5496,9 +5611,15 @@ function kartlariFiltreleVeCiz(filtre = 'hepsi') {
 
   // Sıralama tek kuraldan gelir: stokta olanlar her zaman önce (bkz. stokSirala).
   let sirali = stokSirala(liste);
-  // 🧵 "Birim Fiyata Göre (₺/kg En Ucuz)" — gramajdan bağımsız sıralama (2026-11-01).
+  // "Birim Fiyata Göre (₺/kg En Ucuz)" — stokta olanlar daima tükenenlerin önünde kalır!
   if (filtre === 'birim_kg') {
     sirali = [...sirali].sort((a, b) => {
+      const aBul = (a.status === 'found' && a.product) ? 0 : 1;
+      const bBul = (b.status === 'found' && b.product) ? 0 : 1;
+      if (aBul !== bBul) return aBul - bBul;
+      const aStok = a.product?.inStock === false ? 1 : 0;
+      const bStok = b.product?.inStock === false ? 1 : 0;
+      if (aStok !== bStok) return aStok - bStok;
       const av = a.product?.birim?.tlKg;
       const bv = b.product?.birim?.tlKg;
       if (av == null && bv == null) return 0;
@@ -5508,12 +5629,22 @@ function kartlariFiltreleVeCiz(filtre = 'hepsi') {
     });
   }
 
+  const gorunenBulunan = sirali.filter(r => r.status === 'found' && r.product).length;
+  sonucSayiGuncelle(gorunenBulunan, toplamBulunan);
+
   if (sirali.length === 0) {
-    document.getElementById('kartlar').innerHTML = '<div class=\"bulunamadi-karti\" style=\"grid-column: 1 / -1; text-align: center; padding: 24px;\">🔍 Seçilen filtreye uygun ürün bulunamadı.</div>';
+    const dil = BASKI_ORTAM.dil || 'tr';
+    const bosMesaj = dil === 'en' ? 'No offers match the selected filter.'
+      : (dil === 'fr' ? 'Aucune offre ne correspond au filtre sélectionné.'
+      : (dil === 'ja' ? '選択した条件に一致する商品がありません。'
+      : (dil === 'ru' ? 'Нет предложений по выбранному фильтру.'
+      : (dil === 'it' ? 'Nessuna offerta corrisponde al filtro selezionato.'
+      : (dil === 'cn' ? '没有符合所选筛选条件的报价。' : 'Seçilen filtreye uygun teklif bulunamadı.')))));
+    document.getElementById('kartlar').innerHTML = `<div class="bulunamadi-karti filtre-bos-durum">${esc(bosMesaj)}</div>`;
   } else {
     document.getElementById('kartlar').innerHTML = fomoIleBasla(
       sonSonuc,
-      sirali.map(kartHtml).join(''),
+      kartListesiHtml(sirali),
       filtre,
     );
   }
@@ -5697,7 +5828,12 @@ function bentoOzetCiz(sonuc) {
 
   const v = bentoVerisiHesapla(sonuc);
   sonBentoVerisi = v;
-  if (!v.enUcuz) { alan.hidden = true; return; }
+  // Üst özet kutusu ve tasarruf şeridi zaten en ucuz fiyatı gösterdiği için,
+  // fiyat geçmişi (sparkline) yoksa tekrar eden bento bloğunu gizli tutuyoruz.
+  if (!v.enUcuz || !v.gecmisVar) {
+    alan.hidden = true;
+    return;
+  }
   alan.hidden = false;
 
   const { enUcuz, enPahali, fark, yuzde, min, ort, max, gecmisVar, gun } = v;
@@ -5712,7 +5848,7 @@ function bentoOzetCiz(sonuc) {
       ? CANLI_YEREL.bentoKargoUcretli(tl(pr.kargo.ucret))
       : (Number(pr.kargo?.freeOver) > 0
         ? CANLI_YEREL.bentoKargoEsikli(esc(pr.kargo?.aciklama || CANLI_YEREL.bentoKargoEsikliVarsayilanAciklama), tl(pr.kargo.freeOver))
-        : `<span class="bento-rozet uyari" title="${esc(CANLI_YEREL.bentoKargoBilinmiyorTitle)}">${CANLI_YEREL.bentoKargoBilinmiyor}</span>`));
+        : `<span class="bento-rozet uyari" title="${esc(CANLI_YEREL.bentoKargoBilinmiyorTitle)}">${esc(emojiTemizle(CANLI_YEREL.bentoKargoBilinmiyor))}</span>`));
   const stokNotu = p.inStock === false
     ? CANLI_YEREL.bentoStokTukendi
     : CANLI_YEREL.bentoStokta;
@@ -5728,14 +5864,14 @@ function bentoOzetCiz(sonuc) {
        <div class="bento-sparkline-sarmal"><svg id="bentoSparkline" class="bento-sparkline" viewBox="0 0 200 44"
          preserveAspectRatio="none" role="img" aria-label="${esc(CANLI_YEREL.bentoTrendAria(gun))}"></svg></div>
        <div class="bento-alt-metin">${esc(CANLI_YEREL.bentoSonGunGecmis(gun))}</div>`
-    : `<div class="bento-bos">${esc(CANLI_YEREL.bentoYetersizTrend)}<br>
+    : `<div class="bento-bos">${esc(emojiTemizle(CANLI_YEREL.bentoYetersizTrend))}<br>
          <span class="bento-alt-metin">${esc(CANLI_YEREL.bentoYetersizTrendAlt)}</span></div>`;
 
   const enUcuzPara = enUcuz?.r?.product?.currency || sonuc?.ozet?.currency || 'TRY';
   const alan_fiyat = tl(enUcuz.fiyat, enUcuzPara);
   alan.innerHTML = `
     <article class="bento-blok bento-spot">
-      <div class="bento-etiket">${CANLI_YEREL.bentoEnUcuzUst}</div>
+      <div class="bento-etiket">${esc(emojiTemizle(CANLI_YEREL.bentoEnUcuzUst))}</div>
       <div class="bento-site">${siteAdiHtml(enUcuz.r.site, siteAdi, p.url)}</div>
       <div class="bento-fiyat">${alan_fiyat}</div>
       <div class="bento-rozetler">${kargoNotu}${stokNotu}</div>
@@ -5744,12 +5880,12 @@ function bentoOzetCiz(sonuc) {
     </article>
 
     <article class="bento-blok bento-trend">
-      <div class="bento-etiket">${CANLI_YEREL.bentoFiyatTrendi}</div>
+      <div class="bento-etiket">${esc(emojiTemizle(CANLI_YEREL.bentoFiyatTrendi))}</div>
       ${trendBlok}
     </article>
 
     <article class="bento-blok bento-dagilim">
-      <div class="bento-etiket">${CANLI_YEREL.bentoFiyatDagilimi}</div>
+      <div class="bento-etiket">${esc(emojiTemizle(CANLI_YEREL.bentoFiyatDagilimi))}</div>
       <div class="bento-dagilim-ust">
         <span class="bento-dagilim-etiket">${esc(CANLI_YEREL.bentoEnUcuz)}</span>
         <b class="bento-dagilim-fiyat yesil">${tl(enUcuz.fiyat, enUcuzPara)}</b>
@@ -5922,27 +6058,64 @@ function tasarrufBandiCiz(sonuc, opts = {}) {
   }
 
   const enUcuz = stokluTeklifler[0];
-  const enPahali = stokluTeklifler[stokluTeklifler.length - 1];
+  const genelKategori = sonuc?.kaynak?.genelKategori === true;
+  const enUcuzPara = sonuc?.ozet?.currency || sonuc?.kaynak?.currency || null;
+  // Geniş kategori aramalarında farklı gramaj/CF/çoklu paketlerden kaynaklı uç değerler
+  // yanıltıcı "tasarruf" oluşturmasın: medyan ile kıyaslayıp dürüst fiyat aralığı göster.
+  const fiyatListesi = stokluTeklifler.map(x => x.fiyat);
+  const medyan = fiyatListesi[Math.floor(fiyatListesi.length / 2)];
+  const makulUst = genelKategori
+    ? (stokluTeklifler.filter(x => x.fiyat <= medyan * 2.1).slice(-1)[0] || stokluTeklifler[stokluTeklifler.length - 1])
+    : stokluTeklifler[stokluTeklifler.length - 1];
+  const enPahali = makulUst;
   const netFark = enPahali.fiyat - enUcuz.fiyat;
 
-  if (netFark > 0.009) {
-    const yuzdeKazanc = Math.round((netFark / enPahali.fiyat) * 100);
+  if (genelKategori) {
+    const medyanFark = medyan - enUcuz.fiyat;
+    const medyanYuzde = medyan > 0 ? Math.round((medyanFark / medyan) * 100) : 0;
+    const dil = BASKI_ORTAM.dil || 'tr';
     if (tutarEl) {
-      tutarEl.innerHTML = CANLI_YEREL.tasarrufTutar(tl(netFark));
+      if (medyanFark > 0.009 && medyanYuzde >= 3) {
+        tutarEl.innerHTML = dil === 'en'
+          ? `Best offer is <b>${tl(medyanFark, enUcuzPara)}</b> (${yuzdeStr(medyanYuzde)}) below the market median`
+          : (dil === 'fr'
+            ? `Meilleure offre : <b>${tl(medyanFark, enUcuzPara)}</b> (${yuzdeStr(medyanYuzde)}) sous la médiane`
+            : (dil === 'ja'
+              ? `最安値は市場中央値より <b>${tl(medyanFark, enUcuzPara)}</b>（${yuzdeStr(medyanYuzde)}）お得`
+              : (dil === 'ru'
+                ? `Лучшая цена на <b>${tl(medyanFark, enUcuzPara)}</b> (${yuzdeStr(medyanYuzde)}) ниже медианы рынка`
+                : (dil === 'it'
+                  ? `Migliore offerta: <b>${tl(medyanFark, enUcuzPara)}</b> (${yuzdeStr(medyanYuzde)}) sotto la mediana`
+                  : (dil === 'cn'
+                    ? `最低报价比市场中位数省 <b>${tl(medyanFark, enUcuzPara)}</b>（${yuzdeStr(medyanYuzde)}）`
+                    : `Piyasa medyanından <b>${tl(medyanFark, enUcuzPara)}</b> (%${medyanYuzde}) daha uygun`)))));
+      } else {
+        tutarEl.innerHTML = dil === 'en'
+          ? `Lowest in-stock offer: <b>${tl(enUcuz.fiyat, enUcuzPara)}</b> (${esc(enUcuz.site)})`
+          : `Stoktaki en uygun fiyat: <b>${tl(enUcuz.fiyat, enUcuzPara)}</b> (${esc(enUcuz.site)})`;
+      }
     }
     if (detayEl) {
-      detayEl.textContent = CANLI_YEREL.tasarrufDetay(tl(enUcuz.fiyat), enUcuz.site, tl(enPahali.fiyat), yuzdeStr(yuzdeKazanc));
+      detayEl.textContent = dil === 'tr'
+        ? `En ucuz: ${tl(enUcuz.fiyat, enUcuzPara)} (${enUcuz.site}) · Medyan: ${tl(medyan, enUcuzPara)} · ${stokluTeklifler.length} stoklu mağaza`
+        : `${CANLI_YEREL.bentoEnUcuz}: ${tl(enUcuz.fiyat, enUcuzPara)} (${enUcuz.site}) · ${stokluTeklifler.length} ${dil === 'fr' ? 'boutiques' : (dil === 'ja' ? '店舗' : 'stores')}`;
+    }
+  } else if (netFark > 0.009) {
+    const yuzdeKazanc = Math.round((netFark / enPahali.fiyat) * 100);
+    if (tutarEl) {
+      tutarEl.innerHTML = CANLI_YEREL.tasarrufTutar(tl(netFark, enUcuzPara)).replace(/!+$/, '');
+    }
+    if (detayEl) {
+      detayEl.textContent = CANLI_YEREL.tasarrufDetay(tl(enUcuz.fiyat, enUcuzPara), enUcuz.site, tl(enPahali.fiyat, enUcuzPara), yuzdeStr(yuzdeKazanc));
     }
   } else {
-    if (tutarEl) tutarEl.textContent = CANLI_YEREL.ayniDipFiyat(tl(enUcuz.fiyat));
+    if (tutarEl) tutarEl.textContent = CANLI_YEREL.ayniDipFiyat(tl(enUcuz.fiyat, enUcuzPara));
     if (detayEl) {
       detayEl.textContent = CANLI_YEREL.ayniDipDetay(stokluTeklifler.length);
     }
   }
   bant.hidden = false;
 
-  // 🕒 Güvenilirlik mührü: önbellekten gelen aramada "X dk önce", canlıda "az önce".
-  // İptal/kısmi taramada "69 mağazadan canlı doğrulandı" yerine gerçek taranan sayıyı göster.
   if (dogrulamaMetin) {
     if (opts.yasMetni) muhurYasi = opts.yasMetni;
     else if (opts.taze === true) muhurYasi = null;
@@ -5957,9 +6130,9 @@ function tasarrufBandiCiz(sonuc, opts = {}) {
     const yas = muhurYasi
       || (Number.isFinite(Number(sonuc?.ts)) ? vitrinYas(new Date(Number(sonuc.ts)).toISOString()) : null);
     if (kismi) {
-      dogrulamaMetin.textContent = CANLI_YEREL.kismiTarama(yas, taranan, toplamSite);
+      dogrulamaMetin.textContent = emojiTemizle(CANLI_YEREL.kismiTarama(yas, taranan, toplamSite));
     } else {
-      dogrulamaMetin.textContent = CANLI_YEREL.dogrulandiSaat(yas, toplamSite);
+      dogrulamaMetin.textContent = emojiTemizle(CANLI_YEREL.dogrulandiSaat(yas, toplamSite));
     }
   }
 }
@@ -6029,7 +6202,7 @@ function sonucGoster(sonuc, opts = {}) {
   ozetEl?.classList?.toggle('tukendi', !!tamamiTukendi);
 
   if (tamamiTukendi) {
-    ozetEl.innerHTML = `<div class="etiket">${CANLI_YEREL.tumundeTukendi}</div><div class="fiyat">${CANLI_YEREL.stokYokKisa}</div><div class="yer">${CANLI_YEREL.hepsiTukenmis(bulunanlar.length)}</div>`;
+    ozetEl.innerHTML = `<div class="etiket">${esc(emojiTemizle(CANLI_YEREL.tumundeTukendi))}</div><div class="fiyat">${esc(CANLI_YEREL.stokYokKisa)}</div><div class="yer">${esc(CANLI_YEREL.hepsiTukenmis(bulunanlar.length))}</div>`;
   } else if (o.enUcuzSite) {
     const enUcuzTeklif = bulunanlar.find(r =>
       r.enUcuz || ((r.siteName === o.enUcuzSite || SITE_ADLARI[r.site] === o.enUcuzSite) && r.product?.inStock !== false));
@@ -6039,23 +6212,30 @@ function sonucGoster(sonuc, opts = {}) {
       || (enUcuzTeklif?.kargoBedava === true && ekKargo?.uygulanir == null);
     const kargoBilindi = ekKargo?.uygulanir === true || ucretsizKargo;
     const kargoOzeti = (ekKargo?.uygulanir === true && Number(ekKargo.ucret) > 0)
-      ? CANLI_YEREL.kargoDahilUcret(tl(ekKargo.ucret))
-      : (ucretsizKargo ? CANLI_YEREL.kargoDahilBedava : CANLI_YEREL.kargoSepetteEklenir);
-    const stokEkNot = stoktaYokSayisi > 0 ? CANLI_YEREL.stoktaMagazaSayi(stoktaVarSayisi) : '';
-    ozetEl.innerHTML = `<div class="etiket">${kargoBilindi ? CANLI_YEREL.ozetEnUcuzDahil : CANLI_YEREL.ozetEnUcuzKargo}</div><div class="fiyat">${tl(o.enUcuzFiyat)}</div><div class="yer">${esc(o.enUcuzSite)} · ${kargoOzeti}${stokEkNot}</div>`;
+      ? emojiTemizle(CANLI_YEREL.kargoDahilUcret(tl(ekKargo.ucret)))
+      : (ucretsizKargo ? emojiTemizle(CANLI_YEREL.kargoDahilBedava) : emojiTemizle(CANLI_YEREL.kargoSepetteEklenir));
+    const stokEkNot = stoktaVarSayisi > 0 ? CANLI_YEREL.stoktaMagazaSayi(stoktaVarSayisi) : '';
+    const enUcuzLink = enUcuzTeklif?.product?.afiliyeUrl || enUcuzTeklif?.product?.url || '';
+    const enUcuzPara = enUcuzTeklif?.product?.currency || o.currency || k.currency || null;
+    ozetEl.innerHTML = `
+      <div class="ozet-kutu-ic">
+        <div class="ozet-kutu-sol">
+          <div class="etiket">${esc(emojiTemizle(kargoBilindi ? CANLI_YEREL.ozetEnUcuzDahil : CANLI_YEREL.ozetEnUcuzKargo))}</div>
+          <div class="fiyat">${tl(o.enUcuzFiyat, enUcuzPara)}</div>
+          <div class="yer"><b>${esc(o.enUcuzSite)}</b> · ${esc(kargoOzeti)}${esc(stokEkNot)}</div>
+        </div>
+        ${enUcuzLink ? `<a class="ozet-kutu-cta" href="${esc(enUcuzLink)}" target="_blank" rel="noopener sponsored" data-afiliye-site="${esc(enUcuzTeklif?.site || '')}">${esc(CANLI_YEREL.bentoMagazayaGit)} ${KART_SVG.ok}</a>` : ''}
+      </div>`;
   } else {
-    ozetEl.innerHTML = `<div class="etiket">${CANLI_YEREL.sonucEtiketi}</div><div class="fiyat">—</div><div class="yer">${CANLI_YEREL.stoktaUrunYok}</div>`;
+    ozetEl.innerHTML = `<div class="etiket">${esc(CANLI_YEREL.sonucEtiketi)}</div><div class="fiyat">—</div><div class="yer">${esc(CANLI_YEREL.stoktaUrunYok)}</div>`;
   }
 
-  // 🎯 Net tasarruf bandı + güvenilirlik mührü (2026-11-12).
-  // Özet kutusunun hemen altında, ilk bakışta görünür konumda.
+  // Net tasarruf bandı + güvenilirlik mührü
   tasarrufBandiCiz(sonuc, { yasMetni: opts.yasMetni || null });
 
-  // 🧠 Alışveriş Zekası Karar Paneli (2026-10-30)
+  // Alışveriş Zekası Karar Paneli (yalnızca gerçek çok günlük geçmişte görünür)
   fiyatZekasiPaneli(sonuc);
 
-  // Kartlar: stokta olanlar üstte, sonra tükenenler, sonra farklı renkler, sonra bulunamayanlar
-  const sirali = stokSirala(sonuc.sonuclar || []);
   // Neden Daha Ucuz açıklaması
   const nedenEl = $('#nedenUcuzAlani');
   const nedenMetin = $('#nedenUcuzMetin');
@@ -6066,29 +6246,54 @@ function sonucGoster(sonuc, opts = {}) {
     nedenEl.hidden = true;
   }
 
-  // Filtre barını göster ve sayı rozetleriyle güncelle
+  // Filtre barını göster, boş/0 sonuçlu çipleri gizle ve aktif seçimi koru
+  const kargoBedavaSayi = bulunanlar.filter(r => (
+    r.product?.pricing?.kargo?.uygulanir === false
+    || r.product?.shipping?.applies === false
+    || (r.kargoBedava === true && r.product?.pricing?.kargo?.uygulanir == null)
+  )).length;
+  const resmiSayi = bulunanlar.filter(r => (r.resmiSatici || ['trendyol', 'hepsiburada', 'amazon', 'vatan', 'mediamarkt', 'teknosa', 'itopya', 'robitshop', 'robotistan', 'direnc', 'samm'].includes(r.site))).length;
+  const taksitSayi = bulunanlar.filter(r => (r.vadeFarksizTaksit || (r.product?.pricing?.kampanyaTaksit || []).length > 0)).length;
+  const birimVarSayi = bulunanlar.filter(r => r.product?.birim?.tlKg != null).length;
+
   const fBar = $('#filtreBar');
   if (fBar) {
     fBar.hidden = false;
-    document.querySelectorAll('.filtre-chip').forEach(c => c.classList.toggle('aktif', c.dataset.filtre === 'hepsi'));
     const chipVar = document.querySelector('.filtre-chip[data-filtre="stokta_var"]');
-    if (chipVar) chipVar.textContent = CANLI_YEREL.filtreStoktaVar(stoktaVarSayisi);
+    if (chipVar) {
+      chipVar.textContent = emojiTemizle(CANLI_YEREL.filtreStoktaVar(stoktaVarSayisi));
+      chipVar.hidden = stoktaVarSayisi === 0;
+    }
     const chipYok = document.querySelector('.filtre-chip[data-filtre="stokta_yok"]');
-    if (chipYok) chipYok.textContent = CANLI_YEREL.filtreStoktaYok(stoktaYokSayisi);
-    // 🖨️ Çap ve hammadde filtreleri (2026-10-30)
+    if (chipYok) {
+      chipYok.textContent = emojiTemizle(CANLI_YEREL.filtreStoktaYok(stoktaYokSayisi));
+      chipYok.hidden = stoktaYokSayisi === 0;
+    }
+    const chipKargo = document.querySelector('.filtre-chip[data-filtre="kargo"]');
+    if (chipKargo) chipKargo.hidden = kargoBedavaSayi === 0;
+    const chipResmi = document.querySelector('.filtre-chip[data-filtre="resmi"]');
+    if (chipResmi) chipResmi.hidden = resmiSayi === 0;
+    const chipTaksit = document.querySelector('.filtre-chip[data-filtre="taksit"]');
+    if (chipTaksit) chipTaksit.hidden = taksitSayi === 0;
+    const chipBirim = document.querySelector('.filtre-chip[data-filtre="birim_kg"]');
+    if (chipBirim) chipBirim.hidden = birimVarSayi < 2;
+
+    // Seçili filtre gizlenen bir çipteyse "hepsi"ye dön; aksi halde kenar çubuğu / kullanıcı seçimini koru.
+    const aktifEl = document.querySelector(`.filtre-chip[data-filtre="${seciliFiltre || 'hepsi'}"]`);
+    const etkinFiltre = (aktifEl && !aktifEl.hidden) ? (seciliFiltre || 'hepsi') : 'hepsi';
+    seciliFiltre = etkinFiltre;
+    document.querySelectorAll('.filtre-chip').forEach(c => c.classList.toggle('aktif', c.dataset.filtre === etkinFiltre));
     baskiFiltreleriniDoldur(sonuc);
   }
 
-  $('#kartlar').innerHTML = fomoIleBasla(sonuc, sirali.map(kartHtml).join(''));
+  sonSonuc = sonuc;
+  kartlariFiltreleVeCiz(seciliFiltre || 'hepsi');
 
-  // 📦 Tüm mağazalarda tükendi / hiç teklif yok → ölü ekran yerine stoklu
-  // alternatifler (2026-11-12). Kartlar canlı vitrinden gelir; uydurma ürün yok.
+  // Tüm mağazalarda tükendi / hiç teklif yok → stoklu alternatifler
   tukendiAlternatifleriniEkle({ tamamiTukendi, hicBulunamadi: bulunanlar.length === 0 });
-  // 🧱 Bento özet (2026-11-01)
+  // Bento özet (yalnızca gerçek fiyat geçmişi varsa gösterilir)
   bentoOzetCiz(sonuc);
-  // Kartlar sıralı giriş animasyonuyla belirsin (staggered fade/scale-in).
   kartGirisAnimasyonu();
-  // Canlı taramada kalan siteler için iskelet kartları korunur.
   if (opts.canli && opts.kalanSite > 0) canliIskeletleriGuncelle(opts.kalanSite);
   tabloDoldur(sonuc);
 
@@ -6411,14 +6616,14 @@ function birimFiyatPaneli(sonuc) {
   }
   alan.hidden = false;
 
-  // --- Başlık ---
+  // --- Başlık (çift terazi ikonu yok: SVG ikon zaten HTML'de mevcut) ---
   const baslik = $('#birimBaslik');
   const aciklama = $('#birimAciklama');
   if (tuzaklar.length) {
-    baslik.textContent = CANLI_YEREL.birimSahteBaslik;
+    baslik.textContent = emojiTemizle(CANLI_YEREL.birimSahteBaslik);
     aciklama.textContent = CANLI_YEREL.birimSahteAciklama;
   } else {
-    baslik.textContent = CANLI_YEREL.birimNormalBaslik;
+    baslik.textContent = emojiTemizle(CANLI_YEREL.birimNormalBaslik);
     aciklama.textContent = CANLI_YEREL.birimNormalAciklama;
   }
 
@@ -6480,14 +6685,36 @@ function birimFiyatPaneli(sonuc) {
     ? `<p class="birim-alt">${esc(CANLI_YEREL.birimAltReferans(gramMetni(referans)))}</p>`
     : `<p class="birim-alt">${esc(CANLI_YEREL.birimAltDuz)}</p>`;
 
+  const enIyiSatir = sirali.find(s => !s.product.birim.supheli);
+  const enIyiKgOzet = enIyiSatir ? birimKgMetni(enIyiSatir.product.birim.tlKg, enIyiSatir.product.currency) : '';
+  const dil = BASKI_ORTAM.dil || 'tr';
+  const tabloOzetEtiket = dil === 'en'
+    ? `Compare price per kg (${sirali.length} stores${enIyiKgOzet ? ` · best ${enIyiKgOzet}` : ''})`
+    : (dil === 'fr'
+      ? `Comparer le prix au kg (${sirali.length} boutiques${enIyiKgOzet ? ` · min ${enIyiKgOzet}` : ''})`
+      : (dil === 'ja'
+        ? `1kgあたりの単価一覧（${sirali.length}件${enIyiKgOzet ? ` · 最安 ${enIyiKgOzet}` : ''}）`
+        : (dil === 'ru'
+          ? `Таблица цены за кг (${sirali.length} маг.${enIyiKgOzet ? ` · от ${enIyiKgOzet}` : ''})`
+          : (dil === 'it'
+            ? `Tabella prezzo al kg (${sirali.length} negozi${enIyiKgOzet ? ` · da ${enIyiKgOzet}` : ''})`
+            : (dil === 'cn'
+              ? `展开每公斤单价对比表（${sirali.length} 家店铺${enIyiKgOzet ? ` · 最低 ${enIyiKgOzet}` : ''}）`
+              : `Tüm mağazaların kg/L birim fiyat tablosunu göster (${sirali.length} mağaza${enIyiKgOzet ? ` · en iyi ${enIyiKgOzet}` : ''})`)))));
+
   $('#birimIcerik').innerHTML = `
     ${tuzakHtml}
     ${supheliHtml}
-    ${satirlar ? `<table class="birim-tablo">
-      <thead><tr><th>${esc(CANLI_YEREL.birimThMagaza)}</th><th>${esc(CANLI_YEREL.birimThMiktar)}</th><th>${esc(CANLI_YEREL.birimThFiyat)}</th><th>${esc(CANLI_YEREL.birimThBirim)}</th></tr></thead>
-      <tbody>${satirlar}</tbody>
-    </table>` : ''}
-    ${referansNotu}`;
+    ${satirlar ? `<details class="birim-detay"${tuzaklar.length ? ' open' : ''}>
+      <summary>${esc(tabloOzetEtiket)}</summary>
+      <div class="birim-tablo-sar">
+        <table class="birim-tablo">
+          <thead><tr><th>${esc(CANLI_YEREL.birimThMagaza)}</th><th>${esc(CANLI_YEREL.birimThMiktar)}</th><th>${esc(CANLI_YEREL.birimThFiyat)}</th><th>${esc(CANLI_YEREL.birimThBirim)}</th></tr></thead>
+          <tbody>${satirlar}</tbody>
+        </table>
+      </div>
+      ${referansNotu}
+    </details>` : referansNotu}`;
 }
 
 
@@ -6523,7 +6750,6 @@ function muadilPaneliHazirla(sonuc, opts = {}) {
   $('#muadilYenileBtn').hidden = false;
 
   if (stokYok || hicYok) {
-    $('#muadilIkon').textContent = stokYok ? '🚫' : '🔎';
     $('#muadilBaslik').textContent = stokYok
       ? CANLI_YEREL.muadilStokYokBaslik
       : CANLI_YEREL.muadilHicYokBaslik;
@@ -6533,9 +6759,6 @@ function muadilPaneliHazirla(sonuc, opts = {}) {
     alan.hidden = false;
     muadilAra(false);
   } else {
-    // Kendiliğinden ARAMA yapılmaz (boşa istek/kredi harcamayalım), ama kullanıcı
-    // "fiyat yüksek mi, muadili var mı?" diye elle sorabilsin (2026-10-28).
-    $('#muadilIkon').textContent = '🔄';
     $('#muadilBaslik').textContent = CANLI_YEREL.muadilVarMi;
     $('#muadilAciklama').textContent = CANLI_YEREL.muadilKesifAciklama;
     $('#muadilYenileBtn').textContent = CANLI_YEREL.muadilAra;
@@ -6720,24 +6943,46 @@ function baskiHesapla(bk, gramaj) {
   };
 }
 
+function baskiOzetSatirMetni(h, f) {
+  const dil = BASKI_ORTAM.dil || 'tr';
+  const gStr = DIL_KOPYA_YEREL.baskiOndalikVirgul ? String(h.gramaj).replace('.', ',') : String(h.gramaj);
+  const parcaFiyat = esc(f(h.parca));
+  const adet = h.adet != null ? h.adet : null;
+  if (dil === 'en') return `${gStr}g print: <b>${parcaFiyat}</b>${adet ? ` · ${adet} pcs/spool` : ''}`;
+  if (dil === 'fr') return `Pièce ${gStr}g : <b>${parcaFiyat}</b>${adet ? ` · ${adet}/bobine` : ''}`;
+  if (dil === 'ja') return `${gStr}g 造形: <b>${parcaFiyat}</b>${adet ? ` · 約${adet}個` : ''}`;
+  if (dil === 'ru') return `Деталь ${gStr}г: <b>${parcaFiyat}</b>${adet ? ` · ${adet} шт.` : ''}`;
+  if (dil === 'it') return `Pezzo ${gStr}g: <b>${parcaFiyat}</b>${adet ? ` · ${adet}/bobina` : ''}`;
+  if (dil === 'cn') return `${gStr}g 成本: <b>${parcaFiyat}</b>${adet ? ` · ${adet}件/卷` : ''}`;
+  return `${gStr}g parça: <b>${parcaFiyat}</b>${adet ? ` · ${adet} adet/makara` : ''}`;
+}
+
 function baskiWidgetHtml(bk, paraBirimi = null) {
-  if (!bk) return '';
+  // Gramaj okunamayan ürünlerde kartı boş "hesaplanamıyor" kutusuyla şişirme.
+  if (!bk || !bk.hesaplanabilir) return '';
   const f = (n) => baskiTl(n, paraBirimi);
   const h = baskiHesapla(bk, baskiGramaj);
-  const icerik = h
-    ? DIL_KOPYA_YEREL.baskiSonuc(h, bk, f)
-    : `<span class="baski-yok">${esc(bk.neden ? baskiNedenYerellestir(bk.neden) : DIL_KOPYA_YEREL.baskiYok)}</span>`;
-  return `<div class="baski-widget" data-makara-gram="${esc(String(bk.makaraGram ?? ''))}" data-currency="${esc(String(paraBirimi || ''))}">
-    <div class="baski-baslik">
-      <span class="baski-baslik-metin">${DIL_KOPYA_YEREL.baskiBaslik}</span>
-      <label class="baski-gramaj-etiket">${DIL_KOPYA_YEREL.baskiGramajLbl}
-        <input type="number" class="baski-gramaj" min="1" max="50000" step="1"
-          value="${esc(String(baskiGramaj))}" inputmode="decimal" aria-label="${esc(DIL_KOPYA_YEREL.baskiAria)}" />
-        <span class="baski-birim">g</span>
-      </label>
+  if (!h) return '';
+  const icerik = DIL_KOPYA_YEREL.baskiSonuc(h, bk, f);
+  const ozet = baskiOzetSatirMetni(h, f);
+  const baslikTemiz = emojiTemizle(DIL_KOPYA_YEREL.baskiBaslik);
+  return `<details class="baski-widget-detay">
+    <summary class="baski-widget-ozet">
+      <span class="baski-ozet-sol">${KART_SVG.hesap}<span class="baski-ozet-deger">${ozet}</span></span>
+      <span class="baski-ozet-ac">${esc(BASKI_ORTAM.dil === 'tr' ? 'Hesapla' : 'Calc')}</span>
+    </summary>
+    <div class="baski-widget" data-makara-gram="${esc(String(bk.makaraGram ?? ''))}" data-currency="${esc(String(paraBirimi || ''))}">
+      <div class="baski-baslik">
+        <span class="baski-baslik-metin">${esc(baslikTemiz)}</span>
+        <label class="baski-gramaj-etiket">${esc(DIL_KOPYA_YEREL.baskiGramajLbl)}
+          <input type="number" class="baski-gramaj" min="1" max="50000" step="1"
+            value="${esc(String(baskiGramaj))}" inputmode="decimal" aria-label="${esc(DIL_KOPYA_YEREL.baskiAria)}" />
+          <span class="baski-birim">g</span>
+        </label>
+      </div>
+      <div class="baski-sonuc">${icerik}</div>
     </div>
-    <div class="baski-sonuc">${icerik}</div>
-  </div>`;
+  </details>`;
 }
 
 /** Kartlardaki tüm widget'ları mevcut `baskiGramaj` ile yeniden hesaplar. */
@@ -6749,10 +6994,14 @@ function baskiWidgetlariniGuncelle() {
     const r = (sonSonuc?.sonuclar || []).find(x => x.site === site);
     const paraBirimi = w.dataset.currency || r?.product?.currency || null;
     const h = baskiHesapla(r?.baski, baskiGramaj);
+    const f = (n) => baskiTl(n, paraBirimi);
     const hedef = w.querySelector('.baski-sonuc');
-    if (!hedef) continue;
-    if (h) {
-      hedef.innerHTML = DIL_KOPYA_YEREL.baskiSonuc(h, r?.baski || {}, (n) => baskiTl(n, paraBirimi));
+    if (hedef && h) {
+      hedef.innerHTML = DIL_KOPYA_YEREL.baskiSonuc(h, r?.baski || {}, f);
+    }
+    const ozetEl = w.closest('.baski-widget-detay')?.querySelector('.baski-ozet-deger');
+    if (ozetEl && h) {
+      ozetEl.innerHTML = baskiOzetSatirMetni(h, f);
     }
   }
 }
@@ -6886,84 +7135,122 @@ function kartHtml(r) {
   if (r.status !== 'found' || !r.product) {
     const nedenMetni = magazaDurumNedeniYerellestir(r.reason || '');
     return `<div class="bulunamadi-karti">
-      <div class="site-adi">${SITE_ADLARI[r.site]}</div>
-      <div>${r.status === 'error' ? CANLI_YEREL.okunamadiOnEk + esc(nedenMetni) : '🔍 ' + esc(nedenMetni || CANLI_YEREL.bulunamadiVarsayilan)}</div>
+      <div class="site-adi">${esc(SITE_ADLARI[r.site] || r.siteName || r.site || '')}</div>
+      <div class="bulunamadi-neden">${esc(nedenMetni || CANLI_YEREL.bulunamadiVarsayilan)}</div>
     </div>`;
   }
   const p = r.product;
   const pr = p.pricing || {};
   const eslesme = CANLI_YEREL.eslesme;
+  const stoktaYok = p.inStock === false;
+  const paraKod = p.currency || BASKI_ORTAM.currency || 'TRY';
+  const anaFiyat = pr.toplam ?? pr.araToplam ?? p.sellingPrice;
 
-  const rozetler = [];
-  const kargoFree = pr.kargo?.uygulanir === false
-    || p.shipping?.applies === false
-    || (r.kargoBedava === true && pr.kargo?.uygulanir == null);
-  if (kargoFree) rozetler.push(`<span class="etiket-rozeti rozet-kargo">${CANLI_YEREL.rozetUcretsizKargo}</span>`);
-  else if (Number(p.pricing?.kargo?.ucret) > 0 && p.pricing?.kargo?.uygulanir !== false) {
-    rozetler.push(`<span class="etiket-rozeti rozet-kargo-ucretli">${esc(CANLI_YEREL.rozetUcretliKargo(tl(p.pricing.kargo.ucret)))}</span>`);
-  }
-  if (r.resmiSatici) rozetler.push(`<span class="etiket-rozeti rozet-resmi">${CANLI_YEREL.rozetResmiSatici}</span>`);
-  if (r.vadeFarksizTaksit) rozetler.push(`<span class="etiket-rozeti rozet-taksit">${CANLI_YEREL.rozetVadeFarksiz}</span>`);
-  const rozetlerHtml = rozetler.length ? `<div class="kart-rozetler">${rozetler.join('')}</div>` : '';
+  // Teknik eşleşme etiketi yalnızca barkod / model kodu / YZ doğrulaması gibi anlamlı sinyallerde gösterilir.
+  const eslesmeGoster = r.matchBasis && !['kategori', 'benzerlik', 'kaynak', 'akilli_katalog'].includes(r.matchBasis);
+  const eslesmeEtiketi = eslesmeGoster
+    ? `<span class="eslesme-notu">${r.matchBasis.startsWith('semantik_yz') ? 'YZ ' + esc(r.matchBasis.replace('semantik_yz', '').trim()) : esc(eslesme[r.matchBasis] || r.matchBasis)}</span>`
+    : '';
 
-  // 🖨️ 3D Baskı Uzmanlık rozetleri (2026-10-30)
+  // Birleşik sade teknik özellik etiketleri (tek satırda, emojisiz)
   const bk = r.baski || null;
-  const baskiRozetleri = [];
+  const specEtiketler = [];
+  if (p.brand) specEtiketler.push(`<span class="rozet">${esc(p.brand)}</span>`);
+  if (p.color) {
+    const hex = kartRenkHex(p.color);
+    const nokta = hex ? `<span class="kart-renk-nokta" style="background:${hex}" aria-hidden="true"></span>` : '';
+    specEtiketler.push(`<span class="rozet renk">${nokta}${esc(renkYerellestir(p.color))}</span>`);
+  }
   if (bk?.capUyari) {
-    const capMetin = baskiRozetYerellestir(bk.capUyari.metin);
-    baskiRozetleri.push(`<span class="baski-rozet cap-uyari" title="${esc(capMetin)}">${esc(capMetin)}</span>`);
+    const capMetin = emojiTemizle(baskiRozetYerellestir(bk.capUyari.metin));
+    specEtiketler.push(`<span class="baski-rozet cap-uyari" title="${esc(capMetin)}">${esc(capMetin)}</span>`);
   } else if (bk?.capMm != null) {
     const capStr = DIL_KOPYA_YEREL.baskiOndalikVirgul ? String(bk.capMm).replace('.', ',') : String(bk.capMm);
-    baskiRozetleri.push(`<span class="baski-rozet cap-ok" title="${esc(CANLI_YEREL.capOkTitle)}">✅ ${esc(capStr)} mm</span>`);
+    specEtiketler.push(`<span class="rozet rozet-cap" title="${esc(CANLI_YEREL.capOkTitle)}">${esc(capStr)} mm</span>`);
   }
   if (bk?.hammadde?.rozet) {
-    const hmRozet = baskiRozetYerellestir(bk.hammadde.rozet);
-    baskiRozetleri.push(`<span class="baski-rozet ${esc(bk.hammadde.sinif || '')}">${esc(hmRozet)}</span>`);
+    const hmMetin = emojiTemizle(baskiRozetYerellestir(bk.hammadde.rozet));
+    if (hmMetin) specEtiketler.push(`<span class="baski-rozet ${esc(bk.hammadde.sinif || '')}">${esc(hmMetin)}</span>`);
   }
-  for (const n of (bk?.hammadde?.nitelikler || [])) {
-    baskiRozetleri.push(`<span class="baski-rozet ${esc(n.sinif || '')}">${esc(baskiRozetYerellestir(n.rozet))}</span>`);
+  for (const n of (bk?.hammadde?.nitelikler || []).slice(0, 2)) {
+    const nMetin = emojiTemizle(baskiRozetYerellestir(n.rozet));
+    if (nMetin) specEtiketler.push(`<span class="baski-rozet ${esc(n.sinif || '')}">${esc(nMetin)}</span>`);
   }
   if (r.birimUyari) {
-    const bwMetin = baskiRozetYerellestir(r.birimUyari.metin);
-    baskiRozetleri.push(`<span class="baski-rozet birim-uyari" title="${esc(bwMetin)}">${esc(bwMetin)}</span>`);
+    const bwMetin = emojiTemizle(baskiRozetYerellestir(r.birimUyari.metin));
+    specEtiketler.push(`<span class="baski-rozet birim-uyari" title="${esc(bwMetin)}">${esc(bwMetin)}</span>`);
   }
-  const baskiRozetHtml = baskiRozetleri.length
-    ? `<div class="baski-rozetler">${baskiRozetleri.join('')}</div>` : '';
+  if (r.resmiSatici) {
+    specEtiketler.push(`<span class="etiket-rozeti rozet-resmi">${esc(emojiTemizle(CANLI_YEREL.rozetResmiSatici))}</span>`);
+  }
+  if (r.vadeFarksizTaksit) {
+    specEtiketler.push(`<span class="etiket-rozeti rozet-taksit">${esc(emojiTemizle(CANLI_YEREL.rozetVadeFarksiz))}</span>`);
+  }
+  if (!stoktaYok && Number(p.kalanStok) > 0) {
+    specEtiketler.push(`<span class="rozet stok-az" title="${esc(CANLI_YEREL.kartSonStokTitle)}">${esc(emojiTemizle(CANLI_YEREL.kartSonStok(Number(p.kalanStok))))}</span>`);
+  }
 
-  // 🧵 Birim fiyat rozeti (2026-11-01): filament → 🏷️ ₺/kg, reçine → 🧪 ₺/L
+  // Birim fiyat (₺/kg veya ₺/L) — büyük fiyatın hemen yanında hizalı mono etiket
   const b = p.birim || null;
-  const birimHtml = (() => {
+  const birimInlineHtml = (() => {
     if (!b) return '';
     const kgVar = b.tlKg != null;
     const lVar = b.tlL != null;
     if (!kgVar && !lVar) return '';
-
-    const paraKod = p.currency || BASKI_ORTAM.currency || 'TRY';
     const recine = b.ml != null && lVar;
     const ana = String(paraKod).toUpperCase() !== 'TRY'
-      ? (recine ? `🧪 ${tl(b.tlL, paraKod)} / L` : `🏷️ ${tl(b.tlKg, paraKod)} / kg`)
+      ? (recine ? `${tl(b.tlL, paraKod)}/L` : `${tl(b.tlKg, paraKod)}/kg`)
       : (recine
-        ? `🧪 ${Number(b.tlL).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL / L`
-        : `🏷️ ${Number(b.tlKg).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL / kg`);
-    const ikincil = recine && kgVar
-      ? CANLI_YEREL.birimTahminiEk(tl(b.tlKg, paraKod))
-      : '';
+        ? `${Number(b.tlL).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL/L`
+        : `${Number(b.tlKg).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL/kg`);
     const miktar = b.gram != null ? gramMetni(b.gram) : (b.ml != null ? (b.ml / 1000).toLocaleString(sonucLocale(), { maximumFractionDigits: 2 }) + ' L' : '');
-    const ipucu = recine
-      ? CANLI_YEREL.birimIpucuHacim
-      : (b.tlKgTahmini ? CANLI_YEREL.birimIpucuTahmini : CANLI_YEREL.birimIpucuNet);
-
-    return `<div class="birim-rozet-satiri" title="${esc(ipucu)}">
-        <span class="birim-rozet ${recine ? 'birim-rozet-resin' : 'birim-rozet-filament'}">${esc(ana)}</span>
-        ${miktar ? `<span class="birim-miktar-rozet">${esc(miktar)}</span>` : ''}
-        ${ikincil ? `<span class="birim-rozet-alt">${esc(ikincil)}</span>` : ''}
-      </div>`;
+    const ipucu = recine ? CANLI_YEREL.birimIpucuHacim : (b.tlKgTahmini ? CANLI_YEREL.birimIpucuTahmini : CANLI_YEREL.birimIpucuNet);
+    return `<span class="birim-rozet-satiri"><span class="birim-rozet birim-inline ${recine ? 'birim-rozet-resin' : 'birim-rozet-filament'}" title="${esc(ipucu)}">${esc(ana)}${miktar ? ` · ${esc(miktar)}` : ''}</span></span>`;
   })();
 
-  // 🧾 KDV şeffaflığı (2026-10-31): KDV hariç yayımlayan sitede gösterilen
-  // tutar KDV dahildir; hariç tutar da açıkça yazılır.
+  // KDV şeffaflığı
   const kdvHtml = p.vatIncluded && p.priceExVat != null
-    ? `<div class="kdv-not" title="${esc(CANLI_YEREL.kdvTitle)}">${CANLI_YEREL.kdvDahil(p.vatRate ? esc(yuzdeStr(p.vatRate)) : '', tl(p.priceExVat))}</div>`
+    ? `<div class="kdv-not" title="${esc(CANLI_YEREL.kdvTitle)}">${esc(emojiTemizle(CANLI_YEREL.kdvDahil(p.vatRate ? yuzdeStr(p.vatRate) : '', tl(p.priceExVat, paraKod))))}</div>`
+    : '';
+
+  // Tek ve net kargo + fiyat dökümü satırı (3 kez tekrar yerine 1 temiz satır)
+  const kargoFree = pr.kargo?.uygulanir === false
+    || p.shipping?.applies === false
+    || (r.kargoBedava === true && pr.kargo?.uygulanir == null);
+  const kargoUcreti = Number(pr.kargo?.ucret ?? 0);
+  const ucretsizKargoEsigi = Number(pr.kargo?.freeOver ?? p.shippingInfo?.freeOver ?? p.shipping?.freeOver ?? 0);
+
+  let kargoSatirSinif = 'kart-kargo-bilgi';
+  let kargoSatirMetin = '';
+  if (stoktaYok) {
+    kargoSatirSinif += ' uyari';
+    kargoSatirMetin = emojiTemizle(CANLI_YEREL.sonBilinenFiyat);
+  } else if (kargoFree) {
+    kargoSatirSinif += ' bedava';
+    kargoSatirMetin = emojiTemizle(CANLI_YEREL.kargoDahilBedava);
+  } else if (pr.kargo?.uygulanir === true && kargoUcreti > 0) {
+    kargoSatirSinif += ' dahil';
+    kargoSatirMetin = `${tl(pr.araToplam ?? pr.taban, paraKod)} + ${tl(kargoUcreti, paraKod)} ${emojiTemizle(CANLI_YEREL.kargoSatirEtiket).toLowerCase()}`;
+  } else if (ucretsizKargoEsigi > 0) {
+    kargoSatirMetin = CANLI_YEREL.kargoEsikSepette(tl(ucretsizKargoEsigi, paraKod));
+  } else {
+    kargoSatirMetin = CANLI_YEREL.kargoSepetteBelli;
+  }
+
+  // Ek indirim/kupon/taksit farkı varsa dökümü göster (yalnızca "ürün + kargo" tekrarını basma)
+  const ekDokumAdimlar = (pr.dokuem || []).filter(d =>
+    ['cart_discount', 'coupon', 'bank_discount', 'fee', 'installment_surcharge'].includes(d.step) && d.amount !== 0);
+  const dokumHtml = ekDokumAdimlar.length
+    ? `<div class="fiyat-dokumu" title="${esc(ekDokumAdimlar.map(d => `${d.label}: ${tl(d.amount, paraKod)}`).join(' | '))}">${CANLI_YEREL.hesapEtiketi} ${tl(pr.taban, paraKod)}${ekDokumAdimlar.map(d => ` ${d.amount < 0 ? '−' : '+'}${tl(Math.abs(d.amount), paraKod)}`).join('')}</div>`
+    : '';
+  const cashbackHtml = (pr.cashback || 0) > 0
+    ? `<div class="fiyat-cashback">${CANLI_YEREL.cashbackSatir(tl(pr.cashback, paraKod), tl(pr.etkinMaliyet, paraKod))}</div>`
+    : '';
+  const kuponHtml = pr.kupon
+    ? `<div class="fiyat-kupon" title="${esc(pr.kupon.metin)}">${CANLI_YEREL.kuponSatir(tl(pr.kupon.fiyat, paraKod), tl(pr.kupon.indirimTutari, paraKod), pr.kupon.kodu ? esc(pr.kupon.kodu) : '', pr.kupon.kosul ? esc(pr.kupon.kosul) : '')}</div>`
+    : '';
+  const kampanyaHtml = pr.kampanyaOnizleme
+    ? `<div class="fiyat-kampanya" title="${esc(pr.kampanyaOnizleme.metin)}">${CANLI_YEREL.kampanyaOnizlemeSatir(tl(pr.kampanyaOnizleme.fiyat, paraKod), pr.kampanyaOnizleme.kosul ? esc(pr.kampanyaOnizleme.kosul) : '')}</div>`
     : '';
 
   const kosulluHtml = (pr.kampanyaKosullu || []).map(k =>
@@ -6973,128 +7260,82 @@ function kartHtml(r) {
   const dahilHtml = (pr.kampanyaDahil || []).length
     ? `<h4>${CANLI_YEREL.fiyataDahilBaslik}</h4>${(pr.kampanyaDahil || []).map(k => `<div class="dahil-notu">✓ ${esc(k.metin)}</div>`).join('')}` : '';
 
-  // Ürün görseli (yoksa ya da yüklenemezse gizlenir).
-  // 2026-11-12: sabit 76×76 kutu (CLS yok), lazy + async decode, düşük öncelik.
-  // `this.onerror = null` → kırık resim tekrar tekrar denenmez (bellek sızıntısı
-  // ve sonsuz hata döngüsü önlenir).
-  const resimHtml = p.image
-    ? `<div class="kart-resim"><img src="${esc(p.image)}"
-            alt="${esc(p.title || 'Ürün')}"
-            width="76"
-            height="76"
-            loading="lazy"
-            decoding="async"
-            fetchpriority="low"
-            onerror="this.onerror=null; this.parentElement.innerHTML='🏷️'" /></div>`
-    : `<div class="kart-resim">🏷️</div>`;
-
-  // Net Etkin Fiyat dökümü: satış fiyatından net tutara adım adım formül
-  const dokumAdimlar = (pr.dokuem || []).filter(d =>
-    ['cart_discount', 'coupon', 'bank_discount', 'shipping', 'fee', 'installment_surcharge'].includes(d.step) && d.amount !== 0);
-  const dokumHtml = dokumAdimlar.length
-    ? `<div class="fiyat-dokumu" title="${esc(dokumAdimlar.map(d => `${d.label}: ${tl(d.amount)}`).join(' | '))}">${CANLI_YEREL.hesapEtiketi} ${tl(pr.taban)}${dokumAdimlar.map(d => ` ${d.amount < 0 ? '−' : '+'}${tl(Math.abs(d.amount))}`).join('')}</div>`
-    : '';
-  const cashbackHtml = (pr.cashback || 0) > 0
-    ? `<div class="fiyat-cashback">${CANLI_YEREL.cashbackSatir(tl(pr.cashback), tl(pr.etkinMaliyet))}</div>`
-    : '';
-  const kuponHtml = pr.kupon
-    ? `<div class="fiyat-kupon" title="${esc(pr.kupon.metin)}">${CANLI_YEREL.kuponSatir(tl(pr.kupon.fiyat), tl(pr.kupon.indirimTutari), pr.kupon.kodu ? esc(pr.kupon.kodu) : '', pr.kupon.kosul ? esc(pr.kupon.kosul) : '')}</div>`
-    : '';
-  const kampanyaHtml = pr.kampanyaOnizleme
-    ? `<div class="fiyat-kampanya" title="${esc(pr.kampanyaOnizleme.metin)}">${CANLI_YEREL.kampanyaOnizlemeSatir(tl(pr.kampanyaOnizleme.fiyat), pr.kampanyaOnizleme.kosul ? esc(pr.kampanyaOnizleme.kosul) : '')}</div>`
-    : '';
-
-  // 💡 Akıllı kargo eşiği ipucu (2026-11-12): ürün, mağazanın ücretsiz kargo
-  // eşiğinin hemen altındaysa "sepete X ekle, kargo bedava" tavsiyesi.
-  // Dürüstlük: eşik bilinmeli, kargo gerçekten ücretli olmalı, fark ≤ 80 TL
-  // olmalı, ürün tükenmiş olmamalı. Aksi hâlde ipucu gösterilmez.
-  const stoktaYok = p.inStock === false;
-  const urunFiyati = Number(pr.toplam ?? pr.araToplam ?? p.sellingPrice ?? 0);
-  const kargoUcreti = Number(pr.kargo?.ucret ?? 0);
-  const ucretsizKargoEsigi = Number(
-    pr.kargo?.freeOver
-    ?? p.shippingInfo?.freeOver
-    ?? p.shipping?.freeOver
-    ?? 0,
-  );
+  const urunFiyati = Number(anaFiyat ?? 0);
   const kargoEksik = ucretsizKargoEsigi - urunFiyati;
   const kargoEsikIpucuHtml = (!stoktaYok
     && Number.isFinite(ucretsizKargoEsigi) && ucretsizKargoEsigi > 0
     && kargoEksik > 0 && kargoEksik <= 80
     && kargoUcreti > 0)
-    ? `<div class="kargo-esik-ipucu" title="${esc(CANLI_YEREL.kargoEsikTitle)}">${CANLI_YEREL.kargoEsikMetin(tl(kargoEksik), tl(kargoUcreti))}</div>`
+    ? `<div class="kargo-esik-ipucu" title="${esc(CANLI_YEREL.kargoEsikTitle)}">${CANLI_YEREL.kargoEsikMetin(tl(kargoEksik, paraKod), tl(kargoUcreti, paraKod)).replace(/^💡\s*/, '')}</div>`
     : '';
 
-  return `<div class="urun-karti ${r.enUcuz ? 'en-ucuz' : ''} ${r.renkAyni === false ? 'farkli-renk' : ''} ${stoktaYok ? 'stok-yok' : ''}" data-site="${esc(r.site || '')}">
-    ${r.enUcuz ? `<span class="ucuz-serit">${CANLI_YEREL.seritEnUcuz}</span>` : ''}
-    ${stoktaYok ? `<span class="stok-yok-serit">${CANLI_YEREL.seritTukendi}</span>` : ''}
+  const resimHtml = p.image
+    ? `<div class="kart-resim"><img src="${esc(p.image)}"
+            alt="${esc(p.title || 'Ürün')}"
+            width="72"
+            height="72"
+            loading="lazy"
+            decoding="async"
+            fetchpriority="low"
+            onerror="kartResimYedek(this)" /></div>`
+    : `<div class="kart-resim">${KART_SVG.makara}</div>`;
+
+  const tamamlayiciHtml = tamamlayiciButonu(pr, r);
+
+  return `<article class="urun-karti ${r.enUcuz ? 'en-ucuz' : ''} ${r.renkAyni === false ? 'farkli-renk' : ''} ${stoktaYok ? 'stok-yok' : ''}" data-site="${esc(r.site || '')}">
+    ${r.enUcuz ? `<span class="ucuz-serit">${esc(emojiTemizle(CANLI_YEREL.seritEnUcuz))}</span>` : ''}
+    ${stoktaYok ? `<span class="stok-yok-serit">${esc(emojiTemizle(CANLI_YEREL.seritTukendi))}</span>` : ''}
     ${!stoktaYok && r.renkAyni === false ? `<span class="farkli-renk-serit">${esc(CANLI_YEREL.seritFarkliRenk(renkYerellestir(p.color) || '?'))}</span>` : ''}
     <div class="kart-ust">
       ${resimHtml}
       <div class="kart-ust-sag">
         <div class="kart-site">
           <span class="site-adi">${siteAdiHtml(r.site, SITE_ADLARI[r.site] || r.siteName, p.url)}</span>
-          <span class="eslesme-notu">${r.matchBasis && r.matchBasis.startsWith('semantik_yz') ? '🧠 DeepSeek YZ ' + r.matchBasis.replace('semantik_yz', '').trim() : (eslesme[r.matchBasis] || esc(r.matchBasis || ''))}</span>
+          <span class="kart-stok-durum ${stoktaYok ? 'yok' : 'var'}"><span class="stok-nokta" aria-hidden="true"></span>${esc(emojiTemizle(stoktaYok ? CANLI_YEREL.kartStokYok : CANLI_YEREL.kartStokVar))}</span>
+          ${eslesmeEtiketi}
         </div>
         <div class="kart-baslik"><a href="${esc(p.afiliyeUrl || p.url)}" target="_blank" rel="noopener sponsored" data-afiliye-site="${esc(r.site || '')}">${esc(p.title)}</a></div>
-        <div class="kart-ozellikler">
-          ${p.brand ? `<span class="rozet">${esc(p.brand)}</span>` : ''}
-          ${p.color ? `<span class="rozet renk">${DIL_KOPYA_YEREL.renkEtiket}: ${esc(renkYerellestir(p.color))}</span>` : ''}
-          ${p.modelCode ? `<span class="rozet">Model: ${esc(p.modelCode)}</span>` : ''}
-          ${stoktaYok ? `<span class="rozet stok-yok">${CANLI_YEREL.kartStokYok}</span>` : `<span class="rozet stok-var">${CANLI_YEREL.kartStokVar}</span>`}
-          ${!stoktaYok && Number(p.kalanStok) > 0 ? `<span class="rozet stok-az" title="${esc(CANLI_YEREL.kartSonStokTitle)}">${esc(CANLI_YEREL.kartSonStok(Number(p.kalanStok)))}</span>` : ''}
-        </div>
+        ${specEtiketler.length ? `<div class="kart-ozellikler">${specEtiketler.join('')}</div>` : ''}
       </div>
     </div>
     <div class="kart-fiyat">
-      ${p.enDusukFiyatNotu ? `<div class="magaza-dip-rozet" title="${esc(CANLI_YEREL.dipRozetTitle(SITE_ADLARI[r.site] || r.siteName || CANLI_YEREL.birimThMagaza))}">📉 ${esc(p.enDusukFiyatNotu)}</div>` : ''}
-      ${pr.etiket && pr.etiket > (pr.araToplam ?? pr.taban) ? `<div class="etiket-fiyat ${r.sahteIndirim?.sahteIndirim ? 'supheli' : ''}"${r.sahteIndirim?.sahteIndirim ? ` tabindex="0" role="note" aria-label="${esc(r.sahteIndirim.tooltip)}"` : ''}>${tl(pr.etiket)}</div>` : ''}
-      <div class="gercek-fiyat ${r.enUcuz ? 'ek' : ''}">${tl(pr.toplam ?? pr.araToplam ?? p.sellingPrice, p.currency)}</div>
-      ${stoktaYok ? `<span class="stok-fiyat-rozet" title="${esc(CANLI_YEREL.tukendiRozetTitle)}">${esc(CANLI_YEREL.tukendiRozet)}</span>` : ''}
+      ${p.enDusukFiyatNotu ? `<div class="magaza-dip-rozet" title="${esc(CANLI_YEREL.dipRozetTitle(SITE_ADLARI[r.site] || r.siteName || CANLI_YEREL.birimThMagaza))}">${esc(p.enDusukFiyatNotu)}</div>` : ''}
+      <div class="kart-fiyat-ust">
+        <div class="kart-fiyat-ana">
+          ${pr.etiket && pr.etiket > (pr.araToplam ?? pr.taban) ? `<span class="etiket-fiyat ${r.sahteIndirim?.sahteIndirim ? 'supheli' : ''}"${r.sahteIndirim?.sahteIndirim ? ` tabindex="0" role="note" aria-label="${esc(r.sahteIndirim.tooltip)}"` : ''}>${tl(pr.etiket, paraKod)}</span>` : ''}
+          <div class="gercek-fiyat ${r.enUcuz ? 'ek' : ''}">${tl(anaFiyat, paraKod)}</div>
+          ${stoktaYok ? `<span class="stok-fiyat-rozet" title="${esc(CANLI_YEREL.tukendiRozetTitle)}">${esc(CANLI_YEREL.tukendiRozet)}</span>` : ''}
+        </div>
+        ${birimInlineHtml}
+      </div>
       ${r.sahteIndirim?.sahteIndirim ? `<span class="sahte-indirim-rozet" tabindex="0" role="note" aria-label="${esc(r.sahteIndirim.tooltip)}" data-ipucu="${esc(r.sahteIndirim.tooltip)}">${CANLI_YEREL.sahteIndirimRozet(esc(r.sahteIndirim.iddiaEdilenIndirim != null ? yuzdeStr(r.sahteIndirim.iddiaEdilenIndirim) : '—'), esc(yuzdeStr(r.sahteIndirim.gercekTasarruf ?? '0')))}</span>` : ''}
       ${r.sahteIndirim?.gercekFirsat ? `<span class="gercek-firsat-rozet" title="${esc(BASKI_ORTAM.dil && BASKI_ORTAM.dil !== 'tr' ? CANLI_YEREL.gercekFirsatTitle : (r.sahteIndirim.tooltip || CANLI_YEREL.gercekFirsatTitle))}">${CANLI_YEREL.gercekFirsatHtml}</span>` : ''}
-      <div class="fiyat-at-not">
-        ${pr.ekIndirim > 0 ? CANLI_YEREL.ozelIndirimDusuldu(tl(pr.ekIndirim)) : ''}
-        ${pr.toplam != null
-          ? (stoktaYok
-            ? CANLI_YEREL.sonBilinenFiyat
-            : (pr.kargo?.uygulanir === true && Number(pr.kargo?.ucret) > 0
-              ? CANLI_YEREL.kargoDahilToplamDetay(tl(pr.araToplam ?? pr.taban), tl(pr.kargo.ucret))
-              : (pr.kargo?.uygulanir === false
-                ? CANLI_YEREL.kargoDahilToplamBedava
-                : CANLI_YEREL.gercekOdenecek)))
-          : CANLI_YEREL.fiyatHesaplanamadi}
+      <div class="${kargoSatirSinif}" title="${esc(pr.kargo?.aciklama || '')}">
+        ${KART_SVG.kargo}
+        <span>${pr.ekIndirim > 0 ? esc(CANLI_YEREL.ozelIndirimDusuldu(tl(pr.ekIndirim, paraKod))) : ''}${esc(kargoSatirMetin)}</span>
       </div>
+      ${kargoEsikIpucuHtml}
       ${dokumHtml}
       ${cashbackHtml}
       ${kuponHtml}
       ${kampanyaHtml}
-      ${birimHtml}
       ${kdvHtml}
-      ${baskiRozetHtml}
+      ${tamamlayiciHtml ? `${tamamlayiciHtml}<div class="tamamlayici-alan" hidden></div>` : ''}
     </div>
-    ${baskiWidgetHtml(bk, p.currency)}
-    <div class="kart-kargo-alani">
-      <div class="kart-kargo" title="${esc(pr.kargo?.aciklama || '')}">
-        <span>${CANLI_YEREL.kargoSatirEtiket}</span>
-        <span class="ucret">${pr.kargo?.uygulanir === true ? tl(pr.kargo.ucret) : (pr.kargo?.uygulanir === false ? CANLI_YEREL.kargoBedava : (pr.kargo?.freeOver ? CANLI_YEREL.kargoEsikSepette(tl(pr.kargo.freeOver)) : CANLI_YEREL.kargoSepetteBelli))}</span>
-      </div>
-      ${kargoEsikIpucuHtml}
-      ${tamamlayiciButonu(pr, r)}
-      <div class="tamamlayici-alan" hidden></div>
-    </div>
-    ${(kosulluHtml || taksitHtml || dahilHtml) ? `<div class="kampanya-bolumu">
-      ${kosulluHtml ? `<h4>${CANLI_YEREL.kosulluBaslik}</h4>${kosulluHtml}` : ''}
-      ${dahilHtml}${taksitHtml}
-    </div>` : ''}
+    ${baskiWidgetHtml(bk, paraKod)}
+    ${(kosulluHtml || taksitHtml || dahilHtml) ? `<details class="kampanya-bolumu">
+      <summary>${esc(CANLI_YEREL.kosulluBaslik)}</summary>
+      <div class="kampanya-bolumu-ic">${kosulluHtml}${dahilHtml}${taksitHtml}</div>
+    </details>` : ''}
     <div class="kart-alt">
-      ${Number(pr.toplam ?? pr.araToplam ?? p.sellingPrice) > 0 ? `<button type="button" class="alarm-btn" data-alarm-fiyat="${esc(String(pr.toplam ?? pr.araToplam ?? p.sellingPrice))}" data-alarm-site="${esc(r.site || '')}" title="${esc(CANLI_YEREL.alarmBtnTitle)}">${CANLI_YEREL.alarmBtn}</button>` : ''}
-      ${p.url ? `<button type="button" class="sepete-ekle-btn" data-sepet-url="${esc(p.url)}" data-sepet-ad="${esc(p.title || '')}" data-sepet-site="${esc(SITE_ADLARI[r.site] || r.siteName || '')}" data-sepet-fiyat="${esc(String(pr.toplam ?? pr.araToplam ?? p.sellingPrice ?? ''))}" title="${esc(CANLI_YEREL.sepetBtnTitle)}">${CANLI_YEREL.sepetBtn}</button>` : ''}
-      <button type="button" class="embed-btn" data-embed-q="${esc(p.title || '')}" title="${esc(CANLI_YEREL.embedBtnTitle)}">${CANLI_YEREL.embedBtn}</button>
-      <span class="istek-notu">${kac(r.requestsSpent)} ${DIL_KOPYA_YEREL.istekBirimi}${(r.queriesTried || []).length ? ` · ${DIL_KOPYA_YEREL.sorguBirimi}: ` + esc((r.queriesTried || []).join(' / ')) : ''}${r.katalog ? ` · 🗂️ ${BASKI_ORTAM.dil === 'fr' ? 'catalogue' : (BASKI_ORTAM.dil === 'ja' ? 'カタログ' : (BASKI_ORTAM.dil === 'en' ? 'catalog' : 'katalog'))} (${Math.max(0, Math.round((Number(r.katalog.yasMs) || 0) / 60000))} ${DIL_KOPYA_YEREL.dkOnce})` : ''}</span>
-      <a class="urun-link ${stoktaYok ? 'tukendi' : ''}" href="${esc(p.afiliyeUrl || p.url)}" target="_blank" rel="noopener sponsored" data-afiliye-site="${esc(r.site || '')}">${stoktaYok ? CANLI_YEREL.magazadaGorTukendi : CANLI_YEREL.magazadaGor}</a>
+      <div class="kart-alt-ikincil">
+        ${Number(anaFiyat) > 0 ? `<button type="button" class="alarm-btn" data-alarm-fiyat="${esc(String(anaFiyat))}" data-alarm-site="${esc(r.site || '')}" title="${esc(CANLI_YEREL.alarmBtnTitle)}">${KART_SVG.alarm}<span>${esc(emojiTemizle(CANLI_YEREL.alarmBtn))}</span></button>` : ''}
+        ${p.url ? `<button type="button" class="sepete-ekle-btn" data-sepet-url="${esc(p.url)}" data-sepet-ad="${esc(p.title || '')}" data-sepet-site="${esc(SITE_ADLARI[r.site] || r.siteName || '')}" data-sepet-fiyat="${esc(String(anaFiyat ?? ''))}" title="${esc(CANLI_YEREL.sepetBtnTitle)}">${KART_SVG.sepet}<span>${esc(emojiTemizle(CANLI_YEREL.sepetBtn))}</span></button>` : ''}
+        <button type="button" class="embed-btn" data-embed-q="${esc(p.title || '')}" title="${esc(CANLI_YEREL.embedBtnTitle)}" aria-label="${esc(emojiTemizle(CANLI_YEREL.embedBtn))}">${KART_SVG.embed}</button>
+      </div>
+      <a class="urun-link ${stoktaYok ? 'tukendi' : ''} ${r.enUcuz ? 'en-ucuz-cta' : ''}" href="${esc(p.afiliyeUrl || p.url)}" target="_blank" rel="noopener sponsored" data-afiliye-site="${esc(r.site || '')}">${esc(stoktaYok ? CANLI_YEREL.magazadaGorTukendi : CANLI_YEREL.magazadaGor)}</a>
     </div>
-  </div>`;
+  </article>`;
 }
 
 function tabloDoldur(sonuc) {
@@ -7787,22 +8028,14 @@ async function fiyatGrafiginiYukle(sonuc) {
   const notEl = $("#fiyatGecmisNotu");
   const rozet = $("#fiyatTavsiyeRozeti");
 
-  const yetersizGoster = (metin) => {
+  const yetersizGoster = () => {
     if (istekId !== fiyatGrafikIstekSeq) return;
-    panel.hidden = false;
+    // Yeterli çok günlük veri yoksa boş sarı uyarı kutusuyla sonuç sayfasını kirletme.
+    panel.hidden = true;
     sonBentoSeri = null;
     if (istGrid) istGrid.hidden = true;
     if (grafikKap) grafikKap.hidden = true;
-    if (rozet) {
-      rozet.textContent = CANLI_YEREL.trendVeriBirikiyor;
-      rozet.className = "fiyat-tavsiye-rozet badge-turuncu";
-    }
-    if (notEl) {
-      notEl.hidden = false;
-      notEl.textContent = metin;
-    }
-    const ozet = $("#fiyatTrendOzetMetin");
-    if (ozet) ozet.textContent = CANLI_YEREL.trendHenuzYetersiz;
+    if (notEl) { notEl.hidden = true; notEl.textContent = ''; }
     if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
   };
 

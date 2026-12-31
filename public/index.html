@@ -52,7 +52,7 @@
       }
     } catch { /* localStorage kapalı */ }
   </script>
-  <link rel="stylesheet" href="/style.css?v=25" />
+  <link rel="stylesheet" href="/style.css?v=26" />
   <link rel="icon" href="/ikon-192.png" />
   <script type="application/ld+json">
   {
@@ -640,19 +640,18 @@
 
     <section id="sonucAlani" hidden>
       <div class="sonuc-ust">
-        <div>
+        <div class="sonuc-ust-sol">
           <h2 id="kaynakBaslik" class="bolum-baslik"></h2>
           <div id="kaynakBilgi" class="kaynak-bilgi"></div>
         </div>
         <div id="ozetKutu" class="ozet-kutu"></div>
       </div>
 
-      <!-- 🎯 Net Tasarruf & Güvenilirlik Bandı (Hero Value Banner) — 2026-11-12
-           Kullanıcı ilk 0.2 sn'de kaç TL kazandığını ve verinin tazeliğini görür. -->
+      <!-- Net Tasarruf & Güvenilirlik Bandı -->
       <div id="tasarrufVurguBanti" class="tasarruf-vurgu-banti" hidden>
         <div class="tasarruf-vurgu-sol">
-          <span class="tasarruf-vurgu-ikon" aria-hidden="true"><svg class="svg-ik svg-ik-18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
-          <div>
+          <span class="tasarruf-vurgu-ikon" aria-hidden="true"><svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <div class="tasarruf-vurgu-metinler">
             <div class="tasarruf-vurgu-tutar" id="tasarrufVurguTutar">—</div>
             <div class="tasarruf-vurgu-detay" id="tasarrufVurguDetay">—</div>
           </div>
@@ -684,108 +683,118 @@
       </div>
 
       <div id="nedenUcuzAlani" class="neden-ucuz-kart" hidden>
-        <div class="neden-ucuz-baslik">Neden Daha Ucuz (Fiyat Analizi)</div>
+        <div class="neden-ucuz-baslik">Neden Daha Ucuz</div>
         <p id="nedenUcuzMetin"></p>
       </div>
 
-      <div id="birimAlani" class="birim-kart" hidden>
-        <div class="birim-ust">
-          <div class="birim-baslik-alani">
-            <span class="birim-ikon" aria-hidden="true"><svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg></span>
-            <div>
-              <h3 class="birim-baslik" id="birimBaslik">Kilogram başına fiyat</h3>
-              <span class="birim-aciklama" id="birimAciklama"></span>
-            </div>
-          </div>
-        </div>
-        <div id="birimIcerik"></div>
-      </div>
-
-      <div id="muadilAlani" class="muadil-kart" hidden>
-        <div class="muadil-ust">
-          <div class="muadil-baslik-alani">
-            <span class="muadil-ikon" id="muadilIkon" aria-hidden="true"><svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span>
-            <div>
-              <h3 class="muadil-baslik" id="muadilBaslik">Muadil ürün önerileri</h3>
-              <span class="muadil-altmetin" id="muadilAciklama"></span>
-            </div>
-          </div>
-          <button type="button" class="ikincil-btn" id="muadilYenileBtn">Muadili ara</button>
-        </div>
-        <div id="muadilIcerik"></div>
-      </div>
-
-      <div id="fiyatGecmisiAlani" class="fiyat-gecmisi-karti" hidden>
-        <div class="fiyat-gecmisi-ust">
-          <div class="fiyat-gecmisi-baslik-alani">
-            <span class="fiyat-gecmisi-ikon" aria-hidden="true"><svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>
-            <div>
-              <h3 class="fiyat-gecmisi-baslik">30 Günlük Fiyat Trendi &amp; İndirim Analizi</h3>
-              <span id="fiyatTrendOzetMetin" class="fiyat-trend-altmetin">Fiyat dalgalanmaları ve piyasa analizi</span>
-            </div>
-          </div>
-          <div id="fiyatTavsiyeRozeti" class="fiyat-tavsiye-rozet badge-yesil">En Düşük Seviyede</div>
-        </div>
-
-        <div class="fiyat-istatistik-izgarasi">
-          <div class="istatistik-kutu">
-            <div class="istatistik-etiket" id="istatistikEtiketDusuk">Son 30 Günün En Düşüğü</div>
-            <div id="istatistikEnDusuk" class="istatistik-deger">—</div>
-            <div class="istatistik-alt">Piyasa dip noktası</div>
-          </div>
-          <div class="istatistik-kutu">
-            <div class="istatistik-etiket" id="istatistikEtiketOrtalama">Son 30 Günün Ortalaması</div>
-            <div id="istatistikOrtalama" class="istatistik-deger">—</div>
-            <div id="istatistikFark" class="istatistik-alt">—</div>
-          </div>
-          <div class="istatistik-kutu">
-            <div class="istatistik-etiket" id="istatistikEtiketYuksek">Son 30 Günün En Yükseği</div>
-            <div id="istatistikEnYuksek" class="istatistik-deger">—</div>
-            <div class="istatistik-alt">Piyasa tavanı</div>
-          </div>
-          <div class="istatistik-kutu">
-            <div class="istatistik-etiket">İndirim Oranı</div>
-            <div id="istatistikIndirimOrani" class="istatistik-deger font-yesil">—</div>
-            <div class="istatistik-alt">Ortalamaya göre</div>
-          </div>
-        </div>
-
-        <div class="grafik-kapsayici">
-          <canvas id="fiyatGrafigiCanvas"></canvas>
-        </div>
-
-        <p id="fiyatGecmisNotu" class="fiyat-trend-notu" hidden></p>
-      </div>
-
-      <!-- Filtre Barı -->
+      <!-- Filtre & Sıralama Araç Çubuğu — doğrudan ürün kartlarının hemen üstünde -->
       <div id="filtreBar" class="filtre-bar" hidden>
-        <span class="filtre-etiket">Filtrele:</span>
-        <div class="filtre-ara-sarmal">
-          <input type="search" id="sonucIcindeAra" class="filtre-ara-input"
-            placeholder="Sonuçlarda ara (mağaza, renk, seri)…" aria-label="Sonuçlar içinde filtrele" autocomplete="off" />
+        <div class="filtre-bar-ust">
+          <div class="filtre-ara-sarmal">
+            <svg class="svg-ik filtre-ara-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="sonucIcindeAra" class="filtre-ara-input"
+              placeholder="Sonuçlarda süz (mağaza, marka, renk)…" aria-label="Sonuçlar içinde filtrele" autocomplete="off" />
+          </div>
+          <div class="filtre-cipler-ana">
+            <button type="button" class="filtre-chip aktif" data-filtre="hepsi">Tümü</button>
+            <button type="button" class="filtre-chip" data-filtre="stokta_var">Stokta</button>
+            <button type="button" class="filtre-chip" data-filtre="stokta_yok">Tükenenler</button>
+            <button type="button" class="filtre-chip" data-filtre="kargo">Kargo Bedava</button>
+            <button type="button" class="filtre-chip" data-filtre="resmi">Resmi Satıcı</button>
+            <button type="button" class="filtre-chip" data-filtre="taksit">Vade Farksız</button>
+            <button type="button" class="filtre-chip birim-sirala-chip" data-filtre="birim_kg">₺/kg En Ucuz</button>
+          </div>
+          <span id="sonucSayiRozeti" class="sonuc-sayi-rozeti" aria-live="polite"></span>
         </div>
-        <button type="button" class="filtre-chip aktif" data-filtre="hepsi">Tümü</button>
-        <button type="button" class="filtre-chip" data-filtre="stokta_var">Stokta Var</button>
-        <button type="button" class="filtre-chip" data-filtre="stokta_yok">Stokta Yok</button>
-        <button type="button" class="filtre-chip" data-filtre="kargo">Kargo Bedava</button>
-        <button type="button" class="filtre-chip" data-filtre="resmi">Resmi Satıcı</button>
-        <button type="button" class="filtre-chip" data-filtre="taksit">Vade Farksız Taksit</button>
-        <button type="button" class="filtre-chip birim-sirala-chip" data-filtre="birim_kg">₺/kg En Ucuz</button>
-        <span id="capFiltreleri" class="filtre-grup"></span>
-        <span id="hammaddeFiltreleri" class="filtre-grup"></span>
-      </div>
-
-      <div class="sonuc-lejant">
-        <span><span class="ok-isaret">✓</span> <b>Gerçek fiyat</b> = satış fiyatı − herkesin alabileceği indirimler + kargo</span>
-        <span><span class="uyari-isaret">⚠</span> <b>Koşullu kampanyalar</b> (uygulama / kart / üyelik) fiyata dahil değildir</span>
-        <span><span class="uyari-isaret">🚚</span> Kargo: ücreti bilinen sitelerde toplama eklenir; eşiği aşan ürünlerde bedava</span>
-        <span><span class="uyari-isaret">🎨</span> Farklı renkli ürünler en ucuz yarışından çıkarılır</span>
+        <div class="filtre-bar-alt" id="filtreBarAlt" hidden>
+          <span id="capFiltreleri" class="filtre-grup"></span>
+          <span id="hammaddeFiltreleri" class="filtre-grup"></span>
+        </div>
       </div>
 
       <div id="kartlar" class="kart-izgarasi"></div>
 
+      <!-- Şeffaf fiyat hesaplama dipnotu (kartların altında, alanı daraltmaz) -->
+      <div class="sonuc-lejant">
+        <span><span class="ok-isaret">✓</span> <b>Gerçek tutar</b> = ürün + kargo − koşulsuz indirimler</span>
+        <span><span class="uyari-isaret">·</span> Koşullu (kart/uygulama) kampanyalar hariçtir</span>
+        <span><span class="uyari-isaret">·</span> Farklı renkli ürünler en ucuz yarışına girmez</span>
+      </div>
+
+      <!-- İkincil analizler & derinlemesine araçlar (sonuç kartlarını aşağı itmez) -->
+      <div id="sonucAltAnaliz" class="sonuc-alt-analiz">
+        <div id="birimAlani" class="birim-kart" hidden>
+          <div class="birim-ust">
+            <div class="birim-baslik-alani">
+              <span class="birim-ikon" aria-hidden="true"><svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg></span>
+              <div>
+                <h3 class="birim-baslik" id="birimBaslik">Kilogram başına fiyat</h3>
+                <span class="birim-aciklama" id="birimAciklama"></span>
+              </div>
+            </div>
+          </div>
+          <div id="birimIcerik"></div>
+        </div>
+
+        <div id="fiyatGecmisiAlani" class="fiyat-gecmisi-karti" hidden>
+          <div class="fiyat-gecmisi-ust">
+            <div class="fiyat-gecmisi-baslik-alani">
+              <span class="fiyat-gecmisi-ikon" aria-hidden="true"><svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>
+              <div>
+                <h3 class="fiyat-gecmisi-baslik">30 Günlük Fiyat Trendi &amp; İndirim Analizi</h3>
+                <span id="fiyatTrendOzetMetin" class="fiyat-trend-altmetin">Fiyat dalgalanmaları ve piyasa analizi</span>
+              </div>
+            </div>
+            <div id="fiyatTavsiyeRozeti" class="fiyat-tavsiye-rozet badge-yesil">En Düşük Seviyede</div>
+          </div>
+
+          <div class="fiyat-istatistik-izgarasi">
+            <div class="istatistik-kutu">
+              <div class="istatistik-etiket" id="istatistikEtiketDusuk">Son 30 Günün En Düşüğü</div>
+              <div id="istatistikEnDusuk" class="istatistik-deger">—</div>
+              <div class="istatistik-alt">Piyasa dip noktası</div>
+            </div>
+            <div class="istatistik-kutu">
+              <div class="istatistik-etiket" id="istatistikEtiketOrtalama">Son 30 Günün Ortalaması</div>
+              <div id="istatistikOrtalama" class="istatistik-deger">—</div>
+              <div id="istatistikFark" class="istatistik-alt">—</div>
+            </div>
+            <div class="istatistik-kutu">
+              <div class="istatistik-etiket" id="istatistikEtiketYuksek">Son 30 Günün En Yükseği</div>
+              <div id="istatistikEnYuksek" class="istatistik-deger">—</div>
+              <div class="istatistik-alt">Piyasa tavanı</div>
+            </div>
+            <div class="istatistik-kutu">
+              <div class="istatistik-etiket">İndirim Oranı</div>
+              <div id="istatistikIndirimOrani" class="istatistik-deger font-yesil">—</div>
+              <div class="istatistik-alt">Ortalamaya göre</div>
+            </div>
+          </div>
+
+          <div class="grafik-kapsayici">
+            <canvas id="fiyatGrafigiCanvas"></canvas>
+          </div>
+
+          <p id="fiyatGecmisNotu" class="fiyat-trend-notu" hidden></p>
+        </div>
+
+        <div id="muadilAlani" class="muadil-kart" hidden>
+          <div class="muadil-ust">
+            <div class="muadil-baslik-alani">
+              <span class="muadil-ikon" id="muadilIkon" aria-hidden="true"><svg class="svg-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span>
+              <div>
+                <h3 class="muadil-baslik" id="muadilBaslik">Muadil ürün önerileri</h3>
+                <span class="muadil-altmetin" id="muadilAciklama"></span>
+              </div>
+            </div>
+            <button type="button" class="ikincil-btn" id="muadilYenileBtn">Muadili ara</button>
+          </div>
+          <div id="muadilIcerik"></div>
+        </div>
+      </div>
+
       <details class="tablo-sarma">
-        <summary>Özet tablo (site, ürün, renk, fiyat, kampanyalar, kargo, istek)</summary>
+        <summary>Özet tablo (site, ürün, renk, fiyat, kampanyalar, kargo)</summary>
         <div class="tablo-kaydir">
           <table id="ozetTablo">
             <thead>

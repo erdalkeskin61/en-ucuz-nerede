@@ -1585,14 +1585,13 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
     }
   }
 
-  // Mağazalar arası numune / ikinci el koruması (non-TR pazarda yeterli tam boy sıfır teklif varsa
-  // tek başına 50g sample coil veya [Pre-owned] satan mağazalar #1 en ucuz rozetini çalmasın).
+  // Mağazalar arası numune / ikinci el / kırık döviz fiyatı koruması:
+  // yeterli tam boy sıfır teklif varsa 50g sample coil, [Pre-owned] veya <220 TL
+  // hatalı filament kayıtları #1 en ucuz rozetini çalmasın (TR dahil tüm pazarlar).
   let secimListesi = [...magazaSecimleri.entries()];
-  if (etkinMarket !== 'tr') {
-    const temizSecimler = secimListesi.filter(([, s]) => !s.kusur);
-    if (temizSecimler.length >= 2) {
-      secimListesi = temizSecimler;
-    }
+  const temizSecimler = secimListesi.filter(([, s]) => !s.kusur);
+  if (temizSecimler.length >= 2) {
+    secimListesi = temizSecimler;
   }
 
   const siteResults = [];
@@ -1745,7 +1744,7 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
         }
 
         if (!enIyi) return null;
-        if (etkinMarket !== 'tr' && siteResults.length >= 2 && numuneVeyaKusurluMu(enIyi, enIyi.title)) {
+        if (siteResults.length >= 2 && numuneVeyaKusurluMu(enIyi, enIyi.title)) {
           return null;
         }
         const r = {
