@@ -111,6 +111,16 @@ const BEKLENEN = {
   '3dmalzemem': { fee: 120, freeOver: 1500 },
   pastfilament: { fee: 129.9, freeOver: 1500 },
   filamenttr: { fee: 0, freeOver: null, bedava: true },
+  // 2026-12-31 (2. grup) kullanıcı bildirimi
+  f1depo: { fee: 150, freeOver: 4000 },
+  kartalotomasyon: { fee: 0, freeOver: null, bedava: true },
+  aykon: { fee: 0, freeOver: null, bedava: true },
+  hepsiyazici: { fee: 350, freeOver: 10000 },
+  '3donno': { fee: 99, freeOver: null, sabitUcret: true },
+  filameta3d: { fee: 99, freeOver: 2000 },
+  '3dprin': { fee: null, freeOver: 2000 },
+  jumbum: { fee: 171.6, freeOver: null, sabitUcret: true },
+  komponentci: { fee: 135, freeOver: 2000 },
 };
 for (const [site, b] of Object.entries(BEKLENEN)) {
   const k = SITE_KARGO_VARSAYILANLARI[site];
@@ -142,20 +152,28 @@ for (const [site, b] of Object.entries(BEKLENEN)) {
       `uygulanir=${p.kargo?.uygulanir}`);
     continue;
   }
+  if (b.fee == null) {
+    kontrol(`${site}: ${ALT} TL ürün → kargo sepette netleşir`, Math.abs(p.toplam - ALT) < 0.02,
+      `bulunan ${p.toplam}`);
+    kontrol(`${site}: eşik altı kargo bedava sayılmaz`, p.kargo?.uygulanir !== false,
+      `uygulanir=${p.kargo?.uygulanir}`);
+    continue;
+  }
   kontrol(`${site}: ${ALT} TL ürün → toplam ${ALT + b.fee}`, Math.abs(p.toplam - (ALT + b.fee)) < 0.02,
     `bulunan ${p.toplam}`);
   kontrol(`${site}: kargo "uygulanır" işaretli`, p.kargo?.uygulanir === true);
 }
 
-// ---- 4) Eşik üstü: kargo eklenmiyor mu? (sabit ücretli mağazalarda ücret sürer) ----
+// ---- 4) Eşik üstü: kargo eklenmiyor mu? (sabit ücretli veya eşiği 3500 üstündeki mağazalarda ücret sürer) ----
 const UST = 3500;
 for (const [site, b] of Object.entries(BEKLENEN)) {
   const p = computePricing({
     siteName: site, sellingPrice: UST, listPrice: null,
     shipping: SITE_KARGO_VARSAYILANLARI[site], campaigns: [], classifiedCampaigns: [],
   });
-  const beklenen = b.sabitUcret ? UST + b.fee : UST;
-  kontrol(`${site}: ${UST} TL ürün → ${b.sabitUcret ? 'sabit kargo ' + b.fee + ' TL' : 'kargo yok'}`,
+  const esikAltiMi = b.freeOver != null && UST < b.freeOver;
+  const beklenen = (!b.bedava && (b.sabitUcret || esikAltiMi)) ? UST + (b.fee || 0) : UST;
+  kontrol(`${site}: ${UST} TL ürün → ${(b.sabitUcret || esikAltiMi) ? 'kargo ' + (b.fee ?? 'sepette') + ' TL' : 'kargo yok'}`,
     Math.abs(p.toplam - beklenen) < 0.02, `bulunan ${p.toplam}`);
 }
 

@@ -150,6 +150,9 @@ const NAZIK_HOSTLAR = [
   '3dgamelab.com.tr', 'www.3dgamelab.com.tr', 'blockandbricks.com', 'www.blockandbricks.com',
   'elektronikport.com', 'www.elektronikport.com', 'filatekmarket.com', 'www.filatekmarket.com',
   '3dmalzemem.com.tr', 'pastfilament.com', 'filamenttr.com',
+  'f1depo.com', 'www.f1depo.com', 'kartalotomasyon.com.tr', 'www.kartalotomasyon.com.tr',
+  'aykon.net', '3donno.com', '3dprin.tr', 'filameta3d.com',
+  'hepsiyazici.com', 'jumbum.com.tr', 'www.jumbum.com.tr', 'komponentci.net', 'www.komponentci.net',
 ];
 for (const h of NAZIK_HOSTLAR) rateLimiter.configure(h, { rate: 1, burst: 2 });
 rateLimiter.configure('alp3dprinter.com.tr', { rate: 0.4, burst: 1 });

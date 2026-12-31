@@ -163,6 +163,13 @@ export const KATALOG_HEDEFLERI = [
   { siteId: 'filamenttr', tur: 'ikas', base: 'https://filamenttr.com' },
   { siteId: 'filatekmarket', tur: 'sitemap', base: 'https://www.filatekmarket.com', cocukDeseni: /products/i },
   { siteId: 'pastfilament', tur: 'sitemap', base: 'https://pastfilament.com', urunDeseni: /\/urun\//i },
+  // 2026-12-31 (2. grup): Yeni eklenen TR mağazaları
+  { siteId: 'aykon', tur: 'ikas', base: 'https://aykon.net' },
+  { siteId: '3donno', tur: 'ikas', base: 'https://3donno.com' },
+  { siteId: '3dprin', tur: 'ikas', base: 'https://3dprin.tr' },
+  { siteId: 'filameta3d', tur: 'shopify', base: 'https://filameta3d.com' },
+  { siteId: 'hepsiyazici', tur: 'sitemap', base: 'https://hepsiyazici.com', urunDeseni: /\/product\//i },
+  { siteId: 'jumbum', tur: 'sitemap', base: 'https://www.jumbum.com.tr' },
 
   // ---- Global US / FR / EU / JP mağazaları (Shopify + WooCommerce Store API) ----
   ...globalKatalogHedefleri,

@@ -1667,4 +1667,207 @@ export const yeniSiteler2 = [
       },
     };
   })(),
+  // 2026-12-31 (2. grup): Kullanıcı tarafından eklenen 9 yeni TR 3D / Filament / Elektronik mağazası (3ddepom zaten eklidir)
+  ideasoftKlasikSite({
+    id: 'f1depo',
+    name: 'F1Depo',
+    hosts: ['f1depo.com', 'www.f1depo.com'],
+    base: 'https://www.f1depo.com',
+    aramaYolu: '/arama/',
+  }),
+  ideasoftKlasikSite({
+    id: 'kartalotomasyon',
+    name: 'Kartal Otomasyon',
+    hosts: ['kartalotomasyon.com.tr', 'www.kartalotomasyon.com.tr'],
+    base: 'https://www.kartalotomasyon.com.tr',
+    aramaYolu: '/arama/',
+  }),
+  ikasSite({
+    id: 'aykon',
+    name: 'Aykon Bilişim',
+    hosts: ['aykon.net', 'www.aykon.net'],
+    base: 'https://aykon.net',
+  }),
+  ikasSite({
+    id: '3donno',
+    name: '3DONNO',
+    hosts: ['3donno.com', 'www.3donno.com'],
+    base: 'https://3donno.com',
+  }),
+  ikasSite({
+    id: '3dprin',
+    name: '3DPrin.TR',
+    hosts: ['3dprin.tr', 'www.3dprin.tr'],
+    base: 'https://3dprin.tr',
+  }),
+  shopifySite({
+    id: 'filameta3d',
+    name: 'FilaMeta3D',
+    hosts: ['filameta3d.com', 'www.filameta3d.com'],
+    base: 'https://filameta3d.com',
+  }),
+  platinmarketSite({
+    id: 'komponentci',
+    name: 'Komponentci',
+    hosts: ['komponentci.net', 'www.komponentci.net'],
+    base: 'https://www.komponentci.net',
+  }),
+  // Hepsi Yazıcı (/search?query=... + .store-product-box + JSON-LD Product)
+  (() => {
+    const base = 'https://hepsiyazici.com';
+    return {
+      id: 'hepsiyazici',
+      name: 'Hepsi Yazıcı',
+      hosts: ['hepsiyazici.com', 'www.hepsiyazici.com'],
+      isProductUrl(url) {
+        return /^\/product\/[a-z0-9-]+/i.test(url.pathname);
+      },
+      searchUrl(q) {
+        return `${base}/search?query=${encodeURIComponent(q)}`;
+      },
+      async searchProducts(query, ctx, opts = {}) {
+        const r = await fetchPage(this.searchUrl(query), { site: this.id, purpose: 'arama', fresh: !!opts?.fresh });
+        ctx.spend += r.requestsSpent;
+        if (r.status >= 400 || !r.body) return [];
+        const gorulen = new Map();
+        for (const blok of String(r.body).split(/class="[^"]*\bsocial-product-box\b[^"]*"/i).slice(1)) {
+          const kart = blok.slice(0, 2800);
+          const linkM = kart.match(/<a[^>]+href="(https?:\/\/hepsiyazici\.com\/product\/[^"?#]+|\/product\/[^"?#]+)"/i);
+          if (!linkM) continue;
+          const url = absUrl(base, linkM[1]);
+          if (!url || gorulen.has(url)) continue;
+          const altM = kart.match(/<img[^>]+alt="([^"]{3,220})"/i);
+          const titleM = kart.match(/<h[2-5][^>]*>([\s\S]{3,220}?)<\/h[2-5]>/i);
+          const title = decodeEntities((titleM?.[1] || altM?.[1] || '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+          const slugTitle = url.split('/').pop().replace(/-/g, ' ');
+          const sonBaslik = title.length >= 4 ? title : slugTitle;
+          const pM = kart.match(/([\d.]+,\d{2})\s*(?:₺|TL)/i) || kart.match(/([\d.,]+)\s*(?:₺|TL)/i);
+          const price = pM ? parseNum(pM[1]) : null;
+          gorulen.set(url, { title: sonBaslik, url, ...(price > 0 ? { price } : {}), color: dominantColor(sonBaslik) });
+        }
+        return [...gorulen.values()].slice(0, 30);
+      },
+      async getProduct(url, ctx, opts = {}) {
+        const r = await fetchPage(url, { site: this.id, purpose: 'urun', fresh: !!opts?.fresh });
+        ctx.spend += r.requestsSpent;
+        const html = r.body || '';
+        if (r.status >= 400 || !html) throw new Error(`HTTP ${r.status}`);
+        const ld = findJsonLdProduct(html);
+        const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, ' ');
+        const title = decodeEntities(String(ld?.name || h1 || '').replace(/\s+/g, ' ').trim());
+        if (!title) throw new Error('Hepsi Yazıcı ürün başlığı bulunamadı.');
+        const ldOffer = Array.isArray(ld?.offers) ? ld.offers[0] : ld?.offers;
+        const sellingPrice = enSayi(ldOffer?.price ?? ldOffer?.lowPrice) || extractSelfHealingPrice(html)?.fiyat || null;
+        if (!(sellingPrice > 0)) throw new Error('Hepsi Yazıcı ürün fiyatı bulunamadı.');
+        const avail = String(ldOffer?.availability || '');
+        const inStock = /InStock/i.test(avail) || !/OutOfStock|Stokta Yok|Tükendi/i.test(avail);
+        const rawImg = Array.isArray(ld?.image) ? ld.image[0] : ld?.image;
+        const imgUrl = (typeof rawImg === 'string' ? rawImg : rawImg?.url)
+          || html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1]
+          || extractSelfHealingImage(html)
+          || null;
+        const rawBrand = ld?.brand?.name ? decodeEntities(String(ld.brand.name)).trim() : null;
+        return {
+          site: this.id,
+          siteName: this.name,
+          url,
+          title,
+          brand: (rawBrand && !/hepsiyazici/i.test(rawBrand) ? rawBrand : null) || gercekMarkaBul(null, title) || null,
+          modelCode: ld?.sku || ld?.mpn || null,
+          barcode: ld?.gtin13 || ld?.gtin || null,
+          color: dominantColor(title),
+          listPrice: null,
+          sellingPrice,
+          currency: String(ldOffer?.priceCurrency || 'TRY').toUpperCase(),
+          inStock,
+          seller: null,
+          image: imgUrl ? absUrl(base, imgUrl) : null,
+          campaigns: [],
+          shipping: kargoCikar(html, this.id),
+        };
+      },
+    };
+  })(),
+  // Jumbum (OpenCart Journal3 — /index.php?route=product/search&search= + .product-thumb + JSON-LD)
+  (() => {
+    const base = 'https://www.jumbum.com.tr';
+    return {
+      id: 'jumbum',
+      name: 'Jumbum',
+      hosts: ['jumbum.com.tr', 'www.jumbum.com.tr'],
+      isProductUrl(url) {
+        const p = url.pathname;
+        if (/^\/(index\.php|image|catalog|arama|sepet|account|checkout|blog|iletisim)/i.test(p)) return false;
+        return p.length > 4 && p.split('/').filter(Boolean).length === 1;
+      },
+      searchUrl(q) {
+        return `${base}/index.php?route=product/search&search=${encodeURIComponent(q)}`;
+      },
+      async searchProducts(query, ctx, opts = {}) {
+        const r = await fetchPage(this.searchUrl(query), { site: this.id, purpose: 'arama', fresh: !!opts?.fresh });
+        ctx.spend += r.requestsSpent;
+        if (r.status >= 400 || !r.body) return [];
+        const gorulen = new Map();
+        for (const blok of String(r.body).split(/class="product-thumb"/i).slice(1)) {
+          const kart = blok.slice(0, 3200);
+          const nameM = kart.match(/<div[^>]+class="name"[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>([\s\S]{3,220}?)<\/a>/i);
+          if (!nameM) continue;
+          const url = absUrl(base, nameM[1]).split('?')[0];
+          if (!url || gorulen.has(url)) continue;
+          const title = decodeEntities(nameM[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+          if (!title) continue;
+          const pM = kart.match(/class="price-(?:new|normal)"[^>]*>\s*([\d.,]+)\s*(?:TL|₺)/i);
+          const price = pM ? parseNum(pM[1]) : null;
+          const bM = kart.match(/stats-label">Marka:<\/span>\s*<span><a[^>]*>([^<]{2,50})<\/a>/i);
+          gorulen.set(url, {
+            title,
+            url,
+            ...(price > 0 ? { price } : {}),
+            brand: bM ? decodeEntities(bM[1]).trim() : (gercekMarkaBul(null, title) || null),
+            color: dominantColor(title),
+          });
+        }
+        return [...gorulen.values()].slice(0, 30);
+      },
+      async getProduct(url, ctx, opts = {}) {
+        const r = await fetchPage(url, { site: this.id, purpose: 'urun', fresh: !!opts?.fresh });
+        ctx.spend += r.requestsSpent;
+        const html = r.body || '';
+        if (r.status >= 400 || !html) throw new Error(`HTTP ${r.status}`);
+        const ld = findJsonLdProduct(html);
+        const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, ' ');
+        const title = decodeEntities(String(ld?.name || h1 || '').replace(/\s+/g, ' ').trim());
+        if (!title) throw new Error('Jumbum ürün başlığı bulunamadı.');
+        const ldOffer = Array.isArray(ld?.offers) ? ld.offers[0] : ld?.offers;
+        const sellingPrice = enSayi(ldOffer?.price ?? ldOffer?.lowPrice) || extractSelfHealingPrice(html)?.fiyat || null;
+        if (!(sellingPrice > 0)) throw new Error('Jumbum ürün fiyatı bulunamadı.');
+        const avail = String(ldOffer?.availability || '');
+        const inStock = /InStock/i.test(avail) || !/OutOfStock|Stokta Yok|Tükendi/i.test(avail);
+        const rawImg = Array.isArray(ld?.image) ? ld.image[0] : ld?.image;
+        const imgUrl = (typeof rawImg === 'string' ? rawImg : rawImg?.url)
+          || html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1]
+          || extractSelfHealingImage(html)
+          || null;
+        const rawBrand = ld?.brand?.name ? decodeEntities(String(ld.brand.name)).trim() : null;
+        return {
+          site: this.id,
+          siteName: this.name,
+          url: String(url).split('?')[0],
+          title,
+          brand: (rawBrand && !/jumbum/i.test(rawBrand) ? rawBrand : null) || gercekMarkaBul(null, title) || null,
+          modelCode: ld?.sku || ld?.model || null,
+          barcode: ld?.gtin13 || ld?.gtin || null,
+          color: dominantColor(title),
+          listPrice: null,
+          sellingPrice,
+          currency: String(ldOffer?.priceCurrency || 'TRY').toUpperCase(),
+          inStock,
+          seller: null,
+          image: imgUrl ? absUrl(base, imgUrl) : null,
+          campaigns: [],
+          shipping: kargoCikar(html, this.id),
+        };
+      },
+    };
+  })(),
 ];

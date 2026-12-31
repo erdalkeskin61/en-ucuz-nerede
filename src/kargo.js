@@ -738,6 +738,61 @@ export const SITE_KARGO_VARSAYILANLARI = {
     applies: false,
     note: 'Tüm siparişlerde ücretsiz kargo',
   },
+  // ---- 2026-12-31 (2. grup kullanıcı bildirimi) ----
+  'f1depo': {
+    fee: 150,
+    freeOver: 4000,
+    applies: true,
+    note: 'Kargo 150 TL · 4.000 TL ve üzeri ücretsiz',
+  },
+  'kartalotomasyon': {
+    fee: 0,
+    freeOver: null,
+    applies: false,
+    note: 'Tüm siparişlerde ücretsiz kargo',
+  },
+  'aykon': {
+    fee: 0,
+    freeOver: null,
+    applies: false,
+    note: 'Tüm siparişlerde ücretsiz kargo',
+  },
+  'hepsiyazici': {
+    fee: 350,
+    freeOver: 10000,
+    applies: true,
+    note: 'Kargo 350 TL · 10.000 TL ve üzeri ücretsiz',
+  },
+  '3donno': {
+    fee: 99,
+    freeOver: null,
+    applies: true,
+    note: 'Kargo 99 TL (sabit)',
+  },
+  'filameta3d': {
+    fee: 99,
+    freeOver: 2000,
+    applies: true,
+    note: 'Kargo 99 TL · 2.000 TL ve üzeri ücretsiz',
+  },
+  '3dprin': {
+    fee: null,
+    freeOver: 2000,
+    applies: true,
+    note: '2.000 TL ve üzeri ücretsiz kargo (altında ücret sepette netleşir)',
+  },
+  'jumbum': {
+    fee: 171.6,
+    freeOver: null,
+    applies: true,
+    note: 'Kargo 171,60 TL (sabit)',
+  },
+  'komponentci': {
+    fee: 135,
+    freeOver: 2000,
+    applies: true,
+    note: 'Kargo 135 TL · 2.000 TL ve üzeri ücretsiz',
+  },
 };
 
 /**

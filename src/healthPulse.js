@@ -94,6 +94,8 @@ export function sorguGrubu(siteId) {
     '3dgrande', '3ddepom', 'alp3dprinter', '3d3teknoloji', '3boyutshop', 'pozitronlabs', 'smyrna3d', 'myledteknoloji', 'toner', 'makerslab3d', '3dmanya',
     // 2026-12-31: Kullanıcı tarafından eklenen 5 yeni TR 3D / Filament mağazası
     'elektronikport', 'filatekmarket', '3dmalzemem', 'pastfilament', 'filamenttr',
+    // 2026-12-31 (2. grup): Kullanıcı tarafından eklenen 9 yeni TR mağaza
+    'f1depo', 'kartalotomasyon', 'aykon', 'hepsiyazici', '3donno', 'filameta3d', '3dprin', 'jumbum', 'komponentci',
     // 2026-11-23: Global (US / FR / EU / JP) 3D yazıcı & filament mağazaları
     ...GLOBAL_MAGAZA_TANIMLARI.map(m => m.id),
     'creality_us', 'creality_fr', 'creality_eu', 'creality_jp',
