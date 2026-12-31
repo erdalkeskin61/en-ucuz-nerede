@@ -117,6 +117,7 @@ export const KATALOG_HEDEFLERI = [
 
   // ---- Sitemap (fiyatsız indeks: anında URL keşfi) ----
   { siteId: 'robotistan', tur: 'sitemap', base: 'https://www.robotistan.com', cocukDeseni: /product/i },
+  { siteId: 'robolinkmarket', tur: 'sitemap', base: 'https://www.robolinkmarket.com', cocukDeseni: /\/sitemap\/product\.xml/i },
   { siteId: 'robitshop', tur: 'sitemap', base: 'https://www.robitshop.com', cocukDeseni: /product/i },
   { siteId: '3dcim', tur: 'sitemap', base: 'https://3dcim.com', cocukDeseni: /products\//i },
   { siteId: '3dhocasi', tur: 'sitemap', base: 'https://www.3dhocasi.com', cocukDeseni: /products\//i },
@@ -650,17 +651,17 @@ const ARAMA_STOPWORD = new Set([
  * böylece eski SQLite satırlarında aksanlı kalan `temizBaslik` kayıtları da SQL'de yakalanır.
  */
 const ESANLAM_GRUPLARI = [
-  ['siyah', 'black', 'noir', 'noire', 'nero', 'nera', 'черный', 'черная', 'черное', 'chernyy', 'chernaya', 'ブラック', '黒', '黒色', '黑色', '黑'],
-  ['beyaz', 'white', 'blanc', 'blanche', 'bianco', 'bianca', 'белый', 'белая', 'белое', 'belyy', 'belaya', 'ホワイト', '白', '白色'],
-  ['gri', 'gray', 'grey', 'gris', 'grise', 'grigio', 'grigia', 'серый', 'серая', 'серое', 'seryy', 'seraya', 'グレー', 'グレイ', '灰色'],
-  ['kirmizi', 'red', 'rouge', 'rosso', 'rossa', 'красный', 'красная', 'красное', 'krasnyy', 'krasnaya', 'レッド', '赤', '赤色', '红色', '红'],
-  ['mavi', 'blue', 'bleu', 'bleue', 'blu', 'azzurro', 'синий', 'синяя', 'синее', 'голубой', 'siniy', 'sinyaya', 'goluboy', 'ブルー', '青', '青色', '蓝色', '蓝'],
-  ['yesil', 'green', 'vert', 'verte', 'verde', 'зеленый', 'зеленая', 'зеленое', 'zelenyy', 'zelenaya', 'グリーン', '緑', '緑色', '绿色', '绿'],
-  ['sari', 'yellow', 'jaune', 'giallo', 'gialla', 'желтый', 'желтая', 'желтое', 'zheltyy', 'zheltaya', 'イエロー', '黄', '黄色'],
-  ['turuncu', 'orange', 'arancione', 'оранжевый', 'оранжевая', 'oranzhevyy', 'オレンジ', '橙色'],
-  ['mor', 'purple', 'violet', 'violette', 'viola', 'фиолетовый', 'фиолетовая', 'сиреневый', 'fioletovyy', 'パープル', '紫', '紫色'],
-  ['pembe', 'pink', 'rose', 'rosa', 'розовый', 'розовая', 'rozovyy', 'ピンク', '粉色'],
-  ['kahverengi', 'brown', 'marron', 'brun', 'marrone', 'коричневый', 'коричневая', 'korichnevyy', 'ブラウン', '茶色', '棕色'],
+  ['siyah', 'black', 'noir', 'noire', 'nero', 'nera', 'anthracite', 'antrasit', 'charcoal', 'черный', 'черная', 'черное', 'chernyy', 'chernaya', 'ブラック', '黒', '黒色', '黑色', '黑'],
+  ['beyaz', 'white', 'blanc', 'blanche', 'bianco', 'bianca', 'ivory', 'bone', 'kemik', 'fildisi', 'белый', 'белая', 'белое', 'belyy', 'belaya', 'ホワイト', '白', '白色'],
+  ['gri', 'gray', 'grey', 'gris', 'grise', 'grigio', 'grigia', 'graphite', 'grafit', 'slate', 'серый', 'серая', 'серое', 'seryy', 'seraya', 'グレー', 'グレイ', '灰色'],
+  ['kirmizi', 'red', 'rouge', 'rosso', 'rossa', 'burgundy', 'bordo', 'crimson', 'maroon', 'ruby', 'vermilion', 'wine', 'visne', 'красный', 'красная', 'красное', 'krasnyy', 'krasnaya', 'レッド', '赤', '赤色', '红色', '红'],
+  ['mavi', 'blue', 'bleu', 'bleue', 'blu', 'azzurro', 'navy', 'lacivert', 'turquoise', 'turkuaz', 'cyan', 'teal', 'aqua', 'cobalt', 'синий', 'синяя', 'синее', 'голубой', 'siniy', 'sinyaya', 'goluboy', 'ブルー', '青', '青色', '蓝色', '蓝'],
+  ['yesil', 'green', 'vert', 'verte', 'verde', 'olive', 'mint', 'lime', 'emerald', 'sage', 'moss', 'matcha', 'jade', 'khaki', 'pistachio', 'zeytin', 'nane', 'zumrut', 'haki', 'fistik', 'nefti', 'filiz', 'зеленый', 'зеленая', 'зеленое', 'zelenyy', 'zelenaya', 'グリーン', '緑', '緑色', '绿色', '绿'],
+  ['sari', 'yellow', 'jaune', 'giallo', 'gialla', 'mustard', 'hardal', 'amber', 'lemon', 'желтый', 'желтая', 'желтое', 'zheltyy', 'zheltaya', 'イエロー', '黄', '黄色'],
+  ['turuncu', 'orange', 'arancione', 'coral', 'mercan', 'peach', 'seftali', 'salmon', 'somon', 'apricot', 'kayisi', 'оранжевый', 'оранжевая', 'oranzhevyy', 'オレンジ', '橙色'],
+  ['mor', 'purple', 'violet', 'violette', 'viola', 'lavender', 'lavanta', 'lilac', 'lila', 'plum', 'grape', 'eflatun', 'фиолетовый', 'фиолетовая', 'сиреневый', 'fioletovyy', 'パープル', '紫', '紫色'],
+  ['pembe', 'pink', 'rose', 'rosa', 'fuchsia', 'fusya', 'magenta', 'розовый', 'розовая', 'rozovyy', 'ピンク', '粉色'],
+  ['kahverengi', 'brown', 'marron', 'brun', 'marrone', 'chocolate', 'cocoa', 'coffee', 'mocha', 'walnut', 'ceviz', 'chestnut', 'caramel', 'bronze', 'bronz', 'copper', 'bakir', 'beige', 'bej', 'cream', 'krem', 'sand', 'коричневый', 'коричневая', 'korichnevyy', 'ブラウン', '茶色', '棕色'],
   ['altin', 'gold', 'dore', 'doré', 'oro', 'золотой', 'золотая', 'zolotoy', 'ゴールド', '金色'],
   ['gumus', 'silver', 'argent', 'argento', 'серебристый', 'серебряный', 'serebristyy', 'シルバー', '银色'],
   ['seffaf', 'transparent', 'translucent', 'translucide', 'trasparente', 'clear', 'natural', 'naturel', 'прозрачный', 'прозрачная', 'prozrachnyy', 'натуральный', 'naturalnyy', 'クリア', '透明'],

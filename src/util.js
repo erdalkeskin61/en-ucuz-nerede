@@ -19,6 +19,10 @@ const TR_COLORS = [
   // 2026-11-03: Porima/xPLA ürün hatlarında geçen ton adları
   'latte', 'mokka', 'mocha', 'taupe', 'kum', 'buz', 'fıstık yeşili', 'fistik yesili',
   'yavruağzı', 'yavruagzi', 'beyazımsı', 'kum rengi', 'taş rengi', 'tas rengi', 'yeşim', 'yesim', 'jade',
+  // 2026-12-31: Filament kataloglarında sık geçen ek Türkçe ton adları
+  'zümrüt', 'zumrut', 'adaçayı', 'adacayi', 'yosun', 'filiz', 'nane', 'zeytin', 'fıstık', 'fistik',
+  'kemik', 'fildişi', 'fildisi', 'şampanya', 'sampanya', 'yakut', 'erik', 'kayısı', 'kayisi',
+  'şeftali', 'seftali', 'kehribar', 'ceviz', 'kestane', 'karamel', 'çikolata', 'cikolata', 'kakao', 'kahve', 'arduvaz',
   // 3D Filament estetik varyantları
   'mermer', 'marble', 'ahşap', 'ahsap', 'wood', 'ipek', 'silk', 'glow', 'simli', 'glitter',
 ];
@@ -33,6 +37,18 @@ const EN_TO_TR = {
   magenta: 'pembe', fuchsia: 'pembe', maroon: 'kırmızı', crimson: 'kırmızı', scarlet: 'kırmızı',
   charcoal: 'gri', graphite: 'gri', anthracite: 'antrasit',
   mint: 'yeşil', lime: 'yeşil', olive: 'yeşil', jade: 'yeşil',
+  // 2026-12-31: İngilizce filament tonları (Robolink Market, Sunlu, eSUN, Bambu Lab, Polymaker…)
+  emerald: 'yeşil', sage: 'yeşil', moss: 'yeşil', matcha: 'yeşil', pistachio: 'yeşil',
+  spruce: 'yeşil', fern: 'yeşil', meadow: 'yeşil',
+  aqua: 'mavi', cobalt: 'mavi', cerulean: 'mavi',
+  vermilion: 'kırmızı', ruby: 'kırmızı', wine: 'kırmızı',
+  plum: 'mor', grape: 'mor', iris: 'mor',
+  salmon: 'turuncu', apricot: 'turuncu',
+  amber: 'sarı', mustard: 'sarı', lemon: 'sarı', ochre: 'sarı',
+  khaki: 'yeşil', sand: 'bej', tan: 'bej', taupe: 'kahverengi',
+  mocha: 'kahverengi', walnut: 'kahverengi', chestnut: 'kahverengi', caramel: 'kahverengi',
+  copper: 'kahverengi', brass: 'kahverengi',
+  champagne: 'altın', slate: 'gri', ash: 'gri', pearl: 'beyaz', blush: 'pembe',
   coral: 'turuncu', peach: 'turuncu',
   bronze: 'kahverengi', cocoa: 'kahverengi', chocolate: 'kahverengi', coffee: 'kahverengi',
   ivory: 'beyaz', bone: 'beyaz', clear: 'şeffaf', transparent: 'şeffaf',
@@ -149,6 +165,18 @@ const COLOR_CANON = {
   magenta: 'pembe', fuchsia: 'pembe', maroon: 'kırmızı', crimson: 'kırmızı', scarlet: 'kırmızı',
   charcoal: 'gri', graphite: 'gri', anthracite: 'antrasit',
   mint: 'yeşil', lime: 'yeşil', olive: 'yeşil', jade: 'yeşil',
+  // 2026-12-31: İngilizce filament tonları (Robolink Market, Sunlu, eSUN, Bambu Lab, Polymaker…)
+  emerald: 'yeşil', sage: 'yeşil', moss: 'yeşil', matcha: 'yeşil', pistachio: 'yeşil',
+  spruce: 'yeşil', fern: 'yeşil', meadow: 'yeşil',
+  aqua: 'mavi', cobalt: 'mavi', cerulean: 'mavi',
+  vermilion: 'kırmızı', ruby: 'kırmızı', wine: 'kırmızı',
+  plum: 'mor', grape: 'mor', iris: 'mor',
+  salmon: 'turuncu', apricot: 'turuncu',
+  amber: 'sarı', mustard: 'sarı', lemon: 'sarı', ochre: 'sarı',
+  khaki: 'yeşil', sand: 'bej', tan: 'bej', taupe: 'kahverengi',
+  mocha: 'kahverengi', walnut: 'kahverengi', chestnut: 'kahverengi', caramel: 'kahverengi',
+  copper: 'kahverengi', brass: 'kahverengi',
+  champagne: 'altın', slate: 'gri', ash: 'gri', pearl: 'beyaz', blush: 'pembe',
   coral: 'turuncu', peach: 'turuncu',
   bronze: 'kahverengi', cocoa: 'kahverengi', chocolate: 'kahverengi', coffee: 'kahverengi',
   ivory: 'beyaz', bone: 'beyaz', clear: 'şeffaf', transparent: 'şeffaf',
@@ -167,6 +195,15 @@ const COLOR_CANON = {
   vizon: 'kahverengi', 'buz mavisi': 'mavi', 'saks mavisi': 'mavi', 'bebe mavisi': 'mavi',
   'fıstık yeşili': 'yeşil', 'fistik yesili': 'yeşil', yavruağzı: 'turuncu', yavruagzi: 'turuncu',
   beyazımsı: 'beyaz', 'kum rengi': 'bej', 'taş rengi': 'gri', 'tas rengi': 'gri',
+  zümrüt: 'yeşil', zumrut: 'yeşil', adaçayı: 'yeşil', adacayi: 'yeşil', yosun: 'yeşil',
+  filiz: 'yeşil', nane: 'yeşil', zeytin: 'yeşil', fıstık: 'yeşil', fistik: 'yeşil',
+  kemik: 'beyaz', fildişi: 'beyaz', fildisi: 'beyaz', şampanya: 'altın', sampanya: 'altın',
+  yakut: 'kırmızı', erik: 'mor', kayısı: 'turuncu', kayisi: 'turuncu',
+  şeftali: 'turuncu', seftali: 'turuncu', kehribar: 'sarı',
+  ceviz: 'kahverengi', kestane: 'kahverengi', karamel: 'kahverengi',
+  çikolata: 'kahverengi', cikolata: 'kahverengi', kakao: 'kahverengi', kahve: 'kahverengi',
+  arduvaz: 'gri',
+  ...EN_TO_TR,
 };
 
 /** Fransızca vb. Latin aksanlarını (é, è, ê, à, ô…) ve Rusça `ё → е` harfini düzleştirir. */
@@ -216,11 +253,15 @@ export function extractColors(text) {
   return [...found].map(c => COLOR_CANON[c] || c);
 }
 
-/** Verilen serbest metni tek bir renk etiketine indirger (yoksa null). */
+const DOKU_ETIKETLERI = new Set(['ipek', 'simli', 'mermer', 'ahşap', 'ahsap', 'glow']);
+
+/** Verilen serbest metni tek bir renk etiketine indirger (yoksa null).
+ *  Gerçek pigment renkleri ('yeşil', 'kırmızı' vb.) doku etiketlerine ('ipek', 'simli') göre önceliklidir. */
 export function dominantColor(text) {
-  const colors = extractColors(text);
+  const colors = [...new Set(extractColors(text))];
   if (!colors.length) return null;
-  return [...new Set(colors)][0];
+  const pigment = colors.find(c => !DOKU_ETIKETLERI.has(c));
+  return pigment || colors[0];
 }
 
 /** Genel (kesin olmayan) renk tanımları: bunlar renk farkı sayılmaz. */
@@ -230,7 +271,7 @@ const GENERIC_COLORS = new Set([
   'tüm renkler', 'tum renkler', 'ana renk', 'マルチカラー', '複数色',
 ]);
 
-const FOREIGN_TO_TR = { ...EN_TO_TR, ...FR_TO_TR, ...JA_TO_TR };
+const FOREIGN_TO_TR = { ...EN_TO_TR, ...FR_TO_TR, ...JA_TO_TR, ...RU_TO_TR, ...IT_TO_TR, ...CN_TO_TR };
 
 /** İki renk bilgisi aynı mı? (TR/EN/FR/JA çevirisi yapar, Türkçe ton farklarını korur; belirsizde null döner.) */
 export function sameColor(a, b) {
@@ -259,14 +300,14 @@ const RENK_AILELERI = {
   'siyah': ['siyah', 'antrasit', 'komur', 'black'],
   'beyaz': ['beyaz', 'kırık beyaz', 'off white', 'white', 'beyazımsı', 'ivory', 'bone'],
   'gri': ['gri', 'gümüş', 'gumus', 'antrasit', 'füme', 'fume', 'kurşun', 'kurşun grisi', 'titanyum', 'platin', 'platinum', 'silver', 'gray', 'grey', 'graphite', 'grafit', 'space grey', 'uzay grisi', 'çelik', 'celik', 'taş rengi', 'tas rengi', 'charcoal'],
-  'kırmızı': ['kırmızı', 'bordo', 'vişne', 'visne', 'bordeaux', 'red', 'maroon', 'crimson', 'scarlet'],
-  'mavi': ['mavi', 'lacivert', 'turkuaz', 'gök mavisi', 'indigo', 'blue', 'navy', 'turquoise', 'cyan', 'teal', 'buz mavisi', 'saks mavisi', 'bebe mavisi'],
-  'yeşil': ['yeşil', 'haki', 'zümrüt', 'mint', 'green', 'olive', 'nefti', 'fıstık yeşili', 'fistik yesili', 'lime'],
-  'sarı': ['sarı', 'altın', 'hardal', 'yellow', 'gold'],
-  'mor': ['mor', 'lila', 'lavanta', 'eflatun', 'purple', 'violet', 'lilac', 'lavender'],
-  'pembe': ['pembe', 'fuşya', 'fusya', 'pink', 'fuchsia', 'magenta'],
-  'kahverengi': ['kahverengi', 'bej', 'krem', 'ekru', 'taba', 'brown', 'beige', 'cream', 'bronz', 'bronze', 'bakır', 'bakir', 'vizon', 'kum rengi', 'cocoa', 'chocolate', 'coffee'],
-  'turuncu': ['turuncu', 'mercan', 'orange', 'somon', 'kiremit', 'yavruağzı', 'yavruagzi', 'coral', 'peach'],
+  'kırmızı': ['kırmızı', 'bordo', 'vişne', 'visne', 'bordeaux', 'red', 'maroon', 'crimson', 'scarlet', 'vermilion', 'ruby', 'wine', 'yakut'],
+  'mavi': ['mavi', 'lacivert', 'turkuaz', 'gök mavisi', 'indigo', 'blue', 'navy', 'turquoise', 'cyan', 'teal', 'aqua', 'cobalt', 'cerulean', 'buz mavisi', 'saks mavisi', 'bebe mavisi'],
+  'yeşil': ['yeşil', 'haki', 'zümrüt', 'zumrut', 'mint', 'nane', 'green', 'olive', 'zeytin', 'nefti', 'fıstık yeşili', 'fistik yesili', 'fıstık', 'fistik', 'lime', 'emerald', 'sage', 'adaçayı', 'adacayi', 'moss', 'yosun', 'matcha', 'jade', 'yeşim', 'yesim', 'filiz', 'pistachio', 'khaki', 'spruce', 'fern', 'meadow'],
+  'sarı': ['sarı', 'altın', 'hardal', 'mustard', 'lemon', 'amber', 'kehribar', 'ochre', 'yellow', 'gold', 'champagne', 'şampanya'],
+  'mor': ['mor', 'lila', 'lavanta', 'eflatun', 'purple', 'violet', 'lilac', 'lavender', 'plum', 'erik', 'grape', 'iris'],
+  'pembe': ['pembe', 'fuşya', 'fusya', 'pink', 'fuchsia', 'magenta', 'blush'],
+  'kahverengi': ['kahverengi', 'bej', 'krem', 'ekru', 'taba', 'brown', 'beige', 'cream', 'bronz', 'bronze', 'bakır', 'bakir', 'copper', 'brass', 'vizon', 'kum rengi', 'sand', 'tan', 'taupe', 'mocha', 'cocoa', 'chocolate', 'çikolata', 'coffee', 'kahve', 'walnut', 'ceviz', 'chestnut', 'kestane', 'caramel', 'karamel'],
+  'turuncu': ['turuncu', 'mercan', 'orange', 'somon', 'salmon', 'kiremit', 'yavruağzı', 'yavruagzi', 'coral', 'peach', 'şeftali', 'apricot', 'kayısı'],
   'mermer': ['mermer', 'marble'],
   'ahşap': ['ahşap', 'ahsap', 'wood'],
   'ipek': ['ipek', 'silk'],

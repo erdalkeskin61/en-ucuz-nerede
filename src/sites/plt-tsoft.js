@@ -17,7 +17,7 @@
  */
 import { fetchPage } from '../scraper.js';
 import { kargoCikar } from '../kargo.js';
-import { findJsonLdProduct, extractJsonLd, dominantColor, decodeEntities, parseNum, absUrl } from '../util.js';
+import { findJsonLdProduct, extractJsonLd, dominantColor, extractColors, toLowerTr, decodeEntities, parseNum, absUrl } from '../util.js';
 import { kdvDahilFiyat, kdvOraniBul, VARSAYILAN_KDV_ORANI } from '../kdv.js';
 import { gorselDosyaAdindanTonBul } from '../gorselRenkAnaliz.js';
 import {
@@ -51,6 +51,86 @@ function blogJsonUrunu(body) {
   return P || null;
 }
 
+/** T-Soft mağaza aramalarında (ör. Robolink Market) ürün başlıkları İngilizce
+ *  olduğu için "yeşil" gibi Türkçe renk kelimeleri bazen 0 eşleşme döndürür. */
+const TSOFT_TR_EN_RENK = [
+  ['siyah', 'black'], ['beyaz', 'white'], ['kırmızı', 'red'], ['kirmizi', 'red'],
+  ['mavi', 'blue'], ['yeşil', 'green'], ['yesil', 'green'], ['sarı', 'yellow'], ['sari', 'yellow'],
+  ['turuncu', 'orange'], ['mor', 'purple'], ['pembe', 'pink'], ['gri', 'grey'],
+  ['kahverengi', 'brown'], ['bej', 'beige'], ['altın', 'gold'], ['altin', 'gold'],
+  ['gümüş', 'silver'], ['gumus', 'silver'], ['şeffaf', 'transparent'], ['seffaf', 'transparent'],
+  ['lacivert', 'navy'], ['turkuaz', 'turquoise'], ['bordo', 'burgundy'],
+  ['bakır', 'copper'], ['bakir', 'copper'], ['bronz', 'bronze'], ['haki', 'olive'],
+  ['zümrüt', 'emerald'], ['zumrut', 'emerald'], ['nane', 'mint'], ['zeytin', 'olive'],
+  ['krem', 'cream'], ['lavanta', 'lavender'], ['lila', 'lilac'],
+];
+
+function tsoftIngilizceRenkSorgusu(sorgu) {
+  const kelimeler = String(sorgu || '').trim().split(/\s+/);
+  let degisti = false;
+  const yeni = kelimeler.map((k) => {
+    const kl = toLowerTr(k);
+    for (const [tr, en] of TSOFT_TR_EN_RENK) {
+      if (kl === tr || kl === `${tr}i` || kl === `${tr}ı`) {
+        degisti = true;
+        return en;
+      }
+    }
+    return k;
+  });
+  return degisti ? yeni.join(' ') : null;
+}
+
+function tsoftRenkListesiniCoz(html, base, tema, kdvDahil) {
+  // 1) JSON-LD ItemList — tam ürün verisi (fiyat, model kodu, barkod dahil)
+  const liste = itemListUrunleri(html);
+  if (liste.length) {
+    const oran = kdvOraniBul(html) ?? VARSAYILAN_KDV_ORANI;
+    const kdvCarpan = kdvDahil ? (1 + oran / 100) : 1;
+    return liste.map(p => {
+      const ham = parseNum(p.offers?.price);
+      return {
+        title: p.name,
+        url: p.url,
+        price: ham != null && kdvCarpan !== 1
+          ? Math.round(ham * kdvCarpan * 100) / 100
+          : ham,
+        brand: p.brand?.name || null,
+        modelCode: p.sku || null,
+        barcode: p.gtin13 || null,
+        color: dominantColor(p.name) || dominantColor(p.url) || null,
+      };
+    });
+  }
+
+  // 2) DOM kartları
+  const gorulen = new Map();
+  if (tema === 'baslik') {
+    const re = /<a[^>]*href="([^"]+)"[^>]*class="[^"]*product-title[^"]*"[^>]*>([\s\S]*?)<\/a>/gi;
+    let m;
+    while ((m = re.exec(html))) {
+      const url = absUrl(base, m[1]);
+      const title = decodeEntities(m[2].replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+      if (title.length > 3) gorulen.set(url, { title, url, color: dominantColor(title) || dominantColor(url) || null });
+    }
+  } else {
+    const re = /<a[^>]*data-toggle="product-url"[^>]*title="([^"]{5,200})"[^>]*href="([^"]+)"/gi;
+    const re2 = /<a[^>]*href="([^"]+)"[^>]*data-toggle="product-url"[^>]*title="([^"]{5,200})"/gi;
+    let m;
+    while ((m = re.exec(html))) {
+      const url = absUrl(base, m[2]);
+      const title = decodeEntities(m[1]).trim();
+      if (!TSOFT_HARIC_YOLLAR.test(new URL(url).pathname)) gorulen.set(url, { title, url, color: dominantColor(title) || dominantColor(url) || null });
+    }
+    while ((m = re2.exec(html))) {
+      const url = absUrl(base, m[1]);
+      const title = decodeEntities(m[2]).trim();
+      if (!TSOFT_HARIC_YOLLAR.test(new URL(url).pathname)) gorulen.set(url, { title, url, color: dominantColor(title) || dominantColor(url) || null });
+    }
+  }
+  return [...gorulen.values()];
+}
+
 export function tsoftSite(cfg) {
   const { id, name, hosts, base, tema = 'url', aramaYolu = '/arama?q=', kdvDahil = false } = cfg;
   return {
@@ -71,56 +151,49 @@ export function tsoftSite(cfg) {
       return base + aramaYolu + encodeURIComponent(q);
     },
 
-    async searchProducts(query, ctx) {
-      const r = await fetchPage(this.searchUrl(query), { site: this.id, purpose: 'arama' });
+    async searchProducts(query, ctx, opts = {}) {
+      const r = await fetchPage(this.searchUrl(query), { site: this.id, purpose: 'arama', fresh: !!opts?.fresh });
       ctx.spend += r.requestsSpent;
-      const html = r.body;
+      const ilkSonuclar = tsoftRenkListesiniCoz(r.body, base, tema, kdvDahil);
 
-      // 1) JSON-LD ItemList — tam ürün verisi (fiyat, model kodu, barkod dahil)
-      const liste = itemListUrunleri(html);
-      if (liste.length) {
-        // KDV hariç yayımlayan mağazalarda (ör. direnc.net) liste fiyatı da hariçtir.
-        const oran = kdvOraniBul(html) ?? VARSAYILAN_KDV_ORANI;
-        const kdvCarpan = kdvDahil ? (1 + oran / 100) : 1;
-        return liste.map(p => {
-          const ham = parseNum(p.offers?.price);
-          return {
-            title: p.name,
-            url: p.url,
-            price: ham != null && kdvCarpan !== 1
-              ? Math.round(ham * kdvCarpan * 100) / 100
-              : ham,
-            brand: p.brand?.name || null,
-            modelCode: p.sku || null,
-            barcode: p.gtin13 || null,
-          };
-        }).slice(0, 30);
-      }
-
-      // 2) DOM kartları
-      const gorulen = new Map();
-      if (tema === 'baslik') {
-        const re = /<a[^>]*href="([^"]+)"[^>]*class="[^"]*product-title[^"]*"[^>]*>([\s\S]*?)<\/a>/gi;
-        let m;
-        while ((m = re.exec(html))) {
-          const url = absUrl(base, m[1]);
-          const title = decodeEntities(m[2].replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
-          if (title.length > 3) gorulen.set(url, { title, url });
-        }
-      } else {
-        const re = /<a[^>]*data-toggle="product-url"[^>]*title="([^"]{5,200})"[^>]*href="([^"]+)"/gi;
-        const re2 = /<a[^>]*href="([^"]+)"[^>]*data-toggle="product-url"[^>]*title="([^"]{5,200})"/gi;
-        let m;
-        while ((m = re.exec(html))) {
-          const url = absUrl(base, m[2]);
-          if (!TSOFT_HARIC_YOLLAR.test(new URL(url).pathname)) gorulen.set(url, { title: decodeEntities(m[1]).trim(), url });
-        }
-        while ((m = re2.exec(html))) {
-          const url = absUrl(base, m[1]);
-          if (!TSOFT_HARIC_YOLLAR.test(new URL(url).pathname)) gorulen.set(url, { title: decodeEntities(m[2]).trim(), url });
+      // Türkçe renk aramasında T-Soft İngilizce başlıkları kaçırıyorsa (ör. Robolink Market:
+      // "sunlu yeşil pla" → başka markaların yeşil ürünlerini veya Sunlu'nun turuncu/gri ürünlerini döner,
+      // "sunlu green pla" → Sunlu Olive/Sprout/Green ürünlerini döner)
+      // İngilizce renk karşılığıyla 1 yedek arama yapıp tam eşleşenleri öne al.
+      const qRenk = extractColors(query);
+      const enSorgu = qRenk.length ? tsoftIngilizceRenkSorgusu(query) : null;
+      const renkEslesti = (u) => {
+        const uRenk = extractColors(`${u.title || ''} ${String(u.url || '').replace(/[-_/]+/g, ' ')}`);
+        return qRenk.some(renk => uRenk.includes(renk));
+      };
+      const sorguAnaKelimeler = toLowerTr(query)
+        .replace(/[^\p{L}\p{N}+]+/gu, ' ')
+        .trim()
+        .split(/\s+/)
+        .filter(w => w.length >= 2 && extractColors(w).length === 0);
+      const tamEslesirMi = (u) => {
+        if (!renkEslesti(u)) return false;
+        const hay = toLowerTr(`${u.title || ''} ${String(u.url || '').replace(/[-_/]+/g, ' ')}`);
+        return sorguAnaKelimeler.every(w => hay.includes(w));
+      };
+      if (enSorgu && enSorgu.toLowerCase() !== String(query).toLowerCase() && !ilkSonuclar.some(tamEslesirMi)) {
+        try {
+          const r2 = await fetchPage(this.searchUrl(enSorgu), { site: this.id, purpose: 'arama', fresh: !!opts?.fresh });
+          ctx.spend += r2.requestsSpent;
+          const enSonuclar = tsoftRenkListesiniCoz(r2.body, base, tema, kdvDahil);
+          if (enSonuclar.length) {
+            const birlesik = new Map();
+            for (const u of enSonuclar) birlesik.set(u.url, u);
+            for (const u of ilkSonuclar) if (!birlesik.has(u.url)) birlesik.set(u.url, u);
+            return [...birlesik.values()]
+              .sort((a, b) => (tamEslesirMi(b) ? 2 : (renkEslesti(b) ? 1 : 0)) - (tamEslesirMi(a) ? 2 : (renkEslesti(a) ? 1 : 0)))
+              .slice(0, 30);
+          }
+        } catch {
+          // yedek arama başarısızsa ilk sonuçları döndür
         }
       }
-      return [...gorulen.values()].slice(0, 30);
+      return ilkSonuclar.slice(0, 30);
     },
 
     async getProduct(url, ctx, opts = {}) {
