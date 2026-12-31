@@ -121,6 +121,13 @@ const BEKLENEN = {
   '3dprin': { fee: null, freeOver: 2000 },
   jumbum: { fee: 171.6, freeOver: null, sabitUcret: true },
   komponentci: { fee: 135, freeOver: 2000 },
+  // 2026-12-31 (3. grup) kullanıcı bildirimi
+  '3dmakers': { fee: 240, freeOver: 2000 },
+  birfigurum: { fee: 127, freeOver: null, sabitUcret: true },
+  tulparmekanik: { fee: 150, freeOver: 3000 },
+  teknodiyar: { fee: 118, freeOver: 2000 },
+  robiduck: { fee: 139, freeOver: 2000 },
+  hobitronik: { fee: 190, freeOver: 2500 },
 };
 for (const [site, b] of Object.entries(BEKLENEN)) {
   const k = SITE_KARGO_VARSAYILANLARI[site];

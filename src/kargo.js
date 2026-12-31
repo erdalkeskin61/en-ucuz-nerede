@@ -793,6 +793,43 @@ export const SITE_KARGO_VARSAYILANLARI = {
     applies: true,
     note: 'Kargo 135 TL · 2.000 TL ve üzeri ücretsiz',
   },
+  // ---- 2026-12-31 (3. grup kullanıcı bildirimi) ----
+  '3dmakers': {
+    fee: 240,
+    freeOver: 2000,
+    applies: true,
+    note: 'Kargo 240 TL · 2.000 TL ve üzeri ücretsiz',
+  },
+  'birfigurum': {
+    fee: 127,
+    freeOver: null,
+    applies: true,
+    note: 'Kargo 127 TL (sabit)',
+  },
+  'tulparmekanik': {
+    fee: 150,
+    freeOver: 3000,
+    applies: true,
+    note: 'Kargo 150 TL · 3.000 TL ve üzeri ücretsiz',
+  },
+  'teknodiyar': {
+    fee: 118,
+    freeOver: 2000,
+    applies: true,
+    note: 'Kargo 118 TL · 2.000 TL ve üzeri ücretsiz',
+  },
+  'robiduck': {
+    fee: 139,
+    freeOver: 2000,
+    applies: true,
+    note: 'Kargo 139 TL · 2.000 TL ve üzeri ücretsiz',
+  },
+  'hobitronik': {
+    fee: 190,
+    freeOver: 2500,
+    applies: true,
+    note: 'Kargo 190 TL · 2.500 TL ve üzeri ücretsiz',
+  },
 };
 
 /**

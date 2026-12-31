@@ -96,6 +96,8 @@ export function sorguGrubu(siteId) {
     'elektronikport', 'filatekmarket', '3dmalzemem', 'pastfilament', 'filamenttr',
     // 2026-12-31 (2. grup): Kullanıcı tarafından eklenen 9 yeni TR mağaza
     'f1depo', 'kartalotomasyon', 'aykon', 'hepsiyazici', '3donno', 'filameta3d', '3dprin', 'jumbum', 'komponentci',
+    // 2026-12-31 (3. grup): Kullanıcı tarafından eklenen 6 yeni TR mağaza
+    '3dmakers', 'birfigurum', 'tulparmekanik', 'teknodiyar', 'robiduck', 'hobitronik',
     // 2026-11-23: Global (US / FR / EU / JP) 3D yazıcı & filament mağazaları
     ...GLOBAL_MAGAZA_TANIMLARI.map(m => m.id),
     'creality_us', 'creality_fr', 'creality_eu', 'creality_jp',

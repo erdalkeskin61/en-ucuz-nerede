@@ -170,6 +170,13 @@ export const KATALOG_HEDEFLERI = [
   { siteId: 'filameta3d', tur: 'shopify', base: 'https://filameta3d.com' },
   { siteId: 'hepsiyazici', tur: 'sitemap', base: 'https://hepsiyazici.com', urunDeseni: /\/product\//i },
   { siteId: 'jumbum', tur: 'sitemap', base: 'https://www.jumbum.com.tr' },
+  // 2026-12-31 (3. grup): Yeni eklenen TR mağazaları
+  { siteId: '3dmakers', tur: 'woo', base: 'https://3dmakers.com.tr' },
+  { siteId: 'birfigurum', tur: 'sitemap', base: 'https://www.birfigurum.com', cocukDeseni: /sitemap_product/i },
+  { siteId: 'tulparmekanik', tur: 'xml', base: 'https://www.tulparmekanik.com/feeds/google-products.xml', besleme: 'https://www.tulparmekanik.com/feeds/google-products.xml' },
+  { siteId: 'teknodiyar', tur: 'ikas', base: 'https://teknodiyar.com' },
+  { siteId: 'robiduck', tur: 'sitemap', base: 'https://www.robiduck.com', cocukDeseni: /sitemap_product/i },
+  { siteId: 'hobitronik', tur: 'sitemap', base: 'https://hobitronik.com', cocukDeseni: /\/sitemap\/products\//i },
 
   // ---- Global US / FR / EU / JP mağazaları (Shopify + WooCommerce Store API) ----
   ...globalKatalogHedefleri,

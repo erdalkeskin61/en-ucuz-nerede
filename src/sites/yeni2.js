@@ -1870,4 +1870,195 @@ export const yeniSiteler2 = [
       },
     };
   })(),
+  // 2026-12-31 (3. grup): Kullanıcı tarafından eklenen 6 yeni TR 3D / Filament / Elektronik mağazası
+  wooSite({
+    id: '3dmakers',
+    name: '3D Makers',
+    hosts: ['3dmakers.com.tr', 'www.3dmakers.com.tr'],
+    base: 'https://3dmakers.com.tr',
+  }),
+  ideasoftKlasikSite({
+    id: 'birfigurum',
+    name: 'Birfigurum',
+    hosts: ['birfigurum.com', 'www.birfigurum.com'],
+    base: 'https://www.birfigurum.com',
+    aramaYolu: '/arama/',
+  }),
+  ideasoftKlasikSite({
+    id: 'robiduck',
+    name: 'Robiduck',
+    hosts: ['robiduck.com', 'www.robiduck.com'],
+    base: 'https://www.robiduck.com',
+    aramaYolu: '/arama/',
+  }),
+  ikasSite({
+    id: 'teknodiyar',
+    name: 'Teknodiyar',
+    hosts: ['teknodiyar.com', 'www.teknodiyar.com'],
+    base: 'https://teknodiyar.com',
+  }),
+  // Tulpar Mekanik (Next.js App Router — /search?q= + /product/<slug> JSON-LD Product)
+  (() => {
+    const base = 'https://www.tulparmekanik.com';
+    return {
+      id: 'tulparmekanik',
+      name: 'Tulpar Mekanik',
+      hosts: ['tulparmekanik.com', 'www.tulparmekanik.com'],
+      isProductUrl(url) {
+        return /^\/product\/[a-z0-9-]+/i.test(url.pathname);
+      },
+      searchUrl(q) {
+        return `${base}/search?q=${encodeURIComponent(q)}`;
+      },
+      async searchProducts(query, ctx, opts = {}) {
+        const r = await fetchPage(this.searchUrl(query), { site: this.id, purpose: 'arama', fresh: !!opts?.fresh });
+        ctx.spend += r.requestsSpent;
+        if (r.status >= 400 || !r.body) return [];
+        const gorulen = new Map();
+        const html = String(r.body);
+        const re = /<a[^>]+href="(\/product\/[^"?#]+)"[^>]*>\s*<h3[^>]*>([\s\S]{3,240}?)<\/h3>/gi;
+        const eslesmeler = [...html.matchAll(re)];
+        for (let i = 0; i < eslesmeler.length; i++) {
+          const m = eslesmeler[i];
+          const url = absUrl(base, m[1]);
+          if (!url || gorulen.has(url)) continue;
+          const title = decodeEntities(m[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+          if (!title) continue;
+          const bitis = eslesmeler[i + 1] ? eslesmeler[i + 1].index : Math.min(html.length, m.index + 18000);
+          const kart = html.slice(m.index, bitis);
+          const pM = kart.match(/>([\d.]+(?:,\d{1,2})?)\s*(?:<!--\s*-->\s*)?<span[^>]*>\s*TL\s*<\/span>/i)
+            || kart.match(/>([\d.]+(?:,\d{2})?)\s*(?:TL|₺)/i);
+          const price = pM ? parseNum(pM[1]) : null;
+          gorulen.set(url, {
+            title,
+            url,
+            ...(price > 0 ? { price } : {}),
+            brand: gercekMarkaBul(null, title) || null,
+            color: dominantColor(title),
+          });
+        }
+        return [...gorulen.values()].slice(0, 30);
+      },
+      async getProduct(url, ctx, opts = {}) {
+        const r = await fetchPage(url, { site: this.id, purpose: 'urun', fresh: !!opts?.fresh });
+        ctx.spend += r.requestsSpent;
+        const html = r.body || '';
+        if (r.status >= 400 || !html) throw new Error(`HTTP ${r.status}`);
+        const ld = findJsonLdProduct(html);
+        const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, ' ');
+        const title = decodeEntities(String(ld?.name || h1 || '').replace(/\s+/g, ' ').trim());
+        if (!title) throw new Error('Tulpar Mekanik ürün başlığı bulunamadı.');
+        const ldOffer = Array.isArray(ld?.offers) ? ld.offers[0] : ld?.offers;
+        const sellingPrice = enSayi(ldOffer?.price ?? ldOffer?.lowPrice) || extractSelfHealingPrice(html)?.fiyat || null;
+        if (!(sellingPrice > 0)) throw new Error('Tulpar Mekanik ürün fiyatı bulunamadı.');
+        const avail = String(ldOffer?.availability || '');
+        const inStock = /InStock/i.test(avail) || !/OutOfStock|SoldOut|Tükendi|Stokta Yok/i.test(avail);
+        const rawImg = Array.isArray(ld?.image) ? ld.image[0] : ld?.image;
+        const imgUrl = (typeof rawImg === 'string' ? rawImg : rawImg?.url)
+          || html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1]
+          || extractSelfHealingImage(html)
+          || null;
+        const rawBrand = ld?.brand?.name ? decodeEntities(String(ld.brand.name)).trim() : null;
+        return {
+          site: this.id,
+          siteName: this.name,
+          url: String(url).split('?')[0],
+          title,
+          brand: (rawBrand && !/tulpar\s*mekanik/i.test(rawBrand) ? rawBrand : null) || gercekMarkaBul(null, title) || null,
+          modelCode: ld?.sku || ld?.mpn || null,
+          barcode: ld?.gtin13 || ld?.gtin || null,
+          color: dominantColor(title),
+          listPrice: null,
+          sellingPrice,
+          currency: String(ldOffer?.priceCurrency || 'TRY').toUpperCase(),
+          inStock,
+          seller: null,
+          image: imgUrl ? absUrl(base, imgUrl) : null,
+          campaigns: [],
+          shipping: kargoCikar(html, this.id),
+        };
+      },
+    };
+  })(),
+  // Hobitronik (Wesiva — /search?q= + .ecom-product-card + JSON-LD @graph Product)
+  (() => {
+    const base = 'https://hobitronik.com';
+    return {
+      id: 'hobitronik',
+      name: 'Hobitronik',
+      hosts: ['hobitronik.com', 'www.hobitronik.com'],
+      isProductUrl(url) {
+        const p = url.pathname;
+        if (/^\/(search|account|cart|checkout|payment|order-tracking|currency-switch|assets|sitemap|blog|iletisim|hakkimizda|llms\.txt)/i.test(p)) return false;
+        return p.length > 4 && p.split('/').filter(Boolean).length === 1;
+      },
+      searchUrl(q) {
+        return `${base}/search?q=${encodeURIComponent(q)}`;
+      },
+      async searchProducts(query, ctx, opts = {}) {
+        const r = await fetchPage(this.searchUrl(query), { site: this.id, purpose: 'arama', fresh: !!opts?.fresh });
+        ctx.spend += r.requestsSpent;
+        if (r.status >= 400 || !r.body) return [];
+        const gorulen = new Map();
+        for (const blok of String(r.body).split(/<div class="ecom-product-card\b/i).slice(1)) {
+          const kart = blok.slice(0, 6000);
+          const linkM = kart.match(/<div class="ecom-product-title">\s*<a[^>]+href="([^"]+)"[^>]*>([\s\S]{3,240}?)<\/a>/i);
+          if (!linkM) continue;
+          const url = absUrl(base, linkM[1]).split('?')[0];
+          if (!url || gorulen.has(url)) continue;
+          const title = decodeEntities(linkM[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+          if (!title) continue;
+          const pM = kart.match(/class="ecom-product-price"[^>]*>\s*([\d.,]+)\s*(?:TL|₺)/i);
+          const price = pM ? parseNum(pM[1]) : null;
+          gorulen.set(url, {
+            title,
+            url,
+            ...(price > 0 ? { price } : {}),
+            brand: gercekMarkaBul(null, title) || null,
+            color: dominantColor(title),
+          });
+        }
+        return [...gorulen.values()].slice(0, 30);
+      },
+      async getProduct(url, ctx, opts = {}) {
+        const r = await fetchPage(url, { site: this.id, purpose: 'urun', fresh: !!opts?.fresh });
+        ctx.spend += r.requestsSpent;
+        const html = r.body || '';
+        if (r.status >= 400 || !html) throw new Error(`HTTP ${r.status}`);
+        const ld = findJsonLdProduct(html);
+        const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, ' ');
+        const title = decodeEntities(String(ld?.name || h1 || '').replace(/\s+/g, ' ').trim());
+        if (!title) throw new Error('Hobitronik ürün başlığı bulunamadı.');
+        const ldOffer = Array.isArray(ld?.offers) ? ld.offers[0] : ld?.offers;
+        const sellingPrice = enSayi(ldOffer?.price ?? ldOffer?.lowPrice) || extractSelfHealingPrice(html)?.fiyat || null;
+        if (!(sellingPrice > 0)) throw new Error('Hobitronik ürün fiyatı bulunamadı.');
+        const avail = String(ldOffer?.availability || '');
+        const inStock = /InStock/i.test(avail) || !/OutOfStock|SoldOut|Tükendi|Stokta Yok/i.test(avail);
+        const rawImg = Array.isArray(ld?.image) ? ld.image[0] : ld?.image;
+        const imgUrl = (typeof rawImg === 'string' ? rawImg : rawImg?.url)
+          || html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1]
+          || extractSelfHealingImage(html)
+          || null;
+        const rawBrand = ld?.brand?.name ? decodeEntities(String(ld.brand.name)).trim() : null;
+        return {
+          site: this.id,
+          siteName: this.name,
+          url: String(url).split('?')[0],
+          title,
+          brand: (rawBrand && !/hobitronik/i.test(rawBrand) ? rawBrand : null) || gercekMarkaBul(null, title) || null,
+          modelCode: ld?.sku || ld?.mpn || null,
+          barcode: ld?.gtin13 || ld?.gtin || null,
+          color: dominantColor(title),
+          listPrice: null,
+          sellingPrice,
+          currency: String(ldOffer?.priceCurrency || 'TRY').toUpperCase(),
+          inStock,
+          seller: null,
+          image: imgUrl ? absUrl(base, imgUrl) : null,
+          campaigns: [],
+          shipping: kargoCikar(html, this.id),
+        };
+      },
+    };
+  })(),
 ];
