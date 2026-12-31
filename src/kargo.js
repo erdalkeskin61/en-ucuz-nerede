@@ -645,10 +645,10 @@ export const SITE_KARGO_VARSAYILANLARI = {
     note: '2.500 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
   },
   '3dmanya': {
-    fee: null,
+    fee: 99.9,
     freeOver: 2000,
     applies: true,
-    note: '2.000 TL üzeri ücretsiz kargo · altında kargo ücreti sepette netleşir',
+    note: 'Kargo 99,90 TL · 2.000 TL ve üzeri ücretsiz',
   },
   // 2026-12-21: kullanıcı bildirimi (149 TL) + site banner'ı (3.000 TL üzeri ücretsiz)
   'robotzade': {

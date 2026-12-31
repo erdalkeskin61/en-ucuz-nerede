@@ -128,6 +128,7 @@ const BEKLENEN = {
   teknodiyar: { fee: 118, freeOver: 2000 },
   robiduck: { fee: 139, freeOver: 2000 },
   hobitronik: { fee: 190, freeOver: 2500 },
+  '3dmanya': { fee: 99.9, freeOver: 2000 },
 };
 for (const [site, b] of Object.entries(BEKLENEN)) {
   const k = SITE_KARGO_VARSAYILANLARI[site];
