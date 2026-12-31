@@ -159,6 +159,10 @@ export const KATALOG_HEDEFLERI = [
   { siteId: '3dmanya', tur: 'sitemap', base: 'https://3dmanya.com', urunDeseni: /\/urun\//i },
   { siteId: '3dgamelab', tur: 'sitemap', base: 'https://www.3dgamelab.com.tr', cocukDeseni: /store-products/i },
   { siteId: 'blockandbricks', tur: 'sitemap', base: 'https://www.blockandbricks.com', cocukDeseni: /store-products/i },
+  // 2026-12-31: Yeni eklenen TR mağazaları
+  { siteId: 'filamenttr', tur: 'ikas', base: 'https://filamenttr.com' },
+  { siteId: 'filatekmarket', tur: 'sitemap', base: 'https://www.filatekmarket.com', cocukDeseni: /products/i },
+  { siteId: 'pastfilament', tur: 'sitemap', base: 'https://pastfilament.com', urunDeseni: /\/urun\//i },
 
   // ---- Global US / FR / EU / JP mağazaları (Shopify + WooCommerce Store API) ----
   ...globalKatalogHedefleri,

@@ -707,6 +707,37 @@ export const SITE_KARGO_VARSAYILANLARI = {
     applies: true,
     note: 'Kargo 175 TL · 2.500 TL ve üzeri ücretsiz',
   },
+  // ---- 2026-12-31 (kullanıcı bildirimi) ----
+  'elektronikport': {
+    fee: 150,
+    freeOver: 2000,
+    applies: true,
+    note: 'Kargo 150 TL · 2.000 TL ve üzeri ücretsiz',
+  },
+  'filatekmarket': {
+    fee: 130,
+    freeOver: 1500,
+    applies: true,
+    note: 'Kargo 130 TL · 1.500 TL ve üzeri ücretsiz',
+  },
+  '3dmalzemem': {
+    fee: 120,
+    freeOver: 1500,
+    applies: true,
+    note: 'Kargo 120 TL · 1.500 TL ve üzeri ücretsiz',
+  },
+  'pastfilament': {
+    fee: 129.9,
+    freeOver: 1500,
+    applies: true,
+    note: 'Kargo 129,90 TL · 1.500 TL ve üzeri ücretsiz',
+  },
+  'filamenttr': {
+    fee: 0,
+    freeOver: null,
+    applies: false,
+    note: 'Tüm siparişlerde ücretsiz kargo',
+  },
 };
 
 /**

@@ -105,6 +105,12 @@ const BEKLENEN = {
   seninfabrikan: { fee: 100, freeOver: 2000 },
   '3dgamelab': { fee: 129.9, freeOver: 1750 },
   blockandbricks: { fee: 175, freeOver: 2500 },
+  // 2026-12-31 kullanıcı bildirimi
+  elektronikport: { fee: 150, freeOver: 2000 },
+  filatekmarket: { fee: 130, freeOver: 1500 },
+  '3dmalzemem': { fee: 120, freeOver: 1500 },
+  pastfilament: { fee: 129.9, freeOver: 1500 },
+  filamenttr: { fee: 0, freeOver: null, bedava: true },
 };
 for (const [site, b] of Object.entries(BEKLENEN)) {
   const k = SITE_KARGO_VARSAYILANLARI[site];

@@ -1470,4 +1470,201 @@ export const yeniSiteler2 = [
       }),
     ];
   })(),
+  // 2026-12-31: Kullanıcı tarafından eklenen 5 yeni TR 3D / Filament mağazası (3dhocasi zaten eklidir)
+  ideasoftKlasikSite({
+    id: 'elektronikport',
+    name: 'Elektronikport',
+    hosts: ['elektronikport.com', 'www.elektronikport.com'],
+    base: 'https://www.elektronikport.com',
+    aramaYolu: '/arama/',
+  }),
+  ideasoftQukaSite({
+    id: 'filatekmarket',
+    name: 'Filatek Market',
+    hosts: ['filatekmarket.com', 'www.filatekmarket.com'],
+    base: 'https://www.filatekmarket.com',
+  }),
+  ikasSite({
+    id: 'filamenttr',
+    name: 'FilamentTR',
+    hosts: ['filamenttr.com', 'www.filamenttr.com'],
+    base: 'https://filamenttr.com',
+  }),
+  (() => {
+    const base = 'https://3dmalzemem.com.tr';
+    const trFold = (s) => String(s || '')
+      .replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i')
+      .replace(/Ğ/gi, 'g').replace(/ğ/gi, 'g')
+      .replace(/Ü/gi, 'u').replace(/ü/gi, 'u')
+      .replace(/Ş/gi, 's').replace(/ş/gi, 's')
+      .replace(/Ö/gi, 'o').replace(/ö/gi, 'o')
+      .replace(/Ç/gi, 'c').replace(/ç/gi, 'c')
+      .toLowerCase();
+    let _katalogCache = { items: null, ts: 0 };
+    const katalogYukle = async (ctx, fresh = false) => {
+      if (!fresh && _katalogCache.items && Date.now() - _katalogCache.ts < 30 * 60_000) {
+        return _katalogCache.items;
+      }
+      const rh = await fetchPage(`${base}/`, { site: '3dmalzemem', purpose: 'arama', fresh });
+      if (ctx) ctx.spend += rh.requestsSpent;
+      const jsYol = String(rh.body || '').match(/assets\/search-products-[^"']+\.js(?:\?[^"']*)?/i)?.[0] || 'assets/search-products-v209.js?v=209';
+      const rj = await fetchPage(`${base}/${jsYol.replace(/^\/+/, '')}`, { site: '3dmalzemem', purpose: 'arama', fresh });
+      if (ctx) ctx.spend += rj.requestsSpent;
+      const m = String(rj.body || '').match(/window\.__3DM_SEARCH_PRODUCTS\s*=\s*(\[[\s\S]*\])\s*;?/);
+      if (!m) return [];
+      let arr = [];
+      try { arr = JSON.parse(m[1]); } catch { return []; }
+      _katalogCache = { items: arr, ts: Date.now() };
+      return arr;
+    };
+    return {
+      id: '3dmalzemem',
+      name: '3D Malzemem',
+      hosts: ['3dmalzemem.com.tr', 'www.3dmalzemem.com.tr'],
+      isProductUrl(url) {
+        return /^\/urun-[a-z0-9-]+\.html$/i.test(url.pathname);
+      },
+      searchUrl(q) {
+        return `${base}/arama.html?q=${encodeURIComponent(q)}`;
+      },
+      async searchProducts(query, ctx, opts = {}) {
+        const arr = await katalogYukle(ctx, !!opts?.fresh);
+        const tokens = trFold(query).split(/[^a-z0-9+]+/).filter(w => w.length >= 2);
+        const eslesen = arr
+          .map((item) => {
+            const hay = trFold(`${item.name || ''} ${item.meta || ''}`);
+            const hit = tokens.length ? tokens.filter(t => hay.includes(t)).length : 1;
+            return { item, hit };
+          })
+          .filter(x => !tokens.length || x.hit === tokens.length || (tokens.length >= 2 && x.hit >= tokens.length - 1))
+          .sort((a, b) => b.hit - a.hit);
+        const havuz = eslesen.length ? eslesen.map(x => x.item) : [];
+        return havuz.slice(0, 30).map((item) => {
+          const price = parseNum(item.price);
+          const title = decodeEntities(String(item.name || '').trim());
+          return {
+            title,
+            url: absUrl(base, String(item.url || '').replace(/^\/+/, '/')),
+            ...(price > 0 ? { price } : {}),
+            brand: gercekMarkaBul(null, title) || null,
+            color: dominantColor(title),
+            image: item.img ? absUrl(base, item.img) : null,
+          };
+        }).filter(x => x.title && x.url);
+      },
+      async getProduct(url, ctx, opts = {}) {
+        const r = await fetchPage(url, { site: this.id, purpose: 'urun', fresh: !!opts?.fresh });
+        ctx.spend += r.requestsSpent;
+        const html = r.body || '';
+        if (r.status >= 400 || !html) throw new Error(`HTTP ${r.status}`);
+        const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, ' ');
+        const title = decodeEntities(String(h1 || '').replace(/\s+/g, ' ').trim());
+        if (!title) throw new Error('3D Malzemem ürün başlığı bulunamadı.');
+        const pBlok = html.match(/<div[^>]+class=["'][^"']*price-block[^"']*["'][^>]*>([\s\S]{0,600})/i)?.[1] || '';
+        const pHam = pBlok.match(/class=["']price["'][^>]*>\s*([\d.,]+)\s*(?:TL|₺)/i)?.[1];
+        const oHam = pBlok.match(/class=["']old["'][^>]*>\s*([\d.,]+)\s*(?:TL|₺)/i)?.[1];
+        const sellingPrice = parseNum(pHam) || extractSelfHealingPrice(html)?.fiyat || null;
+        if (!(sellingPrice > 0)) throw new Error('3D Malzemem ürün fiyatı bulunamadı.');
+        const listPrice = parseNum(oHam);
+        const sku = html.match(/Ürün Kodu:\s*([A-Za-z0-9_-]+)/i)?.[1] || null;
+        const stokBlok = html.match(/<div[^>]+class=["'][^"']*stock[^"']*["'][^>]*>([\s\S]{0,160}?)<\/div>/i)?.[1] || '';
+        const inStock = !/stokta yok|tükendi|kalmadı/i.test(stokBlok);
+        const rawImg = html.match(/<img[^>]+src=["'](uploads\/products\/[^"']+)["']/i)?.[1]
+          || html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1]
+          || extractSelfHealingImage(html)
+          || null;
+        return {
+          site: this.id,
+          siteName: this.name,
+          url,
+          title,
+          brand: gercekMarkaBul(null, title) || null,
+          modelCode: sku,
+          barcode: null,
+          color: dominantColor(title),
+          listPrice: listPrice && listPrice > sellingPrice ? listPrice : null,
+          sellingPrice,
+          currency: 'TRY',
+          inStock,
+          seller: null,
+          image: rawImg ? absUrl(base, rawImg) : null,
+          campaigns: [],
+          shipping: kargoCikar(html, this.id),
+        };
+      },
+    };
+  })(),
+  (() => {
+    const base = 'https://pastfilament.com';
+    return {
+      id: 'pastfilament',
+      name: 'Past Filament',
+      hosts: ['pastfilament.com', 'www.pastfilament.com'],
+      isProductUrl(url) {
+        return /^\/urun\/[a-z0-9-]+/i.test(url.pathname);
+      },
+      searchUrl(q) {
+        return `${base}/arama?q=${encodeURIComponent(q)}`;
+      },
+      async searchProducts(query, ctx, opts = {}) {
+        const r = await fetchPage(this.searchUrl(query), { site: this.id, purpose: 'arama', fresh: !!opts?.fresh });
+        ctx.spend += r.requestsSpent;
+        if (r.status >= 400 || !r.body) return [];
+        const gorulen = new Map();
+        for (const blok of String(r.body).split(/<article[^>]+class="[^"]*card[^"]*"[^>]*>/i).slice(1)) {
+          const kart = blok.split(/<\/article>/i)[0] || '';
+          const linkM = kart.match(/<h3[^>]*>\s*<a[^>]+href="(\/urun\/[^"]+)"[^>]*>([\s\S]{3,220}?)<\/a>/i)
+            || kart.match(/<a[^>]+href="(\/urun\/[^"]+)"[^>]*>/i);
+          if (!linkM) continue;
+          const url = absUrl(base, linkM[1]);
+          if (!url || gorulen.has(url)) continue;
+          const title = decodeEntities(String(linkM[2] || '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+          if (!title) continue;
+          const pM = kart.match(/class="price"[^>]*>\s*([\d.,]+)\s*(?:₺|TL)/i);
+          const price = pM ? parseNum(pM[1]) : null;
+          gorulen.set(url, { title, url, ...(price > 0 ? { price } : {}), color: dominantColor(title) });
+        }
+        return [...gorulen.values()].slice(0, 30);
+      },
+      async getProduct(url, ctx, opts = {}) {
+        const r = await fetchPage(url, { site: this.id, purpose: 'urun', fresh: !!opts?.fresh });
+        ctx.spend += r.requestsSpent;
+        const html = r.body || '';
+        if (r.status >= 400 || !html) throw new Error(`HTTP ${r.status}`);
+        const ld = findJsonLdProduct(html);
+        const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, ' ');
+        const title = decodeEntities(String(h1 || ld?.name || '').replace(/\s+/g, ' ').trim());
+        if (!title) throw new Error('Past Filament ürün başlığı bulunamadı.');
+        const ldOffer = Array.isArray(ld?.offers) ? ld.offers[0] : ld?.offers;
+        const sellingPrice = enSayi(ldOffer?.price ?? ldOffer?.lowPrice) || extractSelfHealingPrice(html)?.fiyat || null;
+        if (!(sellingPrice > 0)) throw new Error('Past Filament ürün fiyatı bulunamadı.');
+        const avail = String(ldOffer?.availability || '');
+        const inStock = /InStock/i.test(avail) || (!/OutOfStock/i.test(avail) && !/Tükendi|Stokta yok/i.test(html.slice(0, 40000)));
+        const rawImg = Array.isArray(ld?.image) ? ld.image[0] : ld?.image;
+        const imgUrl = (typeof rawImg === 'string' ? rawImg : rawImg?.url)
+          || html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1]
+          || extractSelfHealingImage(html)
+          || null;
+        const rawBrand = ld?.brand?.name ? decodeEntities(String(ld.brand.name)).trim() : null;
+        return {
+          site: this.id,
+          siteName: this.name,
+          url,
+          title,
+          brand: (rawBrand && !/past\s*filament/i.test(rawBrand) ? rawBrand : null) || gercekMarkaBul(null, title) || null,
+          modelCode: ld?.sku || null,
+          barcode: ld?.gtin13 || ld?.gtin || null,
+          color: dominantColor(title),
+          listPrice: null,
+          sellingPrice,
+          currency: String(ldOffer?.priceCurrency || 'TRY').toUpperCase(),
+          inStock,
+          seller: null,
+          image: imgUrl ? absUrl(base, imgUrl) : null,
+          campaigns: [],
+          shipping: kargoCikar(html, this.id),
+        };
+      },
+    };
+  })(),
 ];
