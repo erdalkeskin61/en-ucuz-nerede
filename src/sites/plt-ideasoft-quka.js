@@ -52,12 +52,25 @@ export function ideasoftQukaSite(cfg) {
         let i = html.indexOf('"' + k.url + '"');
         if (i < 0) i = html.indexOf('"' + k.url.replace(base, '') + '"');
         if (i < 0) continue;
+        const onBlok = html.slice(Math.max(0, i - 1400), i);
         const kartBlok = html.slice(i, i + 3000);
         const fiyatM = kartBlok.match(/class="sale-price[^"]*">\s*₺?\s*([\d.,]+)/);
         if (fiyatM) k.price = parseNum(fiyatM[1]);
         const markaM = kartBlok.match(/<div class="brand">\s*([^<]{2,40})\s*<\/div>/);
         if (markaM) k.brand = decodeEntities(markaM[1]).trim();
+        const imgM = onBlok.match(/data-src="([^"]+)"/i)
+          || kartBlok.match(/data-src="([^"]+)"/i);
+        if (imgM && !/^data:image|loader\.gif/i.test(imgM[1])) {
+          k.image = absUrl(base, imgM[1]);
+        }
+        const tamBlok = onBlok + kartBlok;
+        if (/class="[^"]*(?:out-of-stock|sold-out|stokta-yok)[^"]*"|>\s*(?:Tükendi|Stokta\s*Yok|Gelince\s*Haber\s*Ver)\s*</i.test(tamBlok)) {
+          k.inStock = false;
+        } else if (/onclick="addCart\(/i.test(tamBlok)) {
+          k.inStock = true;
+        }
       }
+      sonuclar.sort((a, b) => (a.inStock === false ? 1 : 0) - (b.inStock === false ? 1 : 0));
       return sonuclar.slice(0, 30);
     },
 

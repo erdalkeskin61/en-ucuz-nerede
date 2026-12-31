@@ -1537,6 +1537,21 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
     return null;
   };
 
+  const sorguMarkasi = gercekMarkaBul(null, sorguTemiz) || null;
+  const magazaBasinaLimit = sorguMarkasi ? 1 : 3;
+  const urunMarkaAnahtari = (product, adapter) => {
+    if (sorguMarkasi) return adapter.id;
+    const ham = gercekMarkaBul(product?.brand, product?.title, adapter?.id, adapter?.name)
+      || product?.brand
+      || String(product?.title || '').trim().split(/[\s\-–—/]+/)[0]
+      || 'genel';
+    const slug = toLowerTr(String(ham))
+      .replace(/[ıİ]/g, 'i').replace(/[şŞ]/g, 's').replace(/[ğĞ]/g, 'g')
+      .replace(/[üÜ]/g, 'u').replace(/[öÖ]/g, 'o').replace(/[çÇ]/g, 'c')
+      .replace(/[^a-z0-9]/g, '') || 'genel';
+    return `${adapter.id}::${slug}`;
+  };
+
   // 1) Katalog beslemelerinden pazardaki mağazaları anında topla
   const katalogKayitlar = opts.katalog === false
     ? []
@@ -1574,9 +1589,11 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
     if (maxFiyat != null && butceKiyas > maxFiyat) continue;
 
     const skor = genelUrunOncelikSkoru(product, istenenRenk, sorguTemiz, etkinMarket);
-    const mevcut = magazaSecimleri.get(adapter.id);
+    const anahtar = urunMarkaAnahtari(product, adapter);
+    const mevcut = magazaSecimleri.get(anahtar);
     if (!mevcut || skor < mevcut.skor) {
-      magazaSecimleri.set(adapter.id, {
+      magazaSecimleri.set(anahtar, {
+        siteId: adapter.id,
         adapter,
         product,
         skor,
@@ -1585,10 +1602,26 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
     }
   }
 
+  // Mağaza başına en iyi `magazaBasinaLimit` farklı markayı tut; mağazada stoklu ürün varsa tükenmişleri ele.
+  const magazaGruplari = new Map();
+  for (const secim of magazaSecimleri.values()) {
+    const sid = secim.siteId || secim.adapter.id;
+    if (!magazaGruplari.has(sid)) magazaGruplari.set(sid, []);
+    magazaGruplari.get(sid).push(secim);
+  }
+  let secimListesi = [];
+  const katalogMagazalari = new Set();
+  for (const [sid, grup] of magazaGruplari.entries()) {
+    grup.sort((a, b) => a.skor - b.skor);
+    const stoklular = grup.filter(s => s.product?.inStock !== false);
+    const secilenler = (stoklular.length ? stoklular : grup.slice(0, 1)).slice(0, magazaBasinaLimit);
+    if (stoklular.length) katalogMagazalari.add(sid);
+    for (const s of secilenler) secimListesi.push([sid, s]);
+  }
+
   // Mağazalar arası numune / ikinci el / kırık döviz fiyatı koruması:
   // yeterli tam boy sıfır teklif varsa 50g sample coil, [Pre-owned] veya <220 TL
   // hatalı filament kayıtları #1 en ucuz rozetini çalmasın (TR dahil tüm pazarlar).
-  let secimListesi = [...magazaSecimleri.entries()];
   const temizSecimler = secimListesi.filter(([, s]) => !s.kusur);
   if (temizSecimler.length >= 2) {
     secimListesi = temizSecimler;
@@ -1612,12 +1645,12 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
     onProgress(siteId, sonucSatiri);
   }
 
-  // 2) Katalogda henüz çıkmayan açık bölge mağazalarını canlı ara
+  // 2) Katalogda henüz stoklu ürünü çıkmayan açık bölge mağazalarını canlı ara
   const canliAtla = opts.canliAtla === true || iptalMi();
   if (!canliAtla) {
     const hizliKume = new Set(HIZLI_SITELER);
     const eksikAdapterler = taramaAdaptersByMarket(etkinMarket)
-      .filter(a => (!siteFiltresi || siteFiltresi.has(a.id)) && !magazaSecimleri.has(a.id))
+      .filter(a => (!siteFiltresi || siteFiltresi.has(a.id)) && !katalogMagazalari.has(a.id))
       .sort((a, b) => (hizliKume.has(b.id) ? 1 : 0) - (hizliKume.has(a.id) ? 1 : 0));
 
     const tazeOpts = opts.taze ? { fresh: true } : {};
@@ -1649,8 +1682,7 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
         if (!uygunlar.length) return null;
 
         const kabulParalari = PAZAR_KABUL_PARALARI[etkinMarket] || new Set([etkinCurrency]);
-        let enIyi = null;
-        let enIyiSkor = Infinity;
+        const markaEnIyiler = new Map();
         for (const c of uygunlar) {
           const kartFiyat = Number(c.sellingPrice ?? c.price ?? 0);
           if (!(kartFiyat > 0)) continue;
@@ -1660,12 +1692,13 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
             || dominantColor(c.title)
             || (c.image ? gorselDosyaAdindanTonBul(c.image)?.renkAilesi : null)
             || null;
+          const cozulmusMarka = gercekMarkaBul(c.brand, c.title, adapter.id, adapter.name) || c.brand || null;
           const p = {
             site: adapter.id,
             siteName: adapter.name,
             url: c.url,
             title: c.title,
-            brand: c.brand || null,
+            brand: cozulmusMarka,
             modelCode: c.modelCode || null,
             barcode: c.barcode || null,
             color: kartRenk,
@@ -1683,22 +1716,32 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
           const butceKiyas = etkinMarket === 'cn' ? cnyEsdegeri(toplam, para) : toplam;
           if (maxFiyat != null && butceKiyas > maxFiyat) continue;
           const s = genelUrunOncelikSkoru(p, istenenRenk, sorguTemiz, etkinMarket);
-          if (s < enIyiSkor) {
-            enIyi = p;
-            enIyiSkor = s;
+          const anahtar = urunMarkaAnahtari(p, adapter);
+          const mevcut = markaEnIyiler.get(anahtar);
+          if (!mevcut || s < mevcut.skor) {
+            markaEnIyiler.set(anahtar, { product: p, skor: s });
           }
         }
 
-        if (enIyi && istenenRenk && !enIyi.color) {
-          await filamentGorselRengiZenginlestir(enIyi, { zamanAsimiMs: 2200 });
+        const tumSecilen = [...markaEnIyiler.values()].sort((a, b) => a.skor - b.skor);
+        const stokluSecilen = tumSecilen.filter(x => x.product.inStock !== false);
+        let canliUrunler = (stokluSecilen.length ? stokluSecilen : tumSecilen.slice(0, 1))
+          .slice(0, magazaBasinaLimit)
+          .map(x => x.product);
+
+        for (const u of canliUrunler) {
+          if (istenenRenk && !u.color) {
+            await filamentGorselRengiZenginlestir(u, { zamanAsimiMs: 2200 });
+          }
         }
 
         // Arama kartında TRY fiyat yoksa (ör. İkas GraphQL / Woo fiyatsız kart / IdeaSoft),
         // renk + 1 kg önceliğiyle sıralı ilk 2 adayın ürün sayfasını oku.
-        if (!enIyi && uygunlar.length && !iptalMi()) {
+        if (!canliUrunler.length && uygunlar.length && !iptalMi()) {
           const adaySirala = (c) => {
             const bas = String(c.title || '');
             let p = 0;
+            if (c.inStock === false) p += 200;
             if (istenenRenk) {
               const r = dominantColor(bas) || (c.url ? dominantColor(String(c.url).replace(/[-_/]+/g, ' ')) : null);
               if (r && sameColor(istenenRenk, r)) p -= 50;
@@ -1734,33 +1777,37 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
               const renkTamam = !istenenRenk || !p.color || sameColor(istenenRenk, p.color);
               const stokTamam = p.inStock !== false;
               if (renkTamam && stokTamam) {
-                enIyi = p;
+                canliUrunler = [p];
                 break;
               }
               if (!yedekUrun) yedekUrun = p;
             } catch {}
           }
-          if (!enIyi && yedekUrun) enIyi = yedekUrun;
+          if (!canliUrunler.length && yedekUrun) canliUrunler = [yedekUrun];
         }
 
-        if (!enIyi) return null;
-        if (siteResults.length >= 2 && numuneVeyaKusurluMu(enIyi, enIyi.title)) {
-          return null;
+        if (siteResults.length >= 2) {
+          canliUrunler = canliUrunler.filter(u => !numuneVeyaKusurluMu(u, u.title));
         }
-        const r = {
-          site: adapter.id,
-          siteName: adapter.name,
-          status: 'found',
-          reason: '',
-          matchBasis: 'kategori',
-          renkAyni: !istenenRenk || !enIyi.color || sameColor(istenenRenk, enIyi.color),
-          product: enIyi,
-          examined: [enIyi.url],
-          queriesTried: [sorguTemiz],
-          requestsSpent: ctx.spend,
-        };
-        onProgress(adapter.id, r);
-        return r;
+        if (!canliUrunler.length) return null;
+
+        const uretilenSatirlar = canliUrunler.map((u, idx) => {
+          const r = {
+            site: adapter.id,
+            siteName: adapter.name,
+            status: 'found',
+            reason: '',
+            matchBasis: 'kategori',
+            renkAyni: !istenenRenk || !u.color || sameColor(istenenRenk, u.color),
+            product: u,
+            examined: [u.url],
+            queriesTried: [sorguTemiz],
+            requestsSpent: idx === 0 ? ctx.spend : 0,
+          };
+          onProgress(adapter.id, r);
+          return r;
+        });
+        return uretilenSatirlar;
       })();
 
       return Promise.race([
@@ -1770,9 +1817,23 @@ export async function runBroadCategoryComparison(sorgu, opts = {}) {
     });
 
     const canliSonuclar = await Promise.all(canliGorevler);
-    for (const r of canliSonuclar) {
-      if (r && !magazaSecimleri.has(r.site)) {
-        siteResults.push(r);
+    const mevcutUrller = new Set(siteResults.map(s => s.product?.url).filter(Boolean));
+    for (const grup of canliSonuclar) {
+      if (!grup) continue;
+      const satirlar = Array.isArray(grup) ? grup : [grup];
+      for (const r of satirlar) {
+        if (r && r.product?.url && !mevcutUrller.has(r.product.url)) {
+          // Katalogda yalnızca tükenmiş ürün kalmışsa ve canlı aramada stoklu çıktıysa tükenmiş kaydı kaldır
+          if (r.product.inStock !== false) {
+            for (let i = siteResults.length - 1; i >= 0; i--) {
+              if (siteResults[i].site === r.site && siteResults[i].product?.inStock === false) {
+                siteResults.splice(i, 1);
+              }
+            }
+          }
+          mevcutUrller.add(r.product.url);
+          siteResults.push(r);
+        }
       }
     }
   }

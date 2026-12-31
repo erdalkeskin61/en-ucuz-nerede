@@ -82,13 +82,20 @@ function tsoftIngilizceRenkSorgusu(sorgu) {
 }
 
 function tsoftRenkListesiniCoz(html, base, tema, kdvDahil) {
-  // 1) JSON-LD ItemList — tam ürün verisi (fiyat, model kodu, barkod dahil)
+  // 1) JSON-LD ItemList — tam ürün verisi (fiyat, stok, görsel, model kodu, barkod dahil)
   const liste = itemListUrunleri(html);
   if (liste.length) {
     const oran = kdvOraniBul(html) ?? VARSAYILAN_KDV_ORANI;
     const kdvCarpan = kdvDahil ? (1 + oran / 100) : 1;
-    return liste.map(p => {
+    const cozulmus = liste.map(p => {
       const ham = parseNum(p.offers?.price);
+      const avail = String(p.offers?.availability || '');
+      let inStock;
+      if (/OutOfStock|SoldOut|Discontinued/i.test(avail)) inStock = false;
+      else if (/InStock|LimitedAvailability|OnlineOnly/i.test(avail)) inStock = true;
+      const rawImg = Array.isArray(p.image)
+        ? (typeof p.image[0] === 'string' ? p.image[0] : p.image[0]?.url || null)
+        : (typeof p.image === 'string' ? p.image : p.image?.url || null);
       return {
         title: p.name,
         url: p.url,
@@ -99,8 +106,13 @@ function tsoftRenkListesiniCoz(html, base, tema, kdvDahil) {
         modelCode: p.sku || null,
         barcode: p.gtin13 || null,
         color: dominantColor(p.name) || dominantColor(p.url) || null,
+        image: rawImg ? absUrl(base, rawImg) : null,
+        ...(inStock !== undefined ? { inStock } : {}),
       };
     });
+    // Stokta olan ürünler tükenmiş ürünlerin önüne geçer (örn. Robo90 tükenmiş ürün stokluyu ezmesin).
+    cozulmus.sort((a, b) => (a.inStock === false ? 1 : 0) - (b.inStock === false ? 1 : 0));
+    return cozulmus;
   }
 
   // 2) DOM kartları

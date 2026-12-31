@@ -118,6 +118,7 @@ export const KATALOG_HEDEFLERI = [
   // ---- Sitemap (fiyatsız indeks: anında URL keşfi) ----
   { siteId: 'robotistan', tur: 'sitemap', base: 'https://www.robotistan.com', cocukDeseni: /product/i },
   { siteId: 'robolinkmarket', tur: 'sitemap', base: 'https://www.robolinkmarket.com', cocukDeseni: /\/sitemap\/product\.xml/i },
+  { siteId: 'robo90', tur: 'sitemap', base: 'https://www.robo90.com', cocukDeseni: /\/sitemap\/product\.xml/i },
   { siteId: 'robitshop', tur: 'sitemap', base: 'https://www.robitshop.com', cocukDeseni: /product/i },
   { siteId: '3dcim', tur: 'sitemap', base: 'https://3dcim.com', cocukDeseni: /products\//i },
   { siteId: '3dhocasi', tur: 'sitemap', base: 'https://www.3dhocasi.com', cocukDeseni: /products\//i },

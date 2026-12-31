@@ -28,7 +28,19 @@ function kartlariCoz(html, base) {
     const konum = html.indexOf('"' + k.title + '"');
     const uygun = fiyatKonumlari.find(x => x.index > konum - 600 && x.index < konum + 2500);
     if (uygun) k.price = parseNum(uygun[1]);
+    if (konum >= 0) {
+      const kartBlok = html.slice(Math.max(0, konum - 1200), konum + 1800);
+      const imgM = kartBlok.match(/data-src="([^"]*myassets\/products\/[^"]+)"/i)
+        || kartBlok.match(/src="([^"]*myassets\/products\/[^"]+)"/i);
+      if (imgM) k.image = absUrl(base, imgM[1]);
+      if (/class="[^"]*(?:out-of-stock|sold-out|stokta-yok)[^"]*"|data-selector="remind-me"|>\s*(?:Tükendi|Stokta\s*Yok|Gelince\s*Haber\s*Ver)\s*</i.test(kartBlok)) {
+        k.inStock = false;
+      } else if (/data-selector="add-to-cart"/i.test(kartBlok)) {
+        k.inStock = true;
+      }
+    }
   }
+  sonuclar.sort((a, b) => (a.inStock === false ? 1 : 0) - (b.inStock === false ? 1 : 0));
   return sonuclar.slice(0, 30);
 }
 

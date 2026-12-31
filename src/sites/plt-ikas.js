@@ -299,6 +299,7 @@ export function ikasSite(cfg) {
                   prices { currencyCode priceListId discountPrice sellPrice buyPrice }
                   stocks { stockCount }
                   sellIfOutOfStock
+                  images { imageId fileName isMain }
                 }
               }
             }
@@ -355,6 +356,14 @@ export function ikasSite(cfg) {
                     priceListId: kimlik.pl || null,
                   });
                   const fiyat = hamAramaFiyat != null ? Math.round(hamAramaFiyat * 100) / 100 : null;
+                  const imgObj = (v.images || []).find(i => i?.isMain) || v.images?.[0]
+                    || variants.flatMap(vr => vr?.images || [])[0] || null;
+                  const imgFile = imgObj?.fileName || null;
+                  const imgId = imgObj?.imageId || null;
+                  const imgExt = /\.[a-z0-9]{2,5}$/i.test(String(imgFile || '')) ? '' : '.webp';
+                  const image = (kimlik.cdn && imgId && imgFile)
+                    ? `${kimlik.cdn}/${imgId}/384/${imgFile}${imgExt}`
+                    : null;
                   return {
                     title: item.name,
                     url: absUrl(base, '/' + item.metaData?.slug),
@@ -364,6 +373,7 @@ export function ikasSite(cfg) {
                     price: fiyat,
                     paraBirimi,
                     brand: item.brand?.name || null,
+                    ...(image ? { image } : {}),
                     ...(inStock !== undefined ? { inStock } : {}),
                   };
                 }).filter(x => x.title && x.url);
@@ -434,7 +444,8 @@ export function ikasSite(cfg) {
       let payload;
       try { payload = JSON.parse(Buffer.from(jwt.split('.')[1], 'base64').toString('utf8')); } catch { return null; }
       const pl = rDirect.body.match(/"priceListId":"([0-9a-f-]{36})"/i)?.[1] || null;
-      const veri = { jwt, sf: payload.sf, sl: payload.sl, pl, ts: Date.now() };
+      const cdn = rDirect.body.match(/https:\/\/cdn\.myikas\.com\/images\/[0-9a-f-]{36}/i)?.[0] || null;
+      const veri = { jwt, sf: payload.sf, sl: payload.sl, pl, cdn, ts: Date.now() };
       if (!veri.sf || !veri.sl) return null;
       ikasKimlik.set(base, veri);
       return veri;

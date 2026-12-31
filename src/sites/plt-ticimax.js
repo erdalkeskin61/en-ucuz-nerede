@@ -84,7 +84,9 @@ export function ticimaxSite(cfg) {
       // Bazı temalarda (ventatek) fiyat başlıktan 1200 kr sonra gelir; ürünün kendi
       // kartı dışına taşmamak için pencere 3000 kr ile sınırlıdır.
       for (const k of sonuclar) {
+        const onDilim = html.slice(Math.max(0, k._konum - 1400), k._konum);
         const dilim = html.slice(k._konum, k._konum + 3000);
+        const tamKart = onDilim + dilim;
         const fm = dilim.match(/discountPriceSpan">\s*(?:₺|TRY|TL|[$€£]|USD|EUR)?\s*([\d.,]+)/i)
           || dilim.match(/class="[^"]*(?:sale-price|productPrice|new-price)[^"]*"[^>]*>\s*(?:₺|TRY|TL|[$€£]|USD|EUR)?\s*([\d.,]+)/i);
         if (fm) {
@@ -92,8 +94,20 @@ export function ticimaxSite(cfg) {
           const dovizKart = /(?:[$€£]|\b(?:USD|EUR|GBP)\b)/i.test(onEk) && !/[₺]|\bTL\b|\bTRY\b/i.test(onEk);
           if (!dovizKart) k.price = parseNum(fm[1]);
         }
+        const imgM = onDilim.match(/data-original=['"]([^'"]+)['"]/i)
+          || onDilim.match(/class=['"][^'"]*resimOrginal[^'"]*['"][^>]*src=['"]([^'"]+)['"]/i)
+          || onDilim.match(/src=['"]([^'"]*(?:UrunResimleri|ticimax\.cloud)[^'"]+)['"]/i);
+        if (imgM && !/^data:image|blank|loader/i.test(imgM[1])) {
+          k.image = absUrl(base, imgM[1]);
+        }
+        const markaM = tamKart.match(/<div class="productMarka"[^>]*>\s*([^<]{2,50})\s*<\/div>/i);
+        if (markaM) k.brand = decodeEntities(markaM[1]).trim();
+        if (/class="[^"]*(?:tukendi|outOfStock|out-of-stock|stoktaYok)[^"]*"|>\s*(?:Tükendi|Stokta\s*Yok|Gelince\s*Haber\s*Ver)\s*</i.test(dilim)) {
+          k.inStock = false;
+        }
       }
       for (const k of sonuclar) delete k._konum;
+      sonuclar.sort((a, b) => (a.inStock === false ? 1 : 0) - (b.inStock === false ? 1 : 0));
       return sonuclar.slice(0, 30);
     },
 

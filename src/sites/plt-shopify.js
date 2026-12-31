@@ -326,7 +326,10 @@ export function shopifySite(cfg) {
               url: base + '/products/' + u.handle,
               price: u.price != null ? jsonFiyatOku(u.price, false) : null,
               brand: gercekMarkaBul(u.vendor, u.title, this.id, this.name),
-            })).filter(u => u.title && u.url);
+              image: u.featured_image?.url || (typeof u.image === 'string' ? u.image : null) || null,
+              ...(typeof u.available === 'boolean' ? { inStock: u.available } : {}),
+            })).filter(u => u.title && u.url)
+              .sort((a, b) => (a.inStock === false ? 1 : 0) - (b.inStock === false ? 1 : 0));
           }
         } catch { /* suggest.json devre dışı: products.json yedeğine geç */ }
       }
@@ -349,9 +352,12 @@ export function shopifySite(cfg) {
             url: base + '/products/' + p.handle,
             price: jsonFiyatOku(v0.price, false),
             brand: gercekMarkaBul(p.vendor, p.title, this.id, this.name),
+            inStock: v0.available !== false,
+            image: shopifyVaryantGorseli(p, v0),
           };
         })
         .filter(u => u.title && u.url && u.price > 0)
+        .sort((a, b) => (a.inStock === false ? 1 : 0) - (b.inStock === false ? 1 : 0))
         .slice(0, 12);
     },
 

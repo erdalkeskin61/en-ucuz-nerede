@@ -2343,7 +2343,9 @@ function karsilastirmaCalistir(url, job, formatSonuc, { arananSorgu = null } = {
       if (info.status === 'found' && info.product && info.product.pricing?.toplam != null) {
         const formatted = formatSonuc(info);
         const liste = [...(job.partialResults || [])];
-        const idx = liste.findIndex(x => x.site === siteId);
+        const idx = (genelKategori && formatted.product?.url)
+          ? liste.findIndex(x => x.site === siteId && (x.product?.url === formatted.product.url || x.matchBasis === 'kaynak'))
+          : liste.findIndex(x => x.site === siteId);
         if (idx >= 0) liste[idx] = formatted;
         else liste.push(formatted);
 

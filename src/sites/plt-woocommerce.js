@@ -44,12 +44,19 @@ export function wooSite(cfg) {
       ctx.spend += r.requestsSpent;
       const list = guvenliJsonAyristir(r.body, 'WooCommerce Store API yanıtı JSON değil.');
       const urunler = Array.isArray(list) ? list : [];
-      return urunler.map(u => ({
-        title: decodeEntities(String(u?.name || '')).trim(),
-        url: String(u?.permalink || '').trim(),
-        price: wooFiyatOku(u?.prices),
-        brand: Array.isArray(u?.brands) && u.brands.length ? String(u.brands[0]?.name || u.brands[0]) : null,
-      })).filter(u => u.title && u.url);
+      return urunler.map(u => {
+        const title = decodeEntities(String(u?.name || '')).trim();
+        const rawBrand = Array.isArray(u?.brands) && u.brands.length ? String(u.brands[0]?.name || u.brands[0]) : null;
+        return {
+          title,
+          url: String(u?.permalink || '').trim(),
+          price: wooFiyatOku(u?.prices),
+          brand: gercekMarkaBul(rawBrand, title, this.id, this.name) || rawBrand,
+          inStock: u?.is_in_stock !== false,
+          image: u?.images?.[0]?.src || u?.images?.[0]?.thumbnail || null,
+        };
+      }).filter(u => u.title && u.url)
+        .sort((a, b) => (a.inStock === false ? 1 : 0) - (b.inStock === false ? 1 : 0));
     },
 
     async getProduct(url, ctx, opts = {}) {

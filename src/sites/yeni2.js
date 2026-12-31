@@ -1308,16 +1308,32 @@ export const yeniSiteler2 = [
       const r = await fetchPage(this.searchUrl(query), { site: this.id, purpose: 'arama', fresh: !!opts?.fresh });
       ctx.spend += r.requestsSpent;
       if (r.status >= 400 || !r.body) return [];
+      const html = String(r.body);
       const gorulen = new Map();
       const re = /href="(\/urun\/[^"]+)"[^>]*>([^<]{4,200})<\/a><\/h3>[\s\S]{0,240}?>([\d.,]+)\s*TL</gi;
-      for (const m of r.body.matchAll(re)) {
+      for (const m of html.matchAll(re)) {
         const url = absUrl(base, m[1]);
         if (gorulen.has(url)) continue;
         const title = decodeEntities(m[2]).replace(/\s+/g, ' ').trim();
         const price = parseNum(m[3]);
-        if (title) gorulen.set(url, { title, url, ...(price > 0 ? { price } : {}), color: dominantColor(title) });
+        if (!title) continue;
+        const kart = html.slice(Math.max(0, m.index - 1800), m.index + 600);
+        const encImg = kart.match(/\/_next\/image\?url=([^&"']+)/i)?.[1];
+        const rawImg = encImg ? decodeURIComponent(encImg) : (kart.match(/https:\/\/gorsel\.3dmanya\.com\/[^"'\s]+/i)?.[0] || null);
+        const tukendi = /Tükendi|Stokta\s*Yok/i.test(kart);
+        gorulen.set(url, {
+          title,
+          url,
+          ...(price > 0 ? { price } : {}),
+          brand: gercekMarkaBul(null, title) || null,
+          color: dominantColor(title),
+          ...(rawImg ? { image: rawImg } : {}),
+          inStock: !tukendi,
+        });
       }
-      return [...gorulen.values()].slice(0, 30);
+      return [...gorulen.values()]
+        .sort((a, b) => (a.inStock === false ? 1 : 0) - (b.inStock === false ? 1 : 0))
+        .slice(0, 30);
     },
     async getProduct(url, ctx, opts = {}) {
       const base = 'https://3dmanya.com';
@@ -1925,19 +1941,27 @@ export const yeniSiteler2 = [
           const title = decodeEntities(m[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
           if (!title) continue;
           const bitis = eslesmeler[i + 1] ? eslesmeler[i + 1].index : Math.min(html.length, m.index + 18000);
+          const onKart = html.slice(Math.max(0, m.index - 2200), m.index);
           const kart = html.slice(m.index, bitis);
           const pM = kart.match(/>([\d.]+(?:,\d{1,2})?)\s*(?:<!--\s*-->\s*)?<span[^>]*>\s*TL\s*<\/span>/i)
             || kart.match(/>([\d.]+(?:,\d{2})?)\s*(?:TL|₺)/i);
           const price = pM ? parseNum(pM[1]) : null;
+          const imgM = onKart.match(/src="(\/api\/upload-image\/[^"]+|\/uploads\/[^"]+)"/i);
+          const stoktaYok = />\s*(?:Tükendi|Stokta\s*yok)\s*</i.test(onKart + kart);
+          const stoktaVar = />\s*Stokta\s*var\s*</i.test(onKart + kart);
           gorulen.set(url, {
             title,
             url,
             ...(price > 0 ? { price } : {}),
             brand: gercekMarkaBul(null, title) || null,
             color: dominantColor(title),
+            ...(imgM ? { image: absUrl(base, imgM[1]) } : {}),
+            ...(stoktaYok ? { inStock: false } : (stoktaVar ? { inStock: true } : {})),
           });
         }
-        return [...gorulen.values()].slice(0, 30);
+        return [...gorulen.values()]
+          .sort((a, b) => (a.inStock === false ? 1 : 0) - (b.inStock === false ? 1 : 0))
+          .slice(0, 30);
       },
       async getProduct(url, ctx, opts = {}) {
         const r = await fetchPage(url, { site: this.id, purpose: 'urun', fresh: !!opts?.fresh });
@@ -2010,15 +2034,21 @@ export const yeniSiteler2 = [
           if (!title) continue;
           const pM = kart.match(/class="ecom-product-price"[^>]*>\s*([\d.,]+)\s*(?:TL|₺)/i);
           const price = pM ? parseNum(pM[1]) : null;
+          const imgM = kart.match(/<img[^>]+src="([^"]+\/assets\/uploads\/[^"]+)"/i);
+          const stoktaYok = /Tükendi|Stokta\s*Yok/i.test(kart) && !/Sepete\s*Ekle/i.test(kart);
           gorulen.set(url, {
             title,
             url,
             ...(price > 0 ? { price } : {}),
             brand: gercekMarkaBul(null, title) || null,
             color: dominantColor(title),
+            ...(imgM ? { image: absUrl(base, imgM[1]) } : {}),
+            inStock: !stoktaYok,
           });
         }
-        return [...gorulen.values()].slice(0, 30);
+        return [...gorulen.values()]
+          .sort((a, b) => (a.inStock === false ? 1 : 0) - (b.inStock === false ? 1 : 0))
+          .slice(0, 30);
       },
       async getProduct(url, ctx, opts = {}) {
         const r = await fetchPage(url, { site: this.id, purpose: 'urun', fresh: !!opts?.fresh });

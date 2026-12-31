@@ -5019,13 +5019,25 @@ function fiyatDegisenKartlariParlat(degisenler) {
  */
 function anlikBirlestir(eskiSonuc, partialResults, kaynak) {
   if (!eskiSonuc || !Array.isArray(eskiSonuc.sonuclar)) return null;
+  const kartAnahtari = (r) => (r?.product?.url ? `${r.site}::${r.product.url}` : String(r?.site || ''));
+  const cokluMagaza = (() => {
+    const gorulen = new Set();
+    for (const r of [...eskiSonuc.sonuclar, ...(partialResults || [])]) {
+      if (!r?.site) continue;
+      if (gorulen.has(r.site)) return true;
+      gorulen.add(r.site);
+    }
+    return false;
+  })();
+  const anahtarFn = cokluMagaza ? kartAnahtari : (r => String(r?.site || ''));
   const guncel = new Map();
   for (const r of partialResults || []) {
-    if (r && r.site) guncel.set(r.site, r);
+    const k = anahtarFn(r);
+    if (r && k) guncel.set(k, r);
   }
-  const sonuclar = eskiSonuc.sonuclar.map(r => guncel.get(r.site) || r);
-  const mevcutSiteler = new Set(sonuclar.map(r => r.site));
-  for (const [site, r] of guncel) if (!mevcutSiteler.has(site)) sonuclar.push(r);
+  const sonuclar = eskiSonuc.sonuclar.map(r => guncel.get(anahtarFn(r)) || r);
+  const mevcutAnahtarlar = new Set(sonuclar.map(anahtarFn));
+  for (const [k, r] of guncel) if (!mevcutAnahtarlar.has(k)) sonuclar.push(r);
 
   // En ucuz etiketini birleşik listede yeniden hesapla (fiyat/sıralama mantığı aynı)
   const uygun = sonuclar.filter(r => r.status === 'found' && r.product && r.renkAyni !== false
@@ -5542,18 +5554,26 @@ function sonucSayiGuncelle(gorunenBulunan, toplamBulunan) {
   const el = $('#sonucSayiRozeti');
   if (!el) return;
   const dil = BASKI_ORTAM.dil || 'tr';
+  const tekilMagaza = Array.isArray(sonSonuc?.sonuclar)
+    ? new Set(sonSonuc.sonuclar.filter(r => r.status === 'found' && r.product).map(r => r.site)).size
+    : toplamBulunan;
+  const trBirim = toplamBulunan > tekilMagaza ? 'teklif' : 'mağaza';
   const birim = dil === 'en' ? 'offers'
     : (dil === 'fr' ? 'offres'
     : (dil === 'ja' ? '件'
     : (dil === 'ru' ? 'предл.'
     : (dil === 'it' ? 'offerte'
-    : (dil === 'cn' ? '条报价' : 'mağaza')))));
+    : (dil === 'cn' ? '条报价' : trBirim)))));
   if (toplamBulunan <= 0) {
     el.textContent = '';
     el.hidden = true;
     return;
   }
   el.hidden = false;
+  if (dil === 'tr' && gorunenBulunan === toplamBulunan && toplamBulunan > tekilMagaza && tekilMagaza > 0) {
+    el.textContent = `${toplamBulunan} teklif · ${tekilMagaza} mağaza`;
+    return;
+  }
   el.textContent = gorunenBulunan === toplamBulunan
     ? `${toplamBulunan} ${birim}`
     : `${gorunenBulunan} / ${toplamBulunan} ${birim}`;
