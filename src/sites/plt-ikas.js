@@ -205,6 +205,16 @@ const IKAS_HARIC_YOLLAR = /^\/(search|arama|sepet|cart|checkout|kategori|categor
 const IKAS_KIMLIK_TTL_MS = 30 * 60 * 1000;
 const ikasKimlik = new Map(); // base -> { jwt, sf, sl, ts }
 
+function ikasVaryantStoktaMi(v) {
+  if (!v) return null;
+  if (v.sellIfOutOfStock === true) return true;
+  if (Array.isArray(v.stocks) && v.stocks.length > 0) {
+    const toplam = v.stocks.reduce((t, s) => t + (Number(s?.stockCount) || 0), 0);
+    return toplam > 0;
+  }
+  return null;
+}
+
 /**
  * Fiyatı yalnızca TRY ise döndürür; başka para birimi (ör. USD) TL sanılmaz.
  * SAMM Market gibi mağazalarda `prices[0]` (`priceListId: null`) USD tutarı (ör. 16.66)
@@ -334,7 +344,13 @@ export function ikasSite(cfg) {
               const items = resJson.data?.searchProducts?.results || [];
               if (items.length > 0) {
                 const liste = items.map(item => {
-                  const v = item.variants?.[0] || {};
+                  const variants = Array.isArray(item.variants) ? item.variants : [];
+                  const durumlar = variants.map(ikasVaryantStoktaMi);
+                  const stokluVar = variants.find((_, i) => durumlar[i] === true);
+                  const v = stokluVar || variants[0] || {};
+                  let inStock;
+                  if (durumlar.includes(true)) inStock = true;
+                  else if (durumlar.length > 0 && durumlar.every(d => d === false)) inStock = false;
                   const { fiyat: hamAramaFiyat, paraBirimi } = tryFiyati(v.prices, ['discountPrice', 'sellPrice'], {
                     priceListId: kimlik.pl || null,
                   });
@@ -348,8 +364,11 @@ export function ikasSite(cfg) {
                     price: fiyat,
                     paraBirimi,
                     brand: item.brand?.name || null,
+                    ...(inStock !== undefined ? { inStock } : {}),
                   };
                 }).filter(x => x.title && x.url);
+                // Stoklu ürünleri tükenmiş ürünlerin önüne al (kaynak seçiminde ve kıyaslamada).
+                liste.sort((a, b) => (a.inStock === false ? 1 : 0) - (b.inStock === false ? 1 : 0));
                 return liste;
               }
               // Sonuç yok: ikinci deneme anlamsız → yedeğe düş.
